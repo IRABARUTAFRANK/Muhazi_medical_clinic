@@ -6006,7 +6006,14 @@
     "none": "Nta kibonetse kuri “{{query}}”",
     "writeGroup": "Ntiri ku rutonde",
     "noneWrite": "Nta kibonetse kuri “{{query}}”: ushobora kucyandika hepfo.",
-    "clear": "Kuraho ibyo wahisemo"
+    "clear": "Kuraho ibyo wahisemo",
+    "favorites": "Ibyo ukunda gukoresha",
+    "favAdd": "Shyira mu byo ukunda gukoresha",
+    "favRemove": "Kura mu byo ukunda gukoresha",
+    "favHint": "Kanda iburyo ku murongo (cyangwa ku nyenyeri yawo) kugira ngo ubike mu byo ukunda gukoresha, byerekanwa munsi y’urutonde.",
+    "favChip": "{{name}} — kanda kugira ngo ubihitemo; kanda iburyo kugira ngo ubikure mu byo ukunda gukoresha",
+    "favMore": "+{{count}} ibindi",
+    "favLess": "Erekana bike"
   },
   "session": {
     "duration": {
@@ -8952,7 +8959,10 @@
     "81bdaba7": "Muganga yamaze gutegeka ibi kuri uyu murwayi kandi ntibirakorwa: andika ko iryo tegeko ryatanzwe, cyangwa uvuge impamvu ubyandika uko byagenda kose.",
     "d6cb69e2": "Ibi byamaze guhabwa uyu murwayi mu masaha 12 ashize: vuga impamvu wongera kubyandika.",
     "1fa403d9": "Ntibyemewe: iki gikorwa ni icy’undi muntu.",
-    "2a0e6b61": "Vuga impamvu ubyandika uko byagenda kose."
+    "2a0e6b61": "Vuga impamvu ubyandika uko byagenda kose.",
+    "3f9da4c3": "Usanganywe 40 mu byo ukunda gukoresha kuri uru rutonde: banza ukuremo kimwe.",
+    "8536a964": "Hitamo umurongo wo kubika mu byo ukunda gukoresha.",
+    "2f9e1712": "Uru rutonde nta byo ukunda gukoresha rugira."
   },
   "panel": {
     "close": "Funga",

@@ -32576,6 +32576,68 @@ await step(
   },
 )
 // @@t216-end
+// @@t217-begin
+// 0217: favourites in the pickers
+await step(
+  '0217: favourites — a doctor keeps two medicines and a test, in the order added; another person sees none of them; one removed; adding twice changes nothing; an unknown list, an empty line, the 41st and someone not signed in refused',
+  async () => {
+    const doc = staff.doctor
+    const a1 = await as197b(doc, `select set_favorite('medicine', 'item-217-a', true) as j`)
+    const a2 = await as197b(doc, `select set_favorite('medicine', 'ref:217-b', true) as j`)
+    await as197b(doc, `select set_favorite('medicine', 'item-217-a', true) as j`)
+    await as197b(doc, `select set_favorite('test', 'svc-217', true) as j`)
+    const mine = await as197b(doc, `select my_favorites() as j`)
+    const nurse = await as197b(staff.nurse, `select my_favorites() as j`)
+    const removed = await as197b(doc, `select set_favorite('medicine', 'item-217-a', false) as j`)
+    const unknown = await codeAs(doc, `select set_favorite('patients', 'x', true)`)
+    const empty = await codeAs(doc, `select set_favorite('test', '  ', true)`)
+    // the 40 of a list, then one more
+    await as(doc)
+    for (let i = 0; i < 40; i++)
+      await db.query(`select set_favorite('treatment', $1, true)`, [`t217-${i}`])
+    await asAdmin()
+    const full = await codeAs(doc, `select set_favorite('treatment', 't217-40', true)`)
+    const again = await codeAs(doc, `select set_favorite('treatment', 't217-3', true)`)
+    await asAdmin()
+    let anon = 'ok'
+    await as(null, 'anon')
+    try {
+      await db.query(`select my_favorites()`)
+    } catch (e) {
+      anon = e.code
+    } finally {
+      await asAdmin()
+    }
+    await db.query(`delete from staff_favorite where profile_id = $1`, [doc])
+    const r = {
+      first: a1.medicine,
+      second: a2.medicine,
+      mine,
+      nurse,
+      removed: removed.medicine,
+      unknown,
+      empty,
+      full,
+      again,
+      anon,
+    }
+    if (
+      json198(a1.medicine) !== json198(['item-217-a']) ||
+      json198(mine.medicine) !== json198(['item-217-a', 'ref:217-b']) ||
+      json198(mine.test) !== json198(['svc-217']) ||
+      json198(nurse) !== '{}' ||
+      json198(removed.medicine) !== json198(['ref:217-b']) ||
+      unknown !== '22023' ||
+      empty !== '22023' ||
+      full !== '22023' ||
+      again !== null ||
+      anon === 'ok'
+    )
+      throw new Error(json198(r))
+    return `two medicines and a test kept in the order added; a nurse sees none; one removed; unknown list ${unknown}; empty line ${empty}; the 41st ${full}; one already kept: accepted; not signed in: ${anon}`
+  },
+)
+// @@t217-end
 finish()
 
 function finish() {

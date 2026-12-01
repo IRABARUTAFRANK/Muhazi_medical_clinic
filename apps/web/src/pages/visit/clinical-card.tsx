@@ -444,7 +444,7 @@ export function ClinicalCard({
   }
   const notCoveredGroup = t('clinical.medGroups.notCovered', { insurer: insurerName })
   const medicineOptions = [
-    { value: TYPED, label: t('clinical.typedMedicine') },
+    { value: TYPED, label: t('clinical.typedMedicine'), fixed: true },
     ...items
       .map((it) => {
         const rule = medRule(it.id)
@@ -1584,6 +1584,7 @@ export function ClinicalCard({
                   required
                   emptyLabel={t('clinical.pickMedicine')}
                   options={medicineOptions}
+                  favorites="medicine"
                   onWrite={(text) => {
                     pickMedicine(i, TYPED)
                     setLine(i, { typedName: text })
@@ -1780,6 +1781,7 @@ export function ClinicalCard({
               emptyLabel={t('clinical.testPickEmpty')}
               options={testOptions}
               adder
+              favorites="test"
             />
             {/* a desk view has no prescription part to point to (0197) */}
             <span className="text-ink-3 text-xs">

@@ -297,6 +297,7 @@ function TaskRecordForm({
               }}
               emptyLabel={t('taskRecord.medicinePick')}
               options={medicineOptions}
+              favorites="medicine"
             />
           </Hinted>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
@@ -329,9 +330,10 @@ function TaskRecordForm({
               setEvenSo(false)
             }}
             emptyLabel={t('taskRecord.actPick')}
+            favorites="treatment"
             options={[
               ...(text && !serviceId
-                ? [{ value: TYPED, label: t('nurseOrders.typedAct', { name: text }) }]
+                ? [{ value: TYPED, label: t('nurseOrders.typedAct', { name: text }), fixed: true }]
                 : []),
               ...acts.map((s) => ({
                 value: s.id,

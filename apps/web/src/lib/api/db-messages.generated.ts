@@ -72,6 +72,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the expiry window is a whole number of days between 1 and 365$/, 'dbErrors.0c52507e', 0], // save_setting
   [/^too many requests for this phone today; please call reception$/, 'dbErrors.810d2ad5', 0], // create_appointment_inquiry
   [/^write the chief complaint \(step 1\) before finishing the visit$/, 'dbErrors.47437974', 0], // finish_visit
+  [/^you already have 40 favourites in this list: remove one first$/, 'dbErrors.3f9da4c3', 0], // set_favorite
   [/^a possible diagnosis is confirmed or not confirmed, not both$/, 'dbErrors.59d9dec2', 0], // save_definitive_diagnoses
   [/^only a verified result is corrected; edit the result instead$/, 'dbErrors.e0f675a5', 0], // correct_result
   [/^only the person who gave the task, the nurses or the manager$/, 'dbErrors.ad402386', 0], // cancel_task
@@ -261,6 +262,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^you already have a booking at that time$/, 'dbErrors.9e1f26ad', 0], // accept_appointment
   [/^a reason is required for a typed price$/, 'dbErrors.1d3f4f34', 0], // add_charge_internal
   [/^choose the column private patients pay$/, 'dbErrors.920d2292', 0], // import_tariff
+  [/^choose the line to keep as a favourite$/, 'dbErrors.8536a964', 0], // set_favorite
   [/^give the dose as a number and its unit$/, 'dbErrors.3eb9c1c8', 0], // create_order_planned
   [/^idle_minutes must be between 1 and 480$/, 'dbErrors.1918a44a', 0], // save_setting
   [/^only the version in use can be changed$/, 'dbErrors.5b0376e3', 0], // remove_tariff_line, save_tariff_line
@@ -466,6 +468,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^these bands were not found$/, 'dbErrors.9f904bb5', 0], // remove_paye_bands
   [/^this order is already over$/, 'dbErrors.e159c113', 0], // nurse_order_for_work, stop_nurse_order
   [/^this patient was sent to (.+?)$/, 'dbErrors.93d04886', 1], // call_patient, take_patient
+  [/^unknown list of favourites$/, 'dbErrors.2f9e1712', 0], // set_favorite
   [/^add at least one medicine$/, 'dbErrors.4bef06b3', 0], // add_stock, note_lines, receive_delivery, …
   [/^give a list of treatments$/, 'dbErrors.3e9f8fd8', 0], // bulk_add_services
   [/^quantity must be positive$/, 'dbErrors.69f73443', 0], // dispense_fefo

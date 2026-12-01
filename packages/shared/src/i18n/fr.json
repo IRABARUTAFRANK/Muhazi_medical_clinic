@@ -5997,7 +5997,14 @@
     "none": "Aucun résultat pour « {{query}} »",
     "writeGroup": "Pas dans la liste",
     "noneWrite": "Aucun résultat pour « {{query}} » : vous pouvez l’écrire ci-dessous.",
-    "clear": "Retirer ce choix"
+    "clear": "Retirer ce choix",
+    "favorites": "Favoris",
+    "favAdd": "Ajouter aux favoris",
+    "favRemove": "Retirer des favoris",
+    "favHint": "Clic droit sur une ligne (ou son étoile) pour la garder dans vos favoris, affichés sous la liste.",
+    "favChip": "{{name}} — cliquez pour le choisir ; clic droit pour le retirer de vos favoris",
+    "favMore": "+{{count}} de plus",
+    "favLess": "En afficher moins"
   },
   "session": {
     "duration": {
@@ -8943,7 +8950,10 @@
     "81bdaba7": "Le médecin a déjà prescrit cela pour ce patient et c’est encore à faire : marquez cet ordre comme donné, ou dites pourquoi vous l’enregistrez quand même.",
     "d6cb69e2": "Cela a déjà été donné à ce patient dans les 12 dernières heures : dites pourquoi vous l’enregistrez encore.",
     "1fa403d9": "Non autorisé : cette tâche est pour quelqu’un d’autre.",
-    "2a0e6b61": "Dites pourquoi vous l’enregistrez quand même."
+    "2a0e6b61": "Dites pourquoi vous l’enregistrez quand même.",
+    "3f9da4c3": "Vous avez déjà 40 favoris dans cette liste : retirez-en un d’abord.",
+    "8536a964": "Choisissez la ligne à garder en favori.",
+    "2f9e1712": "Cette liste n’a pas de favoris."
   },
   "panel": {
     "close": "Fermer",

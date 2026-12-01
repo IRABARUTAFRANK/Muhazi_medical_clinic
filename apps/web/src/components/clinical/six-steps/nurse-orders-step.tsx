@@ -667,6 +667,7 @@ export function NurseOrdersStep({
                     required
                     emptyLabel={t('clinical.pickMedicine')}
                     options={medicineOptions}
+                    favorites="medicine"
                   />
                 </Hinted>
                 {notInStock && (
@@ -935,9 +936,16 @@ export function NurseOrdersStep({
                       else set({ serviceId: v, text: '' })
                     }}
                     emptyLabel={t('nurseOrders.actPick')}
+                    favorites="treatment"
                     options={[
                       ...(f.text && !f.serviceId
-                        ? [{ value: TYPED_ACT, label: t('nurseOrders.typedAct', { name: f.text }) }]
+                        ? [
+                            {
+                              value: TYPED_ACT,
+                              label: t('nurseOrders.typedAct', { name: f.text }),
+                              fixed: true,
+                            },
+                          ]
                         : []),
                       ...acts.map((s) => ({
                         value: s.id,

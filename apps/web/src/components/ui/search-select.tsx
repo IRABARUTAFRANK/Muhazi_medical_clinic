@@ -9,8 +9,9 @@ import {
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown, Search, PenLine, X } from 'lucide-react'
+import { Check, ChevronDown, Search, PenLine, Star, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useFavorites, type FavoriteList } from '@/lib/api/favorites'
 import { cn } from '@/lib/utils'
 import { controlClass } from './field'
 import './search-select.css'
@@ -26,12 +27,16 @@ export interface SearchOption {
   sub?: string
   /** Words that find the option without being shown (a code, the list's own spelling). */
   keywords?: string
+  /** Not a line of the list ("Another medicine: write its name"): never a favourite (0217). */
+  fixed?: boolean
 }
 
 /** Lists longer than this get a search box at the top of the popover. */
 const SEARCH_FROM = 12
 /** Rows a Page Up / Page Down moves. */
 const PAGE = 8
+/** Favourites shown under the field before "+N more". */
+const FAV_SHOWN = 8
 
 /**
  * Text as compared (0172): accents and case ignored; brackets, quotes and commas are spaces; a
@@ -109,6 +114,11 @@ function marked(text: string, words: string[]): ReactNode {
  * 0197: a choice made is changed by pressing the field again (the list opens on the chosen line)
  * and removed with the "×" at its right, or Delete / Backspace on the field — a required field
  * too (the owner chose a medicine by mistake and found no way to take it off).
+ *
+ * 0217: with `favorites`, the person keeps lines as favourites: a right-click on a line of the
+ * list (a long press on a touch screen) or its star adds or removes it; the favourites show as
+ * chips under the field, and a click on one chooses it (or adds it, in a picker that adds). A
+ * right-click on a chip removes it. They are the person's own (lib/api/favorites).
  */
 /** The value of the "write it" row: never a real option's value. */
 const WRITE = '\u0000write'
@@ -126,6 +136,7 @@ export function SearchSelect({
   onWrite,
   writeLabel,
   adder = false,
+  favorites,
 }: {
   label: ReactNode
   value: string
@@ -149,6 +160,8 @@ export function SearchSelect({
    * its empty label, and the popover has no "empty" row to choose.
    */
   adder?: boolean
+  /** 0217: the person's favourites of this kind of list are offered under the field. */
+  favorites?: FavoriteList
 }) {
   const { t } = useTranslation()
   const id = useId()
@@ -161,6 +174,28 @@ export function SearchSelect({
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [activeValue, setActiveValue] = useState<string | null>(null)
+  // 0217: the favourites of this list, the little menu of a right-click, "+N more" opened
+  const fav = useFavorites(favorites)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const [menu, setMenu] = useState<{ value: string; x: number; y: number } | null>(null)
+  const [allFavs, setAllFavs] = useState(false)
+  // only those still in this list (a medicine out of the list simply does not show)
+  const favOptions = favorites
+    ? fav.values
+        .map((v) => options.find((o) => o.value === v))
+        .filter((o): o is SearchOption => !!o && !o.fixed)
+    : []
+  const shownFavs = allFavs ? favOptions : favOptions.slice(0, FAV_SHOWN)
+  const canFav = (v: string) =>
+    !!favorites && v !== '' && v !== WRITE && !options.find((o) => o.value === v)?.fixed
+  const openMenu = (
+    e: { preventDefault: () => void; clientX: number; clientY: number },
+    v: string,
+  ) => {
+    if (!canFav(v)) return
+    e.preventDefault()
+    setMenu({ value: v, x: e.clientX, y: e.clientY })
+  }
   const searchable = options.length > SEARCH_FROM
   const chosen = options.find((o) => o.value === value)
   // the "×" that empties the choice (never on a picker that adds to a list elsewhere)
@@ -335,13 +370,42 @@ export function SearchSelect({
     ;(inputRef.current ?? listRef.current)?.focus({ preventScroll: true })
     const outside = (e: PointerEvent) => {
       const node = e.target as Node
-      if (popRef.current?.contains(node) || triggerRef.current?.contains(node)) return
+      if (
+        popRef.current?.contains(node) ||
+        triggerRef.current?.contains(node) ||
+        menuRef.current?.contains(node)
+      )
+        return
       setOpen(false)
       setQuery('')
     }
     document.addEventListener('pointerdown', outside, true)
     return () => document.removeEventListener('pointerdown', outside, true)
   }, [open])
+
+  // 0217: the favourites menu closes on a press outside it, Esc, a scroll or a resize
+  useEffect(() => {
+    if (!menu) return
+    const away = (e: Event) => {
+      if (e.type === 'pointerdown' && menuRef.current?.contains(e.target as Node)) return
+      setMenu(null)
+    }
+    const key = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      setMenu(null)
+    }
+    document.addEventListener('pointerdown', away, true)
+    document.addEventListener('keydown', key, true)
+    window.addEventListener('resize', away)
+    window.addEventListener('scroll', away, true)
+    return () => {
+      document.removeEventListener('pointerdown', away, true)
+      document.removeEventListener('keydown', key, true)
+      window.removeEventListener('resize', away)
+      window.removeEventListener('scroll', away, true)
+    }
+  }, [menu])
 
   // the active row stays in sight
   useEffect(() => {
@@ -423,6 +487,56 @@ export function SearchSelect({
           className="pointer-events-none absolute bottom-0 left-4 h-px w-px opacity-0"
         />
       )}
+      {favOptions.length > 0 && (
+        <div
+          role="group"
+          aria-label={t('picker.favorites')}
+          className="flex min-w-0 flex-wrap items-center gap-1.5"
+        >
+          <span className="text-ink-3 inline-flex flex-none items-center gap-1 text-[12px] font-medium">
+            <Star size={12} aria-hidden="true" className="text-amber" fill="currentColor" />
+            {t('picker.favorites')}
+          </span>
+          {shownFavs.map((o) => {
+            const on = !adder && o.value === value
+            return (
+              <button
+                key={o.value}
+                type="button"
+                disabled={disabled}
+                aria-pressed={adder ? undefined : on}
+                title={t('picker.favChip', {
+                  name: [o.label, o.sub].filter(Boolean).join(' · '),
+                })}
+                onClick={() => {
+                  if (adder || o.value !== value) onChange(o.value)
+                }}
+                onContextMenu={(e) => openMenu(e, o.value)}
+                className={cn(
+                  'inline-flex min-h-7 max-w-full min-w-0 cursor-pointer items-center rounded-full border px-2.5 py-0.5 text-left text-[13px] leading-snug outline-none focus-visible:ring-2',
+                  'focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60',
+                  on
+                    ? 'border-primary bg-primary-tint text-primary font-semibold'
+                    : 'border-border bg-card text-ink hover:border-primary hover:bg-primary-tint',
+                )}
+              >
+                <span className="max-w-[18rem] min-w-0 truncate">{o.label}</span>
+              </button>
+            )
+          })}
+          {favOptions.length > FAV_SHOWN && (
+            <button
+              type="button"
+              onClick={() => setAllFavs((a) => !a)}
+              className="text-primary inline-flex min-h-7 cursor-pointer items-center bg-transparent px-1 text-[12px] font-semibold hover:underline"
+            >
+              {allFavs
+                ? t('picker.favLess')
+                : t('picker.favMore', { count: favOptions.length - FAV_SHOWN })}
+            </button>
+          )}
+        </div>
+      )}
       {open &&
         createPortal(
           <div
@@ -494,6 +608,7 @@ export function SearchSelect({
                       onMouseDown={(e) => e.preventDefault()}
                       onMouseMove={() => i !== activeIdx && setActiveValue(o.value)}
                       onClick={() => pick(o.value)}
+                      onContextMenu={(e) => openMenu(e, o.value)}
                       className={cn(
                         'flex min-h-10 cursor-pointer items-start gap-2 rounded-md px-2.5 py-2 text-[14px] leading-snug',
                         i === activeIdx && 'bg-hover',
@@ -538,6 +653,32 @@ export function SearchSelect({
                           {o.hint}
                         </span>
                       )}
+                      {canFav(o.value) && (
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          aria-pressed={fav.has(o.value)}
+                          aria-label={`${t(fav.has(o.value) ? 'picker.favRemove' : 'picker.favAdd')}: ${o.label}`}
+                          title={t(fav.has(o.value) ? 'picker.favRemove' : 'picker.favAdd')}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            fav.toggle(o.value)
+                          }}
+                          className={cn(
+                            '-my-1 -mr-1.5 flex size-8 flex-none cursor-pointer items-center justify-center rounded-md bg-transparent outline-none',
+                            fav.has(o.value)
+                              ? 'text-amber hover:bg-amber-bg'
+                              : 'text-ink-3/60 hover:bg-hover hover:text-amber',
+                          )}
+                        >
+                          <Star
+                            size={15}
+                            aria-hidden="true"
+                            fill={fav.has(o.value) ? 'currentColor' : 'none'}
+                          />
+                        </button>
+                      )}
                     </li>
                   </Fragment>
                 )
@@ -548,6 +689,51 @@ export function SearchSelect({
                 </li>
               )}
             </ul>
+            {favorites && (
+              <p
+                className={cn(
+                  'border-border m-0 flex flex-none items-start gap-1.5 border-t px-3 py-1.5 text-[12px]',
+                  fav.error ? 'text-red' : 'text-ink-3',
+                )}
+              >
+                <Star size={12} aria-hidden="true" className="text-amber mt-0.5 flex-none" />
+                <span className="min-w-0">{fav.error ?? t('picker.favHint')}</span>
+              </p>
+            )}
+          </div>,
+          document.body,
+        )}
+      {menu &&
+        createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            className="border-border bg-card shadow-panel fixed z-[97] rounded-md border p-1"
+            style={{
+              left: Math.max(8, Math.min(menu.x, window.innerWidth - 268)),
+              top: Math.max(8, Math.min(menu.y, window.innerHeight - 56)),
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              autoFocus
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                fav.toggle(menu.value)
+                setMenu(null)
+              }}
+              className="text-ink hover:bg-hover focus-visible:bg-hover flex min-h-9 w-full cursor-pointer items-center gap-2 rounded bg-transparent px-2.5 text-left text-[14px] whitespace-nowrap outline-none"
+            >
+              <Star
+                size={15}
+                aria-hidden="true"
+                className="text-amber flex-none"
+                fill={fav.has(menu.value) ? 'none' : 'currentColor'}
+              />
+              {t(fav.has(menu.value) ? 'picker.favRemove' : 'picker.favAdd')}
+            </button>
           </div>,
           document.body,
         )}

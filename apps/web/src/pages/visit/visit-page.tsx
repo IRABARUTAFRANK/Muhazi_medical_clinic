@@ -1807,6 +1807,7 @@ function AddChargeCard({
             onChange={setServiceId}
             emptyLabel={t('visit.add.pick')}
             options={treatmentOptions}
+            favorites="treatment"
             disabled={disabled}
             required
           />

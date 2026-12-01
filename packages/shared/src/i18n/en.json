@@ -5997,7 +5997,14 @@
     "none": "Nothing matches “{{query}}”",
     "writeGroup": "Not in the list",
     "noneWrite": "Nothing matches “{{query}}”: you can write it below.",
-    "clear": "Remove this choice"
+    "clear": "Remove this choice",
+    "favorites": "Favourites",
+    "favAdd": "Add to favourites",
+    "favRemove": "Remove from favourites",
+    "favHint": "Right-click a line (or press its star) to keep it in your favourites, shown under the list.",
+    "favChip": "{{name}} — click to choose it; right-click to remove it from your favourites",
+    "favMore": "+{{count}} more",
+    "favLess": "Show fewer"
   },
   "session": {
     "duration": {
@@ -8943,7 +8950,10 @@
     "81bdaba7": "The doctor already ordered this for this patient and it is still to do: mark that order given, or say why you record it even so.",
     "d6cb69e2": "This was already given to this patient in the last 12 hours: say why you record it again.",
     "1fa403d9": "Not allowed: this task is for someone else.",
-    "2a0e6b61": "Say why you record it even so."
+    "2a0e6b61": "Say why you record it even so.",
+    "3f9da4c3": "You already have 40 favourites in this list: remove one first.",
+    "8536a964": "Choose the line to keep as a favourite.",
+    "2f9e1712": "This list has no favourites."
   },
   "panel": {
     "close": "Close",
