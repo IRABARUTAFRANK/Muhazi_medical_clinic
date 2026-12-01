@@ -8953,7 +8953,9 @@
     "2a0e6b61": "Say why you record it even so.",
     "3f9da4c3": "You already have 40 favourites in this list: remove one first.",
     "8536a964": "Choose the line to keep as a favourite.",
-    "2f9e1712": "This list has no favourites."
+    "2f9e1712": "This list has no favourites.",
+    "0cd005ad": "For HIV, choose the ICD-10 code (B20 to B24): it keeps the diagnosis hidden from people who may not see HIV results.",
+    "8a2d1429": "This is not an ICD-10 or ICD-11 code."
   },
   "panel": {
     "close": "Close",
@@ -10398,7 +10400,8 @@
         "complaint": "Chief complaint",
         "confirmed": "Confirmed",
         "notConfirmed": "Not confirmed",
-        "notDecided": "Not decided"
+        "notDecided": "Not decided",
+        "dxCode": "Code"
       },
       "g": {
         "clinician": "By clinician",
@@ -12584,5 +12587,23 @@
     "errQuantity": "Say how many: a whole number of pieces (tablets, ampoules, bottles).",
     "errDuplicate": "It is already ordered or given: mark that order given, or tick “record it even so”.",
     "errWhy": "Say why you record it even so."
+  },
+  "dxCode": {
+    "label": "Code (optional)",
+    "none": "No code",
+    "clear": "Remove the code",
+    "loading": "Loading the list…",
+    "icd10Pick": "ICD-10 code (Rwanda list)",
+    "icd10Empty": "Search by code or by words",
+    "icd10Hint": "The Rwanda ICD-10 list (6,518 codes). Choosing a line fills the diagnosis when it is still empty; you can then change the words as you want.",
+    "icd11Search": "Search ICD-11 (WHO)",
+    "icd11SearchPh": "e.g. malaria, typhoid, asthma",
+    "icd11Code": "ICD-11 code",
+    "icd11Results": "ICD-11 results",
+    "icd11None": "Nothing in ICD-11 for “{{query}}”.",
+    "icd11Hint": "The search is made at WHO as you type (only the words typed are sent). You can also type the code yourself.",
+    "icd11NotConnected": "The ICD-11 search is not connected yet: the clinic’s WHO key is not set. Meanwhile, type the ICD-11 code yourself.",
+    "icd11Failed": "The ICD-11 search could not be made ({{message}}). Type the code yourself, or try again.",
+    "hivIcd10": "For HIV, choose the ICD-10 code (B20 to B24): it keeps the diagnosis hidden from people who may not see HIV results."
   }
 }

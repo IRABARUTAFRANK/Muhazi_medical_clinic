@@ -8953,7 +8953,9 @@
     "2a0e6b61": "Dites pourquoi vous l’enregistrez quand même.",
     "3f9da4c3": "Vous avez déjà 40 favoris dans cette liste : retirez-en un d’abord.",
     "8536a964": "Choisissez la ligne à garder en favori.",
-    "2f9e1712": "Cette liste n’a pas de favoris."
+    "2f9e1712": "Cette liste n’a pas de favoris.",
+    "0cd005ad": "Pour le VIH, choisissez le code CIM-10 (B20 à B24) : il garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH.",
+    "8a2d1429": "Ce n’est pas un code CIM-10 ni CIM-11."
   },
   "panel": {
     "close": "Fermer",
@@ -10398,7 +10400,8 @@
         "complaint": "Motif de consultation",
         "confirmed": "Confirmés",
         "notConfirmed": "Non confirmés",
-        "notDecided": "Non décidés"
+        "notDecided": "Non décidés",
+        "dxCode": "Code"
       },
       "g": {
         "clinician": "Par soignant",
@@ -12584,5 +12587,23 @@
     "errQuantity": "Dites combien : un nombre entier d’unités (comprimés, ampoules, flacons).",
     "errDuplicate": "C’est déjà prescrit ou donné : marquez cet ordre comme donné, ou cochez « l’enregistrer quand même ».",
     "errWhy": "Dites pourquoi vous l’enregistrez quand même."
+  },
+  "dxCode": {
+    "label": "Code (facultatif)",
+    "none": "Sans code",
+    "clear": "Retirer le code",
+    "loading": "Chargement de la liste…",
+    "icd10Pick": "Code CIM-10 (liste du Rwanda)",
+    "icd10Empty": "Chercher par code ou par mots",
+    "icd10Hint": "La liste CIM-10 du Rwanda (6 518 codes). Choisir une ligne remplit le diagnostic s’il est encore vide ; vous pouvez ensuite changer les mots comme vous voulez.",
+    "icd11Search": "Chercher dans la CIM-11 (OMS)",
+    "icd11SearchPh": "ex. paludisme, typhoïde, asthme",
+    "icd11Code": "Code CIM-11",
+    "icd11Results": "Résultats CIM-11",
+    "icd11None": "Rien dans la CIM-11 pour « {{query}} ».",
+    "icd11Hint": "La recherche se fait à l’OMS pendant que vous tapez (seuls les mots tapés sont envoyés). Vous pouvez aussi taper le code vous-même.",
+    "icd11NotConnected": "La recherche CIM-11 n’est pas encore connectée : la clé OMS de la clinique n’est pas réglée. En attendant, tapez le code CIM-11 vous-même.",
+    "icd11Failed": "La recherche CIM-11 n’a pas pu se faire ({{message}}). Tapez le code vous-même, ou réessayez.",
+    "hivIcd10": "Pour le VIH, choisissez le code CIM-10 (B20 à B24) : il garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH."
   }
 }

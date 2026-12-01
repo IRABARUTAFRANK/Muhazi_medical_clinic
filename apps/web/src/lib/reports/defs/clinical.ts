@@ -31,6 +31,7 @@ import {
 } from '@/lib/api/reports-clinical'
 import { packsOf, w } from './stock'
 import { careHead } from '../access'
+import { dxCodeLabel } from '@/lib/dx-code'
 import type {
   AnyReportDef,
   ReportColumnDef,
@@ -344,14 +345,20 @@ const diagnoses: AnyReportDef = {
     },
     searchFilter,
   ],
-  // 0197: a diagnosis is its words: no code column, no grouping by a code's first letter (a
-  // saved layout that still names them opens without them: sanitizeChoices)
+  // 0197: a diagnosis is its words: no grouping by a code's first letter. 0218: the code the
+  // doctor chose with the words (ICD-10 or ICD-11), as a column to add when wanted
   columns: [
     {
       key: 'diagnosis',
       label: `${C}.col.diagnosis`,
       default: true,
       value: (r: DiagnosisRow) => r.diagnosis,
+    },
+    {
+      key: 'code',
+      label: `${C}.col.dxCode`,
+      nowrap: true,
+      value: (r) => dxCodeLabel(r.code),
     },
     {
       key: 'cases',

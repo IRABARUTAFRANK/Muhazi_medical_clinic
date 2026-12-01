@@ -4,6 +4,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this line comes from an order given here \(step 6 of the visit\): the person who gave it undoes it there \(the manager can remove it\)$/, 'dbErrors.2c697ebf', 0], // void_charge
   [/^the doctor already ordered this for this visit and it is still to do: mark that order given, or say why you record it even so$/, 'dbErrors.81bdaba7', 0], // record_for_task
   [/^handing over, not given, cancelling and the medicine or quantity change only through the pharmacy and prescription screens$/, 'dbErrors.1f7aa212', 0], // guard_medication_request
+  [/^for HIV, choose the ICD-10 code \(B20 to B24\): it keeps the diagnosis hidden from people who may not see HIV results$/, 'dbErrors.0cd005ad', 0], // condition_code_rules
   [/^this patient is with (.+?): record the measurements without choosing where they go next; the nurse there sends them on$/, 'dbErrors.ed0c022b', 1], // record_vitals_to
   [/^money is still due \((.+?) RWF\): take the payment first, or someone allowed may let the patient go with a debt$/, 'dbErrors.da828030', 1], // end_visit
   [/^only a clinician who treated the patient in this visit \(or the manager\) may edit it after it is finished$/, 'dbErrors.f96f1e67', 0], // request_visit_edit
@@ -311,6 +312,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the pay date cannot be in the future$/, 'dbErrors.4a4ae7bd', 0], // pay_remittance, pay_salary, pay_tax
   [/^the Ubudehe category is 1, 2, 3 or 4$/, 'dbErrors.3be2d3b3', 0], // patient_check_details
   [/^this feature cannot be switched here$/, 'dbErrors.7d9e0794', 0], // set_role_permission, set_staff_permission
+  [/^this is not an ICD-10 or ICD-11 code$/, 'dbErrors.8a2d1429', 0], // condition_code_rules
   [/^this price column is not in the list$/, 'dbErrors.b20730b2', 0], // save_tariff_book_settings, set_payer_tariff
   [/^write the findings or the conclusion$/, 'dbErrors.42ac37c9', 0], // correct_result
   [/^a reason is required for a discount$/, 'dbErrors.e4a08c28', 0], // add_charge_internal

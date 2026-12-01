@@ -8962,7 +8962,9 @@
     "2a0e6b61": "Vuga impamvu ubyandika uko byagenda kose.",
     "3f9da4c3": "Usanganywe 40 mu byo ukunda gukoresha kuri uru rutonde: banza ukuremo kimwe.",
     "8536a964": "Hitamo umurongo wo kubika mu byo ukunda gukoresha.",
-    "2f9e1712": "Uru rutonde nta byo ukunda gukoresha rugira."
+    "2f9e1712": "Uru rutonde nta byo ukunda gukoresha rugira.",
+    "0cd005ad": "Kuri VIH, hitamo kode ya ICD-10 (B20 kugeza B24): ituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH.",
+    "8a2d1429": "Iyi si kode ya ICD-10 cyangwa ICD-11."
   },
   "panel": {
     "close": "Funga",
@@ -10407,7 +10409,8 @@
         "complaint": "Icyamuzanye",
         "confirmed": "Zemejwe",
         "notConfirmed": "Zitemejwe",
-        "notDecided": "Nta cyemezo"
+        "notDecided": "Nta cyemezo",
+        "dxCode": "Kode"
       },
       "g": {
         "clinician": "Ukurikije umuvuzi",
@@ -12593,5 +12596,23 @@
     "errQuantity": "Vuga umubare: umubare wuzuye (ibinini, ampule, amacupa).",
     "errDuplicate": "Byamaze gutegekwa cyangwa gutangwa: andika ko iryo tegeko ryatanzwe, cyangwa uhitemo “kandika uko byagenda kose”.",
     "errWhy": "Vuga impamvu ucyandika uko byagenda kose."
+  },
+  "dxCode": {
+    "label": "Kode (si ngombwa)",
+    "none": "Nta kode",
+    "clear": "Kuraho kode",
+    "loading": "Urutonde rurimo kuza…",
+    "icd10Pick": "Kode ya ICD-10 (urutonde rw’u Rwanda)",
+    "icd10Empty": "Shakisha ukoresheje kode cyangwa amagambo",
+    "icd10Hint": "Urutonde rwa ICD-10 rw’u Rwanda (kode 6,518). Guhitamo umurongo byuzuza indwara iyo ikiri ubusa; ushobora guhindura amagambo uko ushaka.",
+    "icd11Search": "Shakisha muri ICD-11 (OMS)",
+    "icd11SearchPh": "urugero: malariya, tifoyide, asima",
+    "icd11Code": "Kode ya ICD-11",
+    "icd11Results": "Ibyabonetse muri ICD-11",
+    "icd11None": "Nta kintu kiri muri ICD-11 kuri “{{query}}”.",
+    "icd11Hint": "Gushakisha bikorerwa kuri OMS uko wandika (hoherezwa amagambo wanditse gusa). Ushobora no kwiyandikira kode.",
+    "icd11NotConnected": "Gushakisha muri ICD-11 ntibirahuzwa: urufunguzo rwa OMS rwa kiliniki ntirurashyirwaho. Hagati aho, iyandikire kode ya ICD-11.",
+    "icd11Failed": "Gushakisha muri ICD-11 ntibyakunze ({{message}}). Iyandikire kode, cyangwa wongere ugerageze.",
+    "hivIcd10": "Kuri VIH, hitamo kode ya ICD-10 (B20 kugeza B24): ituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH."
   }
 }

@@ -40,6 +40,8 @@ const FUNCTIONS = {
   'visit-edit-code': ['--no-verify-jwt'],
   // the TV asks for a Kinyarwanda sentence as audio (0165); it is not signed in
   'rw-voice': ['--no-verify-jwt'],
+  // the ICD-11 search at WHO (0218); checks the caller's session itself
+  icd11: ['--no-verify-jwt'],
 }
 const asked = process.argv.slice(2)
 const unknown = asked.filter((a) => !(a in FUNCTIONS))

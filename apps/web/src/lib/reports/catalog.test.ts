@@ -206,9 +206,20 @@ describe('the sheets to write by hand (0197)', () => {
 })
 
 describe('no disease code in what people read (0197)', () => {
-  it('the words files never say ICD-10 (CIM-10), in the three languages', () => {
-    for (const lang of ['en', 'fr', 'rw'] as const)
-      expect(JSON.stringify(resources[lang])).not.toMatch(/\bICD\b|ICD-?10|\bCIM\b|CIM-?10/i)
+  // 0218: the doctor may again attach a code to a diagnosis (ICD-10 or ICD-11): the chooser
+  // (dxCode.*) and the two refusals about a code name the classifications; nothing else does
+  it('only the code chooser of a diagnosis names ICD-10 / ICD-11 (CIM), in the three languages', () => {
+    for (const lang of ['en', 'fr', 'rw'] as const) {
+      const words = structuredClone(resources[lang].translation) as unknown as Record<
+        string,
+        unknown
+      > & { dbErrors: Record<string, string> }
+      expect(JSON.stringify(words.dxCode)).toMatch(/ICD-10|CIM-10/)
+      delete words.dxCode
+      delete words.dbErrors['0cd005ad']
+      delete words.dbErrors['8a2d1429']
+      expect(JSON.stringify(words)).not.toMatch(/\bICD\b|ICD-?1[01]|\bCIM\b|CIM-?1[01]/i)
+    }
   })
 
   it('the diagnoses report: named in plain words, no code column, no grouping by code', () => {
@@ -216,7 +227,8 @@ describe('no disease code in what people read (0197)', () => {
     expect(wordAt('en', dx.title)).toBe('Diagnoses')
     expect(wordAt('fr', dx.title)).toBe('Diagnostics')
     expect(wordAt('rw', dx.title)).toBe('Indwara zagaragaye')
-    expect(dx.columns.map((c) => c.key)).not.toContain('code')
+    // 0218: the code chosen with a diagnosis is a column to add, never shown unasked
+    expect(dx.columns.find((c) => c.key === 'code')?.default).toBeFalsy()
     expect(dx.columns[0]!.key).toBe('diagnosis')
     expect((dx.groups ?? []).map((g) => g.key)).not.toContain('chapter')
   })

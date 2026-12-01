@@ -26026,6 +26026,20 @@ await step('0192: the migration runs again on a database that already has it', a
     throw new Error(json192(r))
   return 'no error; the table and save_definitive_diagnoses are there; a signed-in person may run it, anon not; nobody reads or writes the table directly'
 })
+// 0218 again: the 0192 file just brought back the four-value save_definitive_diagnoses beside
+// the five-value one of 0218 (a call with four values would match both); a database updated in
+// order never has the two
+await step('0218 again after the 0192 file: one save_definitive_diagnoses', async () => {
+  await asAdmin()
+  await db.exec(
+    await readFile(path.join(migrationsDir, '20270302090000_diagnosis_codes.sql'), 'utf8'),
+  )
+  const n = (
+    await one(`select count(*)::int as n from pg_proc where proname = 'save_definitive_diagnoses'`)
+  ).n
+  if (n !== 1) throw new Error('save_definitive_diagnoses: ' + n)
+  return 'one function, five values (the fifth optional)'
+})
 await step(
   '0192 A: one save in step 5 — two of three possible diagnoses ticked (sent in the other order than written), one unticked, one other written: the ticked are linked (the first sent is primary, not the first written), the other is unlinked, the unticked one is not confirmed under the doctor’s name; the possible diagnoses themselves are untouched',
   async () => {
@@ -32514,11 +32528,9 @@ await step(
     const today = await t127.ov(t127.doc)
     const text = async () => {
       await asAdmin()
-      return (
-        await one(
-          `select text, version from visit_section where encounter_id = $1 and section = 'background' and deleted_at is null`,
-          [today],
-        )
+      return await one(
+        `select text, version from visit_section where encounter_id = $1 and section = 'background' and deleted_at is null`,
+        [today],
       )
     }
     const first = await as197b(
@@ -32533,9 +32545,9 @@ await step(
       [today],
     )
     const changed = await text()
-    const sections = await as197b(t127.doc, `select visit_sections_json($1, null) as j`, [today]).catch(
-      () => null,
-    )
+    const sections = await as197b(t127.doc, `select visit_sections_json($1, null) as j`, [
+      today,
+    ]).catch(() => null)
     const unknown = await codeAs(t127.doc, `select save_visit_section($1, 'family', 'x')`, [today])
     const nurse = await codeAs(t127.nurseB, `select save_visit_section($1, 'background', 'x')`, [
       today,
@@ -32638,6 +32650,111 @@ await step(
   },
 )
 // @@t217-end
+// @@t218-begin
+// 0218: the code of a diagnosis, ICD-10 or ICD-11
+await step(
+  '0218: diagnosis codes — an ICD-11 and an ICD-10 code saved in capitals without spaces; a text that is no code and an ICD-11 HIV code refused; step 5 saves the codes of the typed diagnoses by their words; a diagnosis without a code stays in words; the code changed and cleared; the four-value save still answers',
+  async () => {
+    // again: the 0192 step re-ran its migration (the four-value save_definitive_diagnoses)
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270302090000_diagnosis_codes.sql'), 'utf8'),
+    )
+    const enc = await t127.ov(t127.doc)
+    const codeOf = async (id) => {
+      await asAdmin()
+      return (await one(`select icd10_code as c, text from condition where id = $1`, [id])).c
+    }
+    const add = (text, code) =>
+      one197(t127.doc, `select add_visit_diagnosis($1, $2, $3, null, 'differential') as id`, [
+        enc,
+        text,
+        code,
+      ]).then((x) => x.id)
+    const icd11 = await codeOf(await add('Malaria 218', ' 1f40 '))
+    const icd10 = await codeOf(await add('Typhoid fever 218', 'a01.0'))
+    const none = await codeOf(await add('Headache 218', null))
+    const bad = await codeAs(
+      t127.doc,
+      `select add_visit_diagnosis($1, 'Cough 218', 'not a code!', null, 'differential')`,
+      [enc],
+    )
+    const hiv11 = await codeAs(
+      t127.doc,
+      `select add_visit_diagnosis($1, 'HIV 218', '1C62.Z', null, 'differential')`,
+      [enc],
+    )
+    // step 5: two diagnoses typed, one with an ICD-10 code, one with an ICD-11 code, one without
+    const saved = await as197b(
+      t127.doc,
+      `select save_definitive_diagnoses($1, '{}', '{}', $2::text[], $3::jsonb) as j`,
+      [
+        enc,
+        ['Asthma 218', 'Gastritis  218', 'Back pain 218'],
+        JSON.stringify({ 'asthma 218': 'ca23', 'gastritis 218': 'K29.7' }),
+      ],
+    )
+    await asAdmin()
+    const defs = (
+      await db.query(
+        `select text, icd10_code as c from condition where id = any($1::uuid[]) order by created_at, text`,
+        [saved.definitive],
+      )
+    ).rows
+    const byText = Object.fromEntries(defs.map((d) => [d.text, d.c]))
+    // changed, then cleared, with the reason a change asks for
+    const asthma = (
+      await one(`select id from condition where encounter_id = $1 and text = 'Asthma 218'`, [enc])
+    ).id
+    await as197b(
+      t127.doc,
+      `select update_condition($1, null, 'J45.9', null, null, 'the list of the ministry') as j`,
+      [asthma],
+    )
+    const changed = await codeOf(asthma)
+    await as197b(
+      t127.doc,
+      `select update_condition($1, null, '', null, null, 'no code after all') as j`,
+      [asthma],
+    )
+    const cleared = await codeOf(asthma)
+    // the four values of the screens of before
+    const four = await as197b(
+      t127.doc,
+      `select save_definitive_diagnoses($1, '{}', '{}', array['Sprain 218']) as j`,
+      [enc],
+    )
+    await asAdmin()
+    await db.query(`update encounter set deleted_at = now() where id = $1`, [enc])
+    const r = {
+      icd11,
+      icd10,
+      none,
+      bad,
+      hiv11,
+      byText,
+      changed,
+      cleared,
+      four: four?.definitive?.length,
+    }
+    if (
+      icd11 !== '1F40' ||
+      icd10 !== 'A01.0' ||
+      none !== null ||
+      bad !== '22023' ||
+      hiv11 !== '22023' ||
+      byText['Asthma 218'] !== 'CA23' ||
+      byText['Gastritis 218'] !== 'K29.7' ||
+      byText['Back pain 218'] !== null ||
+      changed !== 'J45.9' ||
+      cleared !== null ||
+      r.four !== 1
+    )
+      throw new Error(JSON.stringify(r))
+    return `" 1f40 " saved as ${icd11}, "a01.0" as ${icd10}; no code: words only; "not a code!" ${bad}; ICD-11 HIV 1C62.Z ${hiv11}; step 5: Asthma ${byText['Asthma 218']}, Gastritis ${byText['Gastritis 218']}, Back pain without a code; changed to ${changed}, then cleared; four values: saved`
+  },
+)
+// @@t218-end
 finish()
 
 function finish() {

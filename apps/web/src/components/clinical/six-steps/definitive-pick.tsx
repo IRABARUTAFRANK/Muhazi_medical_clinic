@@ -8,6 +8,7 @@ import { Field } from '@/components/ui/field'
 import { Reveal } from '@/components/ui/reveal'
 import { useConfirm } from '@/lib/confirm'
 import type { DefinitiveSave, Diagnosis } from '@/lib/api/patients'
+import { DxCodeField } from '@/components/clinical/dx-code-field'
 import {
   OUTCOME_TONE,
   confirmedLink,
@@ -24,10 +25,12 @@ const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Dat
 interface Line {
   key: number
   text: string
+  /** 0218: its ICD-10 or ICD-11 code ('' = none). */
+  code: string
   added: boolean
 }
 let lineKey = 0
-const newLine = (added = false): Line => ({ key: ++lineKey, text: '', added })
+const newLine = (added = false): Line => ({ key: ++lineKey, text: '', code: '', added })
 
 /**
  * One possible diagnosis with its tick box, what was decided, by whom and when. writtenByHand:
@@ -176,6 +179,13 @@ export function DefinitivePick({
     })
   const setLine = (key: number, text: string) =>
     setLines((ls) => ls.map((l) => (l.key === key ? { ...l, text } : l)))
+  // 0218: the code of a typed line; a line chosen from a list fills its words when empty
+  const setLineCode = (key: number, code: string, title?: string) =>
+    setLines((ls) =>
+      ls.map((l) =>
+        l.key === key ? { ...l, code, text: title && !l.text.trim() ? title : l.text } : l,
+      ),
+    )
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -244,6 +254,13 @@ export function DefinitivePick({
       confirm: confirmIds,
       notConfirmed: notConfirmed.map((r) => r.d.id),
       other,
+      // 0218: the codes of the typed lines, by their words (the first line of a spelling counts)
+      otherCodes: Object.fromEntries(
+        [...lines]
+          .reverse()
+          .filter((l) => dxWords(l.text) && l.code)
+          .map((l) => [dxKey(l.text), l.code]),
+      ),
     })
     if (saved) {
       setTicked(new Set())
@@ -306,6 +323,12 @@ export function DefinitivePick({
                   </Button>
                 )}
               </div>
+              <DxCodeField
+                code={l.code}
+                idHint={l.text}
+                disabled={saving}
+                onChange={(code, title) => setLineCode(l.key, code, title)}
+              />
               {same && (
                 <Reveal block="nearest">
                   <p role="alert" className="text-red m-0 text-[13px] font-semibold">

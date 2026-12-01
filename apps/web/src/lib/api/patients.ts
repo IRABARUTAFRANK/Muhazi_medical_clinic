@@ -902,6 +902,8 @@ export interface DefinitiveSave {
   confirm: string[]
   notConfirmed: string[]
   other: string[]
+  /** 0218: the ICD-10 or ICD-11 code of a typed diagnosis, by its words (dxKey). */
+  otherCodes?: Record<string, string>
 }
 /**
  * partial: a database before 0192 saved the ticks and the typed ones, not the "not confirmed"
@@ -1972,17 +1974,27 @@ export function useClinicalActions(encounterId: string) {
           // ticked now: a "not confirmed" of before is taken back
           sampleNotConfirmed.delete(id)
         }
-        for (const text of i.other) add(text, null, null)
+        for (const text of i.other)
+          add(text, i.otherCodes?.[dxKey(text)]?.trim().toUpperCase() || null, null)
         if (c.diagnoses.some((x) => !x.removedAt && x.type === 'primary'))
           sampleNoDx.delete(encounterId)
         return { partial: false, savedSome }
       }
-      const res = await supabase.rpc('save_definitive_diagnoses', {
+      const args = {
         p_encounter_id: encounterId,
         p_confirm: i.confirm,
         p_not_confirmed: i.notConfirmed,
         p_other: i.other,
-      })
+      }
+      // 0218: the codes of the typed diagnoses go with them (a database before 0218 does not
+      // take them: the diagnoses are then saved in words, as before)
+      const coded = Object.keys(i.otherCodes ?? {}).length > 0
+      let res = await supabase.rpc(
+        'save_definitive_diagnoses',
+        coded ? { ...args, p_other_codes: i.otherCodes } : args,
+      )
+      if (coded && res.error && isMissingFunction(res.error))
+        res = await supabase.rpc('save_definitive_diagnoses', args)
       if (!res.error) return { partial: false, savedSome }
       if (!isMissingFunction(res.error)) throw apiError(res.error)
       // a database before 0192: one call per tick, then the typed ones (not all or nothing; the

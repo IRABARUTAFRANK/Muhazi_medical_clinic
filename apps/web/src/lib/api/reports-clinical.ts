@@ -44,7 +44,7 @@ export interface PatientSeenRow {
 }
 
 export interface DiagnosisRow {
-  /** An old disease code (before 0130): kept in the data, never shown (0197). */
+  /** The code chosen with the diagnosis, if any (ICD-10 or ICD-11; 0218: a column to add). */
   code: string | null
   diagnosis: string
   cases: number

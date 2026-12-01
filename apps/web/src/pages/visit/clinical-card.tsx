@@ -107,6 +107,8 @@ import { useConfirm } from '@/lib/confirm'
 import { useAskRxPrint } from '@/components/clinical/rx-print-ask'
 import { Seg } from '@/components/ui/seg'
 import { noDiagnosisText } from '@/lib/no-diagnosis'
+import { dxCodeLabel } from '@/lib/dx-code'
+import { DxCodeField } from '@/components/clinical/dx-code-field'
 import { usePastHistory } from '@/lib/api/past-history'
 import { DEFAULT_ROUTE, routeLabel } from '@/lib/routes'
 import { RouteSelect } from '@/components/clinical/route-select'
@@ -360,6 +362,8 @@ export function ClinicalCard({
   const [dxEdit, setDxEdit] = useState<{
     id: string
     text: string
+    /** 0218: the ICD-10 or ICD-11 code ('' = none). */
+    icd10: string
     provisional: boolean
     reason: string
   } | null>(null)
@@ -380,9 +384,9 @@ export function ClinicalCard({
 
   // small forms
   const [note, setNote] = useState('')
-  // 0130: no ICD-10 code, no type (the first definitive diagnosis is the primary one, in the
-  // database), no "also in the differential list"
-  const [dx, setDx] = useState({ text: '', provisional: false })
+  // 0130: no type (the first definitive diagnosis is the primary one, in the database), no "also
+  // in the differential list"; 0218: an ICD-10 or ICD-11 code may be chosen with the words
+  const [dx, setDx] = useState({ text: '', provisional: false, icd10: '' })
   const [rx, setRx] = useState<RxLine[]>([emptyLine()])
   // what the insurer pays for the lines on screen (0140): the medicines prescribed, the tests offered
   const { data: payerRows } = usePayerLines(
@@ -781,7 +785,7 @@ export function ClinicalCard({
       () =>
         actions.addDiagnosis
           .mutateAsync({ ...dx, stage: 'differential' as const })
-          .then(() => setDx({ text: '', provisional: false })),
+          .then(() => setDx({ text: '', provisional: false, icd10: '' })),
       t('sixSteps.ddSaved'),
     )
   }
@@ -1537,8 +1541,9 @@ export function ClinicalCard({
       </form>
     </Reveal>
   )
-  // 0130: the diagnosis in words only: no ICD-10 code, no primary / secondary (the first
-  // definitive diagnosis of the visit is the primary one), no "also in the differential list"
+  // 0130: the diagnosis in words: no primary / secondary (the first definitive diagnosis of the
+  // visit is the primary one), no "also in the differential list". 0218: with its code if the
+  // doctor wants one (ICD-10 or ICD-11); a line chosen fills the words when they are empty
   const dxForm = (
     <Reveal focus block="nearest">
       <form
@@ -1552,6 +1557,18 @@ export function ClinicalCard({
           placeholder={t('clinical.dxPh')}
           required
         />
+        <div className="col-span-full sm:order-last">
+          <DxCodeField
+            code={dx.icd10}
+            onChange={(code, title) =>
+              setDx((old) => ({
+                ...old,
+                icd10: code,
+                text: title && !old.text.trim() ? title : old.text,
+              }))
+            }
+          />
+        </div>
         <div className="flex flex-wrap items-end gap-3">
           <Button type="submit" variant="primary" loading={actions.addDiagnosis.isPending}>
             {t('sixSteps.saveDifferential')}
@@ -2086,7 +2103,7 @@ export function ClinicalCard({
         <span className="min-w-0 flex-[1_1_14rem]">
           {editingThis ? (
             <Reveal focus block="nearest">
-              {/* 0130: the words only (the code and the type are no longer asked) */}
+              {/* 0130: the words (the type is no longer asked); 0218: and the code, if any */}
               <form onSubmit={submitDxEdit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field
                   label={t('clinical.dx')}
@@ -2105,6 +2122,13 @@ export function ClinicalCard({
                     {t('clinical.provisional')}
                   </label>
                 )}
+                <span className="col-span-full">
+                  <DxCodeField
+                    code={dxEdit.icd10}
+                    idHint={dxEdit.text}
+                    onChange={(code) => setDxEdit((old) => (old ? { ...old, icd10: code } : old))}
+                  />
+                </span>
                 <span className="col-span-full">
                   {reasonField(
                     dxEdit.reason,
@@ -2132,6 +2156,11 @@ export function ClinicalCard({
             <>
               <span className="block font-semibold">
                 {d.text}
+                {dxCodeLabel(d.icd10) && (
+                  <span className="border-border text-ink-2 ml-2 inline-block rounded border px-1.5 align-[1px] text-[11px] font-medium whitespace-nowrap tabular-nums">
+                    {dxCodeLabel(d.icd10)}
+                  </span>
+                )}
                 {d.provisional && !stepper && (
                   <span className="text-ink-3 ml-2 text-xs">({t('clinical.provisional')})</span>
                 )}
@@ -2202,7 +2231,13 @@ export function ClinicalCard({
               onClick={() => {
                 setLocalError(null)
                 setMsgStep(stageOf(d) === 'differential' ? 'differential' : 'definitive')
-                setDxEdit({ id: d.id, text: d.text, provisional: d.provisional, reason: '' })
+                setDxEdit({
+                  id: d.id,
+                  text: d.text,
+                  icd10: d.icd10 ?? '',
+                  provisional: d.provisional,
+                  reason: '',
+                })
               }}
             >
               <Pencil size={14} aria-hidden="true" />
