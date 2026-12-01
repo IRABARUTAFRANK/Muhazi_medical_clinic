@@ -294,12 +294,17 @@ export function DxCodeField({
                             setQuery('')
                             setAsked('')
                           }}
-                          className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-start gap-2 rounded bg-transparent px-2.5 py-1.5 text-left text-[14px] leading-snug disabled:cursor-not-allowed disabled:opacity-50"
+                          // a code of two joined codes ("1C12.0/CA40.0Y") is wider than the
+                          // column: it takes its own width, and the title goes under it when
+                          // the two do not fit side by side
+                          className="flex min-h-9 min-w-0 flex-1 cursor-pointer flex-wrap items-start gap-x-2 gap-y-0.5 rounded bg-transparent px-2.5 py-1.5 text-left text-[14px] leading-snug disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <span className="text-primary w-20 flex-none font-semibold tabular-nums">
+                          <span className="text-primary max-w-full min-w-20 flex-none font-semibold break-all tabular-nums">
                             {x.code}
                           </span>
-                          <span className="text-ink min-w-0 flex-1 break-words">{x.title}</span>
+                          <span className="text-ink min-w-[min(9rem,100%)] flex-1 break-words">
+                            {x.title}
+                          </span>
                         </button>
                         {!blocked && (
                           <button

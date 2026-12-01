@@ -27,6 +27,8 @@ const SAMPLE: Icd11Item[] = [
   { code: '1A07', title: 'Typhoid fever' },
   { code: '1A40', title: 'Gastroenteritis or colitis without specification of infectious agent' },
   { code: 'CA40', title: 'Pneumonia' },
+  // two codes joined, as WHO answers for a disease with its cause: wider than the others
+  { code: '1C12.0/CA40.0Y', title: 'Pneumonia due to whooping cough due to Bordetella pertussis' },
   { code: 'CA07.0', title: 'Acute upper respiratory infection, site unspecified' },
   { code: 'CA23', title: 'Asthma' },
   { code: 'BA00', title: 'Essential hypertension' },
