@@ -32491,6 +32491,91 @@ await step(
   },
 )
 // @@t215-end
+// @@t216-begin
+// 0216: the patient's background, a fifth text of the visit
+await step(
+  '0216: the background under the complaint and history — the treating doctor writes it, changes it (the first version kept) and clears it; an unknown part refused; a nurse not on the visit refused; the next visit reads the last background with the past visits',
+  async () => {
+    // again: earlier steps re-run older migrations (their save_visit_section and past history)
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270228090000_visit_background.sql'), 'utf8'),
+    )
+    // an earlier visit (10 days ago) with its background, then today's visit with the same doctor
+    const past = await t127.ov(t127.doc)
+    await db.query(`update encounter set arrived_at = now() - interval '10 days' where id = $1`, [
+      past,
+    ])
+    await db.query(
+      `insert into visit_section (encounter_id, section, text, created_by)
+       values ($1, 'complaint', 'Headache 216', $2), ($1, 'background', 'High blood pressure since 2019; appendix removed in 2015 (216)', $2)`,
+      [past, t127.doc],
+    )
+    const today = await t127.ov(t127.doc)
+    const text = async () => {
+      await asAdmin()
+      return (
+        await one(
+          `select text, version from visit_section where encounter_id = $1 and section = 'background' and deleted_at is null`,
+          [today],
+        )
+      )
+    }
+    const first = await as197b(
+      t127.doc,
+      `select save_visit_section($1, 'background', 'Diabetes, on metformin; father had a stroke (216)') as j`,
+      [today],
+    )
+    const saved = await text()
+    const second = await as197b(
+      t127.doc,
+      `select save_visit_section($1, 'background', 'Diabetes since 2020, on metformin; father had a stroke (216)') as j`,
+      [today],
+    )
+    const changed = await text()
+    const sections = await as197b(t127.doc, `select visit_sections_json($1, null) as j`, [today]).catch(
+      () => null,
+    )
+    const unknown = await codeAs(t127.doc, `select save_visit_section($1, 'family', 'x')`, [today])
+    const nurse = await codeAs(t127.nurseB, `select save_visit_section($1, 'background', 'x')`, [
+      today,
+    ])
+    const ph = await j88(t127.doc, `select visit_past_history($1) as j`, [today])
+    const before = (ph.visits ?? []).find((v) => v.id === past)
+    await as197b(t127.doc, `select save_visit_section($1, 'background', '') as j`, [today])
+    const cleared = await text()
+    await asAdmin()
+    await db.query(`update encounter set deleted_at = now() where id = any($1)`, [[past, today]])
+    const r = {
+      first: first?.changed,
+      saved: saved?.text,
+      second: second?.changed,
+      version: changed?.version,
+      changed: changed?.text,
+      unknown,
+      nurse,
+      allowed: ph.allowed,
+      background: before?.background,
+      cleared: cleared ?? null,
+      history: sections?.background?.history?.length ?? null,
+    }
+    if (
+      r.first !== true ||
+      !/metformin/.test(r.saved ?? '') ||
+      r.second !== true ||
+      !/since 2020/.test(r.changed ?? '') ||
+      !(Number(r.version) > 1) ||
+      r.unknown !== '22023' ||
+      !r.nurse ||
+      r.allowed !== true ||
+      !/appendix removed in 2015/.test(r.background ?? '') ||
+      r.cleared !== null
+    )
+      throw new Error(JSON.stringify(r))
+    return `written, changed (version ${r.version}${r.history != null ? `, ${r.history} earlier kept` : ''}), cleared; an unknown part ${r.unknown}; a nurse not on the visit ${r.nurse}; the next visit reads “${r.background}” with the past visits`
+  },
+)
+// @@t216-end
 finish()
 
 function finish() {

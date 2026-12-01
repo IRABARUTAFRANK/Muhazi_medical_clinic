@@ -917,7 +917,8 @@ export type DiagnosisStage = 'differential' | 'definitive'
 export const stageOf = (d: Pick<Diagnosis, 'stage' | 'provisional'>): DiagnosisStage =>
   d.stage ?? (d.provisional ? 'differential' : 'definitive')
 /** The doctor's texts of a visit (0127, visit_section): steps 1, 2 and 6. */
-export type SectionKey = 'complaint' | 'hpi' | 'exam' | 'plan'
+/** 0216: 'background' — the patient's past and long-standing illnesses, under the history. */
+export type SectionKey = 'complaint' | 'hpi' | 'background' | 'exam' | 'plan'
 export interface VisitSection {
   id?: string
   text: string

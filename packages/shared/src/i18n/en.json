@@ -5192,14 +5192,29 @@
     "blank": {
       "title": "Blank prescription to write by hand",
       "button": "Blank prescription",
-      "hint": "Print a prescription sheet with empty lines, to write the medicines by hand.",
-      "lead": "The sheet carries the clinic’s letterhead, the patient, numbered empty lines and your name, registration and signature: for the medicines you write with a pen.",
+      "hint": "Print a prescription sheet to write by hand: you choose what is printed already filled in.",
+      "lead": "The sheet carries the clinic’s letterhead, the patient, numbered empty lines and your name and signature. Tick what is printed already filled in; what you untick is left as a line to write with a pen.",
       "leadToSign": "The sheet carries the clinic’s letterhead and empty lines for the patient, the medicines and the prescriber’s name, registration number and signature: the doctor fills it with a pen.",
       "patient": "Patient (optional)",
       "noPatient": "No patient chosen: the name and file are left blank, to write.",
       "rows": "Lines to write on",
       "print": "Print the blank prescription",
-      "rowsHint": "Type a number from 1 to {{max}}; beyond one page the lines continue on the next."
+      "rowsHint": "Type a number from 1 to {{max}}; beyond one page the lines continue on the next.",
+      "partsTitle": "Printed already filled in",
+      "partsHint": "Untick a part to leave it as a line to write with a pen. The ticks are kept on this computer.",
+      "parts": {
+        "name": "Patient’s name",
+        "fileNo": "File number",
+        "ageSex": "Date of birth and sex",
+        "weight": "Weight",
+        "phone": "Phone",
+        "insurer": "Insurer and member number",
+        "date": "Date",
+        "diagnosis": "Diagnosis",
+        "prescriber": "Your name and title",
+        "medicines_one": "The medicine already prescribed to buy outside ({{count}})",
+        "medicines_other": "The medicines already prescribed to buy outside ({{count}})"
+      }
     }
   },
   "visitConfirm": {
@@ -5478,7 +5493,8 @@
       "confirmed": "Confirmed",
       "notConfirmed": "Not confirmed",
       "notRecorded": "Not recorded",
-      "notDecided": "Not decided"
+      "notDecided": "Not decided",
+      "background": "Background"
     }
   },
   "access": {
@@ -11587,13 +11603,15 @@
       "complaint": "Chief complaint",
       "hpi": "History of the present illness",
       "exam": "Examination findings",
-      "plan": "Plan"
+      "plan": "Plan",
+      "background": "Background (past illnesses)"
     },
     "placeholders": {
       "complaint": "In the patient’s words: “fever and headache for 3 days”",
       "hpi": "Since when, how it started, what makes it better or worse, what was already taken…",
       "exam": "General condition, then by system: chest, heart, abdomen, neuro…",
-      "plan": "What will be done: treatment, advice, when to come back…"
+      "plan": "What will be done: treatment, advice, when to come back…",
+      "background": "Old and long-standing illnesses (blood pressure, diabetes, asthma…), operations and stays in hospital, medicines taken every day, illnesses in the family, tobacco and alcohol…"
     },
     "examTemplate": "General: \nHead and neck: \nChest: \nHeart: \nAbdomen: \nLimbs: \nNeuro: \nSkin: ",
     "useTemplate": "Use the outline",
@@ -11659,7 +11677,8 @@
       "nothing": "Tick a possible diagnosis or write one to save."
     },
     "goConfirm": "Tick the confirmed ones (step 5)",
-    "notConfirmedBy": "not confirmed by {{name}} on {{when}}"
+    "notConfirmedBy": "not confirmed by {{name}} on {{when}}",
+    "useLastBackground": "Start from the background of {{date}}"
   },
   "pastHistory": {
     "title_one": "Past history: {{count}} earlier visit",

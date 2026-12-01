@@ -213,6 +213,70 @@ describe('prescription', () => {
     expect(html).toContain('Muhazi Medical Clinic Ltd')
   })
 
+  // 0216: parts printed filled in, the others left as a line to write with a pen
+  it('a sheet with the patient printed, the date and the diagnosis left to write', () => {
+    const html = buildPrescriptionHtml(
+      rx({
+        medicines: [],
+        givenHere: [],
+        blankRows: 4,
+        diagnosis: null,
+        leaveBlank: { date: true, diagnosis: true },
+      }),
+      { t, lang: 'en' },
+      { autoPrint: false, printedAt: at, fonts },
+    )
+    expect(html).toContain('Uwimana Josiane')
+    expect(html).toContain('<dt>Date</dt><dd>____ / ____ / ________</dd>')
+    expect(html).not.toContain('<dd>24/10/2026</dd>')
+    expect(html).toContain('<span class="rx-line dx"></span>')
+    expect(html.match(/class="rx-blank/g)?.length).toBe(4)
+  })
+
+  it('the patient left to write on a sheet that prints the diagnosis and the date', () => {
+    const html = buildPrescriptionHtml(
+      rx({
+        medicines: [],
+        givenHere: [],
+        blankRows: 3,
+        patient: { name: '', fileNumber: '', birthDate: null, sex: null },
+      }),
+      { t, lang: 'en' },
+      { autoPrint: false, printedAt: at, fonts },
+    )
+    expect(html).toContain(
+      '<div class="k">Name:</div><div class="v"><span class="blank"></span></div>',
+    )
+    expect(html).toContain('Malaria')
+    expect(html).toContain('<dt>Date</dt><dd>24/10/2026</dd>')
+    expect(html).not.toContain('rx-line dx')
+  })
+
+  it('medicines typed, then empty lines numbered on from them', () => {
+    const html = buildPrescriptionHtml(
+      rx({ givenHere: [], blankRows: 2, outside: true }),
+      { t, lang: 'en' },
+      { autoPrint: false, printedAt: at, fonts },
+    )
+    expect(html).toMatch(/Amoxicillin 500(\s|&nbsp;|\u00a0)mg capsule/)
+    expect(html.match(/class="rx-blank/g)?.length).toBe(2)
+    expect(html).toContain('<li class="rx-blank"><div class="rx-l1"><span class="rx-n">2</span>')
+    expect(html).toContain('<span class="rx-n">3</span>')
+    // the total is left to write: more medicines are added with a pen
+    expect(html).toContain('________')
+  })
+
+  // 0215: the route by its abbreviation, also for a route saved before ("oral")
+  it('the route is printed as its abbreviation', () => {
+    const html = buildPrescriptionHtml(
+      rx({ givenHere: [] }),
+      { t, lang: 'en' },
+      { autoPrint: false, printedAt: at, fonts },
+    )
+    expect(html).toMatch(/Take 1(\s|&nbsp;|\u00a0)capsule PO/)
+    expect(html).not.toMatch(/by mouth/i)
+  })
+
   // 0197: a diagnosis is its words: an old code is never printed
   it('never prints a disease code beside the diagnosis', () => {
     const html = buildPrescriptionHtml(

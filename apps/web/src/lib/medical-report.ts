@@ -112,6 +112,8 @@ export interface ReportVisit {
   /** Clinical notes, printed as paragraphs of the clinical summary. */
   notes: string[]
   history?: string | null
+  /** 0216: the patient's background (past and long-standing illnesses), printed after the history. */
+  background?: string | null
   examination?: string | null
   /** `icd10` is kept in the data and never printed (0197: diagnoses are words). */
   diagnoses: { text: string; icd10?: string | null; primary: boolean; provisional: boolean }[]
@@ -349,6 +351,7 @@ function medWords(t: TFn) {
         ][n - 1] ?? '',
       ),
     complaint: kd('complaint', 'Chief complaint'),
+    background: kd('background', 'Background'),
     nurseOrders: kd('nurseOrders', 'Medication and medical acts'),
     orderedBy: kd('orderedBy', 'Ordered by'),
     carriedOut: kd('carriedOut', 'Carried out'),
@@ -826,6 +829,7 @@ function sixStepPieces(v: ReportVisit, c: Ctx, inVisit: boolean): Piece[] {
   const s1 =
     runInHtml(c.w.complaint, v.complaint) +
     runInHtml(c.w.history, v.history) +
+    runInHtml(c.w.background, v.background) +
     v.notes
       .filter((n) => n && n.trim())
       .map((n) => `<p>${escLines(n.trim())}</p>`)

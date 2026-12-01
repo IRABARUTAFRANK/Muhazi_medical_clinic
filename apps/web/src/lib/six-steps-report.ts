@@ -23,7 +23,10 @@ export interface SixStepsSource {
     notConfirmed?: boolean
   }[]
   sections?: Partial<
-    Record<'complaint' | 'hpi' | 'exam' | 'plan', { text: string } | null | undefined>
+    Record<
+      'complaint' | 'hpi' | 'background' | 'exam' | 'plan',
+      { text: string } | null | undefined
+    >
   > | null
   nurseOrders?:
     | {
@@ -83,16 +86,25 @@ export function sixStepsOfVisit(
   t: TFn,
 ): Pick<
   ReportVisit,
-  'complaint' | 'history' | 'examination' | 'plan' | 'diagnoses' | 'differentials' | 'nurseOrders'
+  | 'complaint'
+  | 'history'
+  | 'background'
+  | 'examination'
+  | 'plan'
+  | 'diagnoses'
+  | 'differentials'
+  | 'nurseOrders'
 > {
   const standing = c.diagnoses.filter((d) => !d.removedAt)
   const definitive = standing.filter((d) => !isDifferential(d))
-  const text = (k: 'complaint' | 'hpi' | 'exam' | 'plan') => c.sections?.[k]?.text?.trim() || null
+  const text = (k: 'complaint' | 'hpi' | 'background' | 'exam' | 'plan') =>
+    c.sections?.[k]?.text?.trim() || null
   const route = (r: string) => routeLabel(t, r)
   const frequency = (f: string) => t(`clinical.frequencies.${f}`, { defaultValue: f })
   return {
     complaint: text('complaint'),
     history: text('hpi'),
+    background: text('background'),
     examination: text('exam'),
     plan: text('plan'),
     diagnoses: definitive.map((d) => ({

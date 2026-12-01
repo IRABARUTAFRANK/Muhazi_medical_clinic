@@ -92,8 +92,13 @@ export interface RxDoc {
   /** 0100: the prescription for an outside pharmacy: only the medicines the patient buys
    *  outside, under its own title and a line saying the clinic does not give them. */
   outside?: boolean
-  /** 0155: a sheet to write by hand: this many numbered empty lines instead of medicines. */
+  /** 0155: a sheet to write by hand: this many numbered empty lines (0216: after the medicines
+   *  typed, if any, numbered on from them). */
   blankRows?: number
+  /** 0216: parts left as a line to write with a pen although the system knows them: the date
+   *  (top and bottom) and the diagnosis. The patient's and the prescriber's lines are left to
+   *  write by sending them empty. */
+  leaveBlank?: { date?: boolean; diagnosis?: boolean }
   prescriber: {
     /** Empty (0197, a blank sheet printed for the doctors): a ruled blank to write the name. */
     name: string
@@ -463,7 +468,7 @@ function patientFields(d: RxDoc, dl: DocLabels, t: TFn): [Field[], Field[]] {
   // weight is required for children under 12 and adults over 65 (a ruled blank to fill)
   const needsWeight = age == null || age < 12 || age > 65
   // 0155: a sheet written by hand: whatever is not known is a ruled blank to fill
-  const hand = (d.blankRows ?? 0) > 0 && d.medicines.length === 0
+  const hand = (d.blankRows ?? 0) > 0
   const left: Field[] = [
     { label: dl.name, value: p.name || null, blank: hand },
     dob ?? { label: dl.dateOfBirth, value: null, blank: hand },
@@ -478,7 +483,8 @@ function patientFields(d: RxDoc, dl: DocLabels, t: TFn): [Field[], Field[]] {
     { label: dl.fileNo, value: p.fileNumber || null, blank: hand },
     { label: dl.phone, value: p.phone ?? null, blank: hand },
     { label: dl.insurer, value: p.insurer ?? null, blank: hand },
-    { label: dl.memberNo, value: p.memberNo ?? null },
+    // 0216: on a sheet to write, the member number has its line when the insurer is to write too
+    { label: dl.memberNo, value: p.memberNo ?? null, blank: hand && !p.insurer },
   ]
   return [left, right]
 }
@@ -620,6 +626,7 @@ ol.rx > li.rx-first { border-top: 0; }
 .rx-line.date { width: 30mm; height: 4.5mm; }
 .rx-line.reg { width: 30mm; height: 1.1em; vertical-align: bottom; }
 .rx-line.who { height: 1.4em; vertical-align: bottom; }
+.rx-line.dx { width: 70%; height: 1.3em; vertical-align: bottom; }
 .rx-stamp { flex: none; width: var(--stamp-w); }
 .rx-stamp-box { height: calc(var(--stamp-h) - 4mm); margin-top: 1pt; border: 0.75pt dashed var(--line); border-radius: 3pt; }
 .rx-close + .sig-note { margin-top: 2pt; }
@@ -704,10 +711,12 @@ export function buildPrescriptionHtml(
   })
 
   // 0155: a sheet to write by hand: numbered empty lines (name and quantity, then directions)
-  const blank = d.medicines.length === 0 ? Math.max(0, Math.min(30, d.blankRows ?? 0)) : 0
+  // 0216: also after medicines typed (the doctor adds others with a pen): numbered on from them
+  const typed = d.medicines.length
+  const blank = Math.max(0, Math.min(30, d.blankRows ?? 0))
   for (let i = 0; i < blank; i++)
     items.push(
-      `<li class="rx-blank${i === 0 ? ' rx-first' : ''}"><div class="rx-l1"><span class="rx-n">${i + 1}</span><span class="rx-name rx-write"></span><span class="rx-qty"><span class="lbl">${esc(r('quantity'))}:</span> <span class="rx-write-qty"></span></span></div><div class="rx-l2 rx-write"></div></li>`,
+      `<li class="rx-blank${typed + i === 0 ? ' rx-first' : ''}"><div class="rx-l1"><span class="rx-n">${typed + i + 1}</span><span class="rx-name rx-write"></span><span class="rx-qty"><span class="lbl">${esc(r('quantity'))}:</span> <span class="rx-write-qty"></span></span></div><div class="rx-l2 rx-write"></div></li>`,
     )
   const [left, right] = patientFields(d, dl, t)
   const dx = diagnosisText(d.diagnosis, t)
@@ -719,11 +728,16 @@ export function buildPrescriptionHtml(
       title,
       meta: [
         [r('number'), rxNo],
-        [dl.date, docDate(d.date)],
+        // 0216: the date left to write: a ruled blank in its place
+        [dl.date, d.leaveBlank?.date ? '____ / ____ / ________' : docDate(d.date)],
       ],
     }),
     identityHtml(left, right),
-    dx ? runInHtml(r('diagnosis'), dx).replace('<p class="runin">', '<p class="runin rx-dx">') : '',
+    d.leaveBlank?.diagnosis
+      ? `<p class="runin rx-dx"><span class="lbl">${esc(r('diagnosis'))}:</span><span class="rx-line dx"></span></p>`
+      : dx
+        ? runInHtml(r('diagnosis'), dx).replace('<p class="runin">', '<p class="runin rx-dx">')
+        : '',
     `<h2 class="rx-h"><span class="rx-mark" aria-hidden="true">Rx</span>${esc(r(d.outside ? 'outsideMedicines' : 'medicines'))}</h2>`,
     d.outside ? `<p class="rx-out">${esc(r('outsideNote'))}</p>` : '',
     items.length > 1 ? `<ol class="rx">${items.slice(0, -1).join('')}</ol>` : '',

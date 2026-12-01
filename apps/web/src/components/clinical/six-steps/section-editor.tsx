@@ -14,7 +14,7 @@ const area =
 
 /**
  * One of the doctor's texts of a visit (0127): the chief complaint, the history of the present
- * illness, the physical examination, the treatment plan. Read: the text, who wrote it and when
+ * illness, the background (0216), the physical examination, the treatment plan. Read: the text, who wrote it and when
  * (and its earlier versions); the doctor writes it at once when empty, or presses Edit. After the
  * visit is finished (inside the edit window), a change needs a reason.
  */
@@ -26,6 +26,7 @@ export function SectionEditor({
   rows = 4,
   patientName,
   template,
+  templateLabel,
   onSave,
 }: {
   section: SectionKey
@@ -38,6 +39,8 @@ export function SectionEditor({
   patientName: string
   /** A starting text the doctor may drop in (the examination by system). */
   template?: string
+  /** The words of the button that drops it in (default: "Use the outline"). */
+  templateLabel?: string
   onSave: (text: string, reason: string | null) => Promise<unknown>
 }) {
   const { t } = useTranslation()
@@ -137,7 +140,7 @@ export function SectionEditor({
             {template && !draft.trim() && (
               <Button size="sm" onClick={() => setDraft(template)}>
                 <Wand2 size={14} aria-hidden="true" />
-                {t('sixSteps.useTemplate')}
+                {templateLabel ?? t('sixSteps.useTemplate')}
               </Button>
             )}
             {editing && (

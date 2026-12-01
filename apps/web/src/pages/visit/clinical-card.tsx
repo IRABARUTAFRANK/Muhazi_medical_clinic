@@ -107,6 +107,7 @@ import { useConfirm } from '@/lib/confirm'
 import { useAskRxPrint } from '@/components/clinical/rx-print-ask'
 import { Seg } from '@/components/ui/seg'
 import { noDiagnosisText } from '@/lib/no-diagnosis'
+import { usePastHistory } from '@/lib/api/past-history'
 import { DEFAULT_ROUTE, routeLabel } from '@/lib/routes'
 import { RouteSelect } from '@/components/clinical/route-select'
 import { sixStepsOfVisit } from '@/lib/six-steps-report'
@@ -519,6 +520,11 @@ export function ClinicalCard({
   const doctor = isDoctorUser(user) && !deskView
   // 0127: the doctor's record of a visit is six steps; the desk view keeps its own list
   const stepper = !deskView
+  // 0216: the past visits (already read by step 1's panel, same request): the last background
+  const { data: pastHistory } = usePastHistory(
+    encounterId,
+    stepper && clinician && !!data && STEP_KEYS[step - 1] === 'complaint',
+  )
   // 0197: the desk view no longer shows the old tabs (Note, Diagnosis, Prescription, Tests &
   // exams): only what the person's role and desk do on a visit, each part under its plain name.
   // A nurse's note is a "nursing note"; another desk's is "your note".
@@ -2281,7 +2287,7 @@ export function ClinicalCard({
           <span className="text-ink-3 block text-xs">
             {[
               r.dose,
-              r.route,
+              routeLabel(t, r.route) || null,
               r.frequency,
               r.days ? t('clinical.forDays', { count: r.days }) : null,
               r.instructions,
@@ -2848,9 +2854,15 @@ export function ClinicalCard({
       </CardBody>
     )
 
+  // 0216: the background written at the latest earlier visit (read with the past visits, by
+  // the same rights): offered as the start of this visit's background
+  const lastBackground = (pastHistory?.allowed ? (pastHistory.visits ?? []) : [])
+    .filter((v) => v.background?.trim())
+    .sort((a, b) => (a.at < b.at ? 1 : -1))
+    .map((v) => ({ text: v.background!.trim(), at: v.at }))[0]
   /** The messages under the step they belong to (the last one acted on). */
   const msgIn = (k: StepKey | 'finish') => (msgStep === k ? messages : null)
-  const section = (k: SectionKey, rows: number, template?: string) => (
+  const section = (k: SectionKey, rows: number, template?: string, templateLabel?: string) => (
     <SectionEditor
       section={k}
       value={data?.sections?.[k]}
@@ -2859,6 +2871,7 @@ export function ClinicalCard({
       rows={rows}
       patientName={name}
       template={template}
+      templateLabel={templateLabel}
       onSave={(text, reason) => {
         setMsgStep(
           k === 'hpi' ? 'complaint' : k === 'exam' ? 'exam' : k === 'plan' ? 'plan' : 'complaint',
@@ -2905,6 +2918,18 @@ export function ClinicalCard({
           <>
             {section('complaint', 1)}
             {section('hpi', 4)}
+            {/* 0216: the patient's background (old and long-standing illnesses, operations,
+                daily medicines, the family's illnesses); it may start from the last visit's */}
+            {section(
+              'background',
+              3,
+              lastBackground?.text,
+              lastBackground
+                ? t('sixSteps.useLastBackground', {
+                    date: formatDate(new Date(lastBackground.at)),
+                  })
+                : undefined,
+            )}
             <PastHistoryPanel
               encounterId={encounterId}
               patientId={patientId ?? data.patient?.id ?? null}
@@ -3283,6 +3308,20 @@ export function ClinicalCard({
               insurer: data?.patient?.insurer ?? null,
               memberNo: data?.patient?.memberNo ?? null,
             }}
+            // 0216: what the visit already knows, printed when ticked: the diagnosis and the
+            // medicines prescribed to buy outside (the others are given here, never printed)
+            diagnosis={primaryDx()?.text ?? null}
+            medicines={(data?.prescriptions ?? [])
+              .filter((r) => !r.cancelledAt && r.supply === 'outside')
+              .map((r) => ({
+                name: r.item,
+                quantity: r.quantity,
+                dose: r.dose,
+                route: r.route,
+                frequency: r.frequency,
+                days: r.days,
+                instructions: r.instructions,
+              }))}
             onClose={() => setBlankRx(false)}
           />
         </CardBody>

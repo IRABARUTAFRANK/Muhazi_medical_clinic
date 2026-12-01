@@ -6,7 +6,7 @@ import type { StaffUser } from '@mmc/shared'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { docStamp } from '@/lib/doc-style'
-import { buildPrescriptionHtml, type RxDoc } from '@/lib/prescription-doc'
+import { buildPrescriptionHtml, type RxDoc, type RxDocMedicine } from '@/lib/prescription-doc'
 import { useLetterhead } from '@/lib/report-parts'
 import { registrationText, useMyCredentials } from '@/lib/api/staff'
 import { useFindPatients } from '@/lib/api/visits'
@@ -28,18 +28,69 @@ export interface BlankRxPatient {
 const MAX_ROWS = 30
 
 /**
+ * 0216: the parts of the sheet the person may have printed already filled in, or left as a line
+ * to write with a pen (the owner: "the prescription is printed with some parts already in and
+ * we write the remaining parts using the pens").
+ */
+const RX_PARTS = [
+  'name',
+  'fileNo',
+  'ageSex',
+  'weight',
+  'phone',
+  'insurer',
+  'date',
+  'diagnosis',
+  'prescriber',
+  'medicines',
+] as const
+type RxPart = (typeof RX_PARTS)[number]
+/** Printed unless unticked; the medicines typed in the visit only when ticked. */
+const PARTS_DEFAULT: Record<RxPart, boolean> = {
+  name: true,
+  fileNo: true,
+  ageSex: true,
+  weight: true,
+  phone: true,
+  insurer: true,
+  date: true,
+  diagnosis: true,
+  prescriber: true,
+  medicines: false,
+}
+const PARTS_KEY = 'mmc.blankrx.parts'
+/** The ticks of last time on this computer (the medicines always start unticked). */
+function savedParts(): Record<RxPart, boolean> {
+  try {
+    const j = JSON.parse(window.localStorage.getItem(PARTS_KEY) ?? '{}') as Partial<
+      Record<RxPart, boolean>
+    >
+    const out = { ...PARTS_DEFAULT }
+    for (const p of RX_PARTS) if (typeof j[p] === 'boolean' && p !== 'medicines') out[p] = j[p]
+    return out
+  } catch {
+    return { ...PARTS_DEFAULT }
+  }
+}
+
+/**
  * 0155: a prescription sheet to write by hand — the clinic's letterhead, the patient, numbered
  * empty lines (the doctor chooses how many), the prescriber's name, registration and signature.
  * Some medicines are written with a pen, not typed: the printed template keeps the clinic's
  * look and the prescriber's identity. From the visit (the patient filled in), the
  * Prescriptions page (a patient searched, or none) or the report centre (0197: no patient at
  * all; printed by someone who does not prescribe, the prescriber's lines are left to write).
+ * 0216: each part is ticked to be printed filled in, or unticked to be left as a line to write:
+ * the patient's name, file number, date of birth and sex, weight, phone, insurer, the date, the
+ * diagnosis and the medicines already prescribed in the visit (from a visit), the prescriber.
  */
 export function BlankRxForm({
   user,
   patient,
   searchable = false,
   signs = true,
+  diagnosis = null,
+  medicines = [],
   onClose,
 }: {
   user: StaffUser
@@ -49,6 +100,10 @@ export function BlankRxForm({
   /** The person printing prescribes: their name, title and registration are printed. False (the
    *  manager printing sheets for the doctors): ruled blanks, the prescriber writes them. */
   signs?: boolean
+  /** From a visit: its diagnosis, printed when ticked. */
+  diagnosis?: string | null
+  /** From a visit: the medicines already prescribed to buy outside, printed when ticked. */
+  medicines?: RxDocMedicine[]
   onClose?: () => void
 }) {
   const { t } = useTranslation()
@@ -64,6 +119,27 @@ export function BlankRxForm({
   const { data: hits = [] } = useFindPatients(searchable ? search : '')
   const [error, setError] = useState<string | null>(null)
   const who = patient ?? chosen
+  // 0216: what is printed filled in (the ticks of last time on this computer)
+  const [parts, setParts] = useState<Record<RxPart, boolean>>(savedParts)
+  const tick = (p: RxPart, on: boolean) =>
+    setParts((old) => {
+      const next = { ...old, [p]: on }
+      try {
+        window.localStorage.setItem(PARTS_KEY, JSON.stringify(next))
+      } catch {
+        // no storage: the ticks of this form only
+      }
+      return next
+    })
+  // only the parts there is something to print for
+  const offered: RxPart[] = [
+    ...(who ? (['name', 'fileNo', 'ageSex', 'weight', 'phone', 'insurer'] as const) : []),
+    'date',
+    ...(diagnosis ? (['diagnosis'] as const) : []),
+    ...(signs ? (['prescriber'] as const) : []),
+    ...(medicines.length ? (['medicines'] as const) : []),
+  ]
+  const typedMeds = parts.medicines && medicines.length > 0 ? medicines : []
 
   const print = async () => {
     setError(null)
@@ -78,30 +154,33 @@ export function BlankRxForm({
       number: `RX-${who?.fileNumber ?? 'MMC'}-${docStamp(date)}`,
       date,
       clinic: letterhead,
+      // 0216: a part unticked is sent empty: the sheet rules a line to write it
       patient: {
-        name: who?.name ?? '',
-        fileNumber: who?.fileNumber ?? '',
+        name: parts.name ? (who?.name ?? '') : '',
+        fileNumber: parts.fileNo ? (who?.fileNumber ?? '') : '',
         ageSex: null,
-        birthDate: who?.birthDate ?? null,
-        sex: who?.sex ?? null,
-        weight: who?.weight ?? null,
-        phone: who?.phone ?? null,
-        insurer: who?.insurer ?? null,
-        memberNo: who?.memberNo ?? null,
+        birthDate: parts.ageSex ? (who?.birthDate ?? null) : null,
+        sex: parts.ageSex ? (who?.sex ?? null) : null,
+        weight: parts.weight ? (who?.weight ?? null) : null,
+        phone: parts.phone ? (who?.phone ?? null) : null,
+        insurer: parts.insurer ? (who?.insurer ?? null) : null,
+        memberNo: parts.insurer ? (who?.memberNo ?? null) : null,
       },
-      diagnosis: null,
-      medicines: [],
+      diagnosis: parts.diagnosis && diagnosis ? diagnosis : null,
+      medicines: typedMeds,
       givenHere: [],
-      outside: false,
+      outside: typedMeds.length > 0,
       showRegistration: ask.showRegistration,
       blankRows: lines,
-      prescriber: signs
-        ? {
-            name: user.name,
-            title: creds?.specialty?.trim() || roleLabel(user, t),
-            registrationNo: registrationText(creds),
-          }
-        : { name: '', title: '', registrationNo: null },
+      leaveBlank: { date: !parts.date, diagnosis: !(parts.diagnosis && diagnosis) },
+      prescriber:
+        signs && parts.prescriber
+          ? {
+              name: user.name,
+              title: creds?.specialty?.trim() || roleLabel(user, t),
+              registrationNo: registrationText(creds),
+            }
+          : { name: '', title: '', registrationNo: null },
       printedBy: user.name,
     }
     w.document.open()
@@ -174,6 +253,30 @@ export function BlankRxForm({
           )}
         </div>
       )}
+      <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+        <legend className="text-ink-2 p-0 text-[13px] font-semibold">
+          {t('rxDoc.blank.partsTitle')}
+        </legend>
+        <span className="text-ink-3 text-[12px]">{t('rxDoc.blank.partsHint')}</span>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))] gap-x-4 gap-y-1">
+          {offered.map((p) => (
+            <label
+              key={p}
+              className="text-ink flex min-h-8 cursor-pointer items-start gap-2 text-[14px] leading-snug"
+            >
+              <input
+                type="checkbox"
+                className="accent-primary mt-0.5 size-4 flex-none"
+                checked={parts[p]}
+                onChange={(e) => tick(p, e.target.checked)}
+              />
+              <span className="min-w-0">
+                {t(`rxDoc.blank.parts.${p}`, { count: medicines.length })}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className="flex flex-wrap items-end gap-3">
         <Field
           label={t('rxDoc.blank.rows')}

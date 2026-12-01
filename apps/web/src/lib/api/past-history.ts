@@ -24,6 +24,8 @@ export interface PastVisit {
   doctor: string | null
   complaint: string | null
   plan: string | null
+  /** 0216: the patient's background as written at that visit (older database: absent). */
+  background?: string | null
   diagnoses: { text: string; icd10: string | null; type: 'primary' | 'secondary' }[]
   noDiagnosis: { kind: string; note: string | null } | null
   medicines: {
@@ -91,6 +93,7 @@ const SAMPLE_PAST: PastVisit[] = [
     desks: ['triage', 'consultation', 'laboratory'],
     doctor: 'Dr. Mukamana Béatrice',
     complaint: 'Burning when passing urine for 4 days',
+    background: 'High blood pressure since 2019, on amlodipine. Appendix removed in 2015.',
     plan: 'Nitrofurantoin 5 days, drink more water; come back if fever or back pain.',
     diagnoses: [{ text: 'Urinary tract infection', icd10: 'N39.0', type: 'primary' }],
     noDiagnosis: null,

@@ -5201,14 +5201,29 @@
     "blank": {
       "title": "Urupapuro rw’imiti rwo kwandikwaho n’ikaramu",
       "button": "Urupapuro rw’imiti rutanditseho",
-      "hint": "Cyapa urupapuro rw’imiti rufite imirongo irimo ubusa, wandikeho imiti n’ikaramu.",
-      "lead": "Urupapuro rufite umutwe w’ivuriro, umurwayi, imirongo irimo ubusa ifite nimero, n’izina ryawe, nimero y’urugaga n’umukono wawe: ku miti wandika n’ikaramu.",
+      "hint": "Capa urupapuro rw’imiti rwo kwandikaho n’intoki: uhitamo ibicapwa byuzuye.",
+      "lead": "Urupapuro ruriho umutwe wa kiliniki, umurwayi, imirongo irimo ubusa ifite nimero, izina ryawe n’umukono. Shyira akamenyetso ku bicapwa byuzuye; ibyo ukuyeho akamenyetso bisigara ari umurongo wo kwandikaho n’ikaramu.",
       "leadToSign": "Urupapuro rufite umutwe w’ivuriro n’imirongo irimo ubusa y’umurwayi, iy’imiti, n’iy’izina, nimero y’urugaga n’umukono by’uwandika imiti: muganga arwuzuza n’ikaramu.",
       "patient": "Umurwayi (si itegeko)",
       "noPatient": "Nta murwayi wahiswemo: izina na dosiye bisigara ubusa, byandikwa n’ikaramu.",
       "rows": "Imirongo yo kwandikaho",
       "print": "Cyapa urupapuro rw’imiti",
-      "rowsHint": "Andika umubare kuva kuri 1 kugeza kuri {{max}}; irenze urupapuro rumwe, imirongo ikomereza ku rukurikira."
+      "rowsHint": "Andika umubare kuva kuri 1 kugeza kuri {{max}}; irenze urupapuro rumwe, imirongo ikomereza ku rukurikira.",
+      "partsTitle": "Ibicapwa byuzuye",
+      "partsHint": "Kuraho akamenyetso ku gice kugira ngo gisigare ari umurongo wo kwandikaho n’ikaramu. Utumenyetso tubikwa kuri iyi mudasobwa.",
+      "parts": {
+        "name": "Amazina y’umurwayi",
+        "fileNo": "Nimero ya dosiye",
+        "ageSex": "Itariki y’amavuko n’igitsina",
+        "weight": "Ibiro",
+        "phone": "Telefoni",
+        "insurer": "Ubwishingizi na nimero y’umunyamuryango",
+        "date": "Itariki",
+        "diagnosis": "Indwara yagaragaye",
+        "prescriber": "Izina ryawe n’umwuga wawe",
+        "medicines_one": "Umuti wamaze kwandikwa wo kugura hanze ({{count}})",
+        "medicines_other": "Imiti yamaze kwandikwa yo kugura hanze ({{count}})"
+      }
     }
   },
   "visitConfirm": {
@@ -5487,7 +5502,8 @@
       "confirmed": "Yemejwe",
       "notConfirmed": "Ntiyemejwe",
       "notRecorded": "Ntibyanditswe",
-      "notDecided": "Nta cyemezo"
+      "notDecided": "Nta cyemezo",
+      "background": "Amateka y’uburwayi"
     }
   },
   "access": {
@@ -11596,13 +11612,15 @@
       "complaint": "Icyamuzanye",
       "hpi": "Amateka y’uburwayi afite ubu",
       "exam": "Ibyagaragaye mu isuzuma",
-      "plan": "Gahunda"
+      "plan": "Gahunda",
+      "background": "Amateka y’uburwayi (indwara za kera)"
     },
     "placeholders": {
       "complaint": "Mu magambo y’umurwayi: “umuriro no kubabara umutwe iminsi 3”",
       "hpi": "Kuva ryari, uko byatangiye, ibibyoroshya cyangwa ibibikaza, ibyo yamaze gufata…",
       "exam": "Uko ameze muri rusange, hanyuma ku gice: igituza, umutima, inda, imitsi…",
-      "plan": "Ibizakorwa: kuvura, inama, igihe azagarukira…"
+      "plan": "Ibizakorwa: kuvura, inama, igihe azagarukira…",
+      "background": "Indwara za kera cyangwa zidakira (umuvuduko w’amaraso, diyabete, asima…), kubagwa no kuba mu bitaro, imiti afata buri munsi, indwara zo mu muryango, itabi n’inzoga…"
     },
     "examTemplate": "Muri rusange: \nUmutwe n’ijosi: \nIgituza: \nUmutima: \nInda: \nAmaguru n’amaboko: \nImitsi: \nUruhu: ",
     "useTemplate": "Koresha imbata",
@@ -11668,7 +11686,8 @@
       "nothing": "Hitamo indwara ishoboka cyangwa wandike imwe kugira ngo ubike."
     },
     "goConfirm": "Hitamo izemejwe (intambwe ya 5)",
-    "notConfirmedBy": "ntiyemejwe na {{name}} ku wa {{when}}"
+    "notConfirmedBy": "ntiyemejwe na {{name}} ku wa {{when}}",
+    "useLastBackground": "Hera ku mateka y’uburwayi yo ku ya {{date}}"
   },
   "pastHistory": {
     "title_one": "Amakuru ya kera: kwivuza {{count}} kwabanje",

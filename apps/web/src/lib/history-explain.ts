@@ -1,5 +1,6 @@
 import { formatDate, formatRwf, formatTime } from '@mmc/shared'
 import type { HistoryItem } from '@/lib/api/history'
+import { routeLabel } from '@/lib/routes'
 
 /**
  * Turns one history item (the record as saved, what changed, the names behind the ids) into a
@@ -315,7 +316,7 @@ export function explain(h: HistoryItem, t: TFn): Explained {
           'dose',
           [
             row.dose,
-            row.route,
+            routeLabel(t, typeof row.route === 'string' ? row.route : null),
             row.frequency,
             row.duration_days ? t('history.days', { count: Number(row.duration_days) }) : '',
           ]

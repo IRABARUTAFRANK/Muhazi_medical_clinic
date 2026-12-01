@@ -5192,14 +5192,29 @@
     "blank": {
       "title": "Ordonnance vierge à remplir à la main",
       "button": "Ordonnance vierge",
-      "hint": "Imprimer une ordonnance avec des lignes vides, pour écrire les médicaments à la main.",
-      "lead": "La feuille porte l’en-tête de la clinique, le patient, des lignes vides numérotées et votre nom, votre numéro d’ordre et votre signature : pour les médicaments que vous écrivez au stylo.",
+      "hint": "Imprimer une feuille d’ordonnance à écrire à la main : vous choisissez ce qui est imprimé déjà rempli.",
+      "lead": "La feuille porte l’en-tête de la clinique, le patient, des lignes vides numérotées, votre nom et votre signature. Cochez ce qui est imprimé déjà rempli ; ce que vous décochez reste une ligne à écrire au stylo.",
       "leadToSign": "La feuille porte l’en-tête de la clinique et des lignes vides pour le patient, les médicaments, et le nom, le numéro d’ordre et la signature du prescripteur : le médecin la remplit au stylo.",
       "patient": "Patient (facultatif)",
       "noPatient": "Aucun patient choisi : le nom et le dossier restent vides, à écrire.",
       "rows": "Lignes à remplir",
       "print": "Imprimer l’ordonnance vierge",
-      "rowsHint": "Tapez un nombre de 1 à {{max}} ; au-delà d’une page, les lignes continuent sur la suivante."
+      "rowsHint": "Tapez un nombre de 1 à {{max}} ; au-delà d’une page, les lignes continuent sur la suivante.",
+      "partsTitle": "Imprimé déjà rempli",
+      "partsHint": "Décochez une partie pour la laisser en ligne à écrire au stylo. Les coches sont gardées sur cet ordinateur.",
+      "parts": {
+        "name": "Nom du patient",
+        "fileNo": "Numéro de dossier",
+        "ageSex": "Date de naissance et sexe",
+        "weight": "Poids",
+        "phone": "Téléphone",
+        "insurer": "Assureur et numéro d’affilié",
+        "date": "Date",
+        "diagnosis": "Diagnostic",
+        "prescriber": "Votre nom et votre titre",
+        "medicines_one": "Le médicament déjà prescrit à acheter dehors ({{count}})",
+        "medicines_other": "Les médicaments déjà prescrits à acheter dehors ({{count}})"
+      }
     }
   },
   "visitConfirm": {
@@ -5478,7 +5493,8 @@
       "confirmed": "Confirmé",
       "notConfirmed": "Non confirmé",
       "notRecorded": "Non renseigné",
-      "notDecided": "Non décidé"
+      "notDecided": "Non décidé",
+      "background": "Antécédents"
     }
   },
   "access": {
@@ -11587,13 +11603,15 @@
       "complaint": "Motif de consultation",
       "hpi": "Histoire de la maladie actuelle",
       "exam": "Résultats de l’examen",
-      "plan": "Plan"
+      "plan": "Plan",
+      "background": "Antécédents"
     },
     "placeholders": {
       "complaint": "Avec les mots du patient : « fièvre et maux de tête depuis 3 jours »",
       "hpi": "Depuis quand, comment cela a commencé, ce qui améliore ou aggrave, ce qui a déjà été pris…",
       "exam": "État général, puis par appareil : thorax, cœur, abdomen, neurologique…",
-      "plan": "Ce qui sera fait : traitement, conseils, quand revenir…"
+      "plan": "Ce qui sera fait : traitement, conseils, quand revenir…",
+      "background": "Maladies anciennes ou chroniques (tension, diabète, asthme…), opérations et hospitalisations, médicaments pris chaque jour, maladies dans la famille, tabac et alcool…"
     },
     "examTemplate": "Général : \nTête et cou : \nThorax : \nCœur : \nAbdomen : \nMembres : \nNeurologique : \nPeau : ",
     "useTemplate": "Utiliser le modèle",
@@ -11659,7 +11677,8 @@
       "nothing": "Cochez un diagnostic possible ou écrivez-en un pour enregistrer."
     },
     "goConfirm": "Cocher les confirmés (étape 5)",
-    "notConfirmedBy": "non confirmé par {{name}} le {{when}}"
+    "notConfirmedBy": "non confirmé par {{name}} le {{when}}",
+    "useLastBackground": "Partir des antécédents du {{date}}"
   },
   "pastHistory": {
     "title_one": "Antécédents : {{count}} consultation précédente",
