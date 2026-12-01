@@ -67,8 +67,8 @@ for (const name of names) {
       'functions',
       'deploy',
       name,
-      '--project-ref',
-      ref,
+      // (--project-ref is deprecated in the CLI and goes away in its v4)
+      `--remote=${ref}`,
       '--use-api',
       // the CLI asks for confirmation before a hosted deploy; this script is run on purpose
       '--yes',
@@ -117,4 +117,6 @@ if (names.includes('icd11')) {
   }
 }
 console.log(failed ? `\n${failed} deployment(s) failed` : '\nall functions deployed')
-process.exit(failed ? 1 : 0)
+// not process.exit(): on Windows it crashes Node ("Assertion failed … UV_HANDLE_CLOSING") while
+// the connection that stored the key is still closing; the script ends by itself a moment later
+process.exitCode = failed ? 1 : 0
