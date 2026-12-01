@@ -1,6 +1,7 @@
 /**
  * 0217: the lines a person keeps as favourites in a picker (a medicine, a test, a treatment or
- * medical act), so the ones they prescribe every day are one click away under the list. Theirs
+ * medical act; 0220: a diagnosis code, ICD-10 or ICD-11), so the ones they use every day are one
+ * click away under the list. Theirs
  * alone, kept with their account (my_favorites / set_favorite) so they follow them to any
  * computer. Sample mode, and a database that does not have 0217 yet: kept in this browser.
  */
@@ -9,20 +10,20 @@ import { supabase } from '@/lib/supabase'
 import { useSession } from '@/store/session'
 import { apiError, isMissingFunction } from './errors'
 
-export const FAVORITE_LISTS = ['medicine', 'test', 'treatment'] as const
+export const FAVORITE_LISTS = ['medicine', 'test', 'treatment', 'icd10', 'icd11'] as const
 export type FavoriteList = (typeof FAVORITE_LISTS)[number]
 export type Favorites = Record<FavoriteList, string[]>
 
 /** The most a list keeps (the database refuses the next one). */
 export const FAVORITES_MAX = 40
 
-const EMPTY: Favorites = { medicine: [], test: [], treatment: [] }
 const clean = (x: unknown): Favorites => {
   const j = (x && typeof x === 'object' ? x : {}) as Partial<Record<FavoriteList, unknown>>
   const list = (v: unknown) =>
     Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string' && s.length > 0) : []
-  return { medicine: list(j.medicine), test: list(j.test), treatment: list(j.treatment) }
+  return Object.fromEntries(FAVORITE_LISTS.map((l) => [l, list(j[l])])) as Favorites
 }
+const EMPTY: Favorites = clean(null)
 
 // ---------------------------------------------------------------- this browser (sample mode)
 const localKey = (userId: string) => `mmc.favorites.${userId}`

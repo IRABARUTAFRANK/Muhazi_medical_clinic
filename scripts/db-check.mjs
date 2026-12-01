@@ -32755,6 +32755,137 @@ await step(
   },
 )
 // @@t218-end
+// @@t220-begin
+// 0220: the ICD-10 list uploaded; diagnosis codes as favourites
+await step(
+  '0220: diagnosis code list — the manager uploads a list (name, headings, codes) and every signed-in person reads it; a second upload keeps the first as an earlier list; a row that is no code, a code twice, a list without rows, another kind of list and a doctor uploading are refused; back to the list of the app; a doctor keeps an ICD-10 and an ICD-11 code as favourites',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270303090000_diagnosis_code_list.sql'), 'utf8'),
+    )
+    const mgr = staff.manager
+    const doc = staff.doctor
+    const none = await as197b(doc, `select dx_code_list_current('icd10') as j`)
+    const first = await as197b(
+      mgr,
+      `select use_dx_code_list('icd10', '  Rwanda   list 2027 ', $1::jsonb, $2::jsonb) as j`,
+      [
+        JSON.stringify(['Certain infectious diseases']),
+        JSON.stringify([
+          ['A00', 'CHOLERA', 0],
+          ['A01.0', 'TYPHOID FEVER', 0],
+          ['Z99.9', 'DEPENDENCE ON A MACHINE', null],
+        ]),
+      ],
+    )
+    const read = await as197b(doc, `select dx_code_list_current('icd10') as j`)
+    const second = await as197b(
+      mgr,
+      `select use_dx_code_list('icd10', 'List 2028', '[]'::jsonb, $1::jsonb) as j`,
+      [JSON.stringify([['B50.9', 'MALARIA', null]])],
+    )
+    const bad = await codeAs(
+      mgr,
+      `select use_dx_code_list('icd10', 'Bad', '[]'::jsonb, '[["A00","CHOLERA"],["a01","TYPHOID"]]'::jsonb)`,
+    )
+    const noWords = await codeAs(
+      mgr,
+      `select use_dx_code_list('icd10', 'Bad', '[]'::jsonb, '[["A00"," "]]'::jsonb)`,
+    )
+    const badHeading = await codeAs(
+      mgr,
+      `select use_dx_code_list('icd10', 'Bad', '["One"]'::jsonb, '[["A00","CHOLERA",1]]'::jsonb)`,
+    )
+    const twice = await codeAs(
+      mgr,
+      `select use_dx_code_list('icd10', 'Bad', '[]'::jsonb, '[["A00","CHOLERA"],["A00","CHOLERA AGAIN"]]'::jsonb)`,
+    )
+    const empty = await codeAs(
+      mgr,
+      `select use_dx_code_list('icd10', 'Bad', '[]'::jsonb, '[]'::jsonb)`,
+    )
+    const noName = await codeAs(
+      mgr,
+      `select use_dx_code_list('icd10', '  ', '[]'::jsonb, '[["A00","CHOLERA"]]'::jsonb)`,
+    )
+    const other = await codeAs(
+      mgr,
+      `select use_dx_code_list('icd11', 'WHO', '[]'::jsonb, '[["A00","CHOLERA"]]'::jsonb)`,
+    )
+    const byDoctor = await codeAs(
+      doc,
+      `select use_dx_code_list('icd10', 'Mine', '[]'::jsonb, '[["A00","CHOLERA"]]'::jsonb)`,
+    )
+    const restoreByDoctor = await codeAs(doc, `select restore_dx_code_list('icd10')`)
+    // the refusals changed nothing: the second list is still the one in use
+    const still = await as197b(doc, `select dx_code_list_current('icd10') as j`)
+    const back = await as197b(mgr, `select restore_dx_code_list('icd10') as j`)
+    const after = await as197b(doc, `select dx_code_list_current('icd10') as j`)
+    // favourites: the two new lists
+    const f10 = await as197b(doc, `select set_favorite('icd10', 'A01.0', true) as j`)
+    const f11 = await as197b(
+      doc,
+      `select set_favorite('icd11', '1F40 Malaria due to Plasmodium falciparum', true) as j`,
+    )
+    const gone = await as197b(doc, `select set_favorite('icd10', 'A01.0', false) as j`)
+    const unknown = await codeAs(doc, `select set_favorite('icd12', 'X', true)`)
+    await asAdmin()
+    await db.query(`delete from staff_favorite where profile_id = $1`, [doc])
+    await db.query(`delete from dx_code_list`)
+    const r = {
+      none,
+      first: first?.map((l) => [l.name, l.rows, l.status, !!l.uploadedBy]),
+      read: read && [
+        read.name,
+        read.rows,
+        read.codes?.length,
+        read.chapters?.length,
+        read.codes?.[1],
+      ],
+      second: second?.map((l) => [l.name, l.status]),
+      bad,
+      noWords,
+      badHeading,
+      twice,
+      empty,
+      noName,
+      other,
+      byDoctor,
+      restoreByDoctor,
+      still: still?.name,
+      back: back?.map((l) => l.status),
+      after,
+      f10: f10?.icd10,
+      f11: f11?.icd11,
+      gone: gone?.icd10 ?? [],
+      unknown,
+    }
+    if (
+      none !== null ||
+      json198(r.first) !== json198([['Rwanda list 2027', 3, 'current', true]]) ||
+      json198(r.read) !== json198(['Rwanda list 2027', 3, 3, 1, ['A01.0', 'TYPHOID FEVER', 0]]) ||
+      json198(r.second) !==
+        json198([
+          ['List 2028', 'current'],
+          ['Rwanda list 2027', 'past'],
+        ]) ||
+      [bad, noWords, badHeading, twice, empty, noName, other].some((c) => c !== '22023') ||
+      byDoctor !== '42501' ||
+      restoreByDoctor !== '42501' ||
+      r.still !== 'List 2028' ||
+      json198(r.back) !== json198(['past', 'past']) ||
+      after !== null ||
+      json198(r.f10) !== json198(['A01.0']) ||
+      json198(r.f11) !== json198(['1F40 Malaria due to Plasmodium falciparum']) ||
+      r.gone.length !== 0 ||
+      unknown !== '22023'
+    )
+      throw new Error(json198(r))
+    return `no list uploaded: the app's own; "Rwanda list 2027" (3 codes, 1 heading) read by a doctor; "List 2028" in use, the first kept as earlier; a small-letter code ${bad}, no words ${noWords}, a heading that does not exist ${badHeading}, a code twice ${twice}, no rows ${empty}, no name ${noName}, another kind ${other}; a doctor uploading ${byDoctor}; back to the app's list; favourites icd10 + icd11 kept, one removed, unknown list ${unknown}`
+  },
+)
+// @@t220-end
 finish()
 
 function finish() {

@@ -109,6 +109,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^only a list of treatments has lines to add as treatments$/, 'dbErrors.af56f7e3', 0], // adopt_tariff_lines
   [/^only a past booking marked as not come can be taken back$/, 'dbErrors.e12ff67d', 0], // undo_no_show
   [/^only the person who gave it \(or the manager\) can undo it$/, 'dbErrors.6de6c2e4', 0], // undo_order_doses
+  [/^row (.+?) of the list is not a diagnosis code with its words$/, 'dbErrors.7e6b0520', 1], // use_dx_code_list
   [/^the cash of that day is already counted: ask the manager$/, 'dbErrors.f64b8e4d', 0], // void_payment
   [/^this order is repeated: record each time on its own line$/, 'dbErrors.5d5934c7', 0], // give_nurse_order, skip_nurse_dose
   [/^a deduction is a percentage or a fixed amount, not both$/, 'dbErrors.4c28c532', 0], // set_deduction
@@ -204,9 +205,11 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the colleague who called no longer works here$/, 'dbErrors.afc7a230', 0], // answer_call
   [/^the doctor already has a booking at that time$/, 'dbErrors.aa836e79', 0], // approve_inquiry, book_follow_up, change_booking
   [/^the multiplier must be above 0 and at most 10$/, 'dbErrors.b4f02bd6', 0], // adjust_prices
+  [/^this kind of list is not one that is uploaded$/, 'dbErrors.bdea239d', 0], // use_dx_code_list
   [/^this time is not recorded \(or already undone\)$/, 'dbErrors.dbc76147', 0], // undo_order_doses, undo_order_time
   [/^write the name of the medicine to buy outside$/, 'dbErrors.3ab9b692', 0], // prescribe
   [/^not allowed: this order is for another nurse$/, 'dbErrors.8e38ddd2', 0], // nurse_order_for_work, stop_nurse_order
+  [/^the headings of the list are not as expected$/, 'dbErrors.cdd45720', 0], // use_dx_code_list
   [/^the number of beds must be between 0 and 200$/, 'dbErrors.cfe7e2be', 0], // set_bed_count
   [/^the temperature must be between 30 and 44 °C$/, 'dbErrors.8be65a90', 0], // record_vitals_to
   [/^the time to give is from now to 7 days ahead$/, 'dbErrors.130c5bbf', 0], // create_order_planned
@@ -386,6 +389,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^say why the request is declined$/, 'dbErrors.b8b33080', 0], // decline_refill
   [/^say why the result is corrected$/, 'dbErrors.fbf2ff75', 0], // correct_result
   [/^the bed category keeps its kind$/, 'dbErrors.a8302f69', 0], // save_category
+  [/^the code (.+?) is in the list twice$/, 'dbErrors.76d86348', 1], // use_dx_code_list
   [/^the e-mail address is not valid$/, 'dbErrors.0d504460', 0], // patient_check_details
   [/^the manager keeps every feature$/, 'dbErrors.9f2b733b', 0], // set_role_permission, set_staff_permission
   [/^the salary must be zero or more$/, 'dbErrors.43b3e3cd', 0], // payslip_preview, set_salary
@@ -465,7 +469,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^give the TV a shorter name$/, 'dbErrors.b65a487b', 0], // setup_display_device
   [/^say the price of one piece$/, 'dbErrors.f5cca4c2', 0], // apply_item_packaging
   [/^say who publishes the list$/, 'dbErrors.0d57b400', 0], // import_tariff, save_tariff_book
-  [/^the list has too many rows$/, 'dbErrors.0371e135', 0], // import_price_list, import_reference_list, import_tariff
+  [/^the list has too many rows$/, 'dbErrors.0371e135', 0], // import_price_list, import_reference_list, import_tariff, …
   [/^the treatment needs a name$/, 'dbErrors.36e748b9', 0], // upsert_service
   [/^these bands were not found$/, 'dbErrors.9f904bb5', 0], // remove_paye_bands
   [/^this order is already over$/, 'dbErrors.e159c113', 0], // nurse_order_for_work, stop_nurse_order
@@ -521,7 +525,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^say whose list it is$/, 'dbErrors.083acf5a', 0], // import_tariff
   [/^test order not found$/, 'dbErrors.8a617326', 0], // correct_result
   [/^the lines are a list$/, 'dbErrors.18d283bc', 0], // confirm_receipt
-  [/^the list has no rows$/, 'dbErrors.4f0bcaa5', 0], // import_price_list, import_reference_list, import_tariff
+  [/^the list has no rows$/, 'dbErrors.4f0bcaa5', 0], // import_price_list, import_reference_list, import_tariff, …
   [/^the text is too long$/, 'dbErrors.2c7e8550', 0], // save_visit_section
   [/^this bed is not free$/, 'dbErrors.4714e02b', 0], // keep_in_bed, move_to_bed
   [/^unknown kind of note$/, 'dbErrors.22dbda19', 0], // add_staff_note

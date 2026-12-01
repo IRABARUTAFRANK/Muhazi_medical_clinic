@@ -8955,7 +8955,11 @@
     "8536a964": "Choose the line to keep as a favourite.",
     "2f9e1712": "This list has no favourites.",
     "0cd005ad": "For HIV, choose the ICD-10 code (B20 to B24): it keeps the diagnosis hidden from people who may not see HIV results.",
-    "8a2d1429": "This is not an ICD-10 or ICD-11 code."
+    "8a2d1429": "This is not an ICD-10 or ICD-11 code.",
+    "7e6b0520": "Row {{p1}} of the list is not a diagnosis code with its description.",
+    "bdea239d": "This kind of list is not one that is uploaded.",
+    "cdd45720": "The chapter headings of the list are not as expected.",
+    "76d86348": "The code {{p1}} is in the list twice."
   },
   "panel": {
     "close": "Close",
@@ -11730,7 +11734,8 @@
       "lists": "Published price lists",
       "insurers_one": "Insurers ({{count}} active)",
       "insurers_other": "Insurers ({{count}} active)",
-      "official": "Official medicine list (RHIA)"
+      "official": "Official medicine list (RHIA)",
+      "dx": "Diagnosis codes"
     },
     "officialLead": "The list of medicines the insurers reimburse (RHIA): the insurers that follow it pay its prices for the clinic’s medicines with the same code."
   },
@@ -12593,9 +12598,9 @@
     "none": "No code",
     "clear": "Remove the code",
     "loading": "Loading the list…",
-    "icd10Pick": "ICD-10 code (Rwanda list)",
+    "icd10Pick": "ICD-10 code",
     "icd10Empty": "Search by code or by words",
-    "icd10Hint": "The Rwanda ICD-10 list (6,518 codes). Choosing a line fills the diagnosis when it is still empty; you can then change the words as you want.",
+    "icd10Hint": "{{name}} ({{n}} codes). Choosing a line fills the diagnosis when it is still empty; you can then change the words as you want.",
     "icd11Search": "Search ICD-11 (WHO)",
     "icd11SearchPh": "e.g. malaria, typhoid, asthma",
     "icd11Code": "ICD-11 code",
@@ -12604,6 +12609,54 @@
     "icd11Hint": "The search is made at WHO as you type (only the words typed are sent). You can also type the code yourself.",
     "icd11NotConnected": "The ICD-11 search is not connected yet: the clinic’s WHO key is not set. Meanwhile, type the ICD-11 code yourself.",
     "icd11Failed": "The ICD-11 search could not be made ({{message}}). Type the code yourself, or try again.",
-    "hivIcd10": "For HIV, choose the ICD-10 code (B20 to B24): it keeps the diagnosis hidden from people who may not see HIV results."
+    "hivIcd10": "For HIV, choose the ICD-10 code (B20 to B24): it keeps the diagnosis hidden from people who may not see HIV results.",
+    "builtinName": "The Rwanda ICD-10 list",
+    "list": {
+      "title": "Diagnosis codes (ICD-10)",
+      "lead": "The list of ICD-10 codes the doctors choose from when they give a diagnosis a code. When a new list is published, upload it here: it replaces the list in use for every doctor. A code already saved on a diagnosis never changes.",
+      "rows_one": "{{n}} code",
+      "rows_other": "{{n}} codes",
+      "download": "Download the list in use (CSV for Excel)",
+      "downloadHint": "To add or correct a few codes: download the list, change it in Excel, save it and upload it again.",
+      "restore": "Go back to the list that came with the system",
+      "restoreTitle": "Go back to the list that came with the system?",
+      "restoreBody": "“{{name}}” stops being used; the doctors choose again from the Rwanda ICD-10 list that came with the system. The uploaded list is kept under Earlier lists.",
+      "restoreYes": "Yes, go back",
+      "restored": "The doctors now choose from the list that came with the system.",
+      "fileHint": "Excel (.xlsx, .xls), CSV, a PDF with text or Word (.docx): one row per code, with the code and its description. A Chapter column is optional.",
+      "fileChange": "Wrong file? Click here to choose another one, or Remove it. Nothing is saved before Use this list.",
+      "noCodes": "No diagnosis codes were found in this file. Each row needs an ICD-10 code (like A01.0) and its description.",
+      "read_one": "{{n}} code read ({{sheet}})",
+      "read_other": "{{n}} codes read ({{sheet}})",
+      "tile": {
+        "new": "New codes",
+        "changed": "Words changed",
+        "removed": "Not in the new list",
+        "same": "Unchanged"
+      },
+      "changedTitle": "Codes whose words change",
+      "removedTitle": "Codes of the list in use that are not in the new list",
+      "removedHint": "The doctors will no longer find them in the list. A diagnosis that already has one of them keeps it.",
+      "reason": {
+        "badCode": "not an ICD-10 code",
+        "noText": "no description",
+        "duplicate": "already in the list, higher up"
+      },
+      "namePh": "Rwanda ICD-10 list 2027",
+      "needName": "Give the list a name.",
+      "use": "Use this list",
+      "useNote": "It becomes the list of every doctor at once.",
+      "confirmTitle": "Use “{{name}}” as the ICD-10 list?",
+      "confirmBody_one": "{{n}} code. It replaces the list in use for every doctor at once.",
+      "confirmBody_other": "{{n}} codes. It replaces the list in use for every doctor at once.",
+      "confirmRemoved_one": "{{n}} code of the list in use is not in it.",
+      "confirmRemoved_other": "{{n}} codes of the list in use are not in it.",
+      "done_one": "“{{name}}” is now the ICD-10 list ({{n}} code).",
+      "done_other": "“{{name}}” is now the ICD-10 list ({{n}} codes).",
+      "icd11Note": "ICD-11 has no list to upload: it is searched at WHO as the doctor types, always in WHO’s latest version.",
+      "csvCode": "Code",
+      "csvText": "Description",
+      "csvChapter": "Chapter"
+    }
   }
 }

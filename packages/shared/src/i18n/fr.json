@@ -8955,7 +8955,11 @@
     "8536a964": "Choisissez la ligne à garder en favori.",
     "2f9e1712": "Cette liste n’a pas de favoris.",
     "0cd005ad": "Pour le VIH, choisissez le code CIM-10 (B20 à B24) : il garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH.",
-    "8a2d1429": "Ce n’est pas un code CIM-10 ni CIM-11."
+    "8a2d1429": "Ce n’est pas un code CIM-10 ni CIM-11.",
+    "7e6b0520": "La ligne {{p1}} de la liste n’est pas un code de diagnostic avec sa description.",
+    "bdea239d": "Ce type de liste n’est pas de ceux que l’on charge.",
+    "cdd45720": "Les titres de chapitres de la liste ne sont pas comme attendu.",
+    "76d86348": "Le code {{p1}} est deux fois dans la liste."
   },
   "panel": {
     "close": "Fermer",
@@ -11730,7 +11734,8 @@
       "lists": "Listes de prix publiées",
       "insurers_one": "Assureurs ({{count}} actif)",
       "insurers_other": "Assureurs ({{count}} actifs)",
-      "official": "Liste officielle des médicaments (RHIA)"
+      "official": "Liste officielle des médicaments (RHIA)",
+      "dx": "Codes de diagnostic"
     },
     "officialLead": "La liste des médicaments que remboursent les assureurs (RHIA) : les assureurs qui la suivent paient ses prix pour les médicaments de la clinique de même code."
   },
@@ -12593,9 +12598,9 @@
     "none": "Sans code",
     "clear": "Retirer le code",
     "loading": "Chargement de la liste…",
-    "icd10Pick": "Code CIM-10 (liste du Rwanda)",
+    "icd10Pick": "Code CIM-10",
     "icd10Empty": "Chercher par code ou par mots",
-    "icd10Hint": "La liste CIM-10 du Rwanda (6 518 codes). Choisir une ligne remplit le diagnostic s’il est encore vide ; vous pouvez ensuite changer les mots comme vous voulez.",
+    "icd10Hint": "{{name}} ({{n}} codes). Choisir une ligne remplit le diagnostic s’il est encore vide ; vous pouvez ensuite changer les mots comme vous voulez.",
     "icd11Search": "Chercher dans la CIM-11 (OMS)",
     "icd11SearchPh": "ex. paludisme, typhoïde, asthme",
     "icd11Code": "Code CIM-11",
@@ -12604,6 +12609,54 @@
     "icd11Hint": "La recherche se fait à l’OMS pendant que vous tapez (seuls les mots tapés sont envoyés). Vous pouvez aussi taper le code vous-même.",
     "icd11NotConnected": "La recherche CIM-11 n’est pas encore connectée : la clé OMS de la clinique n’est pas réglée. En attendant, tapez le code CIM-11 vous-même.",
     "icd11Failed": "La recherche CIM-11 n’a pas pu se faire ({{message}}). Tapez le code vous-même, ou réessayez.",
-    "hivIcd10": "Pour le VIH, choisissez le code CIM-10 (B20 à B24) : il garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH."
+    "hivIcd10": "Pour le VIH, choisissez le code CIM-10 (B20 à B24) : il garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH.",
+    "builtinName": "La liste CIM-10 du Rwanda",
+    "list": {
+      "title": "Codes de diagnostic (CIM-10)",
+      "lead": "La liste des codes CIM-10 parmi lesquels les médecins choisissent quand ils donnent un code à un diagnostic. Quand une nouvelle liste est publiée, chargez-la ici : elle remplace la liste en vigueur pour tous les médecins. Un code déjà enregistré sur un diagnostic ne change jamais.",
+      "rows_one": "{{n}} code",
+      "rows_other": "{{n}} codes",
+      "download": "Télécharger la liste en vigueur (CSV pour Excel)",
+      "downloadHint": "Pour ajouter ou corriger quelques codes : téléchargez la liste, modifiez-la dans Excel, enregistrez-la et chargez-la à nouveau.",
+      "restore": "Revenir à la liste fournie avec le système",
+      "restoreTitle": "Revenir à la liste fournie avec le système ?",
+      "restoreBody": "« {{name}} » n’est plus utilisée ; les médecins choisissent à nouveau dans la liste CIM-10 du Rwanda fournie avec le système. La liste chargée reste sous Listes précédentes.",
+      "restoreYes": "Oui, revenir",
+      "restored": "Les médecins choisissent maintenant dans la liste fournie avec le système.",
+      "fileHint": "Excel (.xlsx, .xls), CSV, un PDF avec du texte ou Word (.docx) : une ligne par code, avec le code et sa description. Une colonne Chapitre est facultative.",
+      "fileChange": "Mauvais fichier ? Cliquez ici pour en choisir un autre, ou Retirez-le. Rien n’est enregistré avant Utiliser cette liste.",
+      "noCodes": "Aucun code de diagnostic n’a été trouvé dans ce fichier. Chaque ligne doit avoir un code CIM-10 (comme A01.0) et sa description.",
+      "read_one": "{{n}} code lu ({{sheet}})",
+      "read_other": "{{n}} codes lus ({{sheet}})",
+      "tile": {
+        "new": "Nouveaux codes",
+        "changed": "Mots changés",
+        "removed": "Absents de la nouvelle liste",
+        "same": "Inchangés"
+      },
+      "changedTitle": "Codes dont les mots changent",
+      "removedTitle": "Codes de la liste en vigueur absents de la nouvelle liste",
+      "removedHint": "Les médecins ne les trouveront plus dans la liste. Un diagnostic qui en porte déjà un le garde.",
+      "reason": {
+        "badCode": "pas un code CIM-10",
+        "noText": "pas de description",
+        "duplicate": "déjà dans la liste, plus haut"
+      },
+      "namePh": "Liste CIM-10 du Rwanda 2027",
+      "needName": "Donnez un nom à la liste.",
+      "use": "Utiliser cette liste",
+      "useNote": "Elle devient aussitôt la liste de tous les médecins.",
+      "confirmTitle": "Utiliser « {{name}} » comme liste CIM-10 ?",
+      "confirmBody_one": "{{n}} code. Elle remplace aussitôt la liste en vigueur pour tous les médecins.",
+      "confirmBody_other": "{{n}} codes. Elle remplace aussitôt la liste en vigueur pour tous les médecins.",
+      "confirmRemoved_one": "{{n}} code de la liste en vigueur n’y figure pas.",
+      "confirmRemoved_other": "{{n}} codes de la liste en vigueur n’y figurent pas.",
+      "done_one": "« {{name}} » est maintenant la liste CIM-10 ({{n}} code).",
+      "done_other": "« {{name}} » est maintenant la liste CIM-10 ({{n}} codes).",
+      "icd11Note": "La CIM-11 n’a pas de liste à charger : elle est cherchée à l’OMS pendant que le médecin tape, toujours dans la dernière version de l’OMS.",
+      "csvCode": "Code",
+      "csvText": "Description",
+      "csvChapter": "Chapitre"
+    }
   }
 }

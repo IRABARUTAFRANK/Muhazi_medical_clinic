@@ -3,12 +3,15 @@
  * Diagnostic Code Subset, kept with the app: data/icd10-rwanda.json, 6,518 codes) or an ICD-11
  * code (searched at WHO: lib/api/icd11) to a diagnosis, or none; the diagnosis is always also
  * its own words, which the doctor writes or changes freely.
+ * 0220: the manager may upload another ICD-10 list (lib/api/dx-code-list): it then replaces the
+ * app's own for everyone.
  *
  * One value is stored (the code); which classification it belongs to is read from its shape:
  * an ICD-10 code is a letter and two digits ("A01", "B50.9"); an ICD-11 code has a letter in
  * second place ("1A00", "CA40.0", "XN109").
  */
 import { useQuery } from '@tanstack/react-query'
+import { fetchUploadedIcd10, ICD10_KEY } from '@/lib/api/dx-code-list'
 
 export type DxSystem = 'icd10' | 'icd11'
 
@@ -97,26 +100,72 @@ export interface Icd10Entry {
   chapter: string
 }
 
+let builtin: Promise<{ chapters: string[][]; codes: string[][] }> | null = null
+const loadBuiltin = () =>
+  (builtin ??= import('@/data/icd10-rwanda.json').then(
+    (m) => (m.default ?? m) as { chapters: string[][]; codes: string[][] },
+  ))
+
+/**
+ * The heading of the app's own list a code falls under ('' when none): the usual chapters of
+ * ICD-10, also given to the codes of an uploaded list whose file names no chapter.
+ */
+export async function icd10ChapterOf(): Promise<(code: string) => string> {
+  const data = await loadBuiltin()
+  return (code) => {
+    const c3 = code.slice(0, 3)
+    return data.chapters.find((c) => c3 >= c[0]! && c3 <= c[1]!)?.[2] ?? ''
+  }
+}
+
 let icd10: Promise<Icd10Entry[]> | null = null
-/** The Rwanda ICD-10 list, loaded once when a doctor first opens it (about 320 KB). */
+/** The Rwanda ICD-10 list that comes with the app, loaded once when first opened (about 320 KB). */
 export function loadIcd10(): Promise<Icd10Entry[]> {
-  icd10 ??= import('@/data/icd10-rwanda.json').then((m) => {
-    const data = (m.default ?? m) as { chapters: string[][]; codes: string[][] }
-    const chapterOf = (code: string) => {
-      const c3 = code.slice(0, 3)
-      return data.chapters.find((c) => c3 >= c[0]! && c3 <= c[1]!)?.[2] ?? ''
-    }
-    return data.codes.map((c) => ({ code: c[0]!, text: c[1]!, chapter: chapterOf(c[0]!) }))
-  })
+  icd10 ??= Promise.all([loadBuiltin(), icd10ChapterOf()]).then(([data, chapterOf]) =>
+    data.codes.map((c) => ({ code: c[0]!, text: c[1]!, chapter: chapterOf(c[0]!) })),
+  )
   return icd10
+}
+
+export interface Icd10List {
+  /** The name of the uploaded list; null: the list that came with the app. */
+  name: string | null
+  entries: Icd10Entry[]
+}
+
+/** The ICD-10 list in use: the one the manager uploaded, else the app's own. */
+export async function loadIcd10List(): Promise<Icd10List> {
+  const up = await fetchUploadedIcd10().catch(() => null)
+  if (!up) return { name: null, entries: await loadIcd10() }
+  return {
+    name: up.name,
+    entries: up.codes.map(([code, text, ch]) => ({
+      code,
+      text,
+      chapter: ch == null ? '' : (up.chapters[ch] ?? ''),
+    })),
+  }
 }
 
 export function useIcd10(enabled: boolean) {
   return useQuery({
-    queryKey: ['icd10', 'rwanda'],
+    queryKey: ICD10_KEY,
     enabled,
     staleTime: Infinity,
     gcTime: Infinity,
-    queryFn: loadIcd10,
+    queryFn: loadIcd10List,
   })
+}
+
+/**
+ * 0220: an ICD-11 code kept as a favourite: WHO's list is not kept here, so the favourite holds
+ * the code, a space and its title ("1F40 Malaria due to Plasmodium falciparum").
+ */
+export const icd11Favorite = (code: string, title: string) =>
+  `${cleanCode(code)} ${title.replace(/\s+/g, ' ').trim()}`.trim().slice(0, 200)
+export function parseIcd11Favorite(value: string): { code: string; title: string } {
+  const at = value.indexOf(' ')
+  return at < 0
+    ? { code: value, title: '' }
+    : { code: value.slice(0, at), title: value.slice(at + 1).trim() }
 }

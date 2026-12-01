@@ -10,11 +10,12 @@ import { StaffShell } from '@/components/staff/staff-shell'
 import { useInsurers } from '@/lib/api/catalogue'
 import { useInsuranceEnabled } from '@/lib/api/settings'
 import { navForUser } from '@/lib/nav'
+import { DxCodesSection } from './dx-codes-section'
 import { InsurersSection } from './insurers-section'
 import { OfficialListSection } from './official-list-section'
 import { PriceListsSection } from './price-lists-section'
 
-type Part = 'lists' | 'insurers' | 'official'
+type Part = 'lists' | 'insurers' | 'official' | 'dx'
 
 /**
  * Management › Price lists & insurers: everything about the prices others publish and the
@@ -22,7 +23,8 @@ type Part = 'lists' | 'insurers' | 'official'
  * where it mixed with them): the published lists (the Ministry's tariff, RSSB's and each insurer's
  * lists of treatments and of medicines — upload any kind of file, choose its sheets and columns,
  * who pays which column), the insurers (coverage, rules, their own prices, their exceptions), and
- * the official medicine list (RHIA). One part at a time.
+ * the official medicine list (RHIA). One part at a time. 0220: a fourth part, the list of
+ * diagnosis codes the doctors choose from, uploaded the same way.
  */
 export function PriceListsPage({ user }: { user: StaffUser }) {
   const { t } = useTranslation()
@@ -62,8 +64,9 @@ export function PriceListsPage({ user }: { user: StaffUser }) {
               }),
             },
             { value: 'official', label: t('priceListsPage.part.official') },
+            { value: 'dx', label: t('priceListsPage.part.dx') },
           ]}
-          className="self-start"
+          className="max-w-full self-start"
         />
 
         {(insurersError || actionError) && (
@@ -100,6 +103,7 @@ export function PriceListsPage({ user }: { user: StaffUser }) {
             <OfficialListSection onNotice={say} />
           </>
         )}
+        {part === 'dx' && <DxCodesSection onNotice={say} />}
       </main>
     </StaffShell>
   )

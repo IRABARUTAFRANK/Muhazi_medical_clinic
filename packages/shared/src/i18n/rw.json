@@ -8964,7 +8964,11 @@
     "8536a964": "Hitamo umurongo wo kubika mu byo ukunda gukoresha.",
     "2f9e1712": "Uru rutonde nta byo ukunda gukoresha rugira.",
     "0cd005ad": "Kuri VIH, hitamo kode ya ICD-10 (B20 kugeza B24): ituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH.",
-    "8a2d1429": "Iyi si kode ya ICD-10 cyangwa ICD-11."
+    "8a2d1429": "Iyi si kode ya ICD-10 cyangwa ICD-11.",
+    "7e6b0520": "Umurongo wa {{p1}} w’urutonde si kode y’indwara n’ibisobanuro byayo.",
+    "bdea239d": "Ubu bwoko bw’urutonde si ubushyirwaho.",
+    "cdd45720": "Imitwe y’ibice by’urutonde ntimeze uko byari byitezwe.",
+    "76d86348": "Kode {{p1}} iri mu rutonde inshuro ebyiri."
   },
   "panel": {
     "close": "Funga",
@@ -11739,7 +11743,8 @@
       "lists": "Intonde z’ibiciro zisohorwa",
       "insurers_one": "Ibigo by’ubwishingizi ({{count}} gikora)",
       "insurers_other": "Ibigo by’ubwishingizi ({{count}} bikora)",
-      "official": "Urutonde rwemewe rw’imiti (RHIA)"
+      "official": "Urutonde rwemewe rw’imiti (RHIA)",
+      "dx": "Kode z’indwara"
     },
     "officialLead": "Urutonde rw’imiti ibigo by’ubwishingizi byishyura (RHIA): ibigo birukurikiza byishyura ibiciro byarwo ku miti y’ivuriro ifite kode imwe."
   },
@@ -12602,9 +12607,9 @@
     "none": "Nta kode",
     "clear": "Kuraho kode",
     "loading": "Urutonde rurimo kuza…",
-    "icd10Pick": "Kode ya ICD-10 (urutonde rw’u Rwanda)",
+    "icd10Pick": "Kode ya ICD-10",
     "icd10Empty": "Shakisha ukoresheje kode cyangwa amagambo",
-    "icd10Hint": "Urutonde rwa ICD-10 rw’u Rwanda (kode 6,518). Guhitamo umurongo byuzuza indwara iyo ikiri ubusa; ushobora guhindura amagambo uko ushaka.",
+    "icd10Hint": "{{name}} (kode {{n}}). Guhitamo umurongo byuzuza indwara iyo ikiri ubusa; ushobora guhindura amagambo uko ushaka.",
     "icd11Search": "Shakisha muri ICD-11 (OMS)",
     "icd11SearchPh": "urugero: malariya, tifoyide, asima",
     "icd11Code": "Kode ya ICD-11",
@@ -12613,6 +12618,54 @@
     "icd11Hint": "Gushakisha bikorerwa kuri OMS uko wandika (hoherezwa amagambo wanditse gusa). Ushobora no kwiyandikira kode.",
     "icd11NotConnected": "Gushakisha muri ICD-11 ntibirahuzwa: urufunguzo rwa OMS rwa kiliniki ntirurashyirwaho. Hagati aho, iyandikire kode ya ICD-11.",
     "icd11Failed": "Gushakisha muri ICD-11 ntibyakunze ({{message}}). Iyandikire kode, cyangwa wongere ugerageze.",
-    "hivIcd10": "Kuri VIH, hitamo kode ya ICD-10 (B20 kugeza B24): ituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH."
+    "hivIcd10": "Kuri VIH, hitamo kode ya ICD-10 (B20 kugeza B24): ituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH.",
+    "builtinName": "Urutonde rwa ICD-10 rw’u Rwanda",
+    "list": {
+      "title": "Kode z’indwara (ICD-10)",
+      "lead": "Urutonde rwa kode za ICD-10 abaganga bahitamo iyo baha indwara kode. Iyo hasohotse urutonde rushya, rushyire hano: rusimbura urukoreshwa ku baganga bose. Kode yamaze kubikwa ku ndwara ntihinduka na rimwe.",
+      "rows_one": "kode {{n}}",
+      "rows_other": "kode {{n}}",
+      "download": "Kurura urutonde rukoreshwa (CSV ya Excel)",
+      "downloadHint": "Kugira ngo wongere cyangwa ukosore kode nke: kurura urutonde, uruhindure muri Excel, urubike hanyuma wongere urushyireho.",
+      "restore": "Subira ku rutonde rwazanye na sisitemu",
+      "restoreTitle": "Gusubira ku rutonde rwazanye na sisitemu?",
+      "restoreBody": "“{{name}}” ntiruzongera gukoreshwa; abaganga bazongera guhitamo mu rutonde rwa ICD-10 rw’u Rwanda rwazanye na sisitemu. Urutonde rwashyizweho ruguma mu Ntonde zabanje.",
+      "restoreYes": "Yego, subirayo",
+      "restored": "Ubu abaganga bahitamo mu rutonde rwazanye na sisitemu.",
+      "fileHint": "Excel (.xlsx, .xls), CSV, PDF ifite inyandiko cyangwa Word (.docx): umurongo umwe kuri buri kode, uriho kode n’ibisobanuro byayo. Inkingi y’Igice si ngombwa.",
+      "fileChange": "Si yo? Kanda hano uhitemo indi, cyangwa uyikureho. Nta kibikwa mbere ya Koresha uru rutonde.",
+      "noCodes": "Nta kode z’indwara zabonetse muri iyi nyandiko. Buri murongo ugomba kugira kode ya ICD-10 (nka A01.0) n’ibisobanuro byayo.",
+      "read_one": "Kode {{n}} yasomwe ({{sheet}})",
+      "read_other": "Kode {{n}} zasomwe ({{sheet}})",
+      "tile": {
+        "new": "Kode nshya",
+        "changed": "Amagambo yahindutse",
+        "removed": "Zitari mu rutonde rushya",
+        "same": "Ntizahindutse"
+      },
+      "changedTitle": "Kode zifite amagambo ahinduka",
+      "removedTitle": "Kode zo mu rutonde rukoreshwa zitari mu rutonde rushya",
+      "removedHint": "Abaganga ntibazongera kuzibona mu rutonde. Indwara isanzwe ifite imwe muri zo irayigumana.",
+      "reason": {
+        "badCode": "si kode ya ICD-10",
+        "noText": "nta bisobanuro",
+        "duplicate": "isanzwe iri mu rutonde, haruguru"
+      },
+      "namePh": "Urutonde rwa ICD-10 rw’u Rwanda 2027",
+      "needName": "Ha urutonde izina.",
+      "use": "Koresha uru rutonde",
+      "useNote": "Ruhita ruba urutonde rw’abaganga bose.",
+      "confirmTitle": "Gukoresha “{{name}}” nk’urutonde rwa ICD-10?",
+      "confirmBody_one": "Kode {{n}}. Ruhita rusimbura urutonde rukoreshwa ku baganga bose.",
+      "confirmBody_other": "Kode {{n}}. Ruhita rusimbura urutonde rukoreshwa ku baganga bose.",
+      "confirmRemoved_one": "Kode {{n}} yo mu rutonde rukoreshwa ntirurimo.",
+      "confirmRemoved_other": "Kode {{n}} zo mu rutonde rukoreshwa ntizirurimo.",
+      "done_one": "“{{name}}” ni rwo rutonde rwa ICD-10 ubu (kode {{n}}).",
+      "done_other": "“{{name}}” ni rwo rutonde rwa ICD-10 ubu (kode {{n}}).",
+      "icd11Note": "ICD-11 nta rutonde rwo gushyiraho ifite: ishakishwa kuri OMS uko muganga yandika, buri gihe mu buryo bushya bwa OMS.",
+      "csvCode": "Kode",
+      "csvText": "Ibisobanuro",
+      "csvChapter": "Igice"
+    }
   }
 }
