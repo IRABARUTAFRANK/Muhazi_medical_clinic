@@ -157,7 +157,8 @@
     "documents": "Inyandiko z’abarwayi",
     "priceLists": "Intonde z’ibiciro n’ubwishingizi",
     "finance": "Imari",
-    "patientsInBeds": "Abari ku bitanda"
+    "patientsInBeds": "Abari ku bitanda",
+    "labCatalogue": "Igitabo cya laboratwari"
   },
   "roles": {
     "receptionist": "Umwakiranyi",
@@ -8969,7 +8970,20 @@
     "bdea239d": "Ubu bwoko bw’urutonde si ubushyirwaho.",
     "cdd45720": "Imitwe y’ibice by’urutonde ntimeze uko byari byitezwe.",
     "76d86348": "Kode {{p1}} iri mu rutonde inshuro ebyiri.",
-    "982d0276": "Iyi si verisiyo y’urutonde."
+    "982d0276": "Iyi si verisiyo y’urutonde.",
+    "86907106": "Igisubizo cy’umubare ni cyo cyonyine kigira ibipimo bisanzwe.",
+    "bcc3117a": "Hari ibindi bipimo bisanzwe by’iki gisubizo bisanzwe bireba iyi myaka ku gitsina kimwe: bihindure, cyangwa ubitandukanye ukoresheje ikibitandukanya.",
+    "14b422cb": "Imipaka ntikurikiranye neza: ntibishoboka, bikomeye, ibisanzwe byo hasi, ibisanzwe byo hejuru, bikomeye, ntibishoboka.",
+    "4d0718ca": "Tanga igipimo gisanzwe cyo hasi cyangwa icyo hejuru.",
+    "9b11ced5": "Igisubizo cy’umubare ni cyo cyonyine kigira igipimo.",
+    "5847b323": "Iki kizamini ntikiri mu gitabo.",
+    "c8656445": "Hitamo kuri kiliniki cyangwa cyoherezwa ahandi.",
+    "b186786f": "Iki gisubizo gifite igipimo kimwe gusa.",
+    "162ef729": "Ibi bipimo bisanzwe ntibikiriho.",
+    "8ff62815": "Imyaka ntikurikiranye neza.",
+    "05ffdcd8": "Hitamo abagabo, abagore cyangwa bose.",
+    "8fc1e56c": "Hitamo ibipimo.",
+    "9ca85339": "Imibare nyuma y’akadomo: kuva kuri 0 kugeza kuri 4."
   },
   "panel": {
     "close": "Funga",
@@ -12699,6 +12713,181 @@
       "scheduled": "Binikora ubwabyo: buri cyumweru OMS ibazwa niba hari verisiyo nshya, kandi urutonde rushya rukazanwa nta wubikozeho.",
       "notScheduled": "Nta cyateganyijwe kuri iyi bubiko bw’amakuru: kanda buto rimwe na rimwe (OMS isohora verisiyo nshya hafi rimwe mu mwaka).",
       "whoDown": "OMS ntiyabonetse: izi ni kode zibitswe kuri kiliniki."
+    }
+  },
+  "labCat": {
+    "title": "Igitabo cya laboratwari",
+    "lead": "Buri kizamini cya laboratwari: icyo laboratwari ipima, ku kihe gipimo cyafashwe, uko buri gisubizo cyandikwa, n’ibipimo bisanzwe hakurikijwe igitsina n’imyaka. Shakisha ukoresheje izina iryo ari ryo ryose, mu Cyongereza cyangwa mu Gifaransa, cyangwa kode ya Minisiteri.",
+    "count_one": "ikizamini {{n}}",
+    "count_other": "ibizamini {{n}}",
+    "countOf": "{{shown}} mu bizamini {{n}}",
+    "atClinic": "{{n}} bikorerwa kuri kiliniki",
+    "findings_one": "igisubizo {{n}}",
+    "findings_other": "ibisubizo {{n}}",
+    "loading": "Ikizamini kirimo kuza…",
+    "notReady": "Igitabo cya laboratwari ntikiragera muri iyi bubiko bw’amakuru: kizazana n’ivugururwa ritaha.",
+    "confirmTitle": "Bigomba kwemezwa na laboratwari.",
+    "confirmNote": "Ibipimo bisanzwe, ibikomeye n’ibidashoboka byavuye mu nyandiko zatangajwe (OMS, ibitabo bya laboratwari, impapuro z’ibikoresho). Bitandukana bitewe n’imashini n’uburyo bwakoreshejwe: bigenzure ku mashini za kiliniki ubikosore hano. Ibizamini byanditseho “Kugenzura” ni byo biterwa cyane n’uburyo bwakoreshejwe.",
+    "search": "Shakisha ikizamini, igisubizo, irindi zina (FBC, NFS, glycémie, RLTC-HEMA-104)…",
+    "searchAria": "Shakisha mu gitabo cya laboratwari",
+    "sectionLabel": "Igice cya laboratwari",
+    "allSections": "Ibice byose ({{n}})",
+    "placeLabel": "Aho ikizamini gikorerwa",
+    "place": {
+      "all": "Byose",
+      "clinic": "Kuri kiliniki",
+      "referral": "Cyoherezwa ahandi"
+    },
+    "toCheckFilter": "Ibyo kugenzura gusa",
+    "toCheck": "Kugenzura",
+    "notOffered": "Ntigitangwa",
+    "none": "Nta kizamini kibonetse. Gerageza irindi zina, cyangwa ukureho akayunguruzo.",
+    "noUnit": "nta gipimo",
+    "unitLabel": "Gitangwa muri",
+    "anyNormal": "Nta gisubizo kidasanzwe.",
+    "normalIs": "Ibisanzwe: {{list}}",
+    "freeText": "Amagambo yandikwa",
+    "noRange": "Nta bipimo bisanzwe rusange.",
+    "source": "Byavuye kuri: {{source}}",
+    "units": {
+      "title": "Ibipimo laboratwari itangamo ibisubizo",
+      "lead": "Ibisubizo {{choice}} bishobora gutangwa mu bipimo bibiri (urugero mg/dL cyangwa mmol/L). {{usual}} bikoresha igipimo gisanzwe naho {{alt}} igipimo mpuzamahanga. Bihindure byose icyarimwe hano, cyangwa kimwe kimwe muri buri kizamini. Ibipimo bisanzwe bikurikira igipimo cyahiswemo.",
+      "usual": "Koresha hose ibipimo bisanzwe (mg/dL, g/dL)",
+      "intl": "Koresha hose ibipimo mpuzamahanga (mmol/L, g/L)",
+      "usualTitle": "Gutanga buri gisubizo mu gipimo cyacyo gisanzwe?",
+      "intlTitle": "Gutanga buri gisubizo mu gipimo cyacyo mpuzamahanga?",
+      "confirmBody": "Ibi bihindura igipimo cy’ibisubizo {{n}} bifite bibiri. Ibipimo bisanzwe byerekanwa mu gipimo cyahiswemo; nta kindi gihinduka. Ushobora kubisubiza uko byari.",
+      "confirmYes": "Yego, hindura ibipimo",
+      "done_one": "Igipimo cy’igisubizo {{n}} cyahinduwe.",
+      "done_other": "Igipimo cy’ibisubizo {{n}} cyahinduwe."
+    },
+    "profiles": {
+      "title": "Ibizamini bisabirwa hamwe",
+      "lead": "Minisiteri ishyiraho igiciro cy’ibi bizamini kimwe kimwe; abaganga babisabira hamwe. Buri tsinda ni urutonde rw’ibizamini byo mu gitabo."
+    },
+    "age": {
+      "d_one": "umunsi {{n}}",
+      "d_other": "iminsi {{n}}",
+      "mo_one": "ukwezi {{n}}",
+      "mo_other": "amezi {{n}}",
+      "y_one": "umwaka {{n}}",
+      "y_other": "imyaka {{n}}",
+      "all": "imyaka yose",
+      "from": "guhera kuri {{age}}",
+      "under": "munsi ya {{age}}",
+      "span": "guhera kuri {{from}} kugeza munsi ya {{to}}"
+    },
+    "sex": {
+      "M": "Abagabo",
+      "F": "Abagore",
+      "ALL": "Bose"
+    },
+    "kind": {
+      "QN": "Umubare",
+      "ORD": "Urwego",
+      "NOM": "Guhitamo",
+      "NAR": "Amagambo"
+    },
+    "format": {
+      "numeric-panel": "Imibare myinshi",
+      "single-number": "Umubare umwe",
+      "qualitative": "Positif / négatif",
+      "semi-quantitative": "Inzego",
+      "titre": "Titire (urugero 1:80)",
+      "microscopy": "Mikorosikopi",
+      "culture": "Kwororoka kwa mikorobe n’antibiyogaramu",
+      "blood-group": "Itsinda ry’amaraso",
+      "narrative": "Raporo yanditse"
+    },
+    "section": {
+      "hematology": "Hematoloji",
+      "coagulation": "Kuvura kw’amaraso",
+      "blood-bank": "Banki y’amaraso",
+      "biochemistry": "Biyoshimi",
+      "endocrinology": "Imisemburo",
+      "tumour-markers": "Ibimenyetso bya kanseri",
+      "drug-monitoring": "Ingano y’imiti mu maraso",
+      "serology": "Serologiya",
+      "immunology": "Imunologiya",
+      "urinalysis": "Inkari",
+      "parasitology": "Parazitologiya",
+      "bacteriology": "Bagiteriyologiya",
+      "mycology": "Mikologiya",
+      "virology": "Virologiya",
+      "molecular": "Biyologiya molekilari (PCR)",
+      "cytology": "Sitologiya",
+      "histopathology": "Anatomiya patologiki",
+      "flow-cytometry": "Sitometiri mu rujya n’uruza",
+      "genetics": "Jenetiki",
+      "other": "Ibindi"
+    },
+    "exam": {
+      "sample": "Igipimo cyafashwe",
+      "method": "Uko gipimwa",
+      "read": "Uko gisomwa",
+      "otherNames": "Andi mazina",
+      "ministry": "Imirongo ya Minisiteri",
+      "noPrice": "nta giciro cya kiliniki rusange",
+      "form": "Ifishi y’igisubizo",
+      "formOf": "ni imwe n’iya {{code}}",
+      "notes": "Ibisobanuro",
+      "where": "Aho gikorerwa"
+    },
+    "col": {
+      "who": "Abo bireba",
+      "normal": "Ibisanzwe ({{unit}})",
+      "critical": "Ibikomeye",
+      "impossible": "Ibidashoboka",
+      "actions": "Guhindura cyangwa gukuraho",
+      "limits": "Imipaka"
+    },
+    "range": {
+      "add": "Ongeraho ibipimo bisanzwe",
+      "addTitle": "Ibipimo bisanzwe bishya",
+      "edit": "Hindura",
+      "editTitle": "Hindura ibi bipimo bisanzwe",
+      "remove": "Kuraho",
+      "removeTitle": "Gukuraho ibi bipimo bisanzwe?",
+      "removeYes": "Yego, kuraho",
+      "unitNote": "ibipimo muri {{unit}}",
+      "sex": "Abo bireba",
+      "from": "Guhera ku myaka",
+      "fromUnit": "Igipimo cy’imyaka bitangiriraho",
+      "to": "Kugeza munsi ya (imyaka)",
+      "toUnit": "Igipimo cy’imyaka birangiriraho",
+      "forLife": "ubuzima bwose",
+      "unit": {
+        "d": "iminsi",
+        "mo": "amezi",
+        "y": "imyaka"
+      },
+      "note": "Ikibitandukanya (niba ari ngombwa)",
+      "notePh": "atariye, atwite, mu gitondo…",
+      "low": "Ibisanzwe guhera kuri",
+      "high": "Ibisanzwe kugeza kuri",
+      "critLow": "Bikomeye kuri cyangwa munsi ya",
+      "critHigh": "Bikomeye kuri cyangwa hejuru ya",
+      "absLow": "Ntibishoboka munsi ya",
+      "absHigh": "Ntibishoboka hejuru ya",
+      "help": "Siga umupaka ari ubusa iyo ntawo uhari. Bikomeye: muganga ahita amenyeshwa. Ntibishoboka: ni ikosa ryo kwandika, umubare ntiwemerwa.",
+      "save": "Bika",
+      "problem": {
+        "age": "Imyaka igomba kuba imibare, kandi imyaka birangiriraho igomba kuza nyuma y’iyo bitangiriraho.",
+        "number": "Buri mupaka ugomba kuba umubare.",
+        "empty": "Tanga igipimo gisanzwe cyo hasi cyangwa icyo hejuru.",
+        "order": "Imipaka ntikurikiranye neza: ntibishoboka, bikomeye, ibisanzwe guhera, ibisanzwe kugeza, bikomeye, ntibishoboka.",
+        "overlap": "Hari ibindi bipimo bisanzwe by’iki gisubizo bisanzwe bireba iyi myaka ku bantu bamwe. Bihindure, cyangwa ubitandukanye ukoresheje ikibitandukanya."
+      }
+    },
+    "changes": {
+      "title": "Impinduka zakorewe hano",
+      "what": {
+        "range_changed": "Ibipimo bisanzwe byahinduwe",
+        "range_added": "Ibipimo bisanzwe byongeweho",
+        "range_removed": "Ibipimo bisanzwe byakuweho",
+        "unit_changed": "Igipimo cyahinduwe",
+        "exam_changed": "Aho gikorerwa hahinduwe"
+      }
     }
   }
 }

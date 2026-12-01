@@ -4,6 +4,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this line comes from an order given here \(step 6 of the visit\): the person who gave it undoes it there \(the manager can remove it\)$/, 'dbErrors.2c697ebf', 0], // void_charge
   [/^the doctor already ordered this for this visit and it is still to do: mark that order given, or say why you record it even so$/, 'dbErrors.81bdaba7', 0], // record_for_task
   [/^handing over, not given, cancelling and the medicine or quantity change only through the pharmacy and prescription screens$/, 'dbErrors.1f7aa212', 0], // guard_medication_request
+  [/^another range of this finding already covers these ages for the same sex: change it, or tell them apart with a note$/, 'dbErrors.bcc3117a', 0], // save_lab_range
   [/^for HIV, choose the ICD-10 code \(B20 to B24\): it keeps the diagnosis hidden from people who may not see HIV results$/, 'dbErrors.0cd005ad', 0], // condition_code_rules
   [/^this patient is with (.+?): record the measurements without choosing where they go next; the nurse there sends them on$/, 'dbErrors.ed0c022b', 1], // record_vitals_to
   [/^money is still due \((.+?) RWF\): take the payment first, or someone allowed may let the patient go with a debt$/, 'dbErrors.da828030', 1], // end_visit
@@ -11,6 +12,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^deleting, switching off, the code, the box size and the stock levels change only through their screens$/, 'dbErrors.621ea696', 0], // guard_item
   [/^this part is not possible for this medicine \(½ for halves; ¼, ½ or ¾ for quarters; ml for a bottle\)$/, 'dbErrors.24976874', 0], // create_order_planned
   [/^the price of a part is a share of the piece price, the price of a whole piece, or a price you set$/, 'dbErrors.ab3c3cb9', 0], // set_item_dose
+  [/^the limits are not in order: impossible, critical, normal low, normal high, critical, impossible$/, 'dbErrors.14b422cb', 0], // save_lab_range
   [/^this patient is still in a bed: end the stay first \(the bed is freed and no more days are added\)$/, 'dbErrors.f870e47f', 0], // finish_visit
   [/^not allowed: a bed is given by the treating doctor, a nurse of the nursing desk or the manager$/, 'dbErrors.6186abac', 0], // assert_bed_rights
   [/^a medicine is counted in whole pieces \(tablets, capsules, bottles\): write a half in the dose$/, 'dbErrors.a270e78e', 0], // create_order_here
@@ -156,6 +158,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the units on the way belong to their transfer note$/, 'dbErrors.810b5f7d', 0], // assert_store_work
   [/^this medicine is no longer waiting at the pharmacy$/, 'dbErrors.fc53c552', 0], // rx_not_given
   [/^a patient with this national ID already exists: (.+?)$/, 'dbErrors.e8755b51', 1], // patient_identity
+  [/^only a finding that is a number has normal values$/, 'dbErrors.86907106', 0], // save_lab_range
   [/^only the manager sees the bookings of a colleague$/, 'dbErrors.80d3e9fe', 0], // my_bookings
   [/^register the patient first, then mark the arrival$/, 'dbErrors.a1aef429', 0], // appointment_arrived
   [/^say whether it is a medical act or a drug to give$/, 'dbErrors.eb87057f', 0], // create_order_here, create_order_planned, record_for_task
@@ -215,6 +218,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the time to give is from now to 7 days ahead$/, 'dbErrors.130c5bbf', 0], // create_order_planned
   [/^this account is deactivated; ask the manager$/, 'dbErrors.e9ee3924', 0], // my_session_profile, record_sign_in
   [/^give the bands and the date they apply from$/, 'dbErrors.251100e0', 0], // set_paye_bands
+  [/^give the lowest or the highest normal value$/, 'dbErrors.4d0718ca', 0], // save_lab_range
   [/^only a medicine given here is put back here$/, 'dbErrors.a1741a01', 0], // undo_given_here
   [/^only the manager keeps notes on an employee$/, 'dbErrors.b937f557', 0], // add_staff_note, remove_staff_note
   [/^the pay day is a day of the month \(1 to 31\)$/, 'dbErrors.e3582f52', 0], // set_salary, set_tax
@@ -228,6 +232,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^choose the nurse who took the measurements$/, 'dbErrors.63ee378a', 0], // record_vitals_to
   [/^insurers follow this list: stop them first$/, 'dbErrors.63be91b8', 0], // save_tariff_book
   [/^not allowed: this task is for someone else$/, 'dbErrors.1fa403d9', 0], // record_for_task
+  [/^only a finding that is a number has a unit$/, 'dbErrors.9b11ced5', 0], // set_lab_finding
   [/^registration number: at most 40 characters$/, 'dbErrors.fc56c8a4', 0], // set_staff_doctor
   [/^the age is a number of years from 0 to 130$/, 'dbErrors.8f618beb', 0], // create_patient_file, update_patient
   [/^the amount received must be more than zero$/, 'dbErrors.260cc815', 0], // add_income
@@ -360,8 +365,10 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the date of the note is not valid$/, 'dbErrors.f4aeb90a', 0], // add_staff_note
   [/^the diagnosis needs a description$/, 'dbErrors.279fe729', 0], // add_visit_diagnosis, update_condition
   [/^this desk cannot carry out orders$/, 'dbErrors.5ce1cecf', 0], // save_category
+  [/^this exam is not in the catalogue$/, 'dbErrors.5847b323', 0], // set_lab_exam
   [/^this request is for another store$/, 'dbErrors.3f65b02b', 0], // send_to_room
   [/^visit not found or already closed$/, 'dbErrors.34898e71', 0], // add_clinical_note, add_visit_diagnosis, ask_help, …
+  [/^choose at the clinic or sent out$/, 'dbErrors.c8656445', 0], // set_lab_exam
   [/^employee not found or not active$/, 'dbErrors.39e6f675', 0], // assign_store_holder
   [/^say how often the salary is paid$/, 'dbErrors.f33646bc', 0], // set_salary
   [/^say the date the tax counts from$/, 'dbErrors.a9585e5d', 0], // set_tax
@@ -417,6 +424,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the level must be zero or more$/, 'dbErrors.22d59505', 0], // set_reorder_level
   [/^the price must be zero or more$/, 'dbErrors.2a3b65c5', 0], // add_stock, apply_item_packaging, change_charge_cover, …
   [/^the time given is not possible$/, 'dbErrors.d118b87b', 0], // give_nurse_order, give_order_time
+  [/^this finding has only one unit$/, 'dbErrors.b186786f', 0], // set_lab_finding
   [/^this period is already settled$/, 'dbErrors.463da86b', 0], // pay_remittance, pay_salary, pay_tax, …
   [/^this request is no longer open$/, 'dbErrors.8a6b2dd4', 0], // cancel_refill, decline_refill, send_to_room
   [/^choose an open pharmacy store$/, 'dbErrors.09f3f21a', 0], // create_counter_sale, dispense_fefo, dispense_prescription, …
@@ -433,6 +441,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the member number is too long$/, 'dbErrors.9ce308a1', 0], // save_patient_insurance
   [/^the national ID has 16 digits$/, 'dbErrors.6f192e5c', 0], // patient_identity
   [/^the phone number is not valid$/, 'dbErrors.de30e9e5', 0], // save_staff_profile
+  [/^this range is no longer there$/, 'dbErrors.162ef729', 0], // remove_lab_range, save_lab_range
   [/^this time is already recorded$/, 'dbErrors.ce69e59c', 0], // give_order_time, skip_order_time
   [/^use record_result for results$/, 'dbErrors.e9fc6b2b', 0], // set_request_status
   [/^a kind with this name exists$/, 'dbErrors.c8182111', 0], // set_money_kind
@@ -440,6 +449,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^choose at least one language$/, 'dbErrors.9e14d924', 0], // save_display_screen
   [/^say the agency and the month$/, 'dbErrors.b12df903', 0], // pay_remittance, set_remittance_day, skip_remittance
   [/^say why the booking is moved$/, 'dbErrors.2dd3cc49', 0], // change_booking
+  [/^the age span is not in order$/, 'dbErrors.8ff62815', 0], // save_lab_range
   [/^the list has no price column$/, 'dbErrors.08f834a3', 0], // import_tariff
   [/^the manager keeps every desk$/, 'dbErrors.f8a5683f', 0], // set_role_desk
   [/^the price cannot be negative$/, 'dbErrors.fa080192', 0], // bill_bed_nights
@@ -484,6 +494,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the medicine needs a name$/, 'dbErrors.68dd0bc7', 0], // add_stock, upsert_item
   [/^this sale is already paid$/, 'dbErrors.90607e1e', 0], // take_counter_payment
   [/^this visit has no insurer$/, 'dbErrors.717c8baa', 0], // change_charge_cover
+  [/^choose men, women or all$/, 'dbErrors.05ffdcd8', 0], // save_lab_range
   [/^give the category a name$/, 'dbErrors.84ff1dde', 0], // save_category
   [/^say the name of the kind$/, 'dbErrors.b66dad18', 0], // set_money_kind
   [/^the insurer needs a name$/, 'dbErrors.547cd585', 0], // upsert_payer
@@ -561,6 +572,8 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^unknown service (.+?)$/, 'dbErrors.eb128240', 1], // upsert_department
   [/^unknown setting (.+?)$/, 'dbErrors.4e04b3d1', 1], // save_setting
   [/^charge not found$/, 'dbErrors.f36c1aa7', 0], // change_charge_cover
+  [/^choose the units$/, 'dbErrors.8fc1e56c', 0], // set_lab_units
+  [/^decimals: 0 to 4$/, 'dbErrors.9ca85339', 0], // set_lab_finding
   [/^holder not found$/, 'dbErrors.09090032', 0], // unassign_store_holder
   [/^person not found$/, 'dbErrors.a94e756a', 0], // staff_activity_detail
   [/^give the reason$/, 'dbErrors.e10eb18e', 0], // change_charge_cover, skip_remittance, skip_salary, …

@@ -37,6 +37,8 @@ const GROUP_OF: Record<string, NavGroupId> = {
   finance: 'finance',
   // the published price lists and the insurers: their own page under Management
   'price-lists': 'manage',
+  // 0223: the laboratory's reference book (exams, findings, normal values)
+  'lab-catalogue': 'manage',
   stock: 'stock',
   analytics: 'manage',
   reports: 'manage',
@@ -56,6 +58,15 @@ export const groupNav = (
   NAV_GROUPS.map((g) => ({ ...g, items: items.filter((n) => navGroupOf(n.id) === g.id) })).filter(
     (g) => g.items.length > 0,
   )
+
+/** 0223: the lab catalogue (every exam with its findings and normal values): the manager's and
+ *  the laboratory's menu; anyone signed in may open its address to read it. */
+const LAB_CATALOGUE: NavItem = {
+  id: 'lab-catalogue',
+  labelKey: 'nav.labCatalogue',
+  icon: 'flask-conical',
+  to: '/app/lab-catalogue',
+}
 
 /** Every role's rail ends with the notifications page (inbox, filters; manager: sent). */
 const NOTICES: NavItem = {
@@ -112,6 +123,7 @@ export const MANAGER_NAV: NavItem[] = [
   // 0179: the clinic's accounts: salaries, expenses, the money in against the money out
   { id: 'finance', labelKey: 'nav.finance', icon: 'banknote', to: '/app/finance' },
   { id: 'price-lists', labelKey: 'nav.priceLists', icon: 'library', to: '/app/price-lists' },
+  LAB_CATALOGUE,
   { id: 'stock', labelKey: 'nav.stock', icon: 'package', to: '/app/stock' },
   { id: 'staff', labelKey: 'nav.staff', icon: 'id-card', to: '/app/staff' },
   RECORD_ACCESS,
@@ -565,7 +577,7 @@ const roleNav = (user: StaffUser): NavItem[] =>
             ? // sonographers keep their own calendar (as nurses do) and have no stock to manage
               user.dbRole === 'sonographer'
               ? [...ROLE_HOME.lab_tech.nav, CALENDAR, PATIENTS, HISTORY, NOTICES]
-              : [...ROLE_HOME.lab_tech.nav, PATIENTS, HISTORY, NOTICES]
+              : [...ROLE_HOME.lab_tech.nav, LAB_CATALOGUE, PATIENTS, HISTORY, NOTICES]
             : user.role === 'doctor'
               ? // 0197: a doctor registers patients too (Register right before In clinic, as in the
                 // nurse's menu). Like everyone's, the entry stays only with the reception desk

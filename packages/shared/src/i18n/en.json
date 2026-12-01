@@ -148,7 +148,8 @@
     "documents": "Patients’ documents",
     "priceLists": "Price lists & insurers",
     "finance": "Finance",
-    "patientsInBeds": "Patients in beds"
+    "patientsInBeds": "Patients in beds",
+    "labCatalogue": "Lab catalogue"
   },
   "roles": {
     "receptionist": "Receptionist",
@@ -8960,7 +8961,20 @@
     "bdea239d": "This kind of list is not one that is uploaded.",
     "cdd45720": "The chapter headings of the list are not as expected.",
     "76d86348": "The code {{p1}} is in the list twice.",
-    "982d0276": "This is not a version of the list."
+    "982d0276": "This is not a version of the list.",
+    "86907106": "Only a finding that is a number has normal values.",
+    "bcc3117a": "Other normal values of this finding already cover these ages for the same sex: change those, or tell them apart with a note.",
+    "14b422cb": "The limits are not in order: impossible, critical, normal low, normal high, critical, impossible.",
+    "4d0718ca": "Give the lowest or the highest normal value.",
+    "9b11ced5": "Only a finding that is a number has a unit.",
+    "5847b323": "This exam is not in the catalogue.",
+    "c8656445": "Choose at the clinic or sent out.",
+    "b186786f": "This finding has only one unit.",
+    "162ef729": "These normal values are no longer there.",
+    "8ff62815": "The ages are not in order.",
+    "05ffdcd8": "Choose men, women or everyone.",
+    "8fc1e56c": "Choose the units.",
+    "9ca85339": "Decimals: 0 to 4."
   },
   "panel": {
     "close": "Close",
@@ -12690,6 +12704,181 @@
       "scheduled": "Done by itself too: every week WHO is asked whether a new version is out, and a new list is fetched in the background.",
       "notScheduled": "Nothing is scheduled on this database: press the button from time to time (WHO publishes a new version about once a year).",
       "whoDown": "WHO could not be reached: these are the codes kept at the clinic."
+    }
+  },
+  "labCat": {
+    "title": "Lab catalogue",
+    "lead": "Every laboratory exam: what the laboratory measures for it, on which sample, how each finding is written down, and the normal values by sex and age. Search by any name, in English or French, or by the Ministry’s code.",
+    "count_one": "{{n}} exam",
+    "count_other": "{{n}} exams",
+    "countOf": "{{shown}} of {{n}} exams",
+    "atClinic": "{{n}} done at the clinic",
+    "findings_one": "{{n}} finding",
+    "findings_other": "{{n}} findings",
+    "loading": "Loading the exam…",
+    "notReady": "The lab catalogue is not in this database yet: it arrives with the next database update.",
+    "confirmTitle": "For the laboratory to confirm.",
+    "confirmNote": "The normal, critical and impossible values come from published references (WHO, standard laboratory textbooks, kit ranges). They differ between analysers and methods: check them against the clinic’s own instruments and correct them here. Exams marked “To check” depend most on the method.",
+    "search": "Search an exam, a finding, another name (FBC, NFS, glycémie, RLTC-HEMA-104)…",
+    "searchAria": "Search the lab catalogue",
+    "sectionLabel": "Laboratory section",
+    "allSections": "All sections ({{n}})",
+    "placeLabel": "Where the exam is done",
+    "place": {
+      "all": "All",
+      "clinic": "At the clinic",
+      "referral": "Sent out"
+    },
+    "toCheckFilter": "Only those to check",
+    "toCheck": "To check",
+    "notOffered": "Not offered",
+    "none": "No exam matches. Try another name, or remove a filter.",
+    "noUnit": "no unit",
+    "unitLabel": "Reported in",
+    "anyNormal": "No answer is abnormal.",
+    "normalIs": "Normal: {{list}}",
+    "freeText": "Free text",
+    "noRange": "No general normal values.",
+    "source": "From: {{source}}",
+    "units": {
+      "title": "Units the laboratory reports in",
+      "lead": "{{choice}} findings can be reported in two units (for example mg/dL or mmol/L). {{usual}} use the usual unit and {{alt}} the international one. Change them all at once here, or one by one inside each exam. The normal values follow the unit chosen.",
+      "usual": "Use the usual units everywhere (mg/dL, g/dL)",
+      "intl": "Use the international units everywhere (mmol/L, g/L)",
+      "usualTitle": "Report every finding in its usual unit?",
+      "intlTitle": "Report every finding in its international unit?",
+      "confirmBody": "This changes the unit of the {{n}} findings that have two. The normal values are shown in the unit chosen; nothing else changes. You can change it back.",
+      "confirmYes": "Yes, change the units",
+      "done_one": "The unit of {{n}} finding was changed.",
+      "done_other": "The unit of {{n}} findings was changed."
+    },
+    "profiles": {
+      "title": "Tests ordered together",
+      "lead": "The Ministry prices these tests one by one; doctors ask for them together. Each is a list of exams of the catalogue."
+    },
+    "age": {
+      "d_one": "{{n}} day",
+      "d_other": "{{n}} days",
+      "mo_one": "{{n}} month",
+      "mo_other": "{{n}} months",
+      "y_one": "{{n}} year",
+      "y_other": "{{n}} years",
+      "all": "all ages",
+      "from": "from {{age}}",
+      "under": "under {{age}}",
+      "span": "{{from}} to under {{to}}"
+    },
+    "sex": {
+      "M": "Men",
+      "F": "Women",
+      "ALL": "Everyone"
+    },
+    "kind": {
+      "QN": "Number",
+      "ORD": "Grade",
+      "NOM": "Choice",
+      "NAR": "Text"
+    },
+    "format": {
+      "numeric-panel": "Several numbers",
+      "single-number": "One number",
+      "qualitative": "Positive / negative",
+      "semi-quantitative": "Grades",
+      "titre": "Titre (such as 1:80)",
+      "microscopy": "Microscopy",
+      "culture": "Culture and antibiogram",
+      "blood-group": "Blood group",
+      "narrative": "Written report"
+    },
+    "section": {
+      "hematology": "Haematology",
+      "coagulation": "Coagulation",
+      "blood-bank": "Blood bank",
+      "biochemistry": "Biochemistry",
+      "endocrinology": "Hormones",
+      "tumour-markers": "Tumour markers",
+      "drug-monitoring": "Drug levels",
+      "serology": "Serology",
+      "immunology": "Immunology",
+      "urinalysis": "Urine",
+      "parasitology": "Parasitology",
+      "bacteriology": "Bacteriology",
+      "mycology": "Mycology",
+      "virology": "Virology",
+      "molecular": "Molecular (PCR)",
+      "cytology": "Cytology",
+      "histopathology": "Histopathology",
+      "flow-cytometry": "Flow cytometry",
+      "genetics": "Genetics",
+      "other": "Other"
+    },
+    "exam": {
+      "sample": "Sample",
+      "method": "How it is measured",
+      "read": "How it is read",
+      "otherNames": "Other names",
+      "ministry": "Ministry lines",
+      "noPrice": "no general-clinic price",
+      "form": "Result form",
+      "formOf": "the same as {{code}}",
+      "notes": "Notes",
+      "where": "Where it is done"
+    },
+    "col": {
+      "who": "For whom",
+      "normal": "Normal ({{unit}})",
+      "critical": "Critical",
+      "impossible": "Impossible",
+      "actions": "Change or remove",
+      "limits": "Limits"
+    },
+    "range": {
+      "add": "Add normal values",
+      "addTitle": "New normal values",
+      "edit": "Change",
+      "editTitle": "Change these normal values",
+      "remove": "Remove",
+      "removeTitle": "Remove these normal values?",
+      "removeYes": "Yes, remove",
+      "unitNote": "values in {{unit}}",
+      "sex": "For",
+      "from": "From age",
+      "fromUnit": "Unit of the age it starts at",
+      "to": "To under (age)",
+      "toUnit": "Unit of the age it stops before",
+      "forLife": "for life",
+      "unit": {
+        "d": "days",
+        "mo": "months",
+        "y": "years"
+      },
+      "note": "Told apart by (if needed)",
+      "notePh": "fasting, pregnant, morning…",
+      "low": "Normal from",
+      "high": "Normal up to",
+      "critLow": "Critical at or under",
+      "critHigh": "Critical at or over",
+      "absLow": "Impossible under",
+      "absHigh": "Impossible over",
+      "help": "Leave a limit empty when there is none. Critical: the doctor is told at once. Impossible: a typing mistake, the value is refused.",
+      "save": "Save",
+      "problem": {
+        "age": "The ages must be numbers, and the age it stops before must be after the age it starts at.",
+        "number": "Each limit must be a number.",
+        "empty": "Give the lowest or the highest normal value.",
+        "order": "The limits are not in order: impossible, critical, normal from, normal up to, critical, impossible.",
+        "overlap": "Other normal values of this finding already cover these ages for the same people. Change those, or tell the two apart with a note."
+      }
+    },
+    "changes": {
+      "title": "Changes made here",
+      "what": {
+        "range_changed": "Normal values changed",
+        "range_added": "Normal values added",
+        "range_removed": "Normal values removed",
+        "unit_changed": "Unit changed",
+        "exam_changed": "Where it is done changed"
+      }
     }
   }
 }

@@ -33106,6 +33106,148 @@ await step(
   },
 )
 // @@t222-end
+// @@t223-begin
+// 0223: the laboratory catalogue
+await step(
+  '0223: laboratory catalogue — filled from the research (every Ministry lab line answered by one exam; the full blood count with its findings and its ranges from birth); read by anyone signed in; a range changed, added and removed by the laboratory with its history; limits out of order and two ranges for the same people refused; the unit of a finding and of all findings chosen; an exam marked done at the clinic; a nurse may read, not change; loading again changes nothing',
+  async () => {
+    const doc = staff.doctor
+    const lab = staff.lab_tech
+    const nurse = staff.nurse
+    await asAdmin()
+    const counts = await one(
+      `select (select count(*) from lab_exam)::int as exams, (select count(*) from lab_exam_tariff)::int as lines,
+              (select count(*) from lab_finding)::int as findings, (select count(*) from lab_range)::int as ranges,
+              (select count(*) from lab_profile)::int as profiles`,
+    )
+    const list = await as197b(doc, `select lab_catalogue() as j`)
+    const fbcLine = list.exams.find((e) => e.code === 'FBC')
+    const fbc = await as197b(doc, `select lab_exam_detail('FBC') as j`)
+    const hgb = fbc.findings.find((f) => f.code === 'HGB')
+    const men = hgb.ranges.find((r) => r.sex === 'M' && r.ageMaxDays === null)
+    // the laboratory changes the men's range, then adds one and removes it
+    const changed = await as197b(lab, `select save_lab_range($1, $2, $3::jsonb) as j`, [
+      hgb.id,
+      men.id,
+      JSON.stringify({ ...men, low: 13.5, high: 17.5 }),
+    ])
+    const menAfter = changed.findings
+      .find((f) => f.code === 'HGB')
+      .ranges.find((r) => r.id === men.id)
+    const order = await codeAs(lab, `select save_lab_range($1, $2, $3::jsonb)`, [
+      hgb.id,
+      men.id,
+      JSON.stringify({ ...men, low: 18, high: 17 }),
+    ])
+    const overlap = await codeAs(lab, `select save_lab_range($1, null, $2::jsonb)`, [
+      hgb.id,
+      JSON.stringify({ sex: 'M', ageMinDays: 20000, ageMaxDays: null, low: 12, high: 16 }),
+    ])
+    const added = await as197b(lab, `select save_lab_range($1, null, $2::jsonb) as j`, [
+      hgb.id,
+      JSON.stringify({
+        sex: 'M',
+        ageMinDays: 20000,
+        ageMaxDays: null,
+        low: 12,
+        high: 16,
+        note: 'at altitude',
+      }),
+    ])
+    const extra = added.findings
+      .find((f) => f.code === 'HGB')
+      .ranges.find((r) => r.note === 'at altitude')
+    const removed = await as197b(lab, `select remove_lab_range($1) as j`, [extra.id])
+    const byNurse = await codeAs(nurse, `select save_lab_range($1, $2, $3::jsonb)`, [
+      hgb.id,
+      men.id,
+      JSON.stringify({ ...men, low: 1, high: 2 }),
+    ])
+    const nurseReads = await as197b(nurse, `select lab_catalogue() as j`)
+    // units: haemoglobin in g/L, then every finding, then back
+    const unit = await as197b(lab, `select set_lab_finding($1, true, null) as j`, [hgb.id])
+    const all = await as197b(lab, `select set_lab_units(true) as j`)
+    const back = await as197b(lab, `select set_lab_units(false) as j`)
+    const noAlt = fbc.findings.find((f) => f.scale === 'QN' && !f.altUnit)
+    const oneUnit = noAlt
+      ? await codeAs(lab, `select set_lab_finding($1, true, null)`, [noAlt.id])
+      : '22023'
+    // an exam the clinic sends out is marked done at the clinic
+    const sent = list.exams.find((e) => e.place === 'referral')
+    const place = await as197b(lab, `select set_lab_exam($1, 'clinic', null) as j`, [sent.code])
+    await as197b(lab, `select set_lab_exam($1, 'referral', null) as j`, [sent.code])
+    // loading the research again leaves what is here
+    await asAdmin()
+    const again = (
+      await one(
+        `select lab_catalogue_load('{"exams":[{"panelCode":"FBC","name":"x","format":"narrative","discipline":"other","where":"clinic","aliases":[],"ministry":[],"parameters":[]}]}'::jsonb) as n`,
+      )
+    ).n
+    const stillMen = (await one(`select low from lab_range where id = $1`, [men.id])).low
+    // put back
+    await db.query(`update lab_range set low = $2, high = $3 where id = $1`, [
+      men.id,
+      men.low,
+      men.high,
+    ])
+    await db.query(`update lab_finding set report_alt = false`)
+    await db.query(`delete from lab_catalogue_change`)
+    const r = {
+      counts,
+      listed: list.exams.length,
+      mayDoc: list.mayEdit,
+      mayNurse: nurseReads.mayEdit,
+      fbc: [fbcLine?.findings, fbcLine?.place, fbc.findings.length, fbc.tariff.length > 0],
+      hgb: [hgb.unit, hgb.altUnit, Number(hgb.altFactor), hgb.ranges.length >= 8],
+      men: [Number(men.low), Number(men.high)],
+      menAfter: [Number(menAfter.low), Number(menAfter.high)],
+      history: changed.changes.map((c) => c.what),
+      order,
+      overlap,
+      extra: !!extra,
+      removedHistory: removed.changes.map((c) => c.what).slice(0, 3),
+      byNurse,
+      unit: unit.findings.find((f) => f.code === 'HGB').reportAlt,
+      all,
+      back,
+      oneUnit,
+      place: place.place,
+      again,
+      stillMen: Number(stillMen),
+    }
+    if (
+      counts.exams < 580 ||
+      counts.lines !== 630 ||
+      counts.findings < 1800 ||
+      counts.ranges < 800 ||
+      counts.profiles !== 6 ||
+      r.listed !== counts.exams ||
+      r.mayNurse !== false ||
+      r.fbc[0] !== 21 ||
+      r.fbc[1] !== 'clinic' ||
+      r.fbc[3] !== true ||
+      json198(r.hgb) !== json198(['g/dL', 'g/L', 10, true]) ||
+      json198(r.men) !== json198([13, 17]) ||
+      json198(r.menAfter) !== json198([13.5, 17.5]) ||
+      json198(r.history) !== json198(['range_changed']) ||
+      order !== '22023' ||
+      overlap !== '22023' ||
+      r.extra !== true ||
+      json198(r.removedHistory) !== json198(['range_removed', 'range_added', 'range_changed']) ||
+      byNurse !== '42501' ||
+      r.unit !== true ||
+      !(all > 100) ||
+      back !== all + 1 ||
+      oneUnit !== '22023' ||
+      r.place !== 'clinic' ||
+      again !== 0 ||
+      r.stillMen !== 13.5
+    )
+      throw new Error(json198(r))
+    return `${counts.exams} exams answer the 630 Ministry lines with ${counts.findings} findings, ${counts.ranges} ranges and 6 profiles; full blood count: 21 findings, haemoglobin in g/dL or g/L with ranges from birth; men 13–17 changed to 13.5–17.5 by the laboratory, kept in the history; limits out of order ${order}; a second range for the same people ${overlap}, accepted with a note, then removed; a nurse reads but changing is ${byNurse}; haemoglobin reported in g/L, then all ${all} findings with two units, then back; an exam marked done at the clinic; loading again adds 0 and keeps 13.5`
+  },
+)
+// @@t223-end
 finish()
 
 function finish() {

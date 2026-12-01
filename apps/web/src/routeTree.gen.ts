@@ -27,6 +27,7 @@ import { Route as AppDocumentsRouteImport } from './routes/app/documents'
 import { Route as AppFinanceRouteImport } from './routes/app/finance'
 import { Route as AppHistoryRouteImport } from './routes/app/history'
 import { Route as AppLabRouteImport } from './routes/app/lab'
+import { Route as AppLabCatalogueRouteImport } from './routes/app/lab-catalogue'
 import { Route as AppMyBookingsRouteImport } from './routes/app/my-bookings'
 import { Route as AppMyDocumentsRouteImport } from './routes/app/my-documents'
 import { Route as AppNotificationsRouteImport } from './routes/app/notifications'
@@ -138,6 +139,11 @@ const AppHistoryRoute = AppHistoryRouteImport.update({
 const AppLabRoute = AppLabRouteImport.update({
   id: '/lab',
   path: '/lab',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLabCatalogueRoute = AppLabCatalogueRouteImport.update({
+  id: '/lab-catalogue',
+  path: '/lab-catalogue',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMyBookingsRoute = AppMyBookingsRouteImport.update({
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/app/finance': typeof AppFinanceRoute
   '/app/history': typeof AppHistoryRoute
   '/app/lab': typeof AppLabRoute
+  '/app/lab-catalogue': typeof AppLabCatalogueRoute
   '/app/my-bookings': typeof AppMyBookingsRoute
   '/app/my-documents': typeof AppMyDocumentsRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -310,6 +317,7 @@ export interface FileRoutesByTo {
   '/app/finance': typeof AppFinanceRoute
   '/app/history': typeof AppHistoryRoute
   '/app/lab': typeof AppLabRoute
+  '/app/lab-catalogue': typeof AppLabCatalogueRoute
   '/app/my-bookings': typeof AppMyBookingsRoute
   '/app/my-documents': typeof AppMyDocumentsRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -353,6 +361,7 @@ export interface FileRoutesById {
   '/app/finance': typeof AppFinanceRoute
   '/app/history': typeof AppHistoryRoute
   '/app/lab': typeof AppLabRoute
+  '/app/lab-catalogue': typeof AppLabCatalogueRoute
   '/app/my-bookings': typeof AppMyBookingsRoute
   '/app/my-documents': typeof AppMyDocumentsRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -397,6 +406,7 @@ export interface FileRouteTypes {
     | '/app/finance'
     | '/app/history'
     | '/app/lab'
+    | '/app/lab-catalogue'
     | '/app/my-bookings'
     | '/app/my-documents'
     | '/app/notifications'
@@ -438,6 +448,7 @@ export interface FileRouteTypes {
     | '/app/finance'
     | '/app/history'
     | '/app/lab'
+    | '/app/lab-catalogue'
     | '/app/my-bookings'
     | '/app/my-documents'
     | '/app/notifications'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/app/finance'
     | '/app/history'
     | '/app/lab'
+    | '/app/lab-catalogue'
     | '/app/my-bookings'
     | '/app/my-documents'
     | '/app/notifications'
@@ -639,6 +651,13 @@ declare module '@tanstack/react-router' {
       path: '/lab'
       fullPath: '/app/lab'
       preLoaderRoute: typeof AppLabRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/lab-catalogue': {
+      id: '/app/lab-catalogue'
+      path: '/lab-catalogue'
+      fullPath: '/app/lab-catalogue'
+      preLoaderRoute: typeof AppLabCatalogueRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/my-bookings': {
@@ -811,6 +830,7 @@ interface AppRouteChildren {
   AppFinanceRoute: typeof AppFinanceRoute
   AppHistoryRoute: typeof AppHistoryRoute
   AppLabRoute: typeof AppLabRoute
+  AppLabCatalogueRoute: typeof AppLabCatalogueRoute
   AppMyBookingsRoute: typeof AppMyBookingsRoute
   AppMyDocumentsRoute: typeof AppMyDocumentsRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -849,6 +869,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceRoute: AppFinanceRoute,
   AppHistoryRoute: AppHistoryRoute,
   AppLabRoute: AppLabRoute,
+  AppLabCatalogueRoute: AppLabCatalogueRoute,
   AppMyBookingsRoute: AppMyBookingsRoute,
   AppMyDocumentsRoute: AppMyDocumentsRoute,
   AppNotificationsRoute: AppNotificationsRoute,

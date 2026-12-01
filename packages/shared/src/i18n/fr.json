@@ -148,7 +148,8 @@
     "documents": "Documents des patients",
     "priceLists": "Listes de prix et assureurs",
     "finance": "Finances",
-    "patientsInBeds": "Hospitalisés"
+    "patientsInBeds": "Hospitalisés",
+    "labCatalogue": "Catalogue du laboratoire"
   },
   "roles": {
     "receptionist": "Réceptionniste",
@@ -8960,7 +8961,20 @@
     "bdea239d": "Ce type de liste n’est pas de ceux que l’on charge.",
     "cdd45720": "Les titres de chapitres de la liste ne sont pas comme attendu.",
     "76d86348": "Le code {{p1}} est deux fois dans la liste.",
-    "982d0276": "Ce n’est pas une version de la liste."
+    "982d0276": "Ce n’est pas une version de la liste.",
+    "86907106": "Seul un résultat qui est un nombre a des valeurs normales.",
+    "bcc3117a": "D’autres valeurs normales de ce résultat couvrent déjà ces âges pour le même sexe : changez-les, ou distinguez-les par une note.",
+    "14b422cb": "Les limites ne sont pas dans l’ordre : impossible, critique, normal bas, normal haut, critique, impossible.",
+    "4d0718ca": "Donnez la valeur normale la plus basse ou la plus haute.",
+    "9b11ced5": "Seul un résultat qui est un nombre a une unité.",
+    "5847b323": "Cet examen n’est pas dans le catalogue.",
+    "c8656445": "Choisissez à la clinique ou envoyé ailleurs.",
+    "b186786f": "Ce résultat n’a qu’une unité.",
+    "162ef729": "Ces valeurs normales n’existent plus.",
+    "8ff62815": "Les âges ne sont pas dans l’ordre.",
+    "05ffdcd8": "Choisissez hommes, femmes ou tous.",
+    "8fc1e56c": "Choisissez les unités.",
+    "9ca85339": "Décimales : de 0 à 4."
   },
   "panel": {
     "close": "Fermer",
@@ -12690,6 +12704,181 @@
       "scheduled": "Fait aussi tout seul : chaque semaine, on demande à l’OMS si une nouvelle version est sortie, et une nouvelle liste est téléchargée en arrière-plan.",
       "notScheduled": "Rien n’est programmé sur cette base de données : appuyez sur le bouton de temps en temps (l’OMS publie une nouvelle version environ une fois par an).",
       "whoDown": "L’OMS n’a pas pu être jointe : voici les codes gardés à la clinique."
+    }
+  },
+  "labCat": {
+    "title": "Catalogue du laboratoire",
+    "lead": "Chaque examen de laboratoire : ce que le laboratoire mesure, sur quel prélèvement, comment chaque résultat est noté, et les valeurs normales selon le sexe et l’âge. Cherchez par n’importe quel nom, en anglais ou en français, ou par le code du Ministère.",
+    "count_one": "{{n}} examen",
+    "count_other": "{{n}} examens",
+    "countOf": "{{shown}} sur {{n}} examens",
+    "atClinic": "{{n}} faits à la clinique",
+    "findings_one": "{{n}} résultat",
+    "findings_other": "{{n}} résultats",
+    "loading": "Chargement de l’examen…",
+    "notReady": "Le catalogue du laboratoire n’est pas encore dans cette base de données : il arrive avec la prochaine mise à jour.",
+    "confirmTitle": "À confirmer par le laboratoire.",
+    "confirmNote": "Les valeurs normales, critiques et impossibles viennent de références publiées (OMS, manuels de laboratoire, notices des réactifs). Elles diffèrent selon les automates et les méthodes : vérifiez-les avec les appareils de la clinique et corrigez-les ici. Les examens marqués « À vérifier » dépendent le plus de la méthode.",
+    "search": "Chercher un examen, un résultat, un autre nom (FBC, NFS, glycémie, RLTC-HEMA-104)…",
+    "searchAria": "Chercher dans le catalogue du laboratoire",
+    "sectionLabel": "Section du laboratoire",
+    "allSections": "Toutes les sections ({{n}})",
+    "placeLabel": "Où l’examen est fait",
+    "place": {
+      "all": "Tous",
+      "clinic": "À la clinique",
+      "referral": "Envoyé ailleurs"
+    },
+    "toCheckFilter": "Seulement ceux à vérifier",
+    "toCheck": "À vérifier",
+    "notOffered": "Non proposé",
+    "none": "Aucun examen ne correspond. Essayez un autre nom, ou retirez un filtre.",
+    "noUnit": "sans unité",
+    "unitLabel": "Rendu en",
+    "anyNormal": "Aucune réponse n’est anormale.",
+    "normalIs": "Normal : {{list}}",
+    "freeText": "Texte libre",
+    "noRange": "Pas de valeurs normales générales.",
+    "source": "D’après : {{source}}",
+    "units": {
+      "title": "Unités dans lesquelles le laboratoire rend ses résultats",
+      "lead": "{{choice}} résultats peuvent être rendus dans deux unités (par exemple mg/dL ou mmol/L). {{usual}} utilisent l’unité habituelle et {{alt}} l’unité internationale. Changez-les tous d’un coup ici, ou un par un dans chaque examen. Les valeurs normales suivent l’unité choisie.",
+      "usual": "Utiliser partout les unités habituelles (mg/dL, g/dL)",
+      "intl": "Utiliser partout les unités internationales (mmol/L, g/L)",
+      "usualTitle": "Rendre chaque résultat dans son unité habituelle ?",
+      "intlTitle": "Rendre chaque résultat dans son unité internationale ?",
+      "confirmBody": "Cela change l’unité des {{n}} résultats qui en ont deux. Les valeurs normales s’affichent dans l’unité choisie ; rien d’autre ne change. Vous pouvez revenir en arrière.",
+      "confirmYes": "Oui, changer les unités",
+      "done_one": "L’unité de {{n}} résultat a été changée.",
+      "done_other": "L’unité de {{n}} résultats a été changée."
+    },
+    "profiles": {
+      "title": "Examens demandés ensemble",
+      "lead": "Le Ministère fixe le prix de ces examens un par un ; les médecins les demandent ensemble. Chacun est une liste d’examens du catalogue."
+    },
+    "age": {
+      "d_one": "{{n}} jour",
+      "d_other": "{{n}} jours",
+      "mo_one": "{{n}} mois",
+      "mo_other": "{{n}} mois",
+      "y_one": "{{n}} an",
+      "y_other": "{{n}} ans",
+      "all": "tous les âges",
+      "from": "à partir de {{age}}",
+      "under": "moins de {{age}}",
+      "span": "de {{from}} à moins de {{to}}"
+    },
+    "sex": {
+      "M": "Hommes",
+      "F": "Femmes",
+      "ALL": "Tous"
+    },
+    "kind": {
+      "QN": "Nombre",
+      "ORD": "Grade",
+      "NOM": "Choix",
+      "NAR": "Texte"
+    },
+    "format": {
+      "numeric-panel": "Plusieurs nombres",
+      "single-number": "Un nombre",
+      "qualitative": "Positif / négatif",
+      "semi-quantitative": "Grades",
+      "titre": "Titre (par exemple 1:80)",
+      "microscopy": "Microscopie",
+      "culture": "Culture et antibiogramme",
+      "blood-group": "Groupe sanguin",
+      "narrative": "Compte rendu écrit"
+    },
+    "section": {
+      "hematology": "Hématologie",
+      "coagulation": "Coagulation",
+      "blood-bank": "Banque de sang",
+      "biochemistry": "Biochimie",
+      "endocrinology": "Hormones",
+      "tumour-markers": "Marqueurs tumoraux",
+      "drug-monitoring": "Dosage de médicaments",
+      "serology": "Sérologie",
+      "immunology": "Immunologie",
+      "urinalysis": "Urines",
+      "parasitology": "Parasitologie",
+      "bacteriology": "Bactériologie",
+      "mycology": "Mycologie",
+      "virology": "Virologie",
+      "molecular": "Biologie moléculaire (PCR)",
+      "cytology": "Cytologie",
+      "histopathology": "Anatomie pathologique",
+      "flow-cytometry": "Cytométrie en flux",
+      "genetics": "Génétique",
+      "other": "Autres"
+    },
+    "exam": {
+      "sample": "Prélèvement",
+      "method": "Comment c’est mesuré",
+      "read": "Comment c’est lu",
+      "otherNames": "Autres noms",
+      "ministry": "Lignes du Ministère",
+      "noPrice": "pas de prix pour une clinique générale",
+      "form": "Formulaire de résultat",
+      "formOf": "le même que {{code}}",
+      "notes": "Remarques",
+      "where": "Où il est fait"
+    },
+    "col": {
+      "who": "Pour qui",
+      "normal": "Normal ({{unit}})",
+      "critical": "Critique",
+      "impossible": "Impossible",
+      "actions": "Changer ou retirer",
+      "limits": "Limites"
+    },
+    "range": {
+      "add": "Ajouter des valeurs normales",
+      "addTitle": "Nouvelles valeurs normales",
+      "edit": "Changer",
+      "editTitle": "Changer ces valeurs normales",
+      "remove": "Retirer",
+      "removeTitle": "Retirer ces valeurs normales ?",
+      "removeYes": "Oui, retirer",
+      "unitNote": "valeurs en {{unit}}",
+      "sex": "Pour",
+      "from": "À partir de l’âge",
+      "fromUnit": "Unité de l’âge de début",
+      "to": "Jusqu’à moins de (âge)",
+      "toUnit": "Unité de l’âge de fin",
+      "forLife": "à vie",
+      "unit": {
+        "d": "jours",
+        "mo": "mois",
+        "y": "ans"
+      },
+      "note": "Distingué par (si besoin)",
+      "notePh": "à jeun, enceinte, matin…",
+      "low": "Normal à partir de",
+      "high": "Normal jusqu’à",
+      "critLow": "Critique à partir de ou en dessous",
+      "critHigh": "Critique à partir de ou au-dessus",
+      "absLow": "Impossible en dessous de",
+      "absHigh": "Impossible au-dessus de",
+      "help": "Laissez une limite vide quand il n’y en a pas. Critique : le médecin est prévenu aussitôt. Impossible : une faute de frappe, la valeur est refusée.",
+      "save": "Enregistrer",
+      "problem": {
+        "age": "Les âges doivent être des nombres, et l’âge de fin doit venir après l’âge de début.",
+        "number": "Chaque limite doit être un nombre.",
+        "empty": "Donnez la valeur normale la plus basse ou la plus haute.",
+        "order": "Les limites ne sont pas dans l’ordre : impossible, critique, normal à partir de, normal jusqu’à, critique, impossible.",
+        "overlap": "D’autres valeurs normales de ce résultat couvrent déjà ces âges pour les mêmes personnes. Changez-les, ou distinguez les deux par une note."
+      }
+    },
+    "changes": {
+      "title": "Changements faits ici",
+      "what": {
+        "range_changed": "Valeurs normales changées",
+        "range_added": "Valeurs normales ajoutées",
+        "range_removed": "Valeurs normales retirées",
+        "unit_changed": "Unité changée",
+        "exam_changed": "Lieu de l’examen changé"
+      }
     }
   }
 }
