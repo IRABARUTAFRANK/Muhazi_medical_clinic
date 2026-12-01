@@ -9,3 +9,5 @@ assets
 supabase/templates/
 apps/web/src/lib/api/db-messages.generated.ts
 apps/web/src/data/
+# The laboratory catalogue: data, one exam per line
+supabase/lab-catalogue/
