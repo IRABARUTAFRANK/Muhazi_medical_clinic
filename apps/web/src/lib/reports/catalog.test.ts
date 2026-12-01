@@ -64,14 +64,14 @@ const CASHIER = ctxOf({
   id: 'u-cash',
   role: 'cashier',
   desks: ['cashier'],
-  can: ['billing.read', 'payment.take'],
+  can: ['billing.read', 'payment.take', 'reports.finance'],
 })
 const FINANCE_HEAD = ctxOf({
   id: 'u-fin',
   role: 'cashier',
   head: true,
   desks: ['cashier'],
-  can: ['billing.read', 'payment.take'],
+  can: ['billing.read', 'payment.take', 'reports.finance'],
 })
 
 describe('who reads which reports (0182)', () => {
@@ -93,16 +93,18 @@ describe('who reads which reports (0182)', () => {
     expect(idsOf(DOCTOR)).toContain('patients.visits')
     expect(idsOf(DOCTOR)).toContain('patients.registrations')
     expect(idsOf(DOCTOR)).not.toContain('finance.revenue')
-    // the head of a treating department adds their department's people and services
-    expect(groupsOf(DOCTOR_HEAD)).toEqual([
-      'clinical',
-      'finance',
-      'lab',
-      'patients',
-      'reception',
-      'staff',
-    ])
-    expect(idsOf(DOCTOR_HEAD).filter((id) => id.startsWith('finance.'))).toEqual([
+    // the head of a treating department adds their department's people; 0215: the services of
+    // the department are a finance report, read only with "Read the finance reports"
+    expect(groupsOf(DOCTOR_HEAD)).toEqual(['clinical', 'lab', 'patients', 'reception', 'staff'])
+    const AUTHORISED_HEAD = ctxOf({
+      id: 'u-head2',
+      role: 'doctor',
+      head: true,
+      desks: ['dental'],
+      clinical: true,
+      can: ['reports.finance'],
+    })
+    expect(idsOf(AUTHORISED_HEAD).filter((id) => id.startsWith('finance.'))).toEqual([
       'finance.services',
     ])
   })
@@ -125,10 +127,43 @@ describe('who reads which reports (0182)', () => {
     ])
     expect(idsOf(NURSE)).toEqual(['clinical.vitals', 'reception.bookings'])
     expect(idsOf(LAB)).toEqual(['lab.tests'])
-    expect(groupsOf(PHARMACY)).toEqual(['clinical', 'finance', 'pharmacy', 'stock'])
+    expect(groupsOf(PHARMACY)).toEqual(['clinical', 'pharmacy', 'stock'])
     expect(idsOf(PHARMACY).filter((id) => id.startsWith('clinical.'))).toEqual([
       'clinical.prescriptions',
     ])
+  })
+})
+
+describe('the finance reports are for the manager and whoever was given them (0215)', () => {
+  const financeOf = (ctx: ReportContext) => idsOf(ctx).filter((id) => id.startsWith('finance.'))
+
+  it('taking payments at a desk no longer shows the finance reports', () => {
+    const takes = ctxOf({
+      id: 'u-rec2',
+      role: 'receptionist',
+      desks: ['reception'],
+      can: ['payment.take'],
+    })
+    expect(financeOf(takes)).toEqual([])
+    expect(financeOf(PHARMACY)).toEqual([])
+    expect(financeOf(DOCTOR)).toEqual([])
+  })
+
+  it('given the switch, a person sees the finance reports their work already reads', () => {
+    const given = ctxOf({
+      id: 'u-rec3',
+      role: 'receptionist',
+      desks: ['reception'],
+      can: ['payment.take', 'reports.finance'],
+    })
+    expect(financeOf(given)).toEqual(['finance.revenue', 'finance.refunds', 'finance.cashCounts'])
+  })
+
+  it('a cashier whose switch the manager took off sees none; the manager always all', () => {
+    const off = ctxOf({ id: 'u-c2', role: 'cashier', desks: ['cashier'], can: ['payment.take'] })
+    expect(financeOf(off)).toEqual([])
+    expect(financeOf(MANAGER).length).toBeGreaterThan(10)
+    expect(financeOf(CASHIER)).toContain('finance.payroll')
   })
 })
 

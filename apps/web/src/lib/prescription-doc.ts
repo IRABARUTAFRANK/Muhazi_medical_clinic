@@ -1,4 +1,5 @@
 import i18next from 'i18next'
+import { routeCode, routeLabel, routeVerbKey } from './routes'
 import {
   docDate,
   docNumber,
@@ -145,7 +146,6 @@ export interface RxDocLabels {
   asWritten?: string
 }
 
-const ROUTES = ['oral', 'IV', 'IM', 'SC', 'topical', 'rectal', 'inhaled', 'other'] as const
 const FREQUENCIES = ['OD', 'BD', 'TDS', 'QID', 'Q8H', 'Q6H', 'NOCTE', 'PRN', 'STAT'] as const
 
 /** Lower-cases the first letter of a phrase, but not of an acronym ("IV"). */
@@ -670,8 +670,9 @@ export function buildPrescriptionHtml(
     const dose = m.dose?.trim()
       ? doseWords(normaliseText(tidyDecimals(m.dose.trim()), words), t)
       : ''
-    const route =
-      m.route === 'other' ? null : plainWords(m.route, ROUTES, 'clinical.routes', 'rxDoc.routes', t)
+    // 0215: the route by its abbreviation (PO, IV, IM…), as clinics write it; "other" says nothing
+    const routeText = routeCode(m.route) === 'other' ? '' : routeLabel(t, m.route)
+    const route = routeText ? { code: routeVerbKey(m.route), text: routeText } : null
     const freq = plainWords(m.frequency, FREQUENCIES, 'clinical.frequencies', 'rxDoc.freq', t)
     const days = m.days ? r('forDays', { count: m.days }) : ''
     // one sentence in the language's own order ("Fata ibinini 2 mu kanwa, inshuro 2 ku munsi, …")

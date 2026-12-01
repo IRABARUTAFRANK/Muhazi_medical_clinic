@@ -59,6 +59,7 @@ import { whenText } from '@/lib/order-plan'
 import { labelDose, orderLabel } from '@/lib/order-label'
 import { openDispenseLabels, type DispenseLabel } from '@/lib/dispense-label'
 import { useLetterhead } from '@/lib/report-parts'
+import { routeLabel } from '@/lib/routes'
 import { useOrderUndo } from '@/lib/use-order-undo'
 
 const STATUS_TONE: Record<NurseOrderStatus, Tone> = {
@@ -133,7 +134,7 @@ export function NurseOrderRow({
   const repeated = isRepeated(o)
   const oldTimes = isOldTimes(o)
   const done = orderDone(o)
-  const route = (r: string) => t(`clinical.routes.${r}`, { defaultValue: r })
+  const route = (r: string) => routeLabel(t, r)
   const frequency = (f: string) => t(`clinical.frequencies.${f}`, { defaultValue: f })
   const how = orderHow(o, route, frequency)
   const given = givenDoses(o)

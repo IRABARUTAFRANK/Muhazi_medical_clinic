@@ -3261,7 +3261,28 @@
     "treatmentsAdded_one": "{{count}} treatment added to the bill.",
     "treatmentsAdded_other": "{{count}} treatments added to the bill.",
     "switchToOutside": "Prescribe it to buy outside instead",
-    "givenHereTag": "given here, from the clinic’s stock"
+    "givenHereTag": "given here, from the clinic’s stock",
+    "routeMeans": {
+      "PO": "Per os (oral): by mouth (tablets, capsules, syrups)",
+      "IV": "Intravenous: directly into a vein (injection or push)",
+      "IVD": "Intravenous drip / infusion (IVI): slowly into a vein from a drip bag",
+      "IM": "Intramuscular: injected deep into a muscle (thigh, buttock, shoulder)",
+      "SC": "Subcutaneous (SubQ): injected into the fat just under the skin (e.g. insulin)",
+      "ID": "Intradermal: injected into the top layer of the skin (allergy or TB skin tests)",
+      "SL": "Sublingual: placed under the tongue to dissolve",
+      "PR": "Per rectum (rectal): put into the rectum (suppositories, enemas)",
+      "PV": "Per vaginam (vaginal): put into the vagina (pessaries, creams)",
+      "INH": "Inhalation: breathed into the lungs from an inhaler",
+      "NEB": "Nebulized: breathed into the lungs as a mist from a nebulizer",
+      "TOP": "Topical: applied onto the skin (creams, ointments, patches)",
+      "OU": "Ophthalmic: eye drops or ointment, both eyes",
+      "OD": "Ophthalmic: eye drops or ointment, right eye",
+      "OS": "Ophthalmic: eye drops or ointment, left eye",
+      "AU": "Otic: ear drops, both ears",
+      "AD": "Otic: ear drops, right ear",
+      "AS": "Otic: ear drops, left ear",
+      "NG": "Nasogastric tube (NGT): through the feeding tube from the nose to the stomach"
+    }
   },
   "adjust": {
     "mode": "How to enter it",
@@ -5153,7 +5174,10 @@
       "IM": "Inject",
       "SC": "Inject",
       "topical": "Apply",
-      "rectal": "Insert"
+      "rectal": "Insert",
+      "inhale": "Inhale",
+      "drops": "Put",
+      "give": "Give"
     },
     "noLines": "Nothing is prescribed for this visit yet.",
     "allGivenHere": "Every medicine was given here: there is nothing to print for a pharmacy.",
@@ -5238,7 +5262,8 @@
         "stockSellWalkin": "sell to walk-in buyers from your store",
         "chargeOverride": "change how a charge is covered for a patient",
         "visitLeaveOwing": "let a patient go with money due",
-        "displaySetup": "set up a waiting-room TV"
+        "displaySetup": "set up a waiting-room TV",
+        "reportsFinance": "read the finance reports"
       }
     },
     "f": {
@@ -5293,6 +5318,10 @@
       "display.setup": {
         "name": "Set up a waiting-room TV",
         "hint": "Sign in on the TV and choose the screen it shows. The manager and reception at first."
+      },
+      "reports.finance": {
+        "name": "Read the finance reports",
+        "hint": "See the finance reports in the report centre (revenue, bills, refunds, cash counts, salaries, taxes, expenses…). The manager and the cashier at first. Nobody else sees them unless you tick their role here, or one person in their profile."
       }
     },
     "desks": {
@@ -11304,7 +11333,7 @@
     "hereAmountHint": "Leaves the clinic’s stock and goes on the bill when it is marked given.",
     "doseWords": "Dose",
     "doseHint": "For the nurse, e.g. 1 g = 2 tablets. It does not change how many leave the stock: type the tablets below.",
-    "routeHint": "Words only: how it is given.",
+    "routeHint": "How it is given, by its usual abbreviation.",
     "takeHomeTitle": "To take home",
     "homeAmount": "How many to take home ({{unit}})",
     "homeAmountHint": "Handed to the patient when “{{button}}” is pressed: leaves the stock and goes on the bill.",

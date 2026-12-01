@@ -3261,7 +3261,28 @@
     "treatmentsAdded_one": "{{count}} acte ajouté à la facture.",
     "treatmentsAdded_other": "{{count}} actes ajoutés à la facture.",
     "switchToOutside": "Le prescrire pour l’extérieur plutôt",
-    "givenHereTag": "donné ici, depuis le stock de la clinique"
+    "givenHereTag": "donné ici, depuis le stock de la clinique",
+    "routeMeans": {
+      "PO": "Per os (orale) : par la bouche (comprimés, gélules, sirops)",
+      "IV": "Intraveineuse : directement dans une veine (injection)",
+      "IVD": "Perfusion intraveineuse (IVI) : lentement dans une veine, par une poche de perfusion",
+      "IM": "Intramusculaire : injecté profondément dans un muscle (cuisse, fesse, épaule)",
+      "SC": "Sous-cutanée (SubQ) : injecté dans la graisse juste sous la peau (ex. insuline)",
+      "ID": "Intradermique : injecté dans la couche superficielle de la peau (tests d’allergie ou de tuberculose)",
+      "SL": "Sublinguale : placé sous la langue pour fondre",
+      "PR": "Per rectum (rectale) : introduit dans le rectum (suppositoires, lavements)",
+      "PV": "Per vaginam (vaginale) : introduit dans le vagin (ovules, crèmes)",
+      "INH": "Inhalation : respiré dans les poumons avec un inhalateur",
+      "NEB": "Nébulisation : respiré dans les poumons en brouillard avec un nébuliseur",
+      "TOP": "Topique : appliqué sur la peau (crèmes, pommades, patchs)",
+      "OU": "Ophtalmique : collyre ou pommade, les deux yeux",
+      "OD": "Ophtalmique : collyre ou pommade, œil droit",
+      "OS": "Ophtalmique : collyre ou pommade, œil gauche",
+      "AU": "Auriculaire : gouttes, les deux oreilles",
+      "AD": "Auriculaire : gouttes, oreille droite",
+      "AS": "Auriculaire : gouttes, oreille gauche",
+      "NG": "Sonde nasogastrique (NGT) : par la sonde d’alimentation du nez à l’estomac"
+    }
   },
   "adjust": {
     "mode": "Comment le saisir",
@@ -5153,7 +5174,10 @@
       "IM": "Injecter",
       "SC": "Injecter",
       "topical": "Appliquer",
-      "rectal": "Introduire"
+      "rectal": "Introduire",
+      "inhale": "Inhaler",
+      "drops": "Mettre",
+      "give": "Donner"
     },
     "noLines": "Aucun médicament n'est encore prescrit pour cette visite.",
     "allGivenHere": "Tous les médicaments ont été donnés ici : rien à imprimer pour une pharmacie.",
@@ -5238,7 +5262,8 @@
         "stockSellWalkin": "vendre aux clients de passage depuis votre stock",
         "chargeOverride": "changer la couverture d’une ligne pour un patient",
         "visitLeaveOwing": "laisser partir un patient qui doit de l’argent",
-        "displaySetup": "configurer un téléviseur de salle d’attente"
+        "displaySetup": "configurer un téléviseur de salle d’attente",
+        "reportsFinance": "lire les rapports financiers"
       }
     },
     "f": {
@@ -5293,6 +5318,10 @@
       "display.setup": {
         "name": "Configurer un téléviseur de salle d’attente",
         "hint": "Se connecter sur le téléviseur et choisir l’écran qu’il affiche. Le gestionnaire et la réception au départ."
+      },
+      "reports.finance": {
+        "name": "Lire les rapports financiers",
+        "hint": "Voir les rapports financiers dans le centre de rapports (recettes, factures, remboursements, comptages de caisse, salaires, impôts, dépenses…). Le gestionnaire et le caissier au départ. Personne d’autre ne les voit, sauf si vous cochez son rôle ici ou une personne dans son profil."
       }
     },
     "desks": {
@@ -11304,7 +11333,7 @@
     "hereAmountHint": "Sort du stock de la clinique et va sur la facture quand il est marqué donné.",
     "doseWords": "Dose",
     "doseHint": "Pour l’infirmier, p. ex. 1 g = 2 comprimés. Cela ne change pas combien sortent du stock : tapez les comprimés ci-dessous.",
-    "routeHint": "Des mots seulement : comment il est donné.",
+    "routeHint": "Comment il est donné, par son abréviation usuelle.",
     "takeHomeTitle": "À emporter à la maison",
     "homeAmount": "Combien à emporter ({{unit}})",
     "homeAmountHint": "Remis au patient quand on appuie sur « {{button}} » : sort du stock et va sur la facture.",

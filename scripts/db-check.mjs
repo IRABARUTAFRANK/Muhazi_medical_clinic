@@ -32420,6 +32420,77 @@ await step(
   },
 )
 // @@t214-end
+// @@t215-begin
+// 0215: who reads the finance reports
+await step(
+  '0215: the finance reports switch — the manager and the cashier have it, reception does not; given to one receptionist, taken from the cashiers, put back; my_permissions carries the mark and now lists "money due" and "TV" too; an unknown switch and a non-manager refused',
+  async () => {
+    // again: earlier steps re-run older migrations (their my_permissions and managed_permission)
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270227090000_finance_reports_switch.sql'), 'utf8'),
+    )
+    const mine = async (who) => {
+      await as(who)
+      return (await one(`select my_permissions() as p`)).p
+    }
+    const cashier = await mine(staff.cashier)
+    const reception = await mine(staff.receptionist)
+    const manager = await mine(staff.manager)
+    const doctor = await mine(staff.doctor)
+    await as(staff.manager)
+    await db.query(`select set_staff_permission($1, 'reports.finance', true)`, [staff.receptionist])
+    const given = await mine(staff.receptionist)
+    await as(staff.manager)
+    await db.query(`select set_role_permission('cashier', 'reports.finance', false)`)
+    const taken = await mine(staff.cashier)
+    await as(staff.manager)
+    await db.query(`select set_role_permission('cashier', 'reports.finance', true)`)
+    await db.query(`select set_staff_permission($1, 'reports.finance', null)`, [staff.receptionist])
+    const back = await mine(staff.cashier)
+    const unknown = await codeAs(
+      staff.manager,
+      `select set_role_permission('nurse', 'reports.everything', true)`,
+    )
+    const notManager = await codeAs(
+      staff.cashier,
+      `select set_role_permission('nurse', 'reports.finance', true)`,
+    )
+    await asAdmin()
+    const has = (p, f) => p.includes(f)
+    const r = {
+      mark: [cashier, reception, manager, doctor].every((p) => has(p, '@reports.finance')),
+      cashier: has(cashier, 'reports.finance'),
+      reception: has(reception, 'reports.finance'),
+      manager: has(manager, 'reports.finance'),
+      doctor: has(doctor, 'reports.finance'),
+      given: has(given, 'reports.finance'),
+      taken: has(taken, 'reports.finance'),
+      back: has(back, 'reports.finance'),
+      tv: has(reception, 'display.setup'),
+      owing: has(cashier, 'visit.leave_owing'),
+      unknown,
+      notManager,
+    }
+    if (
+      !r.mark ||
+      !r.cashier ||
+      r.reception ||
+      !r.manager ||
+      r.doctor ||
+      !r.given ||
+      r.taken ||
+      !r.back ||
+      !r.tv ||
+      !r.owing ||
+      r.unknown !== '22023' ||
+      r.notManager !== '42501'
+    )
+      throw new Error(JSON.stringify(r))
+    return `cashier and manager: yes; reception and a doctor: no; one receptionist given it: yes; the cashiers' switch off: no, on again: yes; the mark is there; reception lists the TV set-up and the cashier "money due"; unknown switch ${r.unknown}, not the manager ${r.notManager}`
+  },
+)
+// @@t215-end
 finish()
 
 function finish() {

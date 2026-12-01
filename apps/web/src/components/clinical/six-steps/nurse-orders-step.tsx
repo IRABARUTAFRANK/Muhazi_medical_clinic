@@ -73,9 +73,10 @@ import {
 import { restOfBox, summarizeOrder, summaryWords } from '@/lib/order-summary'
 import { BUTTON_WORD, orderAction } from '@/lib/order-words'
 import { useConfirm } from '@/lib/confirm'
+import { DEFAULT_ROUTE } from '@/lib/routes'
+import { RouteSelect } from '@/components/clinical/route-select'
 import { packsText } from '@/pages/stock/stock-util'
 
-const ROUTES = ['oral', 'IV', 'IM', 'SC', 'topical', 'rectal', 'inhaled', 'other']
 const FREQUENCIES = ['OD', 'BD', 'TDS', 'QID', 'Q8H', 'Q6H', 'NOCTE', 'PRN', 'STAT'] as const
 /** "All the nurses" in the For whom list. */
 const ALL = ''
@@ -116,7 +117,7 @@ const emptyForm = (kind: NurseOrderKind) => ({
   partPriceOn: false,
   partPrice: '',
   partPriceWhy: '',
-  route: 'oral',
+  route: DEFAULT_ROUTE,
   // to take home: whole pieces, worked out from the dose each time × how often × days
   homeQuantity: '',
   homeTouched: false,
@@ -760,19 +761,7 @@ export function NurseOrdersStep({
                           )}
                         </Hinted>
                       )}
-                      <Hinted hint={t('nurseOrders.routeHint')}>
-                        <Select
-                          label={t('clinical.route')}
-                          value={f.route}
-                          onChange={(e) => set({ route: e.target.value })}
-                        >
-                          {ROUTES.map((r) => (
-                            <option key={r} value={r}>
-                              {t(`clinical.routes.${r}`, { defaultValue: r })}
-                            </option>
-                          ))}
-                        </Select>
-                      </Hinted>
+                      <RouteSelect value={f.route} onChange={(route) => set({ route })} />
                     </div>
                     {/* 0198: the price of the part, by the medicine's rule, changeable with a reason */}
                     {partN > 0 && partText && (

@@ -107,6 +107,8 @@ import { useConfirm } from '@/lib/confirm'
 import { useAskRxPrint } from '@/components/clinical/rx-print-ask'
 import { Seg } from '@/components/ui/seg'
 import { noDiagnosisText } from '@/lib/no-diagnosis'
+import { DEFAULT_ROUTE, routeLabel } from '@/lib/routes'
+import { RouteSelect } from '@/components/clinical/route-select'
 import { sixStepsOfVisit } from '@/lib/six-steps-report'
 import { OUTCOME_TONE, confirmedLink, outcomeOf } from '@/lib/diagnosis-outcome'
 import { NurseOrderRow } from '@/components/clinical/nurse-order-row'
@@ -122,7 +124,6 @@ import { DefinitivePick } from '@/components/clinical/six-steps/definitive-pick'
 
 const errorBox =
   'bg-red-bg text-red m-0 border border-red/30 rounded-md px-3 py-2 text-[13px] font-semibold'
-const ROUTES = ['oral', 'IV', 'IM', 'SC', 'topical', 'rectal', 'inhaled', 'other']
 /** Standard prescription frequencies (stored as the usual code: OD, BD, TDS…). */
 const FREQUENCIES = ['OD', 'BD', 'TDS', 'QID', 'Q8H', 'Q6H', 'NOCTE', 'PRN', 'STAT'] as const
 interface RxLine {
@@ -152,7 +153,7 @@ const emptyLine = (): RxLine => ({
   item: '',
   quantity: '',
   dose: '',
-  route: 'oral',
+  route: DEFAULT_ROUTE,
   frequency: '',
   days: '',
   instructions: '',
@@ -548,8 +549,7 @@ export function ClinicalCard({
     title: creds?.specialty?.trim() || roleLabel(user, t),
     registrationNo: registrationText(creds),
   }
-  const routeWords = (r: Prescription) =>
-    r.route ? t(`clinical.routes.${r.route}`, { defaultValue: r.route }) : null
+  const routeWords = (r: Prescription) => (r.route ? routeLabel(t, r.route) : null)
   const frequencyWords = (r: Prescription) =>
     r.frequency ? t(`clinical.frequencies.${r.frequency}`, { defaultValue: r.frequency }) : null
   const primaryDx = () => {
@@ -1634,8 +1634,8 @@ export function ClinicalCard({
                 onChange={(e) => setLine(i, { days: e.target.value.replace(/[^\d]/g, '') })}
               />
             </div>
-            {/* the route and the frequency are sentences (“By mouth (oral)”, “Three times a day”): one
-                per line on a phone, two up to a wide screen, so the choice made is never cut */}
+            {/* the route is its abbreviation with its meaning under it (0215), the frequency a sentence
+                (“Three times a day”): one per line on a phone, two up to a wide screen */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <Field
                 label={t('clinical.dose')}
@@ -1643,17 +1643,7 @@ export function ClinicalCard({
                 onChange={(e) => setLine(i, { dose: e.target.value })}
                 placeholder="1 tab"
               />
-              <Select
-                label={t('clinical.route')}
-                value={line.route}
-                onChange={(e) => setLine(i, { route: e.target.value })}
-              >
-                {ROUTES.map((r) => (
-                  <option key={r} value={r}>
-                    {t(`clinical.routes.${r}`, { defaultValue: r })}
-                  </option>
-                ))}
-              </Select>
+              <RouteSelect value={line.route} onChange={(route) => setLine(i, { route })} />
               <Select
                 label={t('clinical.frequency')}
                 value={line.frequency}

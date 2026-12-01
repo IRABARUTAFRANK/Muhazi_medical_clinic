@@ -29,6 +29,8 @@ export const MANAGED_FEATURES = [
   'visit.leave_owing',
   // setting a waiting-room TV up by signing in on it (0158)
   'display.setup',
+  // the finance reports of the report centre (0215): the manager and the cashier at first
+  'reports.finance',
 ] as const
 export type Feature = (typeof MANAGED_FEATURES)[number]
 
@@ -88,6 +90,7 @@ const DEFAULTS: Record<Feature, string[]> = {
   'charge.override': ['cashier', 'manager'],
   'visit.leave_owing': ['manager', 'cashier', 'receptionist', 'doctor'],
   'display.setup': ['manager', 'receptionist'],
+  'reports.finance': ['manager', 'cashier'],
 }
 const defaultsFor = (role: string) => MANAGED_FEATURES.filter((f) => DEFAULTS[f].includes(role))
 
@@ -109,6 +112,7 @@ export const FEATURE_KEY: Record<Feature, string> = {
   'charge.override': 'chargeOverride',
   'visit.leave_owing': 'visitLeaveOwing',
   'display.setup': 'displaySetup',
+  'reports.finance': 'reportsFinance',
 }
 
 export interface PermissionException {
@@ -137,8 +141,14 @@ function loadSample() {
     const raw = window.localStorage.getItem(SAMPLE_KEY)
     if (!raw) return
     const j = JSON.parse(raw) as Partial<PermissionMatrix>
+    // a switch added since the sample was saved keeps its default (0215)
+    const known =
+      (j as { known?: string[] }).known ?? MANAGED_FEATURES.filter((f) => f !== 'reports.finance')
     for (const [r, list] of Object.entries(j.roles ?? {}))
-      sampleRoles[r] = list.filter((f) => (MANAGED_FEATURES as readonly string[]).includes(f))
+      sampleRoles[r] = [
+        ...list.filter((f) => (MANAGED_FEATURES as readonly string[]).includes(f)),
+        ...defaultsFor(r).filter((f) => !known.includes(f)),
+      ]
     sampleExceptions.splice(0, sampleExceptions.length, ...(j.exceptions ?? []))
   } catch {
     // no storage (a private window): the switches of this tab only
@@ -148,7 +158,7 @@ function saveSample() {
   try {
     window.localStorage.setItem(
       SAMPLE_KEY,
-      JSON.stringify({ roles: sampleRoles, exceptions: sampleExceptions }),
+      JSON.stringify({ roles: sampleRoles, exceptions: sampleExceptions, known: MANAGED_FEATURES }),
     )
   } catch {
     // no storage: kept in this tab only
@@ -172,16 +182,22 @@ type Who = Pick<StaffUser, 'id' | 'role' | 'dbRole'>
 const roleOf = (user: Who) => user.dbRole ?? user.role
 const mineKey = (userId: string) => ['permissions', 'mine', userId] as const
 
+/** The mark a database of 0215 or later adds to my_permissions. */
+const KNOWS_FINANCE = '@reports.finance'
+
 async function readMine(user: Who): Promise<Set<Feature>> {
   if (!supabase) return samplePermsOf(user.id, roleOf(user))
   const { data, error } = await supabase.rpc('my_permissions')
   // before migration 0054: the defaults of the role
   if (error) return new Set(defaultsFor(roleOf(user)))
-  return new Set(
-    ((data ?? []) as string[]).filter((f): f is Feature =>
-      (MANAGED_FEATURES as readonly string[]).includes(f),
-    ),
+  const list = (data ?? []) as string[]
+  const mine = new Set(
+    list.filter((f): f is Feature => (MANAGED_FEATURES as readonly string[]).includes(f)),
   )
+  // 0215: a database that does not know the finance-reports switch yet (no KNOWS_FINANCE mark)
+  // keeps the reports as they were, so nobody loses them between the release and its update
+  if (!list.includes(KNOWS_FINANCE)) mine.add('reports.finance')
+  return mine
 }
 
 const sameSet = (a: Set<Feature>, b: Set<Feature>) =>

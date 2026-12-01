@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { SearchSelect, type SearchOption } from '@/components/ui/search-select'
 import { Seg } from '@/components/ui/seg'
-import { Select } from '@/components/ui/select'
 import { Hinted } from '@/components/clinical/six-steps/order-form-parts'
 import { treatmentName, useTreatments } from '@/lib/api/catalogue'
 import type { OpenTask } from '@/lib/api/desk-ops'
@@ -14,9 +13,9 @@ import { useClinicStock, useNurseOrderActions } from '@/lib/api/nurse-orders'
 import { useItems } from '@/lib/api/patients'
 import { findDuplicate, useRecordForTask, useVisitOrdersAll } from '@/lib/api/task-record'
 import { useConfirm } from '@/lib/confirm'
+import { RouteSelect } from '@/components/clinical/route-select'
 import { cn } from '@/lib/utils'
 
-const ROUTES = ['oral', 'IV', 'IM', 'SC', 'topical', 'rectal', 'inhaled', 'other']
 /** The act typed in words (not in the price list). */
 const TYPED = '__typed__'
 
@@ -313,18 +312,7 @@ function TaskRecordForm({
               placeholder={t('taskRecord.dosePh')}
               onChange={(e) => setDose(e.target.value)}
             />
-            <Select
-              label={t('clinical.route')}
-              value={route}
-              onChange={(e) => setRoute(e.target.value)}
-            >
-              <option value="">—</option>
-              {ROUTES.map((r) => (
-                <option key={r} value={r}>
-                  {t(`clinical.routes.${r}`, { defaultValue: r })}
-                </option>
-              ))}
-            </Select>
+            <RouteSelect value={route} onChange={setRoute} optional />
           </div>
         </>
       ) : (

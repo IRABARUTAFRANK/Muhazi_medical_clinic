@@ -6,6 +6,7 @@ import { sixStepsOfVisit } from '@/lib/six-steps-report'
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/store/session'
 import { apiError, isMissingFunction } from './errors'
+import { routeLabel } from '@/lib/routes'
 import { allergiesForDoc, prescriptionState, type VisitClinical } from './patients'
 
 /**
@@ -481,7 +482,7 @@ export function reportDocOf(
     .filter((r) => !r.cancelledAt)
     .map((r) => {
       const state = prescriptionState(r)
-      const route = r.route ? t(`clinical.routes.${r.route}`, { defaultValue: r.route }) : null
+      const route = r.route ? routeLabel(t, r.route) : null
       const frequency = r.frequency
         ? t(`clinical.frequencies.${r.frequency}`, { defaultValue: r.frequency })
         : null

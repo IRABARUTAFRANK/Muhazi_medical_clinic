@@ -2142,7 +2142,28 @@
     "treatmentsAdded_one": "Ubuvuzi {{count}} bwongewe kuri fagitire.",
     "treatmentsAdded_other": "Ubuvuzi {{count}} bwongewe kuri fagitire.",
     "switchToOutside": "Uyandikire kugurwa hanze aho",
-    "givenHereTag": "itangiwe hano, ivuye mu bubiko bw’ivuriro"
+    "givenHereTag": "itangiwe hano, ivuye mu bubiko bw’ivuriro",
+    "routeMeans": {
+      "PO": "Per os: mu kanwa (ibinini, kapisule, siro)",
+      "IV": "Mu mutsi: uterwa mu mutsi ako kanya",
+      "IVD": "Serumu (IVI): ujya mu mutsi buhoro buhoro uvuye mu gafuka ka serumu",
+      "IM": "Mu mukaya: uterwa mu mukaya (ikibero, itako, urutugu)",
+      "SC": "Munsi y’uruhu (SubQ): uterwa mu binure biri munsi y’uruhu (urugero: insuline)",
+      "ID": "Mu ruhu: uterwa mu gice cyo hejuru cy’uruhu (ibizamini bya alerije cyangwa igituntu)",
+      "SL": "Munsi y’ururimi: ushyirwa munsi y’ururimi ugashonga",
+      "PR": "Mu kibuno (suppositoire, lavement)",
+      "PV": "Mu gitsina cy’umugore (ovule, amavuta)",
+      "INH": "Guhumeka: winjira mu bihaha ukoresheje agakoresho ko guhumeka (inhaler)",
+      "NEB": "Nebulizasiyo: uhumekwa nk’igihu kivuye mu mashini (nebulizer)",
+      "TOP": "Ku ruhu: usigwa ku ruhu (amavuta, pomade)",
+      "OU": "Mu maso: ibitonyanga cyangwa amavuta, amaso yombi",
+      "OD": "Mu maso: ibitonyanga cyangwa amavuta, ijisho ry’iburyo",
+      "OS": "Mu maso: ibitonyanga cyangwa amavuta, ijisho ry’ibumoso",
+      "AU": "Mu matwi: ibitonyanga, amatwi yombi",
+      "AD": "Mu matwi: ibitonyanga, ugutwi kw’iburyo",
+      "AS": "Mu matwi: ibitonyanga, ugutwi kw’ibumoso",
+      "NG": "Agapira ko mu zuru (NGT): unyuzwa mu gapira kava mu zuru kagera mu gifu"
+    }
   },
   "adjust": {
     "mode": "Uko ubyandika",
@@ -5162,7 +5183,10 @@
       "IM": "Tera",
       "SC": "Tera",
       "topical": "Siga",
-      "rectal": "Shyira"
+      "rectal": "Shyira",
+      "inhale": "Humeka",
+      "drops": "Shyira",
+      "give": "Tanga"
     },
     "noLines": "Nta muti uranditswe muri uku kwivuza.",
     "allGivenHere": "Imiti yose yatanzwe hano: nta kintu cyo gucapa cya farumasi.",
@@ -5247,7 +5271,8 @@
         "stockSellWalkin": "kugurisha abaguzi baje kugura gusa ibiri mu bubiko bwawe",
         "chargeOverride": "guhindura uko serivisi yishyurwa ku murwayi",
         "visitLeaveOwing": "kureka umurwayi akagenda afite amafaranga asigaye",
-        "displaySetup": "gutegura televiziyo y’icyumba cyo gutegerereza"
+        "displaySetup": "gutegura televiziyo y’icyumba cyo gutegerereza",
+        "reportsFinance": "gusoma raporo z’imari"
       }
     },
     "f": {
@@ -5302,6 +5327,10 @@
       "display.setup": {
         "name": "Gutegura televiziyo y’icyumba cyo gutegerereza",
         "hint": "Kwinjira kuri televiziyo no guhitamo ecran yerekana. Umuyobozi n’abakira abarwayi mbere na mbere."
+      },
+      "reports.finance": {
+        "name": "Gusoma raporo z’imari",
+        "hint": "Kubona raporo z’imari aho raporo zikorerwa (ayinjiye, fagitire, ayasubijwe, ibarura ry’isanduku, imishahara, imisoro, amasohoka…). Umuyobozi n’uwakira ubwishyu mbere na mbere. Nta wundi uzibona keretse ushyize akamenyetso ku nshingano ye hano, cyangwa ku muntu umwe mu mwirondoro we."
       }
     },
     "desks": {
@@ -11313,7 +11342,7 @@
     "hereAmountHint": "Biva mu bubiko bw’ivuriro bikajya kuri fagitire iyo byanditswe ko byatanzwe.",
     "doseWords": "Igipimo",
     "doseHint": "Ni iby’umuforomo, urugero: 1 g = ibinini 2. Ntibihindura umubare uva mu bubiko: andika ibinini hepfo.",
-    "routeHint": "Ni amagambo gusa: uko utangwa.",
+    "routeHint": "Uko utangwa, mu mpine isanzwe ikoreshwa.",
     "takeHomeTitle": "Ibyo gutahana",
     "homeAmount": "Umubare wo gutahana ({{unit}})",
     "homeAmountHint": "Bihabwa umurwayi iyo bakanze “{{button}}”: biva mu bubiko bikajya kuri fagitire.",

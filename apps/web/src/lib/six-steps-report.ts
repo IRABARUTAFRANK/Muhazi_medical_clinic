@@ -3,6 +3,7 @@ import { outcomeOf } from './diagnosis-outcome'
 import type { ReportVisit } from './medical-report'
 import { isOnce, isRepeated } from './api/nurse-orders'
 import { orderAction, partLines, stateWord } from './order-words'
+import { routeLabel } from './routes'
 
 /** What the medical report needs of a visit's record (visit_clinical, 0127): a loose shape so a
  *  record from before 0127 (no sections, no stage) still fits. */
@@ -87,7 +88,7 @@ export function sixStepsOfVisit(
   const standing = c.diagnoses.filter((d) => !d.removedAt)
   const definitive = standing.filter((d) => !isDifferential(d))
   const text = (k: 'complaint' | 'hpi' | 'exam' | 'plan') => c.sections?.[k]?.text?.trim() || null
-  const route = (r: string) => t(`clinical.routes.${r}`, { defaultValue: r })
+  const route = (r: string) => routeLabel(t, r)
   const frequency = (f: string) => t(`clinical.frequencies.${f}`, { defaultValue: f })
   return {
     complaint: text('complaint'),

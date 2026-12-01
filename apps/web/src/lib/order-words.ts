@@ -1,5 +1,6 @@
 import { formatRwf } from '@mmc/shared'
 import { kigaliDayMonth, kigaliDayOf } from './order-plan'
+import { routeLabel } from './routes'
 import {
   dueState,
   isOnce,
@@ -110,7 +111,7 @@ export const everyWords = (t: TFn, minutes: number) =>
     : t('nurseOrders.everyMinutes', { count: minutes })
 
 const unitOf = (t: TFn, o: Pick<OrderLike, 'unit'>) => o.unit || t('nurseOrders.unit')
-const routeWord = (t: TFn, r: string) => t(`clinical.routes.${r}`, { defaultValue: r })
+const routeWord = (t: TFn, r: string) => routeLabel(t, r)
 const frequencyWord = (t: TFn, f: string) => t(`clinical.frequencies.${f}`, { defaultValue: f })
 
 /** "Given here: 2 cap · 1 g · By mouth (oral)" (and how often, sent by a screen of before 0193). */

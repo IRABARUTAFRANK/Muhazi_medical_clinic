@@ -26,9 +26,22 @@ export const REPORT_GROUPS: ReportGroupName[] = [
   'staff',
 ]
 
+/**
+ * 0215: the finance reports are for the manager and for whoever the manager gave "Read the
+ * finance reports" (the cashier at first): nobody else sees them in the report centre, whatever
+ * their desk shows them of the money (the owner: "staff who don't have superior powers must not
+ * see the reports for finance").
+ */
+export const readsFinanceReports = (ctx: ReportContext): boolean =>
+  ctx.isManager || ctx.can('reports.finance')
+
+/** May this person run this report? Its own rule, and the finance switch for a finance report. */
+export const mayRun = (r: AnyReportDef, ctx: ReportContext): boolean =>
+  r.allowed(ctx) && (r.group !== 'finance' || readsFinanceReports(ctx))
+
 /** The reports this person may run. */
 export const reportsFor = (ctx: ReportContext): AnyReportDef[] =>
-  ALL_REPORTS.filter((r) => r.allowed(ctx))
+  ALL_REPORTS.filter((r) => mayRun(r, ctx))
 
 export const reportById = (id: string | null | undefined): AnyReportDef | undefined =>
   ALL_REPORTS.find((r) => r.id === id)
