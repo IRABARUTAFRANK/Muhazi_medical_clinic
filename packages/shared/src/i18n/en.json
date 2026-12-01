@@ -8959,7 +8959,8 @@
     "7e6b0520": "Row {{p1}} of the list is not a diagnosis code with its description.",
     "bdea239d": "This kind of list is not one that is uploaded.",
     "cdd45720": "The chapter headings of the list are not as expected.",
-    "76d86348": "The code {{p1}} is in the list twice."
+    "76d86348": "The code {{p1}} is in the list twice.",
+    "982d0276": "This is not a version of the list."
   },
   "panel": {
     "close": "Close",
@@ -12606,7 +12607,7 @@
     "icd11Code": "ICD-11 code",
     "icd11Results": "ICD-11 results",
     "icd11None": "Nothing in ICD-11 for “{{query}}”.",
-    "icd11Hint": "The search is made at WHO as you type (only the words typed are sent). You can also type the code yourself.",
+    "icd11Hint": "Searched first in the codes kept at the clinic, then at WHO (only the words typed are sent). You can also type the code yourself.",
     "icd11NotConnected": "The ICD-11 search is not connected yet: the clinic’s WHO key is not set. Meanwhile, type the ICD-11 code yourself.",
     "icd11Failed": "The ICD-11 search could not be made ({{message}}). Type the code yourself, or try again.",
     "hivIcd10": "For HIV, choose the ICD-10 code (B20 to B24): it keeps the diagnosis hidden from people who may not see HIV results.",
@@ -12653,10 +12654,42 @@
       "confirmRemoved_other": "{{n}} codes of the list in use are not in it.",
       "done_one": "“{{name}}” is now the ICD-10 list ({{n}} code).",
       "done_other": "“{{name}}” is now the ICD-10 list ({{n}} codes).",
-      "icd11Note": "ICD-11 has no list to upload: it is searched at WHO as the doctor types, always in WHO’s latest version.",
+      "icd11Note": "ICD-11 has no file to upload: its list comes from WHO itself, in the part below.",
       "csvCode": "Code",
       "csvText": "Description",
       "csvChapter": "Chapter"
+    },
+    "kept": {
+      "title": "ICD-11 kept at the clinic",
+      "lead": "Every ICD-11 code found at WHO is kept here, and the same words are then answered at the clinic without asking WHO again. The whole WHO list can be kept too: searches then stay at the clinic, and WHO is asked only when nothing matches.",
+      "codes": "Codes kept",
+      "searches_one": "{{n}} search answered here",
+      "searches_other": "{{n}} searches answered here",
+      "whole": "Whole list",
+      "wholeNone": "Not fetched yet",
+      "wholeNoneSub": "only what the searches found",
+      "wholeOn": "{{n}} codes, fetched on {{date}}",
+      "latest": "WHO’s latest version",
+      "latestNone": "Not asked yet",
+      "checkedOn": "asked on {{date}}",
+      "upToDateBadge": "Latest version",
+      "newerBadge": "New version at WHO",
+      "upToDate": "The clinic has WHO’s latest version of the whole list.",
+      "notWhole": "The whole list is not kept yet: a search still goes to WHO unless the same words were searched before.",
+      "newer": "WHO has published version {{latest}}. Fetch it: it replaces {{release}}.",
+      "fetching": "Fetching WHO’s list {{release}}: {{read}} entries read, {{pending}} still to read.",
+      "fetch": "Fetch the whole list from WHO",
+      "fetchNew": "Fetch version {{latest}} from WHO",
+      "goOn": "Go on fetching the list",
+      "check": "Ask WHO for a new version now",
+      "stop": "Stop",
+      "running": "Keep this page open while the list is fetched. It can take half an hour or more; you can stop and go on later, nothing is lost.",
+      "done": "The whole ICD-11 list of WHO (version {{release}}) is now kept at the clinic.",
+      "already": "The clinic already has WHO’s latest version ({{release}}).",
+      "error": "WHO could not be asked just now ({{message}}). What is kept stays; try again later.",
+      "scheduled": "Done by itself too: every week WHO is asked whether a new version is out, and a new list is fetched in the background.",
+      "notScheduled": "Nothing is scheduled on this database: press the button from time to time (WHO publishes a new version about once a year).",
+      "whoDown": "WHO could not be reached: these are the codes kept at the clinic."
     }
   }
 }

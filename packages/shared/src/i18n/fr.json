@@ -8959,7 +8959,8 @@
     "7e6b0520": "La ligne {{p1}} de la liste n’est pas un code de diagnostic avec sa description.",
     "bdea239d": "Ce type de liste n’est pas de ceux que l’on charge.",
     "cdd45720": "Les titres de chapitres de la liste ne sont pas comme attendu.",
-    "76d86348": "Le code {{p1}} est deux fois dans la liste."
+    "76d86348": "Le code {{p1}} est deux fois dans la liste.",
+    "982d0276": "Ce n’est pas une version de la liste."
   },
   "panel": {
     "close": "Fermer",
@@ -12606,7 +12607,7 @@
     "icd11Code": "Code CIM-11",
     "icd11Results": "Résultats CIM-11",
     "icd11None": "Rien dans la CIM-11 pour « {{query}} ».",
-    "icd11Hint": "La recherche se fait à l’OMS pendant que vous tapez (seuls les mots tapés sont envoyés). Vous pouvez aussi taper le code vous-même.",
+    "icd11Hint": "La recherche se fait d’abord dans les codes gardés à la clinique, puis à l’OMS (seuls les mots tapés sont envoyés). Vous pouvez aussi taper le code vous-même.",
     "icd11NotConnected": "La recherche CIM-11 n’est pas encore connectée : la clé OMS de la clinique n’est pas réglée. En attendant, tapez le code CIM-11 vous-même.",
     "icd11Failed": "La recherche CIM-11 n’a pas pu se faire ({{message}}). Tapez le code vous-même, ou réessayez.",
     "hivIcd10": "Pour le VIH, choisissez le code CIM-10 (B20 à B24) : il garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH.",
@@ -12653,10 +12654,42 @@
       "confirmRemoved_other": "{{n}} codes de la liste en vigueur n’y figurent pas.",
       "done_one": "« {{name}} » est maintenant la liste CIM-10 ({{n}} code).",
       "done_other": "« {{name}} » est maintenant la liste CIM-10 ({{n}} codes).",
-      "icd11Note": "La CIM-11 n’a pas de liste à charger : elle est cherchée à l’OMS pendant que le médecin tape, toujours dans la dernière version de l’OMS.",
+      "icd11Note": "La CIM-11 n’a pas de fichier à charger : sa liste vient de l’OMS elle-même, dans la partie ci-dessous.",
       "csvCode": "Code",
       "csvText": "Description",
       "csvChapter": "Chapitre"
+    },
+    "kept": {
+      "title": "CIM-11 gardée à la clinique",
+      "lead": "Chaque code CIM-11 trouvé à l’OMS est gardé ici, et les mêmes mots sont ensuite répondus à la clinique sans redemander à l’OMS. Toute la liste de l’OMS peut aussi être gardée : les recherches restent alors à la clinique, et l’OMS n’est interrogée que si rien ne correspond.",
+      "codes": "Codes gardés",
+      "searches_one": "{{n}} recherche répondue ici",
+      "searches_other": "{{n}} recherches répondues ici",
+      "whole": "Liste entière",
+      "wholeNone": "Pas encore téléchargée",
+      "wholeNoneSub": "seulement ce que les recherches ont trouvé",
+      "wholeOn": "{{n}} codes, téléchargée le {{date}}",
+      "latest": "Dernière version de l’OMS",
+      "latestNone": "Pas encore demandée",
+      "checkedOn": "demandée le {{date}}",
+      "upToDateBadge": "Dernière version",
+      "newerBadge": "Nouvelle version à l’OMS",
+      "upToDate": "La clinique a la dernière version OMS de la liste entière.",
+      "notWhole": "La liste entière n’est pas encore gardée : une recherche va encore à l’OMS, sauf si les mêmes mots ont déjà été cherchés.",
+      "newer": "L’OMS a publié la version {{latest}}. Téléchargez-la : elle remplace {{release}}.",
+      "fetching": "Téléchargement de la liste OMS {{release}} : {{read}} entrées lues, {{pending}} encore à lire.",
+      "fetch": "Télécharger la liste entière à l’OMS",
+      "fetchNew": "Télécharger la version {{latest}} à l’OMS",
+      "goOn": "Continuer le téléchargement de la liste",
+      "check": "Demander maintenant à l’OMS s’il y a une nouvelle version",
+      "stop": "Arrêter",
+      "running": "Gardez cette page ouverte pendant le téléchargement. Cela peut prendre une demi-heure ou plus ; vous pouvez arrêter et continuer plus tard, rien n’est perdu.",
+      "done": "La liste CIM-11 entière de l’OMS (version {{release}}) est maintenant gardée à la clinique.",
+      "already": "La clinique a déjà la dernière version de l’OMS ({{release}}).",
+      "error": "L’OMS n’a pas pu être interrogée pour l’instant ({{message}}). Ce qui est gardé reste ; réessayez plus tard.",
+      "scheduled": "Fait aussi tout seul : chaque semaine, on demande à l’OMS si une nouvelle version est sortie, et une nouvelle liste est téléchargée en arrière-plan.",
+      "notScheduled": "Rien n’est programmé sur cette base de données : appuyez sur le bouton de temps en temps (l’OMS publie une nouvelle version environ une fois par an).",
+      "whoDown": "L’OMS n’a pas pu être jointe : voici les codes gardés à la clinique."
     }
   }
 }

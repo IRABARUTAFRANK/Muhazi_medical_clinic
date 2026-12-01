@@ -255,6 +255,11 @@ export function DxCodeField({
               {t('dxCode.icd11NotConnected')}
             </p>
           )}
+          {found?.whoDown && (
+            <p className="bg-amber-bg text-amber border-amber/30 m-0 rounded-md border px-3 py-2 text-[13px]">
+              {t('dxCode.kept.whoDown')}
+            </p>
+          )}
           {found?.error && (
             <p role="alert" className="text-red m-0 text-[13px]">
               {t('dxCode.icd11Failed', { message: found.error })}

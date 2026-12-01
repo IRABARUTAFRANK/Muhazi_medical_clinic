@@ -32886,6 +32886,226 @@ await step(
   },
 )
 // @@t220-end
+// @@t222-begin
+// 0222: ICD-11 kept at the clinic
+await step(
+  '0222: ICD-11 kept — what WHO answered to the words typed is kept and answered here the next time; other words find the kept codes and WHO is still asked while the whole list is not kept; the whole list read entry by entry (roots, children, an entry given again when not saved); once whole, a match is answered here and only words that match nothing go to WHO; a newer version replaces the old list; the storing functions are the server’s alone',
+  async () => {
+    const doc = staff.doctor
+    const mgr = staff.manager
+    const server = async (sql, params = []) => {
+      await as(null, 'service_role', '')
+      try {
+        return (await db.query(sql, params)).rows[0]
+      } finally {
+        await asAdmin()
+      }
+    }
+    const search = (q, lang = 'en') => as197b(doc, `select icd11_search($1, $2) as j`, [q, lang])
+    const before = await search('malaria')
+    // a search answered by WHO, in English then the same code in French
+    await server(`select icd11_keep_search($1, 'en', '2026-01', $2::jsonb)`, [
+      ' Malaria ',
+      JSON.stringify([
+        { code: '1F40', title: 'Malaria due to Plasmodium falciparum', chapter: '01' },
+        { code: '1f4z', title: 'Malaria, unspecified', chapter: '01' },
+        { code: '', title: 'A grouping without a code' },
+        { code: 'not a code!', title: 'x' },
+      ]),
+    ])
+    await server(`select icd11_keep_search('paludisme', 'fr', '2026-01', $1::jsonb)`, [
+      JSON.stringify([{ code: '1F40', title: 'Paludisme à Plasmodium falciparum' }]),
+    ])
+    const again = await search('MALARIA')
+    const fr = await search('paludisme', 'fr')
+    const other = await search('falciparum')
+    const accent = await search('paludisme a plasmodium', 'fr')
+    const none = await search('asthma')
+    // the storing functions are not for the people signed in
+    const byDoctor = await codeAs(
+      doc,
+      `select icd11_keep_search('x y', 'en', '2026-01', '[]'::jsonb)`,
+    )
+    const takeByMgr = await codeAs(mgr, `select icd11_sync_take(5)`)
+    let statusByNobody = 'ok'
+    await as(null, 'anon')
+    try {
+      await db.query(`select icd11_status()`)
+    } catch (e) {
+      statusByNobody = e.code
+    } finally {
+      await asAdmin()
+    }
+    // the whole list of 2026-01: two chapters, a block, three codes
+    const R = 'http://id.who.int/icd/release/11/2026-01/mms/'
+    const begin = (await server(`select icd11_sync_begin('2026-01') as x`)).x
+    await server(`select icd11_sync_roots('2026-01', $1::jsonb)`, [
+      JSON.stringify([R + '1', R + '2', 'http://elsewhere.example/x']),
+    ])
+    const take1 = (await server(`select icd11_sync_take(10) as j`)).j
+    // taken and not saved: not given again at once
+    const take1b = (await server(`select icd11_sync_take(10) as j`)).j
+    const save1 = (
+      await server(`select icd11_sync_save('2026-01', $1::jsonb) as j`, [
+        JSON.stringify([
+          {
+            uri: R + '1',
+            code: '',
+            titleEn: 'Certain infectious or parasitic diseases',
+            chapter: 'Certain infectious or parasitic diseases',
+            children: [R + '11', R + '12'],
+          },
+          {
+            uri: R + '2',
+            code: '',
+            titleEn: 'Diseases of the respiratory system',
+            chapter: 'Diseases of the respiratory system',
+            children: [R + '21'],
+          },
+        ]),
+      ])
+    ).j
+    const going = await as197b(mgr, `select icd11_status() as j`)
+    const begin2 = (await server(`select icd11_sync_begin('2026-01') as x`)).x
+    const take2 = (await server(`select icd11_sync_take(10) as j`)).j
+    const save2 = (
+      await server(`select icd11_sync_save('2026-01', $1::jsonb) as j`, [
+        JSON.stringify([
+          {
+            uri: R + '11',
+            code: '1F40',
+            titleEn: 'Malaria due to Plasmodium falciparum',
+            titleFr: 'Paludisme à Plasmodium falciparum',
+            terms: 'Falciparum malaria; malignant tertian fever',
+            chapter: 'Certain infectious or parasitic diseases',
+            children: [],
+          },
+          {
+            uri: R + '12',
+            code: '1A07',
+            titleEn: 'Typhoid fever',
+            terms: 'Enteric fever',
+            chapter: 'Certain infectious or parasitic diseases',
+            children: [],
+          },
+          {
+            uri: R + '21',
+            code: 'CA23',
+            titleEn: 'Asthma',
+            titleFr: 'Asthme',
+            chapter: 'Diseases of the respiratory system',
+            children: [R + '1'],
+          },
+        ]),
+      ])
+    ).j
+    const whole = await as197b(mgr, `select icd11_status() as j`)
+    const upToDate = (await server(`select icd11_sync_begin('2026-01') as x`)).x
+    const byTerm = await search('enteric')
+    const byCode = await search('ca2')
+    const frWhole = await search('asthme', 'fr')
+    const nothing = await search('zzzz')
+    // WHO was asked: a newer version is out; its list replaces the old one
+    await server(`select icd11_note_check('2027-01', 'https://x.supabase.co/functions/v1/icd11')`)
+    const newer = (await server(`select icd11_sync_begin('2027-01') as x`)).x
+    const R7 = 'http://id.who.int/icd/release/11/2027-01/mms/'
+    await server(`select icd11_sync_roots('2027-01', $1::jsonb)`, [JSON.stringify([R7 + '11'])])
+    await server(`select icd11_sync_take(10)`)
+    const save7 = (
+      await server(`select icd11_sync_save('2027-01', $1::jsonb) as j`, [
+        JSON.stringify([
+          {
+            uri: R7 + '11',
+            code: '1F40',
+            titleEn: 'Malaria due to Plasmodium falciparum',
+            children: [],
+          },
+        ]),
+      ])
+    ).j
+    const after = await as197b(mgr, `select icd11_status() as j`)
+    const gone = await search('typhoid')
+    const keyBad = (await server(`select icd11_key_ok('nope') as x`)).x
+    await asAdmin()
+    const key = await one(`select sync_key::text as k, function_url as u from icd11_state`)
+    const keyOk = (await server(`select icd11_key_ok($1) as x`, [key.k])).x
+    await db.query(`delete from icd11_code`)
+    await db.query(`delete from icd11_query`)
+    await db.query(`delete from icd11_frontier`)
+    await db.query(
+      `update icd11_state set release = null, complete_at = null, latest_release = null, checked_at = null, sync_release = null, function_url = null, sync_error = null`,
+    )
+    const codes = (j) => (j?.items ?? []).map((i) => i.code)
+    const r = {
+      before: [codes(before), before.ask],
+      again: [codes(again), again.ask, again.from],
+      fr: [fr.items?.[0]?.title, fr.ask],
+      other: [codes(other), other.ask, other.from],
+      accent: [codes(accent), accent.from],
+      none: [codes(none), none.ask],
+      byDoctor,
+      takeByMgr,
+      statusByNobody,
+      begin,
+      take1: take1.length,
+      take1b: take1b.length,
+      save1,
+      going: [going.syncRelease, going.pending, going.read, going.release],
+      begin2,
+      take2: take2.map((t) => t.chapter).sort(),
+      save2,
+      whole: [whole.release, whole.whole, whole.kept, whole.pending, whole.syncRelease],
+      upToDate,
+      byTerm: [codes(byTerm), byTerm.ask, byTerm.complete],
+      byCode: codes(byCode),
+      frWhole: frWhole.items?.[0]?.title,
+      nothing: [codes(nothing), nothing.ask],
+      newer,
+      save7,
+      after: [after.release, after.latest, after.whole, after.kept, after.searches],
+      gone: [codes(gone), gone.ask],
+      keyBad,
+      keyOk,
+      url: key.u,
+    }
+    if (
+      json198(r.before) !== json198([[], true]) ||
+      json198(r.again) !== json198([['1F40', '1F4Z'], false, 'kept']) ||
+      json198(r.fr) !== json198(['Paludisme à Plasmodium falciparum', false]) ||
+      json198(r.other) !== json198([['1F40'], true, 'list']) ||
+      json198(r.accent) !== json198([['1F40'], 'list']) ||
+      json198(r.none) !== json198([[], true]) ||
+      byDoctor !== '42501' ||
+      takeByMgr !== '42501' ||
+      statusByNobody === 'ok' ||
+      begin !== 'roots' ||
+      r.take1 !== 2 ||
+      r.take1b !== 0 ||
+      save1.pending !== 3 ||
+      save1.complete !== false ||
+      json198(r.going) !== json198(['2026-01', 3, 2, null]) ||
+      begin2 !== 'go' ||
+      r.take2.length !== 3 ||
+      save2.complete !== true ||
+      json198(r.whole) !== json198(['2026-01', 3, 4, 0, null]) ||
+      upToDate !== 'upToDate' ||
+      json198(r.byTerm) !== json198([['1A07'], false, true]) ||
+      json198(r.byCode) !== json198(['CA23']) ||
+      r.frWhole !== 'Asthme' ||
+      json198(r.nothing) !== json198([[], true]) ||
+      newer !== 'roots' ||
+      save7.complete !== true ||
+      json198(r.after) !== json198(['2027-01', '2027-01', 1, 2, 0]) ||
+      json198(r.gone) !== json198([[], true]) ||
+      keyBad !== false ||
+      keyOk !== true ||
+      r.url !== 'https://x.supabase.co/functions/v1/icd11'
+    )
+      throw new Error(json198(r))
+    return `nothing kept: WHO asked; "malaria" answered by WHO is answered here the next time (1F40, 1F4Z; a line without a code left); French title kept beside the English one; "falciparum" found in what is kept, WHO still asked; storing by a doctor ${byDoctor}; the list read: 2 chapters, then 3 codes → 2026-01 kept whole (3 codes + 1 from a search); "enteric" found by its index term without WHO; "zzzz" goes to WHO; 2027-01 replaces it (old codes and old answers gone); the schedule key told from a wrong one`
+  },
+)
+// @@t222-end
 finish()
 
 function finish() {

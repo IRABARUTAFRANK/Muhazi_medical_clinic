@@ -8968,7 +8968,8 @@
     "7e6b0520": "Umurongo wa {{p1}} w’urutonde si kode y’indwara n’ibisobanuro byayo.",
     "bdea239d": "Ubu bwoko bw’urutonde si ubushyirwaho.",
     "cdd45720": "Imitwe y’ibice by’urutonde ntimeze uko byari byitezwe.",
-    "76d86348": "Kode {{p1}} iri mu rutonde inshuro ebyiri."
+    "76d86348": "Kode {{p1}} iri mu rutonde inshuro ebyiri.",
+    "982d0276": "Iyi si verisiyo y’urutonde."
   },
   "panel": {
     "close": "Funga",
@@ -12615,7 +12616,7 @@
     "icd11Code": "Kode ya ICD-11",
     "icd11Results": "Ibyabonetse muri ICD-11",
     "icd11None": "Nta kintu kiri muri ICD-11 kuri “{{query}}”.",
-    "icd11Hint": "Gushakisha bikorerwa kuri OMS uko wandika (hoherezwa amagambo wanditse gusa). Ushobora no kwiyandikira kode.",
+    "icd11Hint": "Gushakisha bibanza gukorerwa muri kode zibitswe kuri kiliniki, hanyuma kuri OMS (hoherezwa amagambo wanditse gusa). Ushobora no kwiyandikira kode.",
     "icd11NotConnected": "Gushakisha muri ICD-11 ntibirahuzwa: urufunguzo rwa OMS rwa kiliniki ntirurashyirwaho. Hagati aho, iyandikire kode ya ICD-11.",
     "icd11Failed": "Gushakisha muri ICD-11 ntibyakunze ({{message}}). Iyandikire kode, cyangwa wongere ugerageze.",
     "hivIcd10": "Kuri VIH, hitamo kode ya ICD-10 (B20 kugeza B24): ituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH.",
@@ -12662,10 +12663,42 @@
       "confirmRemoved_other": "Kode {{n}} zo mu rutonde rukoreshwa ntizirurimo.",
       "done_one": "“{{name}}” ni rwo rutonde rwa ICD-10 ubu (kode {{n}}).",
       "done_other": "“{{name}}” ni rwo rutonde rwa ICD-10 ubu (kode {{n}}).",
-      "icd11Note": "ICD-11 nta rutonde rwo gushyiraho ifite: ishakishwa kuri OMS uko muganga yandika, buri gihe mu buryo bushya bwa OMS.",
+      "icd11Note": "ICD-11 nta nyandiko yo gushyiraho ifite: urutonde rwayo ruva kuri OMS ubwayo, mu gice kiri hepfo.",
       "csvCode": "Kode",
       "csvText": "Ibisobanuro",
       "csvChapter": "Igice"
+    },
+    "kept": {
+      "title": "ICD-11 ibitswe kuri kiliniki",
+      "lead": "Buri kode ya ICD-11 ibonetse kuri OMS ibikwa hano, maze amagambo amwe agasubizwa na kiliniki hatongeye kubazwa OMS. Urutonde rwose rwa OMS na rwo rushobora kubikwa: icyo gihe gushakisha biguma kuri kiliniki, OMS ikabazwa gusa iyo nta kibonetse.",
+      "codes": "Kode zibitswe",
+      "searches_one": "ishakisha {{n}} risubizwa hano",
+      "searches_other": "amashakisha {{n}} asubizwa hano",
+      "whole": "Urutonde rwose",
+      "wholeNone": "Ntirurazanwa",
+      "wholeNoneSub": "ibyabonetse mu gushakisha gusa",
+      "wholeOn": "kode {{n}}, rwazanywe ku wa {{date}}",
+      "latest": "Verisiyo nshya ya OMS",
+      "latestNone": "Ntirabazwa",
+      "checkedOn": "yabajijwe ku wa {{date}}",
+      "upToDateBadge": "Verisiyo nshya",
+      "newerBadge": "Hari verisiyo nshya kuri OMS",
+      "upToDate": "Kiliniki ifite verisiyo nshya ya OMS y’urutonde rwose.",
+      "notWhole": "Urutonde rwose ntirurabikwa: gushakisha biracyajya kuri OMS, keretse ayo magambo yarigeze gushakishwa.",
+      "newer": "OMS yasohoye verisiyo ya {{latest}}. Yizane: isimbura iya {{release}}.",
+      "fetching": "Urutonde rwa OMS rwa {{release}} rurimo kuzanwa: ibyasomwe {{read}}, ibisigaye gusomwa {{pending}}.",
+      "fetch": "Zana urutonde rwose kuri OMS",
+      "fetchNew": "Zana verisiyo ya {{latest}} kuri OMS",
+      "goOn": "Komeza kuzana urutonde",
+      "check": "Baza OMS ubu niba hari verisiyo nshya",
+      "stop": "Hagarika",
+      "running": "Reka iyi paji ifunguye mu gihe urutonde ruzanwa. Bishobora gufata igice cy’isaha cyangwa kurenga; ushobora guhagarika ugakomeza nyuma, nta gitakara.",
+      "done": "Urutonde rwose rwa ICD-11 rwa OMS (verisiyo ya {{release}}) ubu rubitswe kuri kiliniki.",
+      "already": "Kiliniki isanzwe ifite verisiyo nshya ya OMS ({{release}}).",
+      "error": "OMS ntiyashoboye kubazwa ubu ({{message}}). Ibibitswe biragumaho; ongera ugerageze nyuma.",
+      "scheduled": "Binikora ubwabyo: buri cyumweru OMS ibazwa niba hari verisiyo nshya, kandi urutonde rushya rukazanwa nta wubikozeho.",
+      "notScheduled": "Nta cyateganyijwe kuri iyi bubiko bw’amakuru: kanda buto rimwe na rimwe (OMS isohora verisiyo nshya hafi rimwe mu mwaka).",
+      "whoDown": "OMS ntiyabonetse: izi ni kode zibitswe kuri kiliniki."
     }
   }
 }

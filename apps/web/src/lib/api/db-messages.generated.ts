@@ -477,6 +477,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^unknown list of favourites$/, 'dbErrors.2f9e1712', 0], // set_favorite
   [/^add at least one medicine$/, 'dbErrors.4bef06b3', 0], // add_stock, note_lines, receive_delivery, …
   [/^give a list of treatments$/, 'dbErrors.3e9f8fd8', 0], // bulk_add_services
+  [/^not a version of the list$/, 'dbErrors.982d0276', 0], // icd11_sync_begin
   [/^quantity must be positive$/, 'dbErrors.69f73443', 0], // dispense_fefo
   [/^say the price of one pack$/, 'dbErrors.2debc019', 0], // apply_item_packaging
   [/^say why the count changes$/, 'dbErrors.1fd413d1', 0], // adjust_stock

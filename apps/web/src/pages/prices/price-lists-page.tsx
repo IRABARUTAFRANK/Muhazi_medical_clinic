@@ -11,6 +11,7 @@ import { useInsurers } from '@/lib/api/catalogue'
 import { useInsuranceEnabled } from '@/lib/api/settings'
 import { navForUser } from '@/lib/nav'
 import { DxCodesSection } from './dx-codes-section'
+import { Icd11KeptCard } from './icd11-kept-card'
 import { InsurersSection } from './insurers-section'
 import { OfficialListSection } from './official-list-section'
 import { PriceListsSection } from './price-lists-section'
@@ -103,7 +104,12 @@ export function PriceListsPage({ user }: { user: StaffUser }) {
             <OfficialListSection onNotice={say} />
           </>
         )}
-        {part === 'dx' && <DxCodesSection onNotice={say} />}
+        {part === 'dx' && (
+          <>
+            <DxCodesSection onNotice={say} />
+            <Icd11KeptCard onNotice={say} />
+          </>
+        )}
       </main>
     </StaffShell>
   )

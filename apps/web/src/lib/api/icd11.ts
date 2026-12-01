@@ -4,9 +4,17 @@
  * typed are sent, never anything about a patient). Until the key is set the answer is
  * `configured: false` and the doctor types the ICD-11 code by hand. Sample mode: a short list
  * of common diagnoses, so the screens can be tried.
+ *
+ * 0222: ICD-11 is kept at the clinic. The search asks the clinic's own database first
+ * (icd11_search): the same words asked before are answered there, and once the whole WHO list
+ * is kept every match is. WHO is asked only when the database says so (`ask`: the whole list is
+ * not kept yet, or nothing matches); what WHO answers is kept by the Edge Function. When WHO
+ * cannot be reached, what the clinic keeps is shown, and said. The manager's page shows what is
+ * kept and fetches the whole list in steps (icd11_status, `action: "sync"`).
  */
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
+import { apiError, isMissingFunction } from './errors'
 
 export interface Icd11Item {
   code: string
@@ -18,6 +26,16 @@ export interface Icd11Answer {
   items: Icd11Item[]
   /** The search could not be made just now (no internet, WHO not answering). */
   error?: string | null
+  /** Where the lines come from: the clinic's own copy, or WHO just now. */
+  source?: 'clinic' | 'who'
+  /** WHO could not be asked just now: the lines are those kept at the clinic. */
+  whoDown?: boolean
+}
+
+/** What the clinic's own copy answers: its lines, and whether WHO still has to be asked. */
+export interface Icd11Kept {
+  items: Icd11Item[]
+  ask: boolean
 }
 
 /** A few ICD-11 codes for the sample app (ICD-11 MMS). */
@@ -41,19 +59,34 @@ const SAMPLE: Icd11Item[] = [
 ]
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const itemsOf = (list: unknown): Icd11Item[] =>
+  (Array.isArray(list) ? list : [])
+    .filter(
+      (x): x is Icd11Item =>
+        !!x && typeof x.code === 'string' && typeof x.title === 'string' && x.code !== '',
+    )
+    .map((x) => ({ code: x.code, title: x.title }))
 
-export async function searchIcd11(q: string, lang: string): Promise<Icd11Answer> {
-  const text = q.trim()
-  if (text.length < 2) return { configured: true, items: [] }
-  if (!supabase) {
-    const words = fold(text).split(/\s+/).filter(Boolean)
-    return {
-      configured: true,
-      items: SAMPLE.filter((x) => words.every((w) => fold(`${x.code} ${x.title}`).includes(w))),
-    }
+/** True once the database said it keeps no ICD-11 yet (before its 0222 update). */
+let noKept = false
+
+/** The clinic's own copy (null: this database keeps none yet, or it could not be asked). */
+async function searchKept(text: string, lang: string): Promise<Icd11Kept | null> {
+  if (!supabase || noKept) return null
+  const { data, error } = await supabase.rpc('icd11_search', { p_q: text, p_lang: lang })
+  if (error) {
+    if (isMissingFunction(error)) noKept = true
+    return null
   }
+  const d = (data ?? {}) as { items?: unknown; ask?: unknown }
+  return { items: itemsOf(d.items), ask: d.ask !== false }
+}
+
+/** WHO, through the Edge Function (which keeps what WHO answers). */
+async function searchWho(text: string, lang: string): Promise<Icd11Answer> {
+  if (!supabase) return { configured: false, items: [] }
   const { data, error } = await supabase.functions.invoke('icd11', {
-    body: { q: text, lang: lang === 'fr' ? 'fr' : 'en' },
+    body: { q: text, lang },
   })
   if (error) {
     // not deployed yet (404), or the function refused: the code is typed by hand meanwhile
@@ -71,13 +104,36 @@ export async function searchIcd11(q: string, lang: string): Promise<Icd11Answer>
   }
   const j = (data ?? {}) as Partial<Icd11Answer> & { error?: string }
   if (j.configured === false) return { configured: false, items: [] }
-  return {
-    configured: true,
-    items: (j.items ?? [])
-      .filter((x) => x && typeof x.code === 'string' && typeof x.title === 'string')
-      .map((x) => ({ code: x.code, title: x.title })),
-    error: j.error ?? null,
+  return { configured: true, items: itemsOf(j.items), error: j.error ?? null }
+}
+
+/**
+ * What the doctor is shown, from the clinic's copy and from WHO: WHO's lines when it answered
+ * with some; else the clinic's (said to be the clinic's when WHO could not be asked); else what
+ * WHO said (nothing found, not connected, or why it failed).
+ */
+export function settleIcd11(kept: Icd11Kept | null, who: Icd11Answer): Icd11Answer {
+  const answered = who.configured && !who.error
+  if (answered && who.items.length > 0) return { ...who, source: 'who' }
+  if (kept && kept.items.length > 0)
+    return { configured: true, items: kept.items, source: 'clinic', whoDown: !answered }
+  return who
+}
+
+export async function searchIcd11(q: string, lang: string): Promise<Icd11Answer> {
+  const text = q.trim()
+  if (text.length < 2) return { configured: true, items: [] }
+  if (!supabase) {
+    const words = fold(text).split(/\s+/).filter(Boolean)
+    return {
+      configured: true,
+      items: SAMPLE.filter((x) => words.every((w) => fold(`${x.code} ${x.title}`).includes(w))),
+    }
   }
+  const language = lang === 'fr' ? 'fr' : 'en'
+  const kept = await searchKept(text, language)
+  if (kept && !kept.ask) return { configured: true, items: kept.items, source: 'clinic' }
+  return settleIcd11(kept, await searchWho(text, language))
 }
 
 /** The search as the doctor types (asked once the typing pauses: the caller passes that text). */
@@ -90,4 +146,157 @@ export function useIcd11Search(q: string, lang: string, enabled = true) {
     retry: false,
     queryFn: () => searchIcd11(text, lang),
   })
+}
+
+// ---------------------------------------------------------------- what is kept (the manager)
+export interface Icd11Status {
+  /** Codes kept at the clinic, and those of them that are of the whole list. */
+  kept: number
+  whole: number
+  /** Searches whose answer is kept. */
+  searches: number
+  /** The WHO version the whole list is of (null: the whole list is not kept). */
+  release: string | null
+  completeAt: string | null
+  /** WHO's latest version when it was last asked, and when that was. */
+  latest: string | null
+  checkedAt: string | null
+  /** A fetch of the whole list under way: its version, entries still to read and read. */
+  syncRelease: string | null
+  pending: number
+  read: number
+  error: string | null
+  /** The database asks WHO by itself (a weekly check, a new list in the background). */
+  scheduled: boolean
+}
+export interface Icd11Step {
+  configured: boolean
+  upToDate: boolean
+  complete: boolean
+  release: string | null
+  error: string | null
+}
+
+const STATUS_KEY = ['icd11', 'status'] as const
+const text = (v: unknown) => (typeof v === 'string' && v ? v : null)
+
+// sample mode: a fetch of three steps
+const sample: Icd11Status = {
+  kept: SAMPLE.length,
+  whole: 0,
+  searches: 6,
+  release: null,
+  completeAt: null,
+  latest: null,
+  checkedAt: null,
+  syncRelease: null,
+  pending: 0,
+  read: 0,
+  error: null,
+  scheduled: false,
+}
+
+/** What the clinic keeps of ICD-11 (null: this database keeps none yet). */
+export function useIcd11Status() {
+  return useQuery({
+    queryKey: STATUS_KEY,
+    // a fetch under way (here or by the schedule) is followed
+    refetchInterval: (q) => (q.state.data?.syncRelease ? 20_000 : false),
+    queryFn: async (): Promise<Icd11Status | null> => {
+      if (!supabase) return { ...sample }
+      const { data, error } = await supabase.rpc('icd11_status')
+      if (error) {
+        if (isMissingFunction(error)) return null
+        throw apiError(error)
+      }
+      const d = (data ?? {}) as Record<string, unknown>
+      return {
+        kept: Number(d.kept ?? 0),
+        whole: Number(d.whole ?? 0),
+        searches: Number(d.searches ?? 0),
+        release: text(d.release),
+        completeAt: text(d.completeAt),
+        latest: text(d.latest),
+        checkedAt: text(d.checkedAt),
+        syncRelease: text(d.syncRelease),
+        pending: Number(d.pending ?? 0),
+        read: Number(d.read ?? 0),
+        error: text(d.error),
+        scheduled: d.scheduled === true,
+      }
+    },
+  })
+}
+
+/**
+ * One step of the update of the whole list: WHO is asked for its latest version and, when the
+ * clinic's copy is not of that version, a part of the list is read and kept. Called again and
+ * again until `complete` (or `upToDate`).
+ */
+export function useIcd11Sync() {
+  const qc = useQueryClient()
+  return async (): Promise<Icd11Step> => {
+    try {
+      if (!supabase) {
+        await new Promise((ok) => setTimeout(ok, 700))
+        const now = new Date().toISOString()
+        if (sample.release === '2026-01')
+          return {
+            configured: true,
+            upToDate: true,
+            complete: true,
+            release: '2026-01',
+            error: null,
+          }
+        sample.latest = '2026-01'
+        sample.checkedAt = now
+        sample.syncRelease = '2026-01'
+        sample.read += 12_400
+        sample.pending = Math.max(0, 37_200 - sample.read)
+        sample.whole = Math.round(sample.read * 0.96)
+        sample.kept = sample.whole + 2
+        if (sample.pending > 0)
+          return {
+            configured: true,
+            upToDate: false,
+            complete: false,
+            release: '2026-01',
+            error: null,
+          }
+        Object.assign(sample, { release: '2026-01', completeAt: now, syncRelease: null, read: 0 })
+        return {
+          configured: true,
+          upToDate: false,
+          complete: true,
+          release: '2026-01',
+          error: null,
+        }
+      }
+      const { data, error } = await supabase.functions.invoke('icd11', { body: { action: 'sync' } })
+      if (error) {
+        const status = (error as { context?: { status?: number } }).context?.status
+        if (status === 404)
+          return { configured: false, upToDate: false, complete: false, release: null, error: null }
+        let message = error.message
+        try {
+          const j = (await (error as { context?: Response }).context?.json?.()) as
+            { error?: string } | undefined
+          if (j?.error) message = j.error
+        } catch {
+          // the answer had no body to read
+        }
+        return { configured: true, upToDate: false, complete: false, release: null, error: message }
+      }
+      const j = (data ?? {}) as Record<string, unknown>
+      return {
+        configured: j.configured !== false,
+        upToDate: j.upToDate === true,
+        complete: j.complete === true,
+        release: text(j.release),
+        error: text(j.error),
+      }
+    } finally {
+      await qc.invalidateQueries({ queryKey: STATUS_KEY })
+    }
+  }
 }
