@@ -98,6 +98,7 @@ import {
   requiredMissing,
   type PatientDraft,
 } from '@/lib/patient-rules'
+import { LoadingRows } from '@/components/ui/busy'
 
 type Tab = 'overview' | 'visits' | 'bookings' | 'clinical' | 'files' | 'bills'
 const TABS: Tab[] = ['overview', 'visits', 'bookings', 'clinical', 'files', 'bills']
@@ -352,7 +353,7 @@ export function PatientFilePage({
           {t('file.back')}
         </StaffLink>
       )}
-      {isLoading && <p className="text-ink-3 m-0">…</p>}
+      {isLoading && <LoadingRows />}
       {error && (
         <p role="alert" className={errorBox}>
           {error.message}

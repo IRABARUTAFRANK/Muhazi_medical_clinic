@@ -39,6 +39,7 @@ import {
 } from '@/lib/api/staff-documents'
 import { useConfirm } from '@/lib/confirm'
 import { cn } from '@/lib/utils'
+import { LoadingRows } from '@/components/ui/busy'
 
 /**
  * Employee document files (migration 0116): the licence, the contract signed, an identity
@@ -197,7 +198,7 @@ export function StaffDocumentsPanel({
         {msgOf(error)}
       </p>
     )
-  if (isLoading || !data) return <p className="text-ink-3 m-0">…</p>
+  if (isLoading || !data) return <LoadingRows />
   if (!data.available) return <p className={warnBox}>{t('staffDocs.unavailable')}</p>
 
   return (
@@ -740,9 +741,9 @@ function AddForm({
                 ? t('staffDocs.sendingN', sending)
                 : t('staffDocs.sending', { file: sending.file })}
             </span>
-            <span className="bg-border relative block h-1.5 overflow-hidden rounded-full">
+            <span className="busy-track">
               <span
-                className="bg-primary absolute inset-y-0 left-0 rounded-full transition-[width]"
+                className="busy-fill"
                 style={{
                   width: `${Math.max(12, Math.round(((sending.n - 1) / sending.total) * 100))}%`,
                 }}

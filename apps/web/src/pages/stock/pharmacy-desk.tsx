@@ -35,6 +35,7 @@ import {
 import { costOf, partOf, perUnit, usePharmacyActions, withoutDone } from '@/lib/api/pharmacy'
 import type { CoverMode } from '@/lib/api/billing'
 import { priceQuantity, saleModeOf, type Packaging } from '@/lib/pack-pricing'
+import { medicineRuleText } from '@/lib/medicine-rule'
 import { cn } from '@/lib/utils'
 import { Field, controlClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
@@ -793,13 +794,17 @@ function HandOverPanel({
                                   )}
                                   {q.ruleOk === false
                                     ? t('pharmacy.ruleMismatch', {
-                                        rule: q.prescribingRule,
+                                        rule: medicineRuleText(q.prescribingRule, t),
                                         specialty:
                                           q.prescriberSpecialty ?? t('pharmacy.noSpecialty'),
                                       })
                                     : q.ruleOk
-                                      ? t('pharmacy.ruleFits', { rule: q.prescribingRule })
-                                      : t('pharmacy.rule', { rule: q.prescribingRule })}
+                                      ? t('pharmacy.ruleFits', {
+                                          rule: medicineRuleText(q.prescribingRule, t),
+                                        })
+                                      : t('pharmacy.rule', {
+                                          rule: medicineRuleText(q.prescribingRule, t),
+                                        })}
                                 </span>
                               )}
                             </span>

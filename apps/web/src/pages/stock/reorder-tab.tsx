@@ -10,6 +10,7 @@ import { useReorderSuggestions, useStockActions, type StockItem } from '@/lib/ap
 import { useConfirm } from '@/lib/confirm'
 import { MsgFlash } from './stock-shared'
 import { errText, itemName, packsText, type Msg } from './stock-util'
+import { LoadingRows } from '@/components/ui/busy'
 
 /**
  * The low-stock level ("show as low at") and the level to order up to, for one medicine. Used
@@ -124,7 +125,9 @@ export function ReorderTab({
       >
         <p className="text-ink-2 m-0 text-[14px]">{t('stockReorder.lead')}</p>
         {error && <p className="text-red m-0 text-[14px]">{error.message}</p>}
-        {isLoading ? null : list.length === 0 ? (
+        {isLoading ? (
+          <LoadingRows />
+        ) : list.length === 0 ? (
           <Empty icon={ShoppingCart}>{t('stockReorder.none')}</Empty>
         ) : (
           <div className="flex flex-col">

@@ -89,6 +89,7 @@ import { usePatientBookings } from '@/lib/api/follow-up'
 import { Reveal } from '@/components/ui/reveal'
 import { canUndoOrder, canUndoTime, isRepeated } from '@/lib/api/nurse-orders'
 import { useOrderUndo } from '@/lib/use-order-undo'
+import { LoadingRows } from '@/components/ui/busy'
 
 const errorBox =
   'bg-red-bg text-red m-0 border border-red/30 rounded-md px-3 py-2 text-[13px] font-semibold'
@@ -401,7 +402,7 @@ export function VisitPage({
           {t(isManagerNav ? 'visit.backToClinic' : 'visit.back')}
         </Link>
 
-        {isLoading && <p className="text-ink-3 m-0">…</p>}
+        {isLoading && <LoadingRows rows={4} />}
         {(error || (!isLoading && !header)) && (
           <p role="alert" className={errorBox}>
             {error ? error.message : t('visit.notFound')}

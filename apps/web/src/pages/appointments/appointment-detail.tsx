@@ -28,6 +28,7 @@ import { SidePanel } from '@/components/ui/side-panel'
 import { StaffLink } from '@/components/staff/staff-link'
 import { useAppointmentDetail } from '@/lib/api/desk-ops'
 import { cn } from '@/lib/utils'
+import { Loading } from '@/components/ui/busy'
 
 const when = (iso: string | null) =>
   iso ? `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}` : '—'
@@ -234,7 +235,7 @@ export function AppointmentDetail({
             <span>{failed ?? error?.message}</span>
           </p>
         )}
-        {isLoading && <p className="text-ink-3 m-0 text-[13px]">…</p>}
+        {isLoading && <Loading className="self-start" />}
         {notice && (
           <Flash key={notice} onClose={() => setNotice(null)}>
             {notice}

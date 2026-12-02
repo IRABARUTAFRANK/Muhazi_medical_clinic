@@ -18,6 +18,7 @@ import {
   type ReferencePreview,
 } from '@/lib/api/reference-list'
 import { useConfirm } from '@/lib/confirm'
+import { medicineRuleText } from '@/lib/medicine-rule'
 import {
   readReferenceFile,
   ReferenceFileError,
@@ -207,7 +208,7 @@ export function OfficialListSection({ onNotice }: { onNotice: (text: string) => 
                   },
                   {
                     label: colName('rule'),
-                    cell: (r) => r.rule ?? '',
+                    cell: (r) => (r.rule ? medicineRuleText(r.rule, t) : ''),
                     className: 'max-[640px]:hidden',
                   },
                   {
@@ -359,8 +360,9 @@ export function OfficialListSection({ onNotice }: { onNotice: (text: string) => 
             type="submit"
             variant="tint-blue"
             disabled={!parsed || reading || actions.check.isPending}
+            loading={actions.check.isPending}
           >
-            <ListChecks size={16} aria-hidden="true" />
+            {!actions.check.isPending && <ListChecks size={16} aria-hidden="true" />}
             {actions.check.isPending ? t('prices.refList.checking') : t('prices.refList.check')}
           </Button>
           <span className="text-ink-3 text-[13px]">{t('prices.refList.insurersNote')}</span>

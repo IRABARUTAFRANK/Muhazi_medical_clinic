@@ -57,6 +57,7 @@ import { useConfirm } from '@/lib/confirm'
 import { readTariffFile, TariffFileError, type ParsedTariffFile } from '@/lib/tariff-file'
 import { DOCUMENT_ACCEPT } from '@/lib/document-grids'
 import { cn } from '@/lib/utils'
+import { LoadingRows } from '@/components/ui/busy'
 
 const errorBox =
   'border-red/30 bg-red-bg text-red m-0 rounded-md border px-3 py-2 text-[14px] font-medium'
@@ -477,7 +478,7 @@ function TariffWindow({ insurer, onClose }: { insurer: Insurer; onClose: () => v
           {error.message}
         </p>
       )}
-      {isLoading && <p className="text-ink-3 m-0 px-4 py-3">{t('prices.lists.loading')}</p>}
+      {isLoading && <LoadingRows label={t('prices.lists.loading')} />}
       {tariff && tab === 'prices' && <TariffTable insurer={insurer} tariff={tariff} run={run} />}
       {tariff && tab === 'upload' && <ImportPanel insurer={insurer} lists={lists} run={run} />}
       {tariff &&
@@ -1162,8 +1163,9 @@ function ImportPanel({
             type="submit"
             variant="tint-blue"
             disabled={!parsed || reading || actions.check.isPending}
+            loading={actions.check.isPending}
           >
-            <ListChecks size={16} aria-hidden="true" />
+            {!actions.check.isPending && <ListChecks size={16} aria-hidden="true" />}
             {actions.check.isPending ? t('prices.refList.checking') : t('prices.refList.check')}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setStarting(!starting)}>

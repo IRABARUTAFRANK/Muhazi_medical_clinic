@@ -7,6 +7,7 @@ import { ShownList } from './list-tools'
 import { Select } from './select'
 import { SidePanel } from './side-panel'
 import { cn } from '@/lib/utils'
+import { LoadingRows } from '@/components/ui/busy'
 
 export interface ListColumn<T> {
   label: string
@@ -83,7 +84,7 @@ export function ListContents<T>({
     >
       <div className="flex min-w-0 flex-col gap-3">
         {loading ? (
-          <p className="text-ink-3 m-0 text-[14px]">{t('listView.loading')}</p>
+          <LoadingRows rows={6} label={t('listView.loading')} className="p-0" />
         ) : (
           <>
             <p className="text-ink m-0 text-[15px] font-semibold">

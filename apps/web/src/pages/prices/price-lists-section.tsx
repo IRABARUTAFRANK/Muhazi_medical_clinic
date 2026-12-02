@@ -889,8 +889,9 @@ export function PriceListsSection({
             type="submit"
             variant="tint-violet"
             disabled={!parsed || reading || actions.check.isPending}
+            loading={actions.check.isPending}
           >
-            <ListChecks size={16} aria-hidden="true" />
+            {!actions.check.isPending && <ListChecks size={16} aria-hidden="true" />}
             {actions.check.isPending ? t('prices.lists.checking') : t('prices.lists.check')}
           </Button>
           <span className="text-ink-3 text-[13px]">{t('prices.lists.checkNote')}</span>

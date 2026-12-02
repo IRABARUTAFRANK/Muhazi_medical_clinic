@@ -84,6 +84,7 @@ import {
 import { IncomePanel } from './income-panel'
 import { KindsTab } from './kinds-tab'
 import { TaxesTab } from './taxes-tab'
+import { LoadingRows } from '@/components/ui/busy'
 
 /**
  * Finance (0179): the clinic's accounts for the cashier (the accountant) and the manager — the
@@ -424,7 +425,9 @@ function SalariesTab({ user, initialYear }: { user: StaffUser; initialYear?: num
       {error && <p className="text-red m-0 text-[14px] font-medium">{error.message}</p>}
       {msg && !who && <Note msg={msg} />}
       <Panel i={1} icon={Wallet} tint="amber" title={t('accounts.salaries.title', { year })}>
-        {isLoading ? null : people.length === 0 ? (
+        {isLoading ? (
+          <LoadingRows />
+        ) : people.length === 0 ? (
           <Empty icon={Wallet}>{t('accounts.salaries.none')}</Empty>
         ) : (
           <div className="overflow-x-auto">

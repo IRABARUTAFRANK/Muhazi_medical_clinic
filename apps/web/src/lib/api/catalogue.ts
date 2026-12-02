@@ -1294,50 +1294,8 @@ export function medicineRefOption(
   }
 }
 
-/** Who the list's prescribing codes name (the list's own legend); aliases share one wording. */
-const RULE_WHO: Record<string, string> = {
-  DT: 'DT',
-  PED: 'PED',
-  IM: 'IM',
-  SPEC: 'SPEC',
-  D: 'D',
-  GYN: 'GYN',
-  GYNEC: 'GYN',
-  UROL: 'UROL',
-  OPHT: 'OPHT',
-  PSYCH: 'PSYCH',
-  NEUROL: 'NEUROL',
-  ONCO: 'ONCO',
-  AC: 'ONCO',
-  ENT: 'ENT',
-  SURG: 'SURG',
-  SURGEON: 'SURG',
-  CARDIOL: 'CARDIOL',
-  NEPHRO: 'NEPHRO',
-  ORTH: 'ORTH',
-  ORTHO: 'ORTH',
-}
-
-/**
- * The list's prescribing rule in plain words, the code kept in brackets: "IM or PED" →
- * "Prescribed only by an internal medicine specialist or a children's doctor (IM or PED)".
- * A code the legend does not explain stays as it is.
- */
-export function medicineRuleText(
-  rule: string,
-  t: (k: string, o?: Record<string, unknown>) => string,
-) {
-  const code = rule.trim()
-  if (code === 'HU') return t('prices.meds.ref.ruleHospital', { code })
-  if (code === 'M') return t('prices.meds.ref.ruleNote', { code })
-  const parts = code.split(/\s+or\s+/i).map((p) => p.trim().toUpperCase())
-  if (!parts.some((p) => RULE_WHO[p])) return t('prices.meds.ref.rule', { rule: code })
-  const who = parts
-    .map((p) => (RULE_WHO[p] ? t(`prices.meds.ref.who.${RULE_WHO[p]}`) : p))
-    .filter((w, i, all) => all.indexOf(w) === i)
-    .join(` ${t('prices.meds.ref.whoOr')} `)
-  return t('prices.meds.ref.ruleBy', { who, code })
-}
+// 0228 · the instruction of the list in plain words: lib/medicine-rule.ts
+export { medicineRuleText } from '@/lib/medicine-rule'
 
 export function useMedicineActions() {
   const qc = useQueryClient()

@@ -46,6 +46,7 @@ import { Flash } from '@/components/ui/flash'
 import { Reveal } from '@/components/ui/reveal'
 import { changeable } from '@/lib/api/follow-up'
 import { ErrorBox } from '@/pages/home/role-panels'
+import { LoadingRows } from '@/components/ui/busy'
 
 /*
  * My bookings: the bookings made with the signed-in person (doctor, sonographer, nurse,
@@ -293,7 +294,7 @@ export function MyBookingsPage({ user, focus }: { user: StaffUser; focus?: strin
           title={t('myBookings.toAnswer')}
           right={String(toAnswer.length)}
         >
-          {isLoading && <p className="text-ink-3 m-0 text-[14px]">…</p>}
+          {isLoading && <LoadingRows rows={2} />}
           {!isLoading && toAnswer.length === 0 && <Empty>{t('myBookings.nothingToAnswer')}</Empty>}
           <ShownList items={toAnswer} step={6}>
             {(shown) => (

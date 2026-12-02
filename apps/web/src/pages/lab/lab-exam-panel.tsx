@@ -29,6 +29,7 @@ import {
   type RangeDraft,
 } from '@/lib/lab-catalogue'
 import { cn } from '@/lib/utils'
+import { LoadingRows } from '@/components/ui/busy'
 
 const errorBox =
   'border-red/30 bg-red-bg text-red m-0 rounded-md border px-3 py-2 text-[14px] font-medium'
@@ -91,7 +92,7 @@ export function LabExamPanel({
           {error.message}
         </p>
       )}
-      {!exam && !error && <p className="text-ink-3 m-0 text-[14px]">{t('labCat.loading')}</p>}
+      {!exam && !error && <LoadingRows rows={5} label={t('labCat.loading')} className="p-0" />}
       {exam && (
         <div className="flex min-w-0 flex-col gap-5">
           <dl className="m-0 grid grid-cols-[minmax(96px,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14px]">

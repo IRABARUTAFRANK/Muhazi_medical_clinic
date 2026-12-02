@@ -2428,16 +2428,25 @@
           "GYN": "muganga w’indwara z’abagore",
           "UROL": "muganga w’indwara z’imyanya y’inkari",
           "OPHT": "muganga w’amaso",
-          "PSYCH": "muganga w’indwara zo mu mutwe",
+          "PSYCH": "muganga w’indwara zo mu mutwe cyangwa umuhanga mu mitekerereze",
           "NEUROL": "muganga w’indwara z’imyakura",
           "ONCO": "inzobere mu ndwara za kanseri",
           "ENT": "muganga w’amatwi, izuru n’umuhogo",
           "SURG": "muganga ubaga",
           "CARDIOL": "muganga w’indwara z’umutima",
           "NEPHRO": "muganga w’indwara z’impyiko",
-          "ORTH": "muganga w’amagufwa"
+          "ORTH": "muganga w’amagufwa",
+          "OCO": "umuvuzi w’amaso (clinical officer)",
+          "ALLERGOL": "muganga w’indwara za alerije"
         },
-        "box": "agakarito k’ibice {{n}}"
+        "box": "agakarito k’ibice {{n}}",
+        "ruleAll": "{{text}} ({{code}})",
+        "part": {
+          "by": "wandikwa na {{who}} gusa",
+          "hospital": "ukoreshwa mu bitaro",
+          "approval": "umuti wa kanseri: muganga ngishwanama w’ikigo cy’ubwishingizi agomba kubanza kuwemeza, hagaragajwe indwara n’icyiciro cyayo",
+          "note": "muganga ngishwanama w’ikigo cy’ubwishingizi asaba impamvu yanditse"
+        }
       },
       "packSize": "Ibice biri mu gakarito",
       "packHint": "Bikoreshwa iyo ibyagemuwe bibarwa mu dukarito.",
@@ -2551,7 +2560,7 @@
         "code": "Kode",
         "generic": "Izina rusange",
         "presentation": "Uko uteye",
-        "rule": "Uwemerewe kuwandika",
+        "rule": "Amabwiriza (uwemerewe kuwandika)",
         "unit": "Igipimo cyo kugurisha",
         "price": "Igiciro",
         "group": "Itsinda rya ATC"
@@ -5652,7 +5661,7 @@
     "patientPays": "umugabane w’umurwayi",
     "insurerPays": "{{payer}} yishyura {{amount}}",
     "allergies": "Ibyo umubiri wanga: {{list}}",
-    "ruleMismatch": "Itegeko ryo kwandika imiti {{rule}}, wanditswe na {{specialty}}: bibaze uwanditse imiti",
+    "ruleMismatch": "{{rule}}. Wanditswe na {{specialty}}: bibaze uwanditse imiti",
     "addLine": "Ongeraho umuti",
     "removeLine": "Kuraho uyu murongo",
     "ageYears_one": "Umwaka {{count}}",
@@ -5681,8 +5690,8 @@
     "payerCash": "Nta bwishingizi (amafaranga)",
     "doctorHolds": "Muganga aracyari kumwe n’uyu murwayi. Tanga imiti muganga amaze kumwohereza.",
     "doctorHoldsShort": "Tegereza: muganga aracyari kumwe n’umurwayi",
-    "rule": "Itegeko ryo kwandika imiti: {{rule}}",
-    "ruleFits": "Itegeko ryo kwandika imiti {{rule}}: rihuye n’uwanditse imiti",
+    "rule": "Amabwiriza y’urutonde: {{rule}}",
+    "ruleFits": "{{rule}}: bihuye n’uwanditse imiti",
     "noSpecialty": "uwanditse imiti udafite ubwo buhanga bwihariye",
     "patientShare": "Umurwayi yishyura {{amount}}",
     "insurerShare": "Ubwishingizi {{amount}} ({{pct}}%)",
@@ -12723,7 +12732,16 @@
       "error": "OMS ntiyashoboye kubazwa ubu ({{message}}). Ibibitswe biragumaho; ongera ugerageze nyuma.",
       "scheduled": "Binikora ubwabyo: buri cyumweru OMS ibazwa niba hari verisiyo nshya, kandi urutonde rushya rukazanwa nta wubikozeho.",
       "notScheduled": "Nta cyateganyijwe kuri iyi bubiko bw’amakuru: kanda buto rimwe na rimwe (OMS isohora verisiyo nshya hafi rimwe mu mwaka).",
-      "whoDown": "OMS ntiyabonetse: izi ni kode zibitswe kuri kiliniki."
+      "whoDown": "OMS ntiyabonetse: izi ni kode zibitswe kuri kiliniki.",
+      "asking": "Turabaza OMS verisiyo yayo nshya…",
+      "askingSub": "Igisubizo cya mbere gishobora gufata kugeza ku gice cy’umunota.",
+      "fetchingTitle": "Urutonde rwa OMS rurimo kuzanwa, verisiyo {{release}}",
+      "fetchingCount": "Ibyasomwe {{read}} · ibisigaye gusomwa {{pending}}",
+      "retrying": "OMS ntiyasubije ({{message}}). Turongera kugerageza, inshuro ya {{n}} kuri 3…",
+      "stopping": "Birahagarara nyuma y’iki cyiciro…",
+      "partly": "Igice cy’urutonde rwa OMS rwa {{release}} kirabitswe: ibyasomwe {{read}}, ibisigaye gusomwa {{pending}}. Komeza kuzana urutonde kugira ngo rurangire.",
+      "wholeFetching": "Rurimo kuzanwa…",
+      "latestAsking": "Turabaza…"
     },
     "hivGrey": "Imirongo y’ikijuju ni kode za VIH. VIH ihabwa kode ya ICD-10 (B20 kugeza B24), bituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH: hitamo ICD-10 kuri yo."
   },
@@ -13002,5 +13020,9 @@
     "all": "Imirongo yose {{n}}",
     "shown": "{{shown}} mu mirongo {{n}}",
     "none": "Nta murongo ubonetse. Gerageza andi magambo, cyangwa uhitemo imitwe yose."
+  },
+  "busy": {
+    "loading": "Birimo kuza…",
+    "working": "Birakorwa…"
   }
 }

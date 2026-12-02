@@ -18,6 +18,7 @@ import { useDeliveries, useDeliveryDetail } from '@/lib/api/stock'
 import { usePeriod, type Period } from '@/lib/period'
 import { usePaged } from '@/lib/paging'
 import { cn } from '@/lib/utils'
+import { LoadingRows } from '@/components/ui/busy'
 
 /**
  * Stock received: every delivery recorded in a period (GRN-…), each opening its lines. "Add
@@ -56,7 +57,9 @@ export function DeliveriesList({
       {open && !list.some((d) => d.id === open) && (
         <DeliveryDetailView id={open} onClose={() => setOpen(null)} />
       )}
-      {isLoading ? null : paged.total === 0 ? (
+      {isLoading ? (
+        <LoadingRows />
+      ) : paged.total === 0 ? (
         <Empty icon={Truck}>{t('stockDelivery.none')}</Empty>
       ) : (
         <div className="flex flex-col">

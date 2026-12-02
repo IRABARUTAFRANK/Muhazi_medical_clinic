@@ -20,6 +20,7 @@ import { card } from '@/components/dash/kit-style'
 import { cn } from '@/lib/utils'
 import './visit-motion.css'
 import { vitalName } from '@/lib/api/vitals'
+import { Loading } from '@/components/ui/busy'
 
 const at = (iso: string | null) => (iso ? formatTime(new Date(iso)) : '')
 const day = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}`
@@ -78,7 +79,7 @@ export function VisitJourney({
         {error.message}
       </p>
     )
-  if (!j || isLoading) return <p className="text-ink-3 m-0 text-[13px]">…</p>
+  if (!j || isLoading) return <Loading />
   const station = (s: string) => t(`register.stations.${s}`, { defaultValue: s })
   const total = Number(j.bill?.total ?? 0)
   const balance = Number(j.bill?.balance ?? 0)

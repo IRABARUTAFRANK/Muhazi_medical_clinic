@@ -655,3 +655,180 @@
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- work in progress (0229)
+   The owner (2026-12-02): "I clicked on fetch but only written words are there … I could be
+   seeing a loading animated feature … in a different appearance". Something that runs is shown
+   in colour and in motion, apart from the still content around it:
+   .busy-ring     the spinner: a ring with one arc turning
+   .busy-bar      a track with a block sliding across: it runs, how long is not known
+   .busy-fill     the done part of a track, its stripes moving: so much is done
+   .busy-sheen    a light sweeping across a banner or a tile while it works
+   .busy-top      the thin bar at the very top of the window: something is being saved or read
+   --busy sets the colour (the clinic's blue by default).
+   Under prefers-reduced-motion nothing moves: the colours stay, so the state still reads. */
+@keyframes mmc-busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes mmc-busy-slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(360%);
+  }
+}
+@keyframes mmc-busy-stripes {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 28px 0;
+  }
+}
+@keyframes mmc-busy-sheen {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(330%);
+  }
+}
+.busy-ring {
+  display: inline-block;
+  flex: none;
+  width: var(--ring, 16px);
+  height: var(--ring, 16px);
+  border-radius: 50%;
+  border: max(2px, calc(var(--ring, 16px) / 7)) solid
+    color-mix(in srgb, var(--busy, var(--mmc-primary)) 22%, transparent);
+  border-top-color: var(--busy, var(--mmc-primary));
+  animation: mmc-busy-spin 0.8s linear infinite;
+}
+.busy-bar,
+.busy-track {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--busy, var(--mmc-primary)) 16%, transparent);
+}
+.busy-bar::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 30%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--busy, var(--mmc-primary)),
+    var(--brand-sky),
+    var(--brand-green)
+  );
+  animation: mmc-busy-slide 1.35s cubic-bezier(0.45, 0.05, 0.4, 0.95) infinite;
+}
+.busy-fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: inherit;
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--busy, var(--mmc-primary)) 0 10px,
+    color-mix(in srgb, var(--busy, var(--mmc-primary)) 72%, white) 10px 20px
+  );
+  background-size: 28px 100%;
+  transition: width 0.4s ease;
+  animation: mmc-busy-stripes 0.7s linear infinite;
+}
+.busy-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.busy-sheen::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in srgb, var(--mmc-card) 70%, transparent),
+    transparent
+  );
+  animation: mmc-busy-sheen 2.2s ease-in-out infinite;
+}
+.busy-top {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 2000;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--mmc-primary) 14%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.busy-top[data-on='true'] {
+  opacity: 1;
+}
+.busy-top::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--brand-blue-bright),
+    var(--brand-sky),
+    var(--brand-green),
+    transparent
+  );
+  animation: mmc-busy-slide 1.1s cubic-bezier(0.45, 0.05, 0.4, 0.95) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .busy-ring,
+  .busy-fill {
+    animation: none;
+  }
+  .busy-bar::after,
+  .busy-top::after {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+  .busy-sheen::after {
+    display: none;
+  }
+}
+/* the banner of an operation that runs: tinted in its colour, a solid edge on the left */
+.busy-panel {
+  border: 1px solid color-mix(in srgb, var(--busy, var(--mmc-primary)) 45%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--busy, var(--mmc-primary)) 16%, var(--mmc-card)),
+    color-mix(in srgb, var(--brand-sky) 10%, var(--mmc-card))
+  );
+  box-shadow: inset 4px 0 0 var(--busy, var(--mmc-primary));
+}
+.busy-title {
+  color: var(--busy, var(--mmc-primary));
+}
+/* the rows that stand for a list being read: the shimmer in the clinic's colour */
+.skeleton.busy-row {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--mmc-primary) 13%, var(--mmc-card)) 25%,
+    color-mix(in srgb, var(--mmc-primary) 4%, var(--mmc-card)) 50%,
+    color-mix(in srgb, var(--mmc-primary) 13%, var(--mmc-card)) 75%
+  );
+}

@@ -12,6 +12,7 @@ import { ShownList } from '@/components/ui/list-tools'
 import { Reveal } from '@/components/ui/reveal'
 import { changeable, usePatientBookings, type PatientBooking } from '@/lib/api/follow-up'
 import { FollowUpForm, type FollowUpPatient } from './follow-up-form'
+import { LoadingRows } from '@/components/ui/busy'
 
 const TONE: Record<string, 'blue' | 'green' | 'yellow' | 'red' | 'grey'> = {
   approved: 'yellow',
@@ -175,7 +176,7 @@ export function PatientBookings({
             </Reveal>
           </CardBody>
         )}
-        {isLoading && <CardBody className="text-ink-3 text-[13px]">…</CardBody>}
+        {isLoading && <LoadingRows rows={2} />}
         {!isLoading && upcoming.length === 0 && (
           <CardBody>
             <Empty icon={CalendarCheck}>{t('followUp.noneUpcoming')}</Empty>

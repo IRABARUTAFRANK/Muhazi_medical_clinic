@@ -1464,16 +1464,25 @@
           "GYN": "un gynécologue",
           "UROL": "un urologue",
           "OPHT": "un médecin des yeux (ophtalmologue)",
-          "PSYCH": "un psychiatre",
+          "PSYCH": "un psychiatre ou un psychologue",
           "NEUROL": "un neurologue",
           "ONCO": "un spécialiste du cancer (oncologue)",
           "ENT": "un spécialiste ORL (oreilles, nez, gorge)",
           "SURG": "un chirurgien",
           "CARDIOL": "un spécialiste du cœur (cardiologue)",
           "NEPHRO": "un spécialiste des reins (néphrologue)",
-          "ORTH": "un spécialiste des os (orthopédiste)"
+          "ORTH": "un spécialiste des os (orthopédiste)",
+          "OCO": "un technicien clinicien en ophtalmologie",
+          "ALLERGOL": "un allergologue"
         },
-        "box": "boîte de {{n}}"
+        "box": "boîte de {{n}}",
+        "ruleAll": "{{text}} ({{code}})",
+        "part": {
+          "by": "prescrit uniquement par {{who}}",
+          "hospital": "réservé à l’usage hospitalier",
+          "approval": "médicament anticancéreux : le médecin-conseil de l’assureur doit l’approuver avant, avec le diagnostic et son stade",
+          "note": "le médecin-conseil de l’assureur demande une justification écrite"
+        }
       },
       "packSize": "Unités par boîte",
       "packHint": "Sert quand une livraison est comptée en boîtes.",
@@ -1587,7 +1596,7 @@
         "code": "Code",
         "generic": "Nom générique",
         "presentation": "Présentation",
-        "rule": "Règle de prescription",
+        "rule": "Instructions (qui peut prescrire)",
         "unit": "Unité",
         "price": "Prix",
         "group": "Groupe ATC"
@@ -3122,7 +3131,7 @@
       "line": "{{item}} : {{rule}}.",
       "specialty": "Votre spécialité : {{specialty}}.",
       "noSpecialty": "Aucune spécialité n'est enregistrée sur votre profil.",
-      "hint": "La prescription est enregistrée. L'assureur peut refuser de payer un médicament prescrit hors de sa règle."
+      "hint": "La prescription est enregistrée. L’assureur peut refuser de payer un médicament prescrit hors des instructions de sa liste."
     },
     "cancelRx": "Annuler ce médicament",
     "cancelRxWhy": "Pourquoi ce médicament est-il annulé ? La pharmacie sera informée.",
@@ -5643,7 +5652,7 @@
     "patientPays": "part du patient",
     "insurerPays": "{{payer}} paie {{amount}}",
     "allergies": "Allergies : {{list}}",
-    "ruleMismatch": "Règle de prescription {{rule}}, prescrit par {{specialty}} : vérifiez avec le prescripteur",
+    "ruleMismatch": "{{rule}}. Prescrit par {{specialty}} : vérifiez avec le prescripteur",
     "addLine": "Ajouter un médicament",
     "removeLine": "Retirer cette ligne",
     "ageYears_one": "{{count}} an",
@@ -5672,8 +5681,8 @@
     "payerCash": "Sans assureur (comptant)",
     "doctorHolds": "Le médecin voit encore ce patient. Remettez quand le médecin l'aura laissé partir.",
     "doctorHoldsShort": "En attente : le médecin voit encore le patient",
-    "rule": "Règle de prescription : {{rule}}",
-    "ruleFits": "Règle de prescription {{rule}} : conforme au prescripteur",
+    "rule": "Instruction de la liste : {{rule}}",
+    "ruleFits": "{{rule}} : conforme au prescripteur",
     "noSpecialty": "un prescripteur sans cette spécialité",
     "patientShare": "Le patient paie {{amount}}",
     "insurerShare": "Assureur {{amount}} ({{pct}} %)",
@@ -12714,7 +12723,16 @@
       "error": "L’OMS n’a pas pu être interrogée pour l’instant ({{message}}). Ce qui est gardé reste ; réessayez plus tard.",
       "scheduled": "Fait aussi tout seul : chaque semaine, on demande à l’OMS si une nouvelle version est sortie, et une nouvelle liste est téléchargée en arrière-plan.",
       "notScheduled": "Rien n’est programmé sur cette base de données : appuyez sur le bouton de temps en temps (l’OMS publie une nouvelle version environ une fois par an).",
-      "whoDown": "L’OMS n’a pas pu être jointe : voici les codes gardés à la clinique."
+      "whoDown": "L’OMS n’a pas pu être jointe : voici les codes gardés à la clinique.",
+      "asking": "Demande à l’OMS de sa dernière version…",
+      "askingSub": "La première réponse peut prendre jusqu’à une demi-minute.",
+      "fetchingTitle": "Téléchargement de la liste OMS, version {{release}}",
+      "fetchingCount": "{{read}} entrées lues · {{pending}} encore à lire",
+      "retrying": "L’OMS n’a pas répondu ({{message}}). Nouvel essai, essai {{n}} sur 3…",
+      "stopping": "Arrêt après cette étape…",
+      "partly": "Une partie de la liste OMS {{release}} est gardée : {{read}} entrées lues, {{pending}} encore à lire. Continuez le téléchargement pour la terminer.",
+      "wholeFetching": "Téléchargement en cours…",
+      "latestAsking": "Demande en cours…"
     },
     "hivGrey": "Les lignes grises sont des codes du VIH. Le VIH se code avec la CIM-10 (B20 à B24), ce qui garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH : choisissez la CIM-10 pour lui."
   },
@@ -12993,5 +13011,9 @@
     "all": "Les {{n}} lignes",
     "shown": "{{shown}} sur {{n}} lignes",
     "none": "Aucune ligne ne correspond. Essayez d’autres mots, ou choisissez toutes les rubriques."
+  },
+  "busy": {
+    "loading": "Chargement…",
+    "working": "En cours…"
   }
 }

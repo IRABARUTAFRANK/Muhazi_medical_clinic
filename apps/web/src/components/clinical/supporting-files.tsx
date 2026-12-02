@@ -23,6 +23,7 @@ import {
 import { useConfirm } from '@/lib/confirm'
 import { cn } from '@/lib/utils'
 import { FileThumb, FileViewer, type Msg } from './file-viewer'
+import { Loading } from '@/components/ui/busy'
 
 /**
  * Supporting files on the screens (migration 0089): photos, scans and PDF files attached to a
@@ -101,7 +102,7 @@ export function PatientFilesSection({
   const [attaching, setAttaching] = useState(false)
   const [msg, setMsg] = useState<Msg | null>(null)
 
-  if (isLoading) return <p className="text-ink-3 m-0 text-[13px]">{t('supportingFiles.loading')}</p>
+  if (isLoading) return <Loading label={t('supportingFiles.loading')} />
   if (error) return <p className={errorBox}>{msgOf(error)}</p>
   if (!data) return null
 
@@ -382,7 +383,7 @@ export function TestFilesPanel({
           </Button>
         )}
       </div>
-      {isLoading && <p className="text-ink-3 m-0 text-[13px]">{t('supportingFiles.loading')}</p>}
+      {isLoading && <Loading label={t('supportingFiles.loading')} className="self-start" />}
       {data && !data.available && (
         <p className="text-ink-3 m-0 text-[13px]">{t('supportingFiles.unavailable')}</p>
       )}
@@ -958,9 +959,9 @@ function AttachForm({
                 ? t('supportingFiles.sendingN', sending)
                 : t('supportingFiles.sending', { file: sending.file })}
             </span>
-            <span className="bg-border relative block h-1.5 overflow-hidden rounded-full">
+            <span className="busy-track">
               <span
-                className="bg-primary absolute inset-y-0 left-0 rounded-full transition-[width]"
+                className="busy-fill"
                 style={{
                   width: `${Math.max(12, Math.round(((sending.n - 1) / sending.total) * 100))}%`,
                 }}

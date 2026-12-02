@@ -45,6 +45,7 @@ import { navForUser } from '@/lib/nav'
 import { useAgo } from '@/lib/notice-wording'
 import { useSearchPeriod } from '@/lib/period'
 import { cn } from '@/lib/utils'
+import { Loading, LoadingRows } from '@/components/ui/busy'
 
 const VIAS: readonly AccessLogVia[] = ['own', 'treating', 'head', 'request', 'emergency', 'manager']
 const VIA_TINT: Record<AccessLogVia, Tint> = {
@@ -171,7 +172,7 @@ export function RecordAccessPage({ user, focus }: { user: StaffUser; focus?: str
             right={String(waiting.length)}
           >
             {pending.isLoading ? (
-              <p className="text-ink-3 m-0 text-[14px]">{t('recordAccess.loading')}</p>
+              <Loading label={t('recordAccess.loading')} className="self-start" />
             ) : waiting.length === 0 ? (
               <Empty>{t('recordAccess.pendingEmpty')}</Empty>
             ) : (
@@ -503,7 +504,7 @@ function PatientMatches({
   return (
     <div className="border-border bg-card shadow-sheet absolute top-full right-0 left-0 z-10 mt-1 flex flex-col rounded-md border p-1">
       {isLoading ? (
-        <span className="text-ink-3 px-2 py-2 text-[13px]">{t('recordAccess.loading')}</span>
+        <LoadingRows label={t('recordAccess.loading')} />
       ) : hits.length === 0 ? (
         <span className="text-ink-3 flex items-center gap-1.5 px-2 py-2 text-[13px]">
           <Search size={14} aria-hidden="true" />

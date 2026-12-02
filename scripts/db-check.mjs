@@ -33526,6 +33526,88 @@ await step(
   },
 )
 // @@t226-end
+// @@t228-begin
+// 0228: the instructions of the official medicine list, read as its legend writes them
+await step(
+  '0228: list instructions — "& M" asks for a written reason and still names who prescribes; "HU" with another code still says hospital use; "AC" asks for an approval and restricts nobody; the eye clinical officer, the allergy specialist and the dental surgeon are known; one warning per medicine, its kind the first that applies',
+  async () => {
+    await asAdmin()
+    // the 0100 step ran its migration again: put the 0228 definitions back (it runs twice)
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270309090000_list_instructions.sql'), 'utf8'),
+    )
+    const read = async (rule) => (await one(`select rx_rule_read($1) as j`, [rule])).j
+    const ok = async (rule, specialty) =>
+      (await one(`select rx_rule_ok($1, $2) as b`, [rule, specialty])).b
+    const before = (await one(`select specialty from profiles where id = $1`, [staff.doctor]))
+      .specialty
+    const kind = async (rule, specialty) => {
+      await db.query(`update profiles set specialty = $2 where id = $1`, [staff.doctor, specialty])
+      const w = (await one(`select rx_rule_warnings($1, $2) as j`, [rule, staff.doctor])).j
+      return w.length === 1 ? w[0].kind : w.length
+    }
+    const r = {
+      pedM: await read('PED & M'),
+      huM: await read('HU & M'),
+      ac: await read('AC'),
+      words: await read('IM and Motivation'),
+      ok: [
+        await ok('PED & M', 'Paediatrics'),
+        await ok('PED & M', 'General practice'),
+        await ok('AC', 'General practice'),
+        await ok('HU & M', 'General practice'),
+        await ok('OPHT or OCO', 'Ophthalmic clinical officer'),
+        await ok('OPHT', 'Ophthalmic clinical officer'),
+        await ok('D or ALLERGOL', 'Allergology'),
+        await ok('DENTAL SURGEON', 'Dentist'),
+        await ok('IM and Motivation', 'Internal medicine'),
+        await ok('SPEC/PED', 'General practice'),
+        await ok('AC or D', 'Dermatology'),
+        await ok('AC or D', 'General practice'),
+        await ok('IM or ENT & M', 'ENT'),
+      ],
+      kinds: [
+        await kind('PED & M', 'General practice'),
+        await kind('PED & M', 'Paediatrics'),
+        await kind('HU & M', 'General practice'),
+        await kind('GYN & HU', 'Gynaecology'),
+        await kind('AC', 'General practice'),
+        await kind('M', 'General practice'),
+        await kind('IM', 'Internal medicine'),
+        await kind('', 'General practice'),
+      ],
+    }
+    await db.query(`update profiles set specialty = $2 where id = $1`, [staff.doctor, before])
+    const want = {
+      pedM: { who: ['PED'], note: true, approval: false, hospital: false },
+      huM: { who: [], note: true, approval: false, hospital: true },
+      ac: { who: [], note: false, approval: true, hospital: false },
+      words: { who: ['IM'], note: true, approval: false, hospital: false },
+      ok: [true, false, null, null, true, false, true, true, true, false, true, false, true],
+      kinds: [
+        'prescribingRule',
+        'needsNote',
+        'hospitalOnly',
+        'hospitalOnly',
+        'needsApproval',
+        'needsNote',
+        0,
+        0,
+      ],
+    }
+    const flat = (x) =>
+      json198({
+        ...x,
+        pedM: Object.entries(x.pedM).sort(),
+        huM: Object.entries(x.huM).sort(),
+        ac: Object.entries(x.ac).sort(),
+        words: Object.entries(x.words).sort(),
+      })
+    if (flat(r) !== flat(want)) throw new Error(flat(r))
+    return `"PED & M": a children's doctor, with a written reason (a general doctor is warned about the specialty, a paediatrician about the reason); "HU & M" and "GYN & HU" say hospital use; "AC" asks for the insurer's approval and fits any prescriber; "OPHT or OCO" fits an eye clinical officer and "OPHT" alone does not`
+  },
+)
+// @@t228-end
 finish()
 
 function finish() {

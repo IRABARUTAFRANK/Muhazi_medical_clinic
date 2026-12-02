@@ -44,6 +44,7 @@ import { Note, PanelForm, ReportsLink } from './accounts-kit'
 import { METHODS, STATUSES, STATUS_TONE, errText, figureAmount, type Msg } from './accounts-tabs'
 import { RemittancesPanel } from './remittances-panel'
 import { TaxBasePanel } from './tax-base-panel'
+import { LoadingRows } from '@/components/ui/busy'
 
 /**
  * Taxes (0184): the taxes the clinic pays, each with its schedule (monthly, quarterly, yearly,
@@ -110,7 +111,9 @@ export function TaxesTab({ user, initialYear }: { user: StaffUser; initialYear?:
       {error && <p className="text-red m-0 text-[14px] font-medium">{error.message}</p>}
       {msg && !who && <Note msg={msg} />}
       <Panel i={1} icon={Percent} tint="violet" title={t('accounts.taxes.title', { year })}>
-        {isLoading ? null : taxes.length === 0 ? (
+        {isLoading ? (
+          <LoadingRows />
+        ) : taxes.length === 0 ? (
           <Empty icon={Percent}>{t('accounts.taxes.none')}</Empty>
         ) : (
           <div className="overflow-x-auto">

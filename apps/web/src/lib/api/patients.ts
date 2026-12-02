@@ -1004,7 +1004,7 @@ export interface Prescription {
 
 /** A warning when prescribing (never a refusal): the medicine's rule and the prescriber. */
 export interface RxWarning {
-  kind: 'prescribingRule' | 'hospitalOnly' | 'needsNote'
+  kind: 'prescribingRule' | 'hospitalOnly' | 'needsNote' | 'needsApproval'
   rule: string | null
   specialty?: string | null
 }

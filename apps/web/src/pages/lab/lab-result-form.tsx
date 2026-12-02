@@ -26,6 +26,7 @@ import {
 } from '@/lib/lab-result'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { Loading } from '@/components/ui/busy'
 
 const errorBox =
   'bg-red-bg text-red border-red/30 m-0 rounded-md border px-3 py-2 text-[14px] font-medium'
@@ -78,8 +79,7 @@ export function LabResultForm({
   const [pickError, setPickError] = useState<string | null>(null)
 
   if (plain) return <>{fallback}</>
-  if (isLoading)
-    return <p className="text-ink-3 m-0 px-1 text-[13px]">{t('labRes.form.loading')}</p>
+  if (isLoading) return <Loading label={t('labRes.form.loading')} className="self-start" />
   // a database that makes no forms yet, or a form that could not be read: the text form of
   // before, and why (0225: it used to appear without a word)
   if (!form || error)

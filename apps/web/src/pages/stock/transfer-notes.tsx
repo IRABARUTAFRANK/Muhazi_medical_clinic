@@ -52,6 +52,7 @@ import {
   type Msg,
 } from './stock-util'
 import { useTransferNotePrint } from './transfer-note-doc'
+import { LoadingRows } from '@/components/ui/busy'
 
 /** The state of a note as a badge. */
 export function NoteStatus({ n }: { n: Pick<TransferNote, 'status' | 'hasDifference'> }) {
@@ -160,7 +161,9 @@ export function TransferNotesList({
         ))}
       </Select>
       <PeriodFilter period={period} />
-      {isLoading ? null : paged.total === 0 ? (
+      {isLoading ? (
+        <LoadingRows />
+      ) : paged.total === 0 ? (
         <Empty icon={Truck}>{t('roomStores.noNotes')}</Empty>
       ) : (
         <div className="flex flex-col">

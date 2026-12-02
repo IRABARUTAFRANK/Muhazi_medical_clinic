@@ -33,6 +33,7 @@ import { ListBar, Pager } from '@/components/ui/list-tools'
 import { cn } from '@/lib/utils'
 import { ExpiryMark, MsgFlash } from './stock-shared'
 import { errText, packPriceText, packsText, saleModeText, tx, type Msg } from './stock-util'
+import { LoadingRows } from '@/components/ui/busy'
 
 /**
  * One room store's stock, medicine by medicine (batches on demand): what is usable, expired and
@@ -100,7 +101,9 @@ export function RoomStoreStock({ locationId, i = 2 }: { locationId: string; i?: 
     >
       {error && <p className="text-red m-0 text-[14px]">{error.message}</p>}
       <ListBar query={query} onQuery={setQuery} placeholderKey="stock.search" />
-      {isLoading ? null : paged.total === 0 ? (
+      {isLoading ? (
+        <LoadingRows />
+      ) : paged.total === 0 ? (
         <Empty icon={Package}>{t('myStore.empty')}</Empty>
       ) : (
         <div className="max-h-[55vh] overflow-auto overscroll-contain">

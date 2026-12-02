@@ -28,6 +28,7 @@ import { usePaged } from '@/lib/paging'
 import { cn } from '@/lib/utils'
 import { MsgFlash } from './stock-shared'
 import { errText, packsText, type Msg } from './stock-util'
+import { LoadingRows } from '@/components/ui/busy'
 
 const TONE: Record<RefillStatus, 'yellow' | 'green' | 'red' | 'grey'> = {
   open: 'yellow',
@@ -142,7 +143,9 @@ export function RefillRequestsList({
           </option>
         ))}
       </Select>
-      {isLoading ? null : paged.total === 0 ? (
+      {isLoading ? (
+        <LoadingRows />
+      ) : paged.total === 0 ? (
         <Empty icon={ClipboardList}>{t('roomStores.noRequests')}</Empty>
       ) : (
         <div className="flex flex-col gap-2">

@@ -1464,16 +1464,25 @@
           "GYN": "a gynaecologist",
           "UROL": "a urologist",
           "OPHT": "an eye doctor (ophthalmologist)",
-          "PSYCH": "a psychiatrist",
+          "PSYCH": "a psychiatrist or a psychologist",
           "NEUROL": "a neurologist",
           "ONCO": "a cancer specialist (oncologist)",
           "ENT": "an ear, nose and throat specialist",
           "SURG": "a surgeon",
           "CARDIOL": "a heart specialist (cardiologist)",
           "NEPHRO": "a kidney specialist (nephrologist)",
-          "ORTH": "a bone specialist (orthopaedist)"
+          "ORTH": "a bone specialist (orthopaedist)",
+          "OCO": "an eye clinical officer",
+          "ALLERGOL": "an allergy specialist"
         },
-        "box": "box of {{n}}"
+        "box": "box of {{n}}",
+        "ruleAll": "{{text}} ({{code}})",
+        "part": {
+          "by": "prescribed only by {{who}}",
+          "hospital": "for hospital use",
+          "approval": "a cancer medicine: the insurer’s medical adviser must approve it first, with the diagnosis and its stage",
+          "note": "the insurer’s medical adviser asks for a written reason"
+        }
       },
       "packSize": "Units per box",
       "packHint": "Used when a delivery is counted in boxes.",
@@ -1587,7 +1596,7 @@
         "code": "Code",
         "generic": "Generic name",
         "presentation": "Presentation",
-        "rule": "Prescribing rule",
+        "rule": "Instructions (who may prescribe)",
         "unit": "Unit",
         "price": "Price",
         "group": "ATC group"
@@ -3122,7 +3131,7 @@
       "line": "{{item}}: {{rule}}.",
       "specialty": "Your specialty: {{specialty}}.",
       "noSpecialty": "No specialty is recorded on your profile.",
-      "hint": "The prescription is saved. The insurer may refuse to pay for a medicine prescribed outside its rule."
+      "hint": "The prescription is saved. The insurer may refuse to pay for a medicine prescribed outside the instructions of its list."
     },
     "cancelRx": "Cancel this medicine",
     "cancelRxWhy": "Why is this medicine cancelled? The pharmacy will be told.",
@@ -5643,7 +5652,7 @@
     "patientPays": "patient's share",
     "insurerPays": "{{payer}} pays {{amount}}",
     "allergies": "Allergies: {{list}}",
-    "ruleMismatch": "Prescribing rule {{rule}}, prescribed by {{specialty}}: check with the prescriber",
+    "ruleMismatch": "{{rule}}. Prescribed by {{specialty}}: check with the prescriber",
     "addLine": "Add a medicine",
     "removeLine": "Remove this line",
     "ageYears_one": "{{count}} year",
@@ -5672,8 +5681,8 @@
     "payerCash": "No insurer (cash)",
     "doctorHolds": "The doctor is still seeing this patient. Hand over once the doctor sends the patient on.",
     "doctorHoldsShort": "Waiting: the doctor is still seeing the patient",
-    "rule": "Prescribing rule: {{rule}}",
-    "ruleFits": "Prescribing rule {{rule}}: fits the prescriber",
+    "rule": "The list’s instruction: {{rule}}",
+    "ruleFits": "{{rule}}: fits the prescriber",
     "noSpecialty": "a prescriber without that specialty",
     "patientShare": "Patient pays {{amount}}",
     "insurerShare": "Insurer {{amount}} ({{pct}}%)",
@@ -12714,7 +12723,16 @@
       "error": "WHO could not be asked just now ({{message}}). What is kept stays; try again later.",
       "scheduled": "Done by itself too: every week WHO is asked whether a new version is out, and a new list is fetched in the background.",
       "notScheduled": "Nothing is scheduled on this database: press the button from time to time (WHO publishes a new version about once a year).",
-      "whoDown": "WHO could not be reached: these are the codes kept at the clinic."
+      "whoDown": "WHO could not be reached: these are the codes kept at the clinic.",
+      "asking": "Asking WHO for its latest version…",
+      "askingSub": "The first answer can take up to half a minute.",
+      "fetchingTitle": "Fetching WHO’s list, version {{release}}",
+      "fetchingCount": "{{read}} entries read · {{pending}} still to read",
+      "retrying": "WHO did not answer ({{message}}). Trying again, try {{n}} of 3…",
+      "stopping": "Stopping after this step…",
+      "partly": "Part of WHO’s list {{release}} is kept: {{read}} entries read, {{pending}} still to read. Go on fetching to finish it.",
+      "wholeFetching": "Being fetched…",
+      "latestAsking": "Asking…"
     },
     "hivGrey": "The grey lines are HIV codes. HIV is coded with ICD-10 (B20 to B24), which keeps the diagnosis hidden from people who may not see HIV results: choose ICD-10 for it."
   },
@@ -12993,5 +13011,9 @@
     "all": "All {{n}} lines",
     "shown": "{{shown}} of {{n}} lines",
     "none": "No line matches. Try other words, or choose every heading."
+  },
+  "busy": {
+    "loading": "Loading…",
+    "working": "Working…"
   }
 }

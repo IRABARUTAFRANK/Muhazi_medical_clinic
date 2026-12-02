@@ -103,6 +103,7 @@ import {
   registrationStart,
   showsRegistration,
 } from './registration'
+import { LoadingRows } from '@/components/ui/busy'
 
 type Translate = (key: string, opts?: Record<string, unknown>) => string
 
@@ -746,7 +747,7 @@ export function StaffPage({ user }: { user: StaffUser }) {
               {t('staff.showInactive', { count: employees.filter((e) => !e.active).length })}
             </label>
 
-            {isLoading && <p className="text-ink-3 m-0">…</p>}
+            {isLoading && <LoadingRows />}
             {groups.map((g) => (
               <Card key={g.key}>
                 <CardHeader hue="navy">

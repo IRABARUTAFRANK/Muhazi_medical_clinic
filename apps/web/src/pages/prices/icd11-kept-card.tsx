@@ -5,8 +5,10 @@ import { formatDate, formatNumber } from '@mmc/shared'
 import { tileClass, type Hue } from '@/components/dash/kit-style'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Working } from '@/components/ui/busy'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { useIcd11Status, useIcd11Sync } from '@/lib/api/icd11'
+import { clock, useElapsed } from '@/lib/elapsed'
 import { cn } from '@/lib/utils'
 
 const when = (iso: string | null) => (iso ? formatDate(new Date(iso)) : '')
@@ -28,6 +30,10 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
   const step = useIcd11Sync()
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** WHO did not answer a step: which try is running, and what it said. */
+  const [retry, setRetry] = useState<{ n: number; message: string } | null>(null)
+  const [stopping, setStopping] = useState(false)
+  const elapsed = useElapsed(running)
   const stop = useRef(false)
   useEffect(
     () => () => {
@@ -47,6 +53,8 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
   const run = async () => {
     stop.current = false
     setError(null)
+    setRetry(null)
+    setStopping(false)
     setRunning(true)
     let fails = 0
     try {
@@ -62,10 +70,12 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
             setError(t('dxCode.kept.error', { message: r.error }))
             return
           }
+          setRetry({ n: fails + 1, message: r.error })
           await wait(4000)
           continue
         }
         fails = 0
+        setRetry(null)
         if (r.upToDate) {
           onNotice(t('dxCode.kept.already', { release: r.release ?? '' }))
           return
@@ -77,12 +87,14 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
       }
     } finally {
       setRunning(false)
+      setRetry(null)
+      setStopping(false)
     }
   }
 
   const fetching = status.syncRelease
   const newer = !!status.release && !!status.latest && status.release !== status.latest
-  const tiles: { label: string; value: string; sub: string; hue: Hue }[] = [
+  const tiles: { label: string; value: string; sub: string; hue: Hue; busy?: boolean }[] = [
     {
       label: t('dxCode.kept.codes'),
       value: formatNumber(status.kept),
@@ -91,7 +103,10 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
     },
     {
       label: t('dxCode.kept.whole'),
-      value: status.release ?? t('dxCode.kept.wholeNone'),
+      value:
+        running && !status.release
+          ? t('dxCode.kept.wholeFetching')
+          : (status.release ?? t('dxCode.kept.wholeNone')),
       sub: status.release
         ? t('dxCode.kept.wholeOn', {
             n: formatNumber(status.whole),
@@ -99,12 +114,15 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
           })
         : t('dxCode.kept.wholeNoneSub'),
       hue: status.release ? 'mint' : 'amber',
+      busy: running,
     },
     {
       label: t('dxCode.kept.latest'),
-      value: status.latest ?? t('dxCode.kept.latestNone'),
+      value:
+        status.latest ?? (running ? t('dxCode.kept.latestAsking') : t('dxCode.kept.latestNone')),
       sub: status.checkedAt ? t('dxCode.kept.checkedOn', { date: when(status.checkedAt) }) : '',
       hue: 'violet',
+      busy: running && !status.latest,
     },
   ]
 
@@ -123,7 +141,11 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
           {tiles.map((x) => (
             <div
               key={x.label}
-              className={cn('rounded-lg2 flex min-w-0 flex-col border p-3', tileClass[x.hue])}
+              className={cn(
+                'rounded-lg2 flex min-w-0 flex-col border p-3',
+                tileClass[x.hue],
+                x.busy && 'busy-sheen',
+              )}
             >
               <span className="text-ink-2 text-[13px]">{x.label}</span>
               <span className="text-ink text-[22px] leading-tight font-semibold break-words tabular-nums">
@@ -133,9 +155,34 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
             </div>
           ))}
         </div>
-        {fetching ? (
+        {running ? (
+          // 0229 · the fetch shows itself: in colour and in motion, with what is read so far
+          <Working
+            hue={retry ? 'amber' : 'blue'}
+            title={
+              stopping
+                ? t('dxCode.kept.stopping')
+                : fetching
+                  ? t('dxCode.kept.fetchingTitle', { release: fetching })
+                  : t('dxCode.kept.asking')
+            }
+            detail={
+              retry
+                ? t('dxCode.kept.retrying', { n: retry.n, message: retry.message })
+                : fetching
+                  ? t('dxCode.kept.fetchingCount', {
+                      read: formatNumber(status.read),
+                      pending: formatNumber(status.pending),
+                    })
+                  : t('dxCode.kept.askingSub')
+            }
+            aside={clock(elapsed)}
+          >
+            <span className="text-ink-3 text-[13px]">{t('dxCode.kept.running')}</span>
+          </Working>
+        ) : fetching ? (
           <p className="border-navy/20 bg-blue-bg/60 text-ink m-0 rounded-md border px-3 py-2 text-[14px] font-medium">
-            {t('dxCode.kept.fetching', {
+            {t('dxCode.kept.partly', {
               release: fetching,
               read: formatNumber(status.read),
               pending: formatNumber(status.pending),
@@ -163,8 +210,10 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
             <Button
               type="button"
               variant="tint-grey"
+              disabled={stopping}
               onClick={() => {
                 stop.current = true
+                setStopping(true)
               }}
             >
               <Square size={15} aria-hidden="true" />
@@ -185,11 +234,6 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
                     ? t('dxCode.kept.check')
                     : t('dxCode.kept.fetch')}
             </Button>
-          )}
-          {running && (
-            <span role="status" className="text-ink-2 min-w-0 text-[13px] font-medium">
-              {t('dxCode.kept.running')}
-            </span>
           )}
         </div>
         <p className="text-ink-3 m-0 text-[13px]">
