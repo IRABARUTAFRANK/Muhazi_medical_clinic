@@ -12842,7 +12842,8 @@
       "critical": "Critique",
       "impossible": "Impossible",
       "actions": "Changer ou retirer",
-      "limits": "Limites"
+      "limits": "Limites",
+      "normalNoUnit": "Normal"
     },
     "range": {
       "add": "Ajouter des valeurs normales",
@@ -12899,7 +12900,9 @@
       "of": "Couleur de {{answer}}",
       "help": "Réglez chaque couleur sur l’échelle du flacon des bandelettes que vous utilisez, puis enregistrez. Les résultats déjà enregistrés gardent leurs couleurs.",
       "save": "Enregistrer les couleurs",
-      "remove": "Retirer les couleurs"
+      "remove": "Retirer les couleurs",
+      "add": "Donner des couleurs à ces réponses",
+      "addHelp": "Seulement pour un examen lu à la couleur (une plage de bandelette, une couleur observée). Choisissez une couleur pour chaque réponse, puis enregistrez. Les autres examens n’ont pas besoin de couleurs."
     },
     "links": {
       "title": "Les examens de la clinique et le formulaire que chacun ouvre",

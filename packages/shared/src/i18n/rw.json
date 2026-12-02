@@ -12851,7 +12851,8 @@
       "critical": "Ibikomeye",
       "impossible": "Ibidashoboka",
       "actions": "Guhindura cyangwa gukuraho",
-      "limits": "Imipaka"
+      "limits": "Imipaka",
+      "normalNoUnit": "Ibisanzwe"
     },
     "range": {
       "add": "Ongeraho ibipimo bisanzwe",
@@ -12908,7 +12909,9 @@
       "of": "Ibara rya {{answer}}",
       "help": "Huza buri bara n’iriri ku icupa ry’udupimisho mukoresha, hanyuma ubike. Ibisubizo byamaze kubikwa bigumana amabara byari bifite.",
       "save": "Bika amabara",
-      "remove": "Kuraho amabara"
+      "remove": "Kuraho amabara",
+      "add": "Ha ibi bisubizo amabara",
+      "addHelp": "Ni iby’ikizamini gisomwa ku ibara gusa (agapimisho, ibara ribonwa). Hitamo ibara rya buri gisubizo, hanyuma ubike. Ibindi bizamini ntibikeneye amabara."
     },
     "links": {
       "title": "Ibizamini bya kiliniki n’ifishi buri kimwe gifungura",

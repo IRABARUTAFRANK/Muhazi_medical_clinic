@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { FlaskConical, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Fragment, useEffect, useRef, useState } from 'react'
+import { FlaskConical, Palette, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatRwf } from '@mmc/shared'
 import { Badge } from '@/components/ui/badge'
@@ -326,69 +326,92 @@ function FindingBlock({
         (f.ranges.length === 0 ? (
           <p className="text-ink-3 m-0 text-[13px]">{f.rangeNote || t('labCat.noRange')}</p>
         ) : (
-          <div className="border-border overflow-x-auto rounded-md border">
+          <div className="border-border @container overflow-x-auto rounded-md border">
             <table className="w-full border-collapse">
               <thead>
                 <tr>
                   <th className={th}>{t('labCat.col.who')}</th>
-                  <th className={th}>{t('labCat.col.normal', { unit })}</th>
+                  <th className={th}>
+                    {unit ? t('labCat.col.normal', { unit }) : t('labCat.col.normalNoUnit')}
+                  </th>
                   <th className={th}>{t('labCat.col.limits')}</th>
                   {mayEdit && <th className={th} aria-label={t('labCat.col.actions')} />}
                 </tr>
               </thead>
               <tbody>
                 {f.ranges.map((r) => (
-                  <tr key={r.id} className={cn(editing === r.id && 'bg-primary-tint/40')}>
-                    <td className={cn(td, 'min-w-30')}>
-                      {sexText(t, r.sex)}, {ageSpan(t, r)}
-                      {r.note && <span className="text-ink-3 block text-[13px]">{r.note}</span>}
-                    </td>
-                    <td className={cn(td, 'font-mono text-[13px] whitespace-nowrap tabular-nums')}>
-                      {spanText(f, r.low, r.high)}
-                    </td>
-                    {/* the critical and the impossible limits under one another: a narrow panel
-                        keeps the whole row in sight */}
-                    <td className={cn(td, 'text-[13px]')}>
-                      {criticalText(f, r) && (
-                        <span className="text-red block">
-                          {t('labCat.col.critical')}{' '}
-                          <span className="inline-block font-mono whitespace-nowrap tabular-nums">
-                            {criticalText(f, r)}
-                          </span>
-                        </span>
-                      )}
-                      {impossibleText(f, r) && (
-                        <span className="text-ink-3 block">
-                          {t('labCat.col.impossible')}{' '}
-                          <span className="inline-block font-mono whitespace-nowrap tabular-nums">
-                            {impossibleText(f, r)}
-                          </span>
-                        </span>
-                      )}
-                    </td>
-                    {mayEdit && (
-                      <td className={cn(td, 'whitespace-nowrap')}>
-                        <button
-                          type="button"
-                          onClick={() => setEditing(r.id)}
-                          title={t('labCat.range.edit')}
-                          aria-label={`${t('labCat.range.edit')}: ${sexText(t, r.sex)}, ${ageSpan(t, r)}`}
-                          className="text-ink-2 hover:bg-hover hover:text-primary inline-flex size-8 cursor-pointer items-center justify-center rounded-md bg-transparent"
-                        >
-                          <Pencil size={15} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void remove(r)}
-                          title={t('labCat.range.remove')}
-                          aria-label={`${t('labCat.range.remove')}: ${sexText(t, r.sex)}, ${ageSpan(t, r)}`}
-                          className="text-ink-2 hover:bg-red-bg hover:text-red inline-flex size-8 cursor-pointer items-center justify-center rounded-md bg-transparent"
-                        >
-                          <Trash2 size={15} aria-hidden="true" />
-                        </button>
+                  <Fragment key={r.id}>
+                    <tr className={cn(editing === r.id && 'bg-primary-tint/40')}>
+                      <td className={cn(td, 'min-w-30')}>
+                        {sexText(t, r.sex)}, {ageSpan(t, r)}
+                        {r.note && <span className="text-ink-3 block text-[13px]">{r.note}</span>}
                       </td>
+                      <td
+                        className={cn(td, 'font-mono text-[13px] whitespace-nowrap tabular-nums')}
+                      >
+                        {spanText(f, r.low, r.high)}
+                      </td>
+                      {/* the critical and the impossible limits under one another: a narrow panel
+                        keeps the whole row in sight */}
+                      <td className={cn(td, 'text-[13px]')}>
+                        {criticalText(f, r) && (
+                          <span className="text-red block">
+                            {t('labCat.col.critical')}{' '}
+                            <span className="inline-block font-mono whitespace-nowrap tabular-nums">
+                              {criticalText(f, r)}
+                            </span>
+                          </span>
+                        )}
+                        {impossibleText(f, r) && (
+                          <span className="text-ink-3 block">
+                            {t('labCat.col.impossible')}{' '}
+                            <span className="inline-block font-mono whitespace-nowrap tabular-nums">
+                              {impossibleText(f, r)}
+                            </span>
+                          </span>
+                        )}
+                      </td>
+                      {mayEdit && (
+                        <td className={cn(td, 'whitespace-nowrap')}>
+                          <button
+                            type="button"
+                            onClick={() => setEditing(r.id)}
+                            title={t('labCat.range.edit')}
+                            aria-label={`${t('labCat.range.edit')}: ${sexText(t, r.sex)}, ${ageSpan(t, r)}`}
+                            className="text-ink-2 hover:bg-hover hover:text-primary inline-flex size-8 cursor-pointer items-center justify-center rounded-md bg-transparent"
+                          >
+                            <Pencil size={15} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void remove(r)}
+                            title={t('labCat.range.remove')}
+                            aria-label={`${t('labCat.range.remove')}: ${sexText(t, r.sex)}, ${ageSpan(t, r)}`}
+                            className="text-ink-2 hover:bg-red-bg hover:text-red inline-flex size-8 cursor-pointer items-center justify-center rounded-md bg-transparent"
+                          >
+                            <Trash2 size={15} aria-hidden="true" />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                    {/* 0227 · the form opens under the row it changes, not at the foot of the table */}
+                    {mayEdit && editing === r.id && (
+                      <tr>
+                        <td colSpan={4} className="border-border border-t p-0">
+                          {/* as wide as what is seen of the table, not as the table: on a phone
+                              the table scrolls sideways and the form must not */}
+                          <div className="sticky left-0 box-border w-[100cqw] p-2">
+                            <RangeForm
+                              exam={exam}
+                              finding={f}
+                              range={r}
+                              onDone={() => setEditing(null)}
+                            />
+                          </div>
+                        </td>
+                      </tr>
                     )}
-                  </tr>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
@@ -415,14 +438,8 @@ function FindingBlock({
           {t('labCat.range.add')}
         </Button>
       )}
-      {number && mayEdit && editing !== null && (
-        <RangeForm
-          key={editing}
-          exam={exam}
-          finding={f}
-          range={editing === 'new' ? null : (f.ranges.find((r) => r.id === editing) ?? null)}
-          onDone={() => setEditing(null)}
-        />
+      {number && mayEdit && editing === 'new' && (
+        <RangeForm exam={exam} finding={f} range={null} onDone={() => setEditing(null)} />
       )}
     </div>
   )
@@ -451,6 +468,20 @@ function AnswerColours({
   const shown = draft ?? kept
   const any = Object.keys(shown).length > 0
   if (!any && !mayEdit) return null
+  // 0227 · most choices are not read by colour (extracted or not, positive or negative): the
+  // colour boxes showed under every one of them. Without colours, only the way to give some.
+  if (!any && !draft)
+    return (
+      <button
+        type="button"
+        title={t('labCat.colours.addHelp')}
+        onClick={() => setDraft({})}
+        className="text-ink-3 hover:text-primary mt-0.5 inline-flex min-h-7 max-w-full cursor-pointer items-center gap-1.5 self-start bg-transparent p-0 text-left text-[12.5px] underline-offset-2 hover:underline"
+      >
+        <Palette size={13} aria-hidden="true" className="flex-none" />
+        <span className="min-w-0 break-words">{t('labCat.colours.add')}</span>
+      </button>
+    )
   const store = async (colors: Record<string, string> | null) => {
     setFailed(null)
     try {
@@ -491,7 +522,11 @@ function AnswerColours({
           )
         })}
       </span>
-      {mayEdit && <span className="text-ink-3 text-[12.5px]">{t('labCat.colours.help')}</span>}
+      {mayEdit && (
+        <span className="text-ink-3 text-[12.5px]">
+          {t(any && !draft ? 'labCat.colours.help' : 'labCat.colours.addHelp')}
+        </span>
+      )}
       {failed && (
         <p role="alert" className={errorBox}>
           {failed}
@@ -546,6 +581,20 @@ function RangeForm({
   const actions = useLabCatalogueActions()
   const [d, setD] = useState<RangeDraft>(() => draftOf(f, range))
   const [problem, setProblem] = useState<string | null>(null)
+  // 0227 · the form comes into view when it opens, with the cursor in it: a press on Change at
+  // the top of a long table used to open it out of sight
+  const form = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    const el = form.current
+    if (!el) return
+    const fits = el.offsetHeight < window.innerHeight * 0.7
+    el.scrollIntoView?.({ block: fits ? 'nearest' : 'start', behavior: 'smooth' })
+    el.querySelector<HTMLElement>(range ? 'input[name="low"]' : 'select')?.focus({
+      preventScroll: true,
+    })
+    // only when the form opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const set = (patch: Partial<RangeDraft>) => setD((now) => ({ ...now, ...patch }))
   const unit = shownUnit(f)
   const ageUnits: AgeUnit[] = ['d', 'mo', 'y']
@@ -573,6 +622,7 @@ function RangeForm({
   const limit = (key: keyof RangeDraft, label: string) => (
     <Field
       label={label}
+      name={key}
       inputMode="decimal"
       value={d[key]}
       onChange={(e) => set({ [key]: e.target.value } as Partial<RangeDraft>)}
@@ -583,14 +633,17 @@ function RangeForm({
 
   return (
     <form
+      ref={form}
       onSubmit={(e) => {
         e.preventDefault()
         void save()
       }}
-      className="border-primary/30 bg-primary-tint/30 flex min-w-0 flex-col gap-3 rounded-md border p-3"
+      className="border-primary/30 bg-primary-tint/30 flex min-w-0 scroll-m-3 flex-col gap-3 rounded-md border p-3"
     >
-      <span className="text-ink text-[14px] font-semibold">
-        {range ? t('labCat.range.editTitle') : t('labCat.range.addTitle')}
+      <span className="text-ink text-[14px] font-semibold break-words">
+        {range
+          ? `${t('labCat.range.editTitle')}: ${sexText(t, range.sex)}, ${ageSpan(t, range)}`
+          : t('labCat.range.addTitle')}
         <span className="text-ink-3 font-normal">
           {' '}
           · {t('labCat.range.unitNote', { unit: unit || t('labCat.noUnit') })}

@@ -12842,7 +12842,8 @@
       "critical": "Critical",
       "impossible": "Impossible",
       "actions": "Change or remove",
-      "limits": "Limits"
+      "limits": "Limits",
+      "normalNoUnit": "Normal"
     },
     "range": {
       "add": "Add normal values",
@@ -12899,7 +12900,9 @@
       "of": "Colour of {{answer}}",
       "help": "Set each colour to the chart on the bottle of the strips you use, then save. Results already saved keep the colours they had.",
       "save": "Save the colours",
-      "remove": "Remove the colours"
+      "remove": "Remove the colours",
+      "add": "Give colours to these answers",
+      "addHelp": "Only for a test that is read by colour (a strip pad, a colour seen). Choose a colour for each answer, then save. Other tests need no colours."
     },
     "links": {
       "title": "The clinic’s tests and the form each opens",
