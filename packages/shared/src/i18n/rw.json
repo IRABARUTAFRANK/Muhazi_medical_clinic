@@ -6015,7 +6015,8 @@
     "favHint": "Kanda iburyo ku murongo (cyangwa ku nyenyeri yawo) kugira ngo ubike mu byo ukunda gukoresha, byerekanwa munsi y’urutonde.",
     "favChip": "{{name}} — kanda kugira ngo ubihitemo; kanda iburyo kugira ngo ubikure mu byo ukunda gukoresha",
     "favMore": "+{{count}} ibindi",
-    "favLess": "Erekana bike"
+    "favLess": "Erekana bike",
+    "favBarHint": "Kanda uhitemo · kanda iburyo ukureho"
   },
   "session": {
     "duration": {
@@ -12978,5 +12979,25 @@
       "notReady": "Amafishi y’ibizamini ntaragera muri iyi bubiko bw’amakuru (azazana n’ivugururwa ritaha): ubu igisubizo cyandikwa mu magambo.",
       "unreadable": "Ifishi y’iki kizamini ntiyashoboye gusomwa ({{message}}): ubu igisubizo cyandikwa mu magambo."
     }
+  },
+  "listView": {
+    "open": "Reba ibiri mu rutonde",
+    "openShort": "Reba urutonde",
+    "inUse": "Urutonde rukoreshwa, umurongo ku wundi",
+    "earlier": "Urutonde rwabanje, umurongo ku wundi",
+    "loading": "Urutonde rurimo kuza…",
+    "total_one": "umurongo {{n}}",
+    "total_other": "imirongo {{n}}",
+    "groups_one": "munsi y’umutwe {{n}} ({{what}})",
+    "groups_other": "munsi y’imitwe {{n}} ({{what}})",
+    "heading": "Umutwe",
+    "showGroups": "Erekana umubare w’imirongo iri munsi ya buri {{what}}",
+    "hideGroups": "Hisha umubare kuri buri {{what}}",
+    "noGroup": "(nta mutwe)",
+    "search": "Shakisha kode cyangwa amagambo",
+    "allGroups": "Byose: {{what}}",
+    "all": "Imirongo yose {{n}}",
+    "shown": "{{shown}} mu mirongo {{n}}",
+    "none": "Nta murongo ubonetse. Gerageza andi magambo, cyangwa uhitemo imitwe yose."
   }
 }

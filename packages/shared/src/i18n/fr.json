@@ -6006,7 +6006,8 @@
     "favHint": "Clic droit sur une ligne (ou son étoile) pour la garder dans vos favoris, affichés sous la liste.",
     "favChip": "{{name}} — cliquez pour le choisir ; clic droit pour le retirer de vos favoris",
     "favMore": "+{{count}} de plus",
-    "favLess": "En afficher moins"
+    "favLess": "En afficher moins",
+    "favBarHint": "Clic pour choisir · clic droit pour retirer"
   },
   "session": {
     "duration": {
@@ -12969,5 +12970,25 @@
       "notReady": "Les formulaires des examens ne sont pas encore dans cette base de données (ils arrivent avec la prochaine mise à jour) : le résultat est écrit en texte pour l’instant.",
       "unreadable": "Le formulaire de cet examen n’a pas pu être lu ({{message}}) : le résultat est écrit en texte pour l’instant."
     }
+  },
+  "listView": {
+    "open": "Voir ce que contient la liste",
+    "openShort": "Voir la liste",
+    "inUse": "La liste en vigueur, ligne par ligne",
+    "earlier": "Une liste précédente, ligne par ligne",
+    "loading": "Chargement de la liste…",
+    "total_one": "{{n}} ligne",
+    "total_other": "{{n}} lignes",
+    "groups_one": "sous {{n}} rubrique ({{what}})",
+    "groups_other": "sous {{n}} rubriques ({{what}})",
+    "heading": "Rubrique",
+    "showGroups": "Montrer combien de lignes sous chaque {{what}}",
+    "hideGroups": "Masquer le compte par {{what}}",
+    "noGroup": "(sans rubrique)",
+    "search": "Chercher un code ou des mots",
+    "allGroups": "Tout : {{what}}",
+    "all": "Les {{n}} lignes",
+    "shown": "{{shown}} sur {{n}} lignes",
+    "none": "Aucune ligne ne correspond. Essayez d’autres mots, ou choisissez toutes les rubriques."
   }
 }

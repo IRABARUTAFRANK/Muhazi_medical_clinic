@@ -179,7 +179,9 @@ async function sync(admin: SupabaseClient): Promise<Response> {
   try {
     const bearer = await whoToken()
     const rel = await latestRelease(bearer, true)
-    await note(null, rel)
+    // (a note the database refuses is told: it used to pass without a word)
+    const { error: noteError } = await note(null, rel)
+    if (noteError) throw new Error(noteError.message)
     const { data: what, error: beginError } = await admin.rpc('icd11_sync_begin', {
       p_release: rel,
     })

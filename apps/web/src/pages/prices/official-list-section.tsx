@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { BookCheck, FileSpreadsheet, History, ListChecks, Upload, X } from 'lucide-react'
+import { BookCheck, FileSpreadsheet, History, ListChecks, ListTree, Upload, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatNumber, formatRwf, isoDate } from '@mmc/shared'
 import { tableCell, tableHead, tableRow, tileClass, type Hue } from '@/components/dash/kit-style'
@@ -7,7 +7,9 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardBody, CardHeader, Row } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
+import { ListContents } from '@/components/ui/list-contents'
 import { ShownList } from '@/components/ui/list-tools'
+import { useMedicineReference } from '@/lib/api/catalogue'
 import { SidePanel } from '@/components/ui/side-panel'
 import {
   useReferenceImport,
@@ -57,6 +59,9 @@ export function OfficialListSection({ onNotice }: { onNotice: (text: string) => 
   const [preview, setPreview] = useState<ReferencePreview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const current = lists.find((l) => l.status === 'current') ?? null
+  // 0226: the medicines of the list in use, line by line (read when the panel is opened)
+  const [viewing, setViewing] = useState(false)
+  const medicines = useMedicineReference(viewing)
   const past = lists.filter((l) => l.status === 'past')
   const colName = (c: string) => t(`prices.refList.col.${c}`)
 
@@ -152,7 +157,70 @@ export function OfficialListSection({ onNotice }: { onNotice: (text: string) => 
           </p>
         )}
         {current ? (
-          <ListLine list={current} />
+          <>
+            <ListLine list={current} />
+            <Button
+              type="button"
+              variant="primary"
+              className="self-start"
+              onClick={() => setViewing(true)}
+            >
+              <ListTree size={16} aria-hidden="true" />
+              {t('listView.open')}
+            </Button>
+            {viewing && (
+              <ListContents
+                open
+                onClose={() => setViewing(false)}
+                title={current.name}
+                subtitle={t('listView.inUse')}
+                loading={medicines.isLoading}
+                rows={medicines.data ?? []}
+                keyOf={(r) => r.code}
+                hayOf={(r) =>
+                  [r.code, r.generic, r.presentation, r.group].filter(Boolean).join(' ')
+                }
+                groupOf={(r) => r.group ?? ''}
+                groupLabel={colName('group')}
+                columns={[
+                  {
+                    label: colName('code'),
+                    cell: (r) => (
+                      <span className="font-mono text-[12.5px] whitespace-nowrap">{r.code}</span>
+                    ),
+                  },
+                  {
+                    label: colName('generic'),
+                    cell: (r) => (
+                      <>
+                        <span className="font-medium">{r.generic}</span>
+                        {r.presentation && (
+                          <span className="text-ink-3 block text-[12.5px]">{r.presentation}</span>
+                        )}
+                      </>
+                    ),
+                  },
+                  {
+                    label: colName('unit'),
+                    cell: (r) => r.unit ?? '',
+                    className: 'max-[640px]:hidden',
+                  },
+                  {
+                    label: colName('rule'),
+                    cell: (r) => r.rule ?? '',
+                    className: 'max-[640px]:hidden',
+                  },
+                  {
+                    label: colName('price'),
+                    cell: (r) => (
+                      <span className="whitespace-nowrap tabular-nums">{price(r.price)}</span>
+                    ),
+                    className: 'text-right',
+                  },
+                ]}
+              />
+            )}
+          </>
         ) : (
           <p className="text-ink-3 m-0 text-[14px]">{t('prices.refList.none')}</p>
         )}

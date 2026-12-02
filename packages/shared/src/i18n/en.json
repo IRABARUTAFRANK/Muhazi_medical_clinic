@@ -6006,7 +6006,8 @@
     "favHint": "Right-click a line (or press its star) to keep it in your favourites, shown under the list.",
     "favChip": "{{name}} — click to choose it; right-click to remove it from your favourites",
     "favMore": "+{{count}} more",
-    "favLess": "Show fewer"
+    "favLess": "Show fewer",
+    "favBarHint": "Click to choose · right-click to remove"
   },
   "session": {
     "duration": {
@@ -12969,5 +12970,25 @@
       "notReady": "The forms of the exams are not in this database yet (they arrive with the next database update): the result is written as text for now.",
       "unreadable": "The form of this exam could not be read ({{message}}): the result is written as text for now."
     }
+  },
+  "listView": {
+    "open": "See what is in the list",
+    "openShort": "See the list",
+    "inUse": "The list in use, line by line",
+    "earlier": "An earlier list, line by line",
+    "loading": "Loading the list…",
+    "total_one": "{{n}} line",
+    "total_other": "{{n}} lines",
+    "groups_one": "under {{n}} heading ({{what}})",
+    "groups_other": "under {{n}} headings ({{what}})",
+    "heading": "Heading",
+    "showGroups": "Show how many lines are under each {{what}}",
+    "hideGroups": "Hide the count by {{what}}",
+    "noGroup": "(no heading)",
+    "search": "Search a code or words",
+    "allGroups": "Every {{what}}",
+    "all": "All {{n}} lines",
+    "shown": "{{shown}} of {{n}} lines",
+    "none": "No line matches. Try other words, or choose every heading."
   }
 }

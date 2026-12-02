@@ -33095,7 +33095,8 @@ await step(
       json198(r.nothing) !== json198([[], true]) ||
       newer !== 'roots' ||
       save7.complete !== true ||
-      json198(r.after) !== json198(['2027-01', '2027-01', 1, 2, 0]) ||
+      // 0226: at a new version nothing of the old one stays, the codes kept from a search too
+      json198(r.after) !== json198(['2027-01', '2027-01', 1, 1, 0]) ||
       json198(r.gone) !== json198([[], true]) ||
       keyBad !== false ||
       keyOk !== true ||
@@ -33503,6 +33504,28 @@ await step(
   },
 )
 // @@t225-end
+// @@t226-begin
+// 0226: the hosted database refuses an UPDATE or DELETE that names no row
+await step(
+  '0226: no UPDATE or DELETE without WHERE in the database files written since (the hosted database refuses them through its API; this test database does not, so the files are read instead)',
+  async () => {
+    const bare = []
+    for (const f of files.filter((x) => x > '20270304090000_icd11_kept.sql')) {
+      const sql = (await readFile(path.join(migrationsDir, f), 'utf8')).replace(/--.*$/gm, '')
+      for (const st of sql.split(';')) {
+        const t = st.replace(/\s+/g, ' ').trim()
+        const m =
+          /(?:^|\s)(update\s+[a-z_0-9.]+\s+(?:[a-z]\s+)?set\b|delete\s+from\s+[a-z_0-9.]+)/i.exec(t)
+        if (!m) continue
+        const from = t.slice(t.toLowerCase().lastIndexOf(m[1].toLowerCase().slice(0, 12)))
+        if (!/\bwhere\b/i.test(from)) bare.push(`${f}: ${from.slice(0, 80)}`)
+      }
+    }
+    if (bare.length) throw new Error(bare.join(' | '))
+    return 'every UPDATE and DELETE of the database files after 0222 names its rows'
+  },
+)
+// @@t226-end
 finish()
 
 function finish() {

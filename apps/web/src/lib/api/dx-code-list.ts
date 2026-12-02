@@ -36,9 +36,14 @@ export const DX_LISTS_KEY = ['dx-code-lists'] as const
 export const ICD10_KEY = ['icd10', 'list'] as const
 
 // ---------------------------------------------------------------- sample mode
-const sample: { lists: DxCodeListInfo[]; current: UploadedDxCodes | null } = {
+const sample: {
+  lists: DxCodeListInfo[]
+  current: UploadedDxCodes | null
+  contents: Map<string, UploadedDxCodes>
+} = {
   lists: [],
   current: null,
+  contents: new Map(),
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -73,6 +78,34 @@ export async function fetchUploadedIcd10(): Promise<UploadedDxCodes | null> {
     codes.push([r[0], r[1], typeof r[2] === 'number' ? r[2] : null])
   }
   return codes.length ? { name: str(d.name), chapters, codes } : null
+}
+
+/** The codes of an uploaded list (the one in use or an earlier one), to show it line by line. */
+export function useDxCodeListContent(id: string | null) {
+  return useQuery({
+    queryKey: ['dx-code-lists', 'content', id ?? ''],
+    enabled: !!id,
+    staleTime: 10 * 60_000,
+    queryFn: async (): Promise<{ code: string; text: string; chapter: string }[]> => {
+      let d: { chapters?: unknown; codes?: unknown } | null
+      if (!supabase) d = sample.contents.get(id!) ?? null
+      else {
+        const { data, error } = await supabase.rpc('dx_code_list_content', { p_id: id })
+        if (error) throw apiError(error)
+        d = data as typeof d
+      }
+      const chapters = Array.isArray(d?.chapters) ? d.chapters.map(str) : []
+      return (Array.isArray(d?.codes) ? (d.codes as unknown[]) : [])
+        .filter(
+          (r): r is [string, string, number | null] => Array.isArray(r) && typeof r[0] === 'string',
+        )
+        .map((r) => ({
+          code: r[0],
+          text: String(r[1] ?? ''),
+          chapter: typeof r[2] === 'number' ? (chapters[r[2]] ?? '') : '',
+        }))
+    },
+  })
 }
 
 /** The uploaded lists (the one in use first), without their codes. */
@@ -113,6 +146,7 @@ export function useDxCodeListActions() {
           ...sample.lists.map((l) => ({ ...l, status: 'past' as const })),
         ]
         sample.current = { name: i.name, chapters: i.chapters, codes: i.codes }
+        sample.contents.set(sample.lists[0]!.id, sample.current)
         return sample.lists
       }
       const { data, error } = await supabase.rpc('use_dx_code_list', {

@@ -13,6 +13,7 @@ import { Check, ChevronDown, Search, PenLine, Star, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFavorites, type FavoriteList } from '@/lib/api/favorites'
 import { cn } from '@/lib/utils'
+import { FavoritesBar } from './favorites-bar'
 import { controlClass } from './field'
 import './search-select.css'
 
@@ -35,8 +36,6 @@ export interface SearchOption {
 const SEARCH_FROM = 12
 /** Rows a Page Up / Page Down moves. */
 const PAGE = 8
-/** Favourites shown under the field before "+N more". */
-const FAV_SHOWN = 8
 
 /**
  * Text as compared (0172): accents and case ignored; brackets, quotes and commas are spaces; a
@@ -178,14 +177,12 @@ export function SearchSelect({
   const fav = useFavorites(favorites)
   const menuRef = useRef<HTMLDivElement>(null)
   const [menu, setMenu] = useState<{ value: string; x: number; y: number } | null>(null)
-  const [allFavs, setAllFavs] = useState(false)
   // only those still in this list (a medicine out of the list simply does not show)
   const favOptions = favorites
     ? fav.values
         .map((v) => options.find((o) => o.value === v))
         .filter((o): o is SearchOption => !!o && !o.fixed)
     : []
-  const shownFavs = allFavs ? favOptions : favOptions.slice(0, FAV_SHOWN)
   const canFav = (v: string) =>
     !!favorites && v !== '' && v !== WRITE && !options.find((o) => o.value === v)?.fixed
   const openMenu = (
@@ -487,56 +484,20 @@ export function SearchSelect({
           className="pointer-events-none absolute bottom-0 left-4 h-px w-px opacity-0"
         />
       )}
-      {favOptions.length > 0 && (
-        <div
-          role="group"
-          aria-label={t('picker.favorites')}
-          className="flex min-w-0 flex-wrap items-center gap-1.5"
-        >
-          <span className="text-ink-3 inline-flex flex-none items-center gap-1 text-[12px] font-medium">
-            <Star size={12} aria-hidden="true" className="text-amber" fill="currentColor" />
-            {t('picker.favorites')}
-          </span>
-          {shownFavs.map((o) => {
-            const on = !adder && o.value === value
-            return (
-              <button
-                key={o.value}
-                type="button"
-                disabled={disabled}
-                aria-pressed={adder ? undefined : on}
-                title={t('picker.favChip', {
-                  name: [o.label, o.sub].filter(Boolean).join(' · '),
-                })}
-                onClick={() => {
-                  if (adder || o.value !== value) onChange(o.value)
-                }}
-                onContextMenu={(e) => openMenu(e, o.value)}
-                className={cn(
-                  'inline-flex min-h-7 max-w-full min-w-0 cursor-pointer items-center rounded-full border px-2.5 py-0.5 text-left text-[13px] leading-snug outline-none focus-visible:ring-2',
-                  'focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60',
-                  on
-                    ? 'border-primary bg-primary-tint text-primary font-semibold'
-                    : 'border-border bg-card text-ink hover:border-primary hover:bg-primary-tint',
-                )}
-              >
-                <span className="max-w-[18rem] min-w-0 truncate">{o.label}</span>
-              </button>
-            )
-          })}
-          {favOptions.length > FAV_SHOWN && (
-            <button
-              type="button"
-              onClick={() => setAllFavs((a) => !a)}
-              className="text-primary inline-flex min-h-7 cursor-pointer items-center bg-transparent px-1 text-[12px] font-semibold hover:underline"
-            >
-              {allFavs
-                ? t('picker.favLess')
-                : t('picker.favMore', { count: favOptions.length - FAV_SHOWN })}
-            </button>
-          )}
-        </div>
-      )}
+      <FavoritesBar
+        className="mt-0.5"
+        disabled={disabled}
+        items={favOptions.map((o) => ({
+          key: o.value,
+          label: o.label,
+          title: t('picker.favChip', { name: [o.label, o.sub].filter(Boolean).join(' · ') }),
+          on: !adder && o.value === value,
+        }))}
+        onPick={(v) => {
+          if (adder || v !== value) onChange(v)
+        }}
+        onContext={openMenu}
+      />
       {open &&
         createPortal(
           <div

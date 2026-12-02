@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@mmc/shared'
 import { Badge } from '@/components/ui/badge'
 import { FavoriteMenu } from '@/components/ui/favorite-menu'
+import { FavoritesBar } from '@/components/ui/favorites-bar'
 import { Field } from '@/components/ui/field'
 import { SearchSelect, type SearchOption } from '@/components/ui/search-select'
 import { Seg } from '@/components/ui/seg'
@@ -23,9 +24,6 @@ import {
 import { cn } from '@/lib/utils'
 
 type Mode = 'none' | DxSystem
-
-/** Favourites shown under the ICD-11 search before "+N more". */
-const FAV_SHOWN = 8
 
 /**
  * 0218: the code of a diagnosis, if the doctor wants one: none, ICD-10 (the Rwanda list, searched
@@ -93,8 +91,6 @@ export function DxCodeField({
   const [menu, setMenu] = useState<{ code: string; title: string; x: number; y: number } | null>(
     null,
   )
-  const [allFavs, setAllFavs] = useState(false)
-  const shownFavs = allFavs ? favs11 : favs11.slice(0, FAV_SHOWN)
 
   const pickMode = (m: Mode) => {
     setMode(m)
@@ -193,58 +189,22 @@ export function DxCodeField({
               spellCheck={false}
             />
           </div>
-          {favs11.length > 0 && (
-            <div
-              role="group"
-              aria-label={t('picker.favorites')}
-              className="flex min-w-0 flex-wrap items-center gap-1.5"
-            >
-              <span className="text-ink-3 inline-flex flex-none items-center gap-1 text-[12px] font-medium">
-                <Star size={12} aria-hidden="true" className="text-amber" fill="currentColor" />
-                {t('picker.favorites')}
-              </span>
-              {shownFavs.map((f) => {
-                const on = f.code === held
-                const name = [f.code, f.title].filter(Boolean).join(' · ')
-                return (
-                  <button
-                    key={f.value}
-                    type="button"
-                    disabled={disabled}
-                    aria-pressed={on}
-                    title={t('picker.favChip', { name })}
-                    onClick={() => {
-                      if (!on) onChange(f.code, f.title || undefined)
-                    }}
-                    onContextMenu={(e) => {
-                      e.preventDefault()
-                      setMenu({ code: f.code, title: f.title, x: e.clientX, y: e.clientY })
-                    }}
-                    className={cn(
-                      'inline-flex min-h-7 max-w-full min-w-0 cursor-pointer items-center rounded-full border px-2.5 py-0.5 text-left text-[13px] leading-snug outline-none focus-visible:ring-2',
-                      'focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-60',
-                      on
-                        ? 'border-primary bg-primary-tint text-primary font-semibold'
-                        : 'border-border bg-card text-ink hover:border-primary hover:bg-primary-tint',
-                    )}
-                  >
-                    <span className="max-w-[18rem] min-w-0 truncate">{name}</span>
-                  </button>
-                )
-              })}
-              {favs11.length > FAV_SHOWN && (
-                <button
-                  type="button"
-                  onClick={() => setAllFavs((a) => !a)}
-                  className="text-primary inline-flex min-h-7 cursor-pointer items-center bg-transparent px-1 text-[12px] font-semibold hover:underline"
-                >
-                  {allFavs
-                    ? t('picker.favLess')
-                    : t('picker.favMore', { count: favs11.length - FAV_SHOWN })}
-                </button>
-              )}
-            </div>
-          )}
+          <FavoritesBar
+            disabled={disabled}
+            items={favs11.map((f) => ({
+              key: f.code,
+              label: [f.code, f.title].filter(Boolean).join(' · '),
+              on: f.code === held,
+            }))}
+            onPick={(c) => {
+              const f = favOf(c)
+              if (f && c !== held) onChange(f.code, f.title || undefined)
+            }}
+            onContext={(e, c) => {
+              e.preventDefault()
+              setMenu({ code: c, title: favOf(c)?.title ?? '', x: e.clientX, y: e.clientY })
+            }}
+          />
           {fav11.error && (
             <p role="alert" className="text-red m-0 text-[13px]">
               {fav11.error}

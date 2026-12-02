@@ -4,6 +4,7 @@ import {
   Download,
   FileSpreadsheet,
   History,
+  ListTree,
   Stethoscope,
   Undo2,
   Upload,
@@ -17,7 +18,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardBody, CardHeader, Row } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { ShownList } from '@/components/ui/list-tools'
-import { useDxCodeListActions, useDxCodeLists } from '@/lib/api/dx-code-list'
+import { ListContents } from '@/components/ui/list-contents'
+import { useDxCodeListActions, useDxCodeListContent, useDxCodeLists } from '@/lib/api/dx-code-list'
 import { useConfirm } from '@/lib/confirm'
 import { DOCUMENT_ACCEPT } from '@/lib/document-grids'
 import { icd10ChapterOf, useIcd10 } from '@/lib/dx-code'
@@ -56,6 +58,9 @@ export function DxCodesSection({ onNotice }: { onNotice: (text: string) => void 
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const current = lists.find((l) => l.status === 'current') ?? null
+  // 0226: what is inside a list, line by line: the one in use ('use'), or an earlier upload (its id)
+  const [viewing, setViewing] = useState<string | null>(null)
+  const earlier = useDxCodeListContent(viewing && viewing !== 'use' ? viewing : null)
   const past = lists.filter((l) => l.status === 'past')
   const entries = inUse?.entries
 
@@ -259,6 +264,15 @@ export function DxCodesSection({ onNotice }: { onNotice: (text: string) => void 
           <Badge tone="green">{t('prices.refList.inUse')}</Badge>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="primary"
+            disabled={!entries}
+            onClick={() => setViewing('use')}
+          >
+            <ListTree size={16} aria-hidden="true" />
+            {t('listView.open')}
+          </Button>
           <Button type="button" variant="tint-blue" disabled={!entries} onClick={download}>
             <Download size={16} aria-hidden="true" />
             {t('dxCode.list.download')}
@@ -302,6 +316,15 @@ export function DxCodesSection({ onNotice }: { onNotice: (text: string) => void 
                         ].join(' · ')}
                       </span>
                     </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="tint-grey"
+                      onClick={() => setViewing(l.id)}
+                    >
+                      <ListTree size={14} aria-hidden="true" />
+                      {t('listView.openShort')}
+                    </Button>
                   </Row>
                 ))
               }
@@ -309,6 +332,38 @@ export function DxCodesSection({ onNotice }: { onNotice: (text: string) => void 
           </div>
         )}
       </CardBody>
+      {viewing && (
+        <ListContents
+          open
+          onClose={() => setViewing(null)}
+          title={
+            viewing === 'use'
+              ? (inUse?.name ?? t('dxCode.builtinName'))
+              : (lists.find((l) => l.id === viewing)?.name ?? '')
+          }
+          subtitle={t(viewing === 'use' ? 'listView.inUse' : 'listView.earlier')}
+          loading={viewing !== 'use' && earlier.isLoading}
+          rows={viewing === 'use' ? (entries ?? []) : (earlier.data ?? [])}
+          keyOf={(r) => r.code}
+          hayOf={(r) => `${r.code} ${r.text}`}
+          groupOf={(r) => r.chapter}
+          groupLabel={t('dxCode.list.csvChapter')}
+          columns={[
+            {
+              label: t('dxCode.list.csvCode'),
+              cell: (r) => (
+                <span className="font-mono font-semibold whitespace-nowrap">{r.code}</span>
+              ),
+            },
+            { label: t('dxCode.list.csvText'), cell: (r) => r.text },
+            {
+              label: t('dxCode.list.csvChapter'),
+              cell: (r) => <span className="text-ink-3">{r.chapter}</span>,
+              className: 'max-[640px]:hidden',
+            },
+          ]}
+        />
+      )}
 
       <div className="border-border bg-surface/60 flex flex-col gap-3 border-t px-4 py-3">
         <span className="text-navy-ink inline-flex items-center gap-2 text-[15px] font-semibold">
