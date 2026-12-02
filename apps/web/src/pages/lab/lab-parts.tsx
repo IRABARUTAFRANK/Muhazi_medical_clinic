@@ -20,6 +20,9 @@ import { Pill } from '@/components/dash/kit'
 import { card, focusedForm, tagClass } from '@/components/dash/kit-style'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { WideResult } from '@/components/clinical/wide-result'
+import { LabSummary } from '@/components/lab/lab-result-view'
+import { useLabResultDetail } from '@/lib/api/lab-results'
+import { LabResultForm } from './lab-result-form'
 import { controlClass, labelClass } from '@/components/ui/field'
 import { StaffLink } from '@/components/staff/staff-link'
 import { useLabActions, type LabOrder } from '@/lib/api/lab'
@@ -109,6 +112,11 @@ export function LabOrderRow({
   // The result report the patient (or the doctor) takes away: of this test only, or of every
   // verified result of the visit signed by the same person, on one report.
   const openReport = useLabReport(desk)
+  // 0224: the values of a result made from the catalogue (read once the test has a result)
+  const { data: labDetail } = useLabResultDetail(
+    o.id,
+    o.category === 'lab' && !o.station && (o.status === 'verified' || o.status === 'resulted'),
+  )
   const printReport = (list: LabOrder[]) => {
     if (!openReport(list)) setError(t('report.popupBlocked'))
   }
@@ -417,6 +425,7 @@ export function LabOrderRow({
             <span className="flex-none">
               <WideResult
                 result={{
+                  requestId: o.id,
                   test: o.test,
                   patient: o.patient,
                   findings: o.findings,
@@ -428,7 +437,8 @@ export function LabOrderRow({
               />
             </span>
             <span className="min-w-0 flex-[1_1_8rem]">
-              {o.findings && <span className="block">{o.findings}</span>}
+              {labDetail && <LabSummary detail={labDetail} className="mb-1" />}
+              {o.findings && <span className="block whitespace-pre-wrap">{o.findings}</span>}
               {o.impression && <span className="block font-semibold">{o.impression}</span>}
               {o.resultBy && o.resultAt && (
                 <span className="text-ink-3 block text-xs">
@@ -444,123 +454,139 @@ export function LabOrderRow({
         </span>
       )}
       {open && mayWork && (
-        <form
-          className={cn(card, 'p-3', focusedForm)}
-          // Enter in a one-line field does not save the result (it used to send the form and the
-          // result was verified before it was read again): only the button saves
-          onKeyDown={(e) => {
-            if (
-              e.key === 'Enter' &&
-              e.target instanceof HTMLInputElement &&
-              e.target.type !== 'checkbox'
-            )
-              e.preventDefault()
+        // 0224: a laboratory test is typed into the form of its exam; the text form of before
+        // stays for the other desks, for a test the catalogue does not know, and by choice
+        <LabResultForm
+          order={o}
+          correcting={correcting}
+          plain={o.category !== 'lab' || !!o.station}
+          onCancel={() => setOpen(false)}
+          onSaved={(where) => {
+            setOpen(false)
+            onSaved?.(where)
           }}
-          onSubmit={async (e) => {
-            e.preventDefault()
-            if (correcting) {
-              if (
-                !(await confirm({
-                  title: t('confirm.visit.resultCorrect', { test: o.test, name: o.patient }),
-                  body: t('confirm.visit.resultCorrectBody'),
-                  confirmLabel: t('confirm.visit.resultCorrectYes'),
-                }))
-              )
-                return
-              void run(async () => {
-                await actions.correct.mutateAsync({
-                  id: o.id,
-                  findings: form.findings,
-                  impression: form.impression,
-                  reason: form.reason,
+          fallback={
+            <form
+              className={cn(card, 'p-3', focusedForm)}
+              // Enter in a one-line field does not save the result (it used to send the form and the
+              // result was verified before it was read again): only the button saves
+              onKeyDown={(e) => {
+                if (
+                  e.key === 'Enter' &&
+                  e.target instanceof HTMLInputElement &&
+                  e.target.type !== 'checkbox'
+                )
+                  e.preventDefault()
+              }}
+              onSubmit={async (e) => {
+                e.preventDefault()
+                if (correcting) {
+                  if (
+                    !(await confirm({
+                      title: t('confirm.visit.resultCorrect', { test: o.test, name: o.patient }),
+                      body: t('confirm.visit.resultCorrectBody'),
+                      confirmLabel: t('confirm.visit.resultCorrectYes'),
+                    }))
+                  )
+                    return
+                  void run(async () => {
+                    await actions.correct.mutateAsync({
+                      id: o.id,
+                      findings: form.findings,
+                      impression: form.impression,
+                      reason: form.reason,
+                    })
+                    setForm((f) => ({ ...f, reason: '' }))
+                  })
+                  return
+                }
+                if (
+                  !(await confirm({
+                    title: t(
+                      form.verify ? 'confirm.lab.resultVerifyTitle' : 'confirm.lab.resultTitle',
+                      names,
+                    ),
+                    body: t(
+                      form.verify ? 'confirm.lab.resultVerifyBody' : 'confirm.lab.resultBody',
+                    ),
+                    confirmLabel: t('confirm.lab.resultYes'),
+                  }))
+                )
+                  return
+                void run(async () => {
+                  await actions.result.mutateAsync({
+                    id: o.id,
+                    findings: form.findings,
+                    impression: form.impression,
+                    verify: form.verify,
+                  })
+                  onSaved?.(form.verify ? 'done' : 'open')
                 })
-                setForm((f) => ({ ...f, reason: '' }))
-              })
-              return
-            }
-            if (
-              !(await confirm({
-                title: t(
-                  form.verify ? 'confirm.lab.resultVerifyTitle' : 'confirm.lab.resultTitle',
-                  names,
-                ),
-                body: t(form.verify ? 'confirm.lab.resultVerifyBody' : 'confirm.lab.resultBody'),
-                confirmLabel: t('confirm.lab.resultYes'),
-              }))
-            )
-              return
-            void run(async () => {
-              await actions.result.mutateAsync({
-                id: o.id,
-                findings: form.findings,
-                impression: form.impression,
-                verify: form.verify,
-              })
-              onSaved?.(form.verify ? 'done' : 'open')
-            })
-          }}
-        >
-          <label className={labelClass}>
-            {t('clinical.findings')}
-            <textarea
-              rows={2}
-              autoFocus
-              className={cn(controlClass, 'h-auto py-2')}
-              value={form.findings}
-              onChange={(e) => setForm({ ...form, findings: e.target.value })}
-            />
-          </label>
-          <label className={labelClass}>
-            {t('clinical.impression')}
-            <input
-              className={controlClass}
-              value={form.impression}
-              onChange={(e) => setForm({ ...form, impression: e.target.value })}
-            />
-          </label>
-          {correcting ? (
-            <label className={labelClass}>
-              {t('clinical.correctionWhy')}
-              <input
-                required
-                minLength={3}
-                className={controlClass}
-                placeholder={t('clinical.correctionPh')}
-                value={form.reason}
-                onChange={(e) => setForm({ ...form, reason: e.target.value })}
-              />
-            </label>
-          ) : (
-            <label className="text-ink-2 flex items-center gap-2 text-[13px] font-medium">
-              <input
-                type="checkbox"
-                className="accent-primary size-4"
-                checked={form.verify}
-                onChange={(e) => setForm({ ...form, verify: e.target.checked })}
-              />
-              {t('clinical.verifyNow')}
-            </label>
-          )}
-          <span className="flex flex-wrap gap-2">
-            <Button
-              type="submit"
-              size="sm"
-              variant="primary"
-              loading={actions.result.isPending || actions.correct.isPending}
+              }}
             >
+              <label className={labelClass}>
+                {t('clinical.findings')}
+                <textarea
+                  rows={2}
+                  autoFocus
+                  className={cn(controlClass, 'h-auto py-2')}
+                  value={form.findings}
+                  onChange={(e) => setForm({ ...form, findings: e.target.value })}
+                />
+              </label>
+              <label className={labelClass}>
+                {t('clinical.impression')}
+                <input
+                  className={controlClass}
+                  value={form.impression}
+                  onChange={(e) => setForm({ ...form, impression: e.target.value })}
+                />
+              </label>
               {correcting ? (
-                <PencilLine size={14} aria-hidden="true" />
+                <label className={labelClass}>
+                  {t('clinical.correctionWhy')}
+                  <input
+                    required
+                    minLength={3}
+                    className={controlClass}
+                    placeholder={t('clinical.correctionPh')}
+                    value={form.reason}
+                    onChange={(e) => setForm({ ...form, reason: e.target.value })}
+                  />
+                </label>
               ) : (
-                <CircleCheck size={14} aria-hidden="true" />
+                <label className="text-ink-2 flex items-center gap-2 text-[13px] font-medium">
+                  <input
+                    type="checkbox"
+                    className="accent-primary size-4"
+                    checked={form.verify}
+                    onChange={(e) => setForm({ ...form, verify: e.target.checked })}
+                  />
+                  {t('clinical.verifyNow')}
+                </label>
               )}
-              {t(correcting ? 'clinical.correctResult' : 'clinical.saveResult')}
-            </Button>
-            <Button type="button" size="sm" variant="tint-grey" onClick={() => setOpen(false)}>
-              <Undo2 size={14} aria-hidden="true" />
-              {t('staff.form.cancel')}
-            </Button>
-          </span>
-        </form>
+              <span className="flex flex-wrap gap-2">
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="primary"
+                  loading={actions.result.isPending || actions.correct.isPending}
+                >
+                  {correcting ? (
+                    <PencilLine size={14} aria-hidden="true" />
+                  ) : (
+                    <CircleCheck size={14} aria-hidden="true" />
+                  )}
+                  {t(correcting ? 'clinical.correctResult' : 'clinical.saveResult')}
+                </Button>
+                <Button type="button" size="sm" variant="tint-grey" onClick={() => setOpen(false)}>
+                  <Undo2 size={14} aria-hidden="true" />
+                  {t('staff.form.cancel')}
+                </Button>
+              </span>
+            </form>
+          }
+        />
       )}
       {filesShown && (
         <TestFilesPanel

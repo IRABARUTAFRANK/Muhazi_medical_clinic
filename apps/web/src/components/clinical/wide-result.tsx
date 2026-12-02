@@ -2,10 +2,14 @@ import { useState } from 'react'
 import { FlaskConical, Maximize2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatTime } from '@mmc/shared'
+import { LabResultView } from '@/components/lab/lab-result-view'
 import { SidePanel } from '@/components/ui/side-panel'
+import { useLabResultDetail } from '@/lib/api/lab-results'
 
 /** What a result is made of, wherever it is shown (the record, the doctor's results, the lab). */
 export interface ResultView {
+  /** 0224: the ordered test, to read its result as the form saved it (values, marks, colours). */
+  requestId?: string | null
   test: string
   patient?: string | null
   station?: string | null
@@ -33,6 +37,8 @@ const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Dat
 export function WideResult({ result, className }: { result: ResultView; className?: string }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  // 0224: a result typed into the form of its exam is drawn value by value
+  const { data: lab } = useLabResultDetail(result.requestId, open)
   return (
     <>
       <button
@@ -75,13 +81,19 @@ export function WideResult({ result, className }: { result: ResultView; classNam
               <p className="m-0">{result.region}</p>
             </section>
           )}
-          <section>
-            <h3 className="text-ink-2 m-0 mb-1 text-[13px] font-semibold uppercase">
-              {t('clinical.findings')}
-            </h3>
-            <p className="m-0 whitespace-pre-wrap">{result.findings || '—'}</p>
-          </section>
-          {result.impression && (
+          {lab ? (
+            <div className="text-[14px] leading-normal">
+              <LabResultView detail={lab} />
+            </div>
+          ) : (
+            <section>
+              <h3 className="text-ink-2 m-0 mb-1 text-[13px] font-semibold uppercase">
+                {t('clinical.findings')}
+              </h3>
+              <p className="m-0 whitespace-pre-wrap">{result.findings || '—'}</p>
+            </section>
+          )}
+          {!lab && result.impression && (
             <section>
               <h3 className="text-ink-2 m-0 mb-1 text-[13px] font-semibold uppercase">
                 {t('clinical.impression')}

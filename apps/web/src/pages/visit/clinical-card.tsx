@@ -31,6 +31,8 @@ import { Badge } from '@/components/ui/badge'
 import { Reveal } from '@/components/ui/reveal'
 import { Button } from '@/components/ui/button'
 import { WideResult } from '@/components/clinical/wide-result'
+import { LabResultView } from '@/components/lab/lab-result-view'
+import { toDetail as labDetailOf } from '@/lib/api/lab-results'
 import { Card, CardBody, CardHeader, Row } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
@@ -2570,6 +2572,7 @@ export function ClinicalCard({
             <span className="flex-none">
               <WideResult
                 result={{
+                  requestId: o.id,
                   test: o.test,
                   patient: patient?.name ?? null,
                   station: o.station
@@ -2596,9 +2599,21 @@ export function ClinicalCard({
                   {t('clinical.region')}: {o.result.detail.region}
                 </span>
               )}
-              {o.result.findings && <span className="block">{o.result.findings}</span>}
-              {o.result.impression && (
-                <span className="block font-semibold">{o.result.impression}</span>
+              {/* 0224: a result typed into the form of its exam: each value with its mark, its
+                  normal values and its bar or colours; else the text as written */}
+              {labDetailOf((o.result.detail as { lab?: unknown } | null | undefined)?.lab) ? (
+                <LabResultView
+                  compact
+                  className="text-ink my-1 text-left"
+                  detail={labDetailOf((o.result.detail as { lab?: unknown }).lab)!}
+                />
+              ) : (
+                <>
+                  {o.result.findings && <span className="block">{o.result.findings}</span>}
+                  {o.result.impression && (
+                    <span className="block font-semibold">{o.result.impression}</span>
+                  )}
+                </>
               )}
               <span className="text-ink-3 block text-xs">
                 {[

@@ -5504,7 +5504,8 @@
       "notConfirmed": "Ntiyemejwe",
       "notRecorded": "Ntibyanditswe",
       "notDecided": "Nta cyemezo",
-      "background": "Amateka y’uburwayi"
+      "background": "Amateka y’uburwayi",
+      "flagAbnormal": "Ntibisanzwe"
     }
   },
   "access": {
@@ -8983,7 +8984,16 @@
     "8ff62815": "Imyaka ntikurikiranye neza.",
     "05ffdcd8": "Hitamo abagabo, abagore cyangwa bose.",
     "8fc1e56c": "Hitamo ibipimo.",
-    "9ca85339": "Imibare nyuma y’akadomo: kuva kuri 0 kugeza kuri 4."
+    "9ca85339": "Imibare nyuma y’akadomo: kuva kuri 0 kugeza kuri 4.",
+    "f39f043c": "{{p1}}: uyu mubare ntushoboka. Genzura igipimo n’akadomo.",
+    "b08e0add": "Banza uvuge ikizamini cyo mu gitabo cya laboratwari iki ari cyo.",
+    "1becd7b7": "Umubare, urwego cyangwa guhitamo ni byo byonyine bigira amabara.",
+    "7b444634": "{{p1}}: igisubizo si kimwe mu byo guhitamo.",
+    "9ff307ba": "Tanga nibura igipimo kimwe cy’igisubizo.",
+    "91af2f59": "Iki kizamini ntikiri ku rutonde rwa kiliniki.",
+    "a0b0cf6e": "Amabara ntameze uko byari byitezwe.",
+    "ca3dacde": "{{p1}}: igipimo kigomba kuba umubare.",
+    "62a323de": "Tanga ibipimo by’igisubizo."
   },
   "panel": {
     "close": "Funga",
@@ -12886,8 +12896,66 @@
         "range_added": "Ibipimo bisanzwe byongeweho",
         "range_removed": "Ibipimo bisanzwe byakuweho",
         "unit_changed": "Igipimo cyahinduwe",
-        "exam_changed": "Aho gikorerwa hahinduwe"
+        "exam_changed": "Aho gikorerwa hahinduwe",
+        "colours_changed": "Amabara yahinduwe"
       }
+    },
+    "colours": {
+      "title": "Amabara",
+      "byValue": "Ibara rikurikira umubare wanditswe.",
+      "of": "Ibara rya {{answer}}",
+      "help": "Huza buri bara n’iriri ku icupa ry’udupimisho mukoresha, hanyuma ubike. Ibisubizo byamaze kubikwa bigumana amabara byari bifite.",
+      "save": "Bika amabara",
+      "remove": "Kuraho amabara"
+    }
+  },
+  "labRes": {
+    "flag": {
+      "N": "Bisanzwe",
+      "L": "Biri hasi",
+      "H": "Biri hejuru",
+      "LL": "Bikomeye: hasi cyane",
+      "HH": "Bikomeye: hejuru cyane",
+      "A": "Ntibisanzwe",
+      "INFO": "Byanditswe",
+      "UNRANGED": "Nta bipimo bisanzwe"
+    },
+    "criticalLead_one": "Igipimo gikomeye:",
+    "criticalLead_other": "Ibipimo bikomeye:",
+    "sum": {
+      "critical_one": "{{count}} gikomeye",
+      "critical_other": "{{count}} bikomeye",
+      "outside_one": "{{count}} kidasanzwe",
+      "outside_other": "{{count}} bidasanzwe",
+      "normal_one": "{{count}} gisanzwe",
+      "normal_other": "{{count}} bisanzwe"
+    },
+    "rangesFor": "ibipimo bisanzwe bya: {{who}}",
+    "noRange": "Nta bipimo bisanzwe by’uyu murwayi",
+    "comment": "Icyo wongeraho",
+    "amended": "Byakosowe",
+    "before": "Mbere",
+    "problem": {
+      "number": "{{name}}: andika umubare (urugero 13.2, cyangwa <0.5).",
+      "impossible": "{{name}}: uyu mubare ntushoboka. Genzura igipimo n’akadomo.",
+      "option": "{{name}}: hitamo kimwe mu bisubizo."
+    },
+    "form": {
+      "loading": "Ifishi y’iki kizamini irimo kuza…",
+      "useForm": "Koresha ifishi y’ikizamini",
+      "whichExam": "“{{test}}” ni ikihe kizamini cyo mu gitabo cya laboratwari?",
+      "whichExamLead": "Gihitemo rimwe: guhera ubu iki kizamini gifungura ifishi y’icyo kizamini, hamwe n’ibisubizo n’ibipimo bisanzwe byacyo.",
+      "otherExam": "Ikindi kizamini cyo mu gitabo",
+      "otherExamEmpty": "Shakisha mu gitabo",
+      "useExam": "Koresha iki kizamini",
+      "asText": "Andika igisubizo mu magambo",
+      "sexUnknown": "igitsina nticyanditswe",
+      "ageUnknown": "imyaka ntiyanditswe",
+      "needOne": "Andika nibura igipimo kimwe.",
+      "needReason": "Vuga impamvu igisubizo gikosowe.",
+      "commentPh": "Icyo muganga agomba kumenya (niba gihari)",
+      "which": "Ibipimo bisanzwe bireba {{name}}",
+      "usual": "Ibisanzwe"
     }
   }
 }

@@ -272,6 +272,7 @@ function OrderRow({
           <span className="flex-none">
             <WideResult
               result={{
+                requestId: o.id,
                 test: o.test,
                 patient: o.patient,
                 station,

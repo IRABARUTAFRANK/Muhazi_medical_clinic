@@ -26,6 +26,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this was already given on this visit in the last 12 hours: say why you record it again$/, 'dbErrors.d6cb69e2', 0], // record_for_task
   [/^a tax is on the profit, on the turnover, a fixed amount, withheld at source or other$/, 'dbErrors.b3230e3a', 0], // set_tax
   [/^say what one piece holds as a number and a unit \(mcg, mg, g, IU, MIU, mmol or mEq\)$/, 'dbErrors.1b6eed67', 0], // set_item_dose
+  [/^the value of (.+?) is outside what is possible: check the unit and the decimal point$/, 'dbErrors.f39f043c', 1], // record_lab_result
   [/^this patient is with (.+?): they must send the patient to you, or ask for your help$/, 'dbErrors.bdcba673', 1], // assert_may_work_on
   [/^only an unpaid sale is cancelled \(a payment is cancelled at the cashier first\)$/, 'dbErrors.60627a75', 0], // cancel_counter_sale
   [/^say the content of one piece as a number and a unit \(ml, l, g, drops or puffs\)$/, 'dbErrors.4ec7cee1', 0], // set_item_dose
@@ -150,6 +151,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^too many messages in the last hour: try again later$/, 'dbErrors.25e0efa8', 0], // message_manager
   [/^a price column has no name, or the same name twice$/, 'dbErrors.f7551e2a', 0], // import_tariff
   [/^nothing was withheld for this agency in that month$/, 'dbErrors.abffa9c2', 0], // pay_remittance
+  [/^say first which exam of the catalogue this test is$/, 'dbErrors.b08e0add', 0], // record_lab_result
   [/^that time has just been taken; please pick another$/, 'dbErrors.918d2b07', 0], // create_appointment_inquiry
   [/^the booking slot must be between 5 and 240 minutes$/, 'dbErrors.e61b8bcc', 0], // save_calendar
   [/^the measurement time is before the patient arrived$/, 'dbErrors.ac3f5d11', 0], // record_vitals_to
@@ -189,6 +191,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^a difference goes back \(returned\) or is a loss$/, 'dbErrors.5492db37', 0], // confirm_receipt
   [/^booking\.colleague_accept must be true or false$/, 'dbErrors.77308620', 0], // save_setting
   [/^nothing to give back: the bill is not overpaid$/, 'dbErrors.7fd89e00', 0], // refund_payment
+  [/^only a number, a grade or a choice has colours$/, 'dbErrors.1becd7b7', 0], // set_lab_finding_colors
   [/^only the manager changes an employee's profile$/, 'dbErrors.f1302d30', 0], // save_staff_profile
   [/^received: a whole number between 0 and (.+?) for (.+?)$/, 'dbErrors.14e322bb', 2], // confirm_receipt
   [/^say how many times: 2 to 200, or until stopped$/, 'dbErrors.e71e988a', 0], // create_order_planned
@@ -245,6 +248,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^patients’ money is taken at the cash desk$/, 'dbErrors.5fbec290', 0], // add_income
   [/^say how many are given here or taken home$/, 'dbErrors.20ff363c', 0], // create_order_here, create_order_planned
   [/^signed out after (.+?) hours without activity$/, 'dbErrors.59565a6b', 1], // check_request
+  [/^the answer of (.+?) is not one of its choices$/, 'dbErrors.7b444634', 1], // record_lab_result
   [/^the end of the period is before its start$/, 'dbErrors.93857009', 0], // my_bookings, report_assert_period, rx_bought_outside
   [/^the weight must be between 0\.3 and 350 kg$/, 'dbErrors.7028b3a6', 0], // record_vitals_to
   [/^this appointment can no longer be changed$/, 'dbErrors.87b51b7d', 0], // set_appointment_outcome
@@ -294,6 +298,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^coverage must be between 0 and 100 %$/, 'dbErrors.31c34149', 0], // upsert_payer
   [/^discount must be between 0 and 100 %$/, 'dbErrors.d78de0ea', 0], // add_charge_internal
   [/^encounter not found or already closed$/, 'dbErrors.366d753e', 0], // close_encounter
+  [/^give at least one value of the result$/, 'dbErrors.9ff307ba', 0], // record_lab_result
   [/^patient has not consented to messages$/, 'dbErrors.630f96dd', 0], // queue_message
   [/^the clinic needs at least one manager$/, 'dbErrors.70f4273c', 0], // retire_staff
   [/^the doctor does not work at that time$/, 'dbErrors.9f9a7b0a', 0], // approve_inquiry, book_follow_up, change_booking
@@ -304,6 +309,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this medicine was marked as not given$/, 'dbErrors.d597b69e', 0], // dispense_prescription
   [/^this store holds nothing to send back$/, 'dbErrors.3aabca30', 0], // return_to_pharmacy
   [/^this store type is kept by the system$/, 'dbErrors.c8d52a74', 0], // save_location
+  [/^this test is not in the clinic's list$/, 'dbErrors.91af2f59', 0], // set_lab_service_exam
   [/^a field is shown, hidden or required$/, 'dbErrors.c8c04db0', 0], // save_patient_builtins
   [/^a new item is a medicine or a supply$/, 'dbErrors.9e9e0b02', 0], // add_stock
   [/^allergies_none must be true or false$/, 'dbErrors.1b743da0', 0], // update_patient
@@ -365,7 +371,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the date of the note is not valid$/, 'dbErrors.f4aeb90a', 0], // add_staff_note
   [/^the diagnosis needs a description$/, 'dbErrors.279fe729', 0], // add_visit_diagnosis, update_condition
   [/^this desk cannot carry out orders$/, 'dbErrors.5ce1cecf', 0], // save_category
-  [/^this exam is not in the catalogue$/, 'dbErrors.5847b323', 0], // set_lab_exam
+  [/^this exam is not in the catalogue$/, 'dbErrors.5847b323', 0], // set_lab_exam, set_lab_service_exam
   [/^this request is for another store$/, 'dbErrors.3f65b02b', 0], // send_to_room
   [/^visit not found or already closed$/, 'dbErrors.34898e71', 0], // add_clinical_note, add_visit_diagnosis, ask_help, …
   [/^choose at the clinic or sent out$/, 'dbErrors.c8656445', 0], // set_lab_exam
@@ -397,9 +403,11 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^say why the result is corrected$/, 'dbErrors.fbf2ff75', 0], // correct_result
   [/^the bed category keeps its kind$/, 'dbErrors.a8302f69', 0], // save_category
   [/^the code (.+?) is in the list twice$/, 'dbErrors.76d86348', 1], // use_dx_code_list
+  [/^the colours are not as expected$/, 'dbErrors.a0b0cf6e', 0], // set_lab_finding_colors
   [/^the e-mail address is not valid$/, 'dbErrors.0d504460', 0], // patient_check_details
   [/^the manager keeps every feature$/, 'dbErrors.9f2b733b', 0], // set_role_permission, set_staff_permission
   [/^the salary must be zero or more$/, 'dbErrors.43b3e3cd', 0], // payslip_preview, set_salary
+  [/^the value of (.+?) must be a number$/, 'dbErrors.ca3dacde', 1], // record_lab_result
   [/^this account is already deleted$/, 'dbErrors.150370ea', 0], // retire_staff
   [/^this bed cannot be marked ready$/, 'dbErrors.876403e7', 0], // bed_ready
   [/^this employee has no salary set$/, 'dbErrors.3a09ee96', 0], // pay_salary, skip_salary
@@ -430,6 +438,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^choose an open pharmacy store$/, 'dbErrors.09f3f21a', 0], // create_counter_sale, dispense_fefo, dispense_prescription, …
   [/^choose where the patient goes$/, 'dbErrors.3bd0dd03', 0], // send_to_stations
   [/^give the date the list starts$/, 'dbErrors.dd744cc3', 0], // import_price_list, import_reference_list, import_tariff
+  [/^give the values of the result$/, 'dbErrors.62a323de', 0], // record_lab_result
   [/^patient\.fields must be a list$/, 'dbErrors.8d9a82e2', 0], // save_setting
   [/^say how often the tax is paid$/, 'dbErrors.8fd3f86e', 0], // set_tax
   [/^say the name of the deduction$/, 'dbErrors.0c04dd7b', 0], // set_deduction
@@ -535,7 +544,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^price list not found$/, 'dbErrors.0efaaf29', 0], // adopt_tariff_lines, import_tariff, link_tariff_line, …
   [/^room store not found$/, 'dbErrors.fb0e8bbe', 0], // room_store_summary, save_room_store
   [/^say whose list it is$/, 'dbErrors.083acf5a', 0], // import_tariff
-  [/^test order not found$/, 'dbErrors.8a617326', 0], // correct_result
+  [/^test order not found$/, 'dbErrors.8a617326', 0], // correct_result, record_lab_result
   [/^the lines are a list$/, 'dbErrors.18d283bc', 0], // confirm_receipt
   [/^the list has no rows$/, 'dbErrors.4f0bcaa5', 0], // import_price_list, import_reference_list, import_tariff, …
   [/^the text is too long$/, 'dbErrors.2c7e8550', 0], // save_visit_section

@@ -5495,7 +5495,8 @@
       "notConfirmed": "Non confirmé",
       "notRecorded": "Non renseigné",
       "notDecided": "Non décidé",
-      "background": "Antécédents"
+      "background": "Antécédents",
+      "flagAbnormal": "Anormal"
     }
   },
   "access": {
@@ -8974,7 +8975,16 @@
     "8ff62815": "Les âges ne sont pas dans l’ordre.",
     "05ffdcd8": "Choisissez hommes, femmes ou tous.",
     "8fc1e56c": "Choisissez les unités.",
-    "9ca85339": "Décimales : de 0 à 4."
+    "9ca85339": "Décimales : de 0 à 4.",
+    "f39f043c": "{{p1}} : cette valeur n’est pas possible. Vérifiez l’unité et la virgule.",
+    "b08e0add": "Dites d’abord quel examen du catalogue du laboratoire est ce test.",
+    "1becd7b7": "Seuls un nombre, un grade ou un choix ont des couleurs.",
+    "7b444634": "{{p1}} : la réponse n’est pas un de ses choix.",
+    "9ff307ba": "Donnez au moins une valeur du résultat.",
+    "91af2f59": "Ce test n’est pas dans la liste de la clinique.",
+    "a0b0cf6e": "Les couleurs ne sont pas comme attendu.",
+    "ca3dacde": "{{p1}} : la valeur doit être un nombre.",
+    "62a323de": "Donnez les valeurs du résultat."
   },
   "panel": {
     "close": "Fermer",
@@ -12877,8 +12887,66 @@
         "range_added": "Valeurs normales ajoutées",
         "range_removed": "Valeurs normales retirées",
         "unit_changed": "Unité changée",
-        "exam_changed": "Lieu de l’examen changé"
+        "exam_changed": "Lieu de l’examen changé",
+        "colours_changed": "Couleurs changées"
       }
+    },
+    "colours": {
+      "title": "Couleurs",
+      "byValue": "La couleur suit la valeur tapée.",
+      "of": "Couleur de {{answer}}",
+      "help": "Réglez chaque couleur sur l’échelle du flacon des bandelettes que vous utilisez, puis enregistrez. Les résultats déjà enregistrés gardent leurs couleurs.",
+      "save": "Enregistrer les couleurs",
+      "remove": "Retirer les couleurs"
+    }
+  },
+  "labRes": {
+    "flag": {
+      "N": "Normal",
+      "L": "Bas",
+      "H": "Élevé",
+      "LL": "Critique bas",
+      "HH": "Critique élevé",
+      "A": "Anormal",
+      "INFO": "Noté",
+      "UNRANGED": "Sans valeurs normales"
+    },
+    "criticalLead_one": "Valeur critique :",
+    "criticalLead_other": "Valeurs critiques :",
+    "sum": {
+      "critical_one": "{{count}} critique",
+      "critical_other": "{{count}} critiques",
+      "outside_one": "{{count}} hors norme",
+      "outside_other": "{{count}} hors norme",
+      "normal_one": "{{count}} normal",
+      "normal_other": "{{count}} normaux"
+    },
+    "rangesFor": "valeurs normales pour : {{who}}",
+    "noRange": "Pas de valeurs normales pour ce patient",
+    "comment": "Commentaire",
+    "amended": "Corrigé",
+    "before": "Avant",
+    "problem": {
+      "number": "{{name}} : tapez un nombre (par exemple 13.2, ou <0.5).",
+      "impossible": "{{name}} : cette valeur n’est pas possible. Vérifiez l’unité et la virgule.",
+      "option": "{{name}} : choisissez une des réponses."
+    },
+    "form": {
+      "loading": "Chargement du formulaire de cet examen…",
+      "useForm": "Utiliser le formulaire de l’examen",
+      "whichExam": "Quel examen du catalogue du laboratoire est « {{test}} » ?",
+      "whichExamLead": "Choisissez-le une fois : désormais ce test ouvre le formulaire de cet examen, avec ses résultats et ses valeurs normales.",
+      "otherExam": "Un autre examen du catalogue",
+      "otherExamEmpty": "Chercher dans le catalogue",
+      "useExam": "Utiliser cet examen",
+      "asText": "Écrire le résultat en texte",
+      "sexUnknown": "sexe non renseigné",
+      "ageUnknown": "âge non renseigné",
+      "needOne": "Tapez au moins une valeur.",
+      "needReason": "Dites pourquoi le résultat est corrigé.",
+      "commentPh": "Ce que le médecin doit savoir (s’il y a lieu)",
+      "which": "Quelles valeurs normales s’appliquent à {{name}}",
+      "usual": "Habituel"
     }
   }
 }

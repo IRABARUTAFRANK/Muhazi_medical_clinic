@@ -1,3 +1,8 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { labResultDetailKey } from '@/lib/api/lab-results'
+import { numText } from '@/lib/lab-catalogue'
+import type { LabResultDetail } from '@/lib/lab-result'
+import type { ReportTest } from '@/lib/medical-report'
 import { CircleCheck, Clock, FlaskConical, Hourglass, Siren, TestTube } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -54,6 +59,7 @@ export function useLabReport(desk = false) {
   const letterhead = useLetterhead()
   const labels = useMedicalReportLabels()
   const printedBy = usePrintedBy()
+  const qc = useQueryClient()
   return (list: LabOrder[]): boolean => {
     const o = list[0]
     if (!o) return true
@@ -111,12 +117,57 @@ export function useLabReport(desk = false) {
             vitals: [],
             notes: reasons,
             diagnoses: [],
-            tests: list.map((x) => ({
-              name: x.test,
-              findings: x.findings,
-              impression: x.impression,
-              verified: x.verified,
-            })),
+            // 0224: a result made from the catalogue prints value by value (its unit, the normal
+            // values used, its mark); its free-text findings and comment follow as text
+            tests: list.flatMap((x): ReportTest[] => {
+              const d = qc.getQueryData<LabResultDetail | null>(labResultDetailKey(x.id))
+              if (!d || d.findings.length === 0)
+                return [
+                  {
+                    name: x.test,
+                    findings: x.findings,
+                    impression: x.impression,
+                    verified: x.verified,
+                  },
+                ]
+              const measured = d.findings.filter((f) => f.scale !== 'NAR')
+              const text = d.findings.filter((f) => f.scale === 'NAR')
+              const rows: ReportTest[] = measured.map((f) => ({
+                name: f.name,
+                findings: null,
+                impression: null,
+                verified: x.verified,
+                panel: x.test,
+                value: f.raw,
+                unit: f.unit,
+                range:
+                  f.scale === 'QN'
+                    ? f.range
+                      ? f.range.low != null && f.range.high != null
+                        ? `${numText(f.range.low, f.decimals ?? 0)} – ${numText(f.range.high, f.decimals ?? 0)}`
+                        : f.range.low != null
+                          ? `≥ ${numText(f.range.low, f.decimals ?? 0)}`
+                          : f.range.high != null
+                            ? `≤ ${numText(f.range.high, f.decimals ?? 0)}`
+                            : null
+                      : null
+                    : (f.normalOptions ?? []).join(', ') || null,
+                flag:
+                  f.flag === 'LL' || f.flag === 'HH'
+                    ? 'CRIT'
+                    : f.flag === 'L' || f.flag === 'H' || f.flag === 'A'
+                      ? f.flag
+                      : null,
+              }))
+              if (text.length || d.comment)
+                rows.push({
+                  name: x.test,
+                  findings: text.map((f) => `${f.name}: ${f.raw}`).join('\n') || null,
+                  impression: d.comment,
+                  verified: x.verified,
+                })
+              return rows
+            }),
             treatments: [],
             medicines: [],
           },

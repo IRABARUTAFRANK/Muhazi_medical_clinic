@@ -9,7 +9,9 @@ import { Seg } from '@/components/ui/seg'
 import { Select } from '@/components/ui/select'
 import { SidePanel } from '@/components/ui/side-panel'
 import { useLabCatalogueActions, useLabExam } from '@/lib/api/lab-catalogue'
+import { useLabColours } from '@/lib/api/lab-results'
 import { useConfirm } from '@/lib/confirm'
+import { bandsOf, inkOn } from '@/lib/lab-result'
 import {
   ageSpan,
   criticalText,
@@ -296,6 +298,24 @@ function FindingBlock({
               ? t('labCat.anyNormal')
               : t('labCat.normalIs', { list: (f.normalOptions ?? []).join(', ') })}
           </span>
+          <AnswerColours exam={exam} finding={f} mayEdit={mayEdit} />
+        </div>
+      )}
+      {number && bandsOf(f.colors) && (
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-ink-2 text-[13px] font-medium">{t('labCat.colours.title')}</span>
+          <span className="flex min-w-0 flex-wrap items-center gap-1">
+            {bandsOf(f.colors)!.map((b, i) => (
+              <span
+                key={i}
+                className="border-ink/15 inline-flex h-6 min-w-9 items-center justify-center rounded-[3px] border px-1 text-[11px] font-semibold"
+                style={{ background: b.color, color: inkOn(b.color) }}
+              >
+                {b.upTo == null ? '>' : `≤ ${b.upTo}`}
+              </span>
+            ))}
+          </span>
+          <span className="text-ink-3 text-[12.5px]">{t('labCat.colours.byValue')}</span>
         </div>
       )}
       {f.scale === 'NAR' && (
@@ -403,6 +423,108 @@ function FindingBlock({
           range={editing === 'new' ? null : (f.ranges.find((r) => r.id === editing) ?? null)}
           onDone={() => setEditing(null)}
         />
+      )}
+    </div>
+  )
+}
+
+/**
+ * 0224 · The colours of a finding read by colour (a strip pad, a named colour): one colour per
+ * answer, as on the chart of the strips. The laboratory sets each to the bottle it uses: the
+ * colours are tried first, and kept with "Save the colours". A result already saved keeps the
+ * colours it had.
+ */
+function AnswerColours({
+  exam,
+  finding: f,
+  mayEdit,
+}: {
+  exam: LabExamDetail
+  finding: LabFinding
+  mayEdit: boolean
+}) {
+  const { t } = useTranslation()
+  const save = useLabColours()
+  const kept = (f.colors && !bandsOf(f.colors) ? f.colors : {}) as Record<string, string>
+  const [draft, setDraft] = useState<Record<string, string> | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const shown = draft ?? kept
+  const any = Object.keys(shown).length > 0
+  if (!any && !mayEdit) return null
+  const store = async (colors: Record<string, string> | null) => {
+    setFailed(null)
+    try {
+      await save.mutateAsync({ exam: exam.code, findingId: f.id, colors })
+      setDraft(null)
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : String(e))
+    }
+  }
+  return (
+    <div className="mt-1 flex min-w-0 flex-col gap-1.5">
+      <span className="text-ink-2 text-[13px] font-medium">{t('labCat.colours.title')}</span>
+      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+        {(f.options ?? []).map((o) => {
+          const colour = shown[o]
+          return (
+            <label
+              key={o}
+              className="border-border bg-card inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-md border px-1.5 py-1 text-[12.5px]"
+            >
+              {mayEdit ? (
+                <input
+                  type="color"
+                  aria-label={t('labCat.colours.of', { answer: o })}
+                  value={colour ?? '#ffffff'}
+                  onChange={(e) => setDraft({ ...shown, [o]: e.target.value })}
+                  className="size-6 flex-none cursor-pointer rounded border-0 bg-transparent p-0"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="border-ink/15 size-5 flex-none rounded-[3px] border"
+                  style={{ background: colour ?? 'transparent' }}
+                />
+              )}
+              <span className={cn('min-w-0 break-words', !colour && 'text-ink-3')}>{o}</span>
+            </label>
+          )
+        })}
+      </span>
+      {mayEdit && <span className="text-ink-3 text-[12.5px]">{t('labCat.colours.help')}</span>}
+      {failed && (
+        <p role="alert" className={errorBox}>
+          {failed}
+        </p>
+      )}
+      {mayEdit && (draft || any) && (
+        <span className="flex flex-wrap gap-2">
+          {draft && (
+            <>
+              <Button
+                size="sm"
+                variant="primary"
+                loading={save.isPending}
+                onClick={() => void store(draft)}
+              >
+                {t('labCat.colours.save')}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setDraft(null)}>
+                {t('staff.form.cancel')}
+              </Button>
+            </>
+          )}
+          {!draft && any && (
+            <Button
+              size="sm"
+              variant="tint-grey"
+              disabled={save.isPending}
+              onClick={() => void store(null)}
+            >
+              {t('labCat.colours.remove')}
+            </Button>
+          )}
+        </span>
       )}
     </div>
   )

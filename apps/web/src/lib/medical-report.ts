@@ -67,7 +67,8 @@ export interface ReportTest {
   unit?: string | null
   /** Reference range from the test template; "–" when there is none (never invented). */
   range?: string | null
-  flag?: 'H' | 'L' | 'CRIT' | null
+  /** 0224: 'A' an answer that is not the normal one (a grade, a choice). */
+  flag?: 'H' | 'L' | 'CRIT' | 'A' | null
   /** Who was told of a critical result, and when (ISO). */
   notified?: { name: string; at?: string | null } | null
 }
@@ -263,6 +264,7 @@ function medWords(t: TFn) {
   return {
     flagHigh: kd('flagHigh', 'High'),
     flagLow: kd('flagLow', 'Low'),
+    flagAbnormal: kd('flagAbnormal', 'Abnormal'),
     validatedBanner: (date: string, name: string) =>
       kd('validatedBanner', 'VALIDATED – {{date}} by {{name}}', { date, name }),
     chipValidated: kd('chipValidated', 'Validated'),
@@ -651,8 +653,8 @@ function flagHtml(x: ReportTest, c: Ctx, preliminary: boolean): string {
       )
   } else if (x.flag)
     parts.push(
-      `<strong>${chipHtml(x.flag, x.flag === 'H' ? 'warn' : 'info')}</strong> <span class="flag-txt">${esc(
-        x.flag === 'H' ? c.w.flagHigh : c.w.flagLow,
+      `<strong>${chipHtml(x.flag, x.flag === 'L' ? 'info' : 'warn')}</strong> <span class="flag-txt">${esc(
+        x.flag === 'H' ? c.w.flagHigh : x.flag === 'L' ? c.w.flagLow : c.w.flagAbnormal,
       )}</span>`,
     )
   if (preliminary && !x.verified && hasResult(x))

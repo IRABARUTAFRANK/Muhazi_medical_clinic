@@ -95,6 +95,7 @@ const loadSample = () =>
               rangeNote: (p.rangeNote as string) ?? null,
               source: (p.source as string) ?? null,
               confidence: (p.confidence as LabFinding['confidence']) ?? null,
+              colors: (p.colors as LabFinding['colors']) ?? null,
               ranges,
             }
           }),
@@ -111,6 +112,9 @@ const loadSample = () =>
       refreshSample(state, raw.exams)
       return state
     }))
+/** The exams of the sample catalogue (the result form of the sample app is made from them). */
+export const sampleLabExams = () => loadSample().then((s) => s.exams)
+
 /** The list rebuilt from the exams (after a change). */
 function refreshSample(
   s: { exams: Map<string, LabExamDetail>; cat: LabCatalogue },

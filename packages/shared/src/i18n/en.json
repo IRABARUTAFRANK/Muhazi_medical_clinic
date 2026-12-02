@@ -5495,7 +5495,8 @@
       "notConfirmed": "Not confirmed",
       "notRecorded": "Not recorded",
       "notDecided": "Not decided",
-      "background": "Background"
+      "background": "Background",
+      "flagAbnormal": "Abnormal"
     }
   },
   "access": {
@@ -8974,7 +8975,16 @@
     "8ff62815": "The ages are not in order.",
     "05ffdcd8": "Choose men, women or everyone.",
     "8fc1e56c": "Choose the units.",
-    "9ca85339": "Decimals: 0 to 4."
+    "9ca85339": "Decimals: 0 to 4.",
+    "f39f043c": "{{p1}}: this value is not possible. Check the unit and the decimal point.",
+    "b08e0add": "Say first which exam of the lab catalogue this test is.",
+    "1becd7b7": "Only a number, a grade or a choice has colours.",
+    "7b444634": "{{p1}}: the answer is not one of its choices.",
+    "9ff307ba": "Give at least one value of the result.",
+    "91af2f59": "This test is not in the clinic’s list.",
+    "a0b0cf6e": "The colours are not as expected.",
+    "ca3dacde": "{{p1}}: the value must be a number.",
+    "62a323de": "Give the values of the result."
   },
   "panel": {
     "close": "Close",
@@ -12877,8 +12887,66 @@
         "range_added": "Normal values added",
         "range_removed": "Normal values removed",
         "unit_changed": "Unit changed",
-        "exam_changed": "Where it is done changed"
+        "exam_changed": "Where it is done changed",
+        "colours_changed": "Colours changed"
       }
+    },
+    "colours": {
+      "title": "Colours",
+      "byValue": "The colour follows the value typed.",
+      "of": "Colour of {{answer}}",
+      "help": "Set each colour to the chart on the bottle of the strips you use, then save. Results already saved keep the colours they had.",
+      "save": "Save the colours",
+      "remove": "Remove the colours"
+    }
+  },
+  "labRes": {
+    "flag": {
+      "N": "Normal",
+      "L": "Low",
+      "H": "High",
+      "LL": "Critical low",
+      "HH": "Critical high",
+      "A": "Abnormal",
+      "INFO": "Noted",
+      "UNRANGED": "No normal values"
+    },
+    "criticalLead_one": "Critical value:",
+    "criticalLead_other": "Critical values:",
+    "sum": {
+      "critical_one": "{{count}} critical",
+      "critical_other": "{{count}} critical",
+      "outside_one": "{{count}} outside normal",
+      "outside_other": "{{count}} outside normal",
+      "normal_one": "{{count}} normal",
+      "normal_other": "{{count}} normal"
+    },
+    "rangesFor": "normal values for: {{who}}",
+    "noRange": "No normal values for this patient",
+    "comment": "Comment",
+    "amended": "Corrected",
+    "before": "Before",
+    "problem": {
+      "number": "{{name}}: type a number (for example 13.2, or <0.5).",
+      "impossible": "{{name}}: this value is not possible. Check the unit and the decimal point.",
+      "option": "{{name}}: choose one of the answers."
+    },
+    "form": {
+      "loading": "Loading the form of this test…",
+      "useForm": "Use the form of the exam",
+      "whichExam": "Which exam of the lab catalogue is “{{test}}”?",
+      "whichExamLead": "Choose it once: from now on this test opens the form of that exam, with its findings and normal values.",
+      "otherExam": "Another exam of the catalogue",
+      "otherExamEmpty": "Search the catalogue",
+      "useExam": "Use this exam",
+      "asText": "Write the result as text",
+      "sexUnknown": "sex not recorded",
+      "ageUnknown": "age not recorded",
+      "needOne": "Type at least one value.",
+      "needReason": "Say why the result is corrected.",
+      "commentPh": "What the doctor should know (if anything)",
+      "which": "Which normal values apply to {{name}}",
+      "usual": "Usual"
     }
   }
 }

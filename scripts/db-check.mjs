@@ -33248,6 +33248,214 @@ await step(
   },
 )
 // @@t223-end
+// @@t224-begin
+// 0224: laboratory results from the catalogue
+await step(
+  '0224: lab results — a test the laboratory ties to its exam, another found by its name; a woman of 30: haemoglobin 9.2 low against 12.0–15.5, platelets 15 critical (the doctor’s notice urgent), the range and the words saved with the result; an impossible value, a word for a number and an answer that is no choice refused; haemoglobin typed in g/L; the urine strip saved with its colours (glucose 2+, pH 6.0 by value); a verified result changed only with a reason, what was there kept; the laboratory changes a colour and the old result keeps its own',
+  async () => {
+    const doc = t127.doc
+    const lab = staff.lab_tech
+    const enc = await t127.ov(doc)
+    await asAdmin()
+    await db.query(
+      `update patient set sex = 'female', birth_date = current_date - 10957
+       where id = (select patient_id from encounter where id = $1)`,
+      [enc],
+    )
+    await as(staff.manager)
+    const svc = (await one(`select upsert_service(null, 'Blood picture 224', 'lab', 5000) as id`))
+      .id
+    // a test that bears one of the exam's other names: found without the laboratory's help
+    const urine = (await one(`select upsert_service(null, 'Urine routine', 'lab', 2500) as id`)).id
+    await asAdmin()
+    const reqFbc = (await one197(doc, `select order_test($1, $2, 'pallor', 3) as id`, [enc, svc]))
+      .id
+    const reqUrine = (
+      await one197(doc, `select order_test($1, $2, 'dysuria', 3) as id`, [enc, urine])
+    ).id
+    // the laboratory says which exam the clinic's own test is
+    const blank = await as197b(lab, `select lab_result_form($1) as j`, [reqFbc])
+    const noExam = await hintAs(
+      lab,
+      `select record_lab_result($1, '[{"code":"HGB","value":"9.2"}]'::jsonb)`,
+      [reqFbc],
+    )
+    await as197b(lab, `select set_lab_service_exam($1, 'FBC') as j`, [svc])
+    const form = await as197b(lab, `select lab_result_form($1) as j`, [reqFbc])
+    const impossible = await hintAs(
+      lab,
+      `select record_lab_result($1, '[{"code":"HGB","value":"92"}]'::jsonb)`,
+      [reqFbc],
+    )
+    const word = await hintAs(
+      lab,
+      `select record_lab_result($1, '[{"code":"HGB","value":"low"}]'::jsonb)`,
+      [reqFbc],
+    )
+    const none = await hintAs(lab, `select record_lab_result($1, '[]'::jsonb)`, [reqFbc])
+    const saved = await as197b(
+      lab,
+      `select record_lab_result($1, $2::jsonb, 'Film: hypochromic red cells', true) as j`,
+      [
+        reqFbc,
+        JSON.stringify([
+          { code: 'HGB', value: '9,2' },
+          { code: 'WBC', value: '7.5' },
+          { code: 'PLT', value: '15' },
+        ]),
+      ],
+    )
+    await asAdmin()
+    const rep = await one(
+      `select d.findings, d.impression, d.verified_at is not null as verified, q.status
+       from diagnostic_report d join service_request q on q.id = d.service_request_id where q.id = $1`,
+      [reqFbc],
+    )
+    const notice = await one(
+      `select urgent, params from notification where kind = 'result' and recipient_user = $1 order by created_at desc limit 1`,
+      [doc],
+    )
+    const seen = await as197b(doc, `select lab_result_detail($1) as j`, [reqFbc])
+    // verified: changed only with a reason; what was there is kept
+    const noReason = await codeAs(
+      lab,
+      `select record_lab_result($1, '[{"code":"HGB","value":"9.8"}]'::jsonb)`,
+      [reqFbc],
+    )
+    // (typed in g/L once the laboratory reports haemoglobin so)
+    const hgbId = form.findings.find((f) => f.code === 'HGB').id
+    await as197b(lab, `select set_lab_finding($1, true, null) as j`, [hgbId])
+    const amended = await as197b(
+      lab,
+      `select record_lab_result($1, '[{"code":"HGB","value":"98"},{"code":"WBC","value":"7.5"}]'::jsonb, null, true, 'typed 9.2 for 9.8') as j`,
+      [reqFbc],
+    )
+    await as197b(lab, `select set_lab_finding($1, false, null) as j`, [hgbId])
+    // the urine strip: found by the name of the clinic's own test, saved with its colours
+    const uForm = await as197b(lab, `select lab_result_form($1) as j`, [reqUrine])
+    const notChoice = await hintAs(
+      lab,
+      `select record_lab_result($1, '[{"code":"GLU","value":"5+"}]'::jsonb)`,
+      [reqUrine],
+    )
+    const strip = await as197b(lab, `select record_lab_result($1, $2::jsonb, null, false) as j`, [
+      reqUrine,
+      JSON.stringify([
+        { code: 'COLOUR', value: 'yellow' },
+        { code: 'PH', value: '6.0' },
+        { code: 'GLU', value: '2+' },
+        { code: 'NIT', value: 'Negative' },
+      ]),
+    ])
+    const u = Object.fromEntries(strip.findings.map((f) => [f.code, f]))
+    // the laboratory sets a colour to its own bottle: the saved result keeps the colour it had
+    const gluId = uForm.findings.find((f) => f.code === 'GLU').id
+    const badColour = await codeAs(
+      lab,
+      `select set_lab_finding_colors($1, '{"2+":"brown"}'::jsonb)`,
+      [gluId],
+    )
+    const recoloured = await as197b(lab, `select set_lab_finding_colors($1, $2::jsonb) as j`, [
+      gluId,
+      JSON.stringify({ ...uForm.findings.find((f) => f.code === 'GLU').colors, '2+': '#123456' }),
+    ])
+    const oldKeeps = (
+      await as197b(doc, `select lab_result_detail($1) as j`, [reqUrine])
+    ).findings.find((f) => f.code === 'GLU').color
+    await asAdmin()
+    await db.query(`update lab_finding set colors = $2::jsonb where id = $1`, [
+      gluId,
+      JSON.stringify(uForm.findings.find((f) => f.code === 'GLU').colors),
+    ])
+    await db.query(`delete from lab_catalogue_change`)
+    await db.query(`delete from lab_service_exam where service_id = $1`, [svc])
+    await db.query(`update encounter set deleted_at = now() where id = $1`, [enc])
+    const f = Object.fromEntries(saved.findings.map((x) => [x.code, x]))
+    const a = Object.fromEntries(amended.findings.map((x) => [x.code, x]))
+    const r = {
+      blank: [blank.exam, blank.suggestions?.some((x) => x.code === 'FBC')],
+      noExam,
+      form: [form.exam?.code, form.findings?.length, form.sex, form.ageDays],
+      impossible,
+      word,
+      none,
+      hgb: [
+        f.HGB.raw,
+        f.HGB.unit,
+        f.HGB.flag,
+        Number(f.HGB.range.low),
+        Number(f.HGB.range.high),
+        f.HGB.range.sex,
+      ],
+      plt: [f.PLT.flag, Number(f.PLT.range.critLow)],
+      wbc: f.WBC.flag,
+      summary: saved.summary,
+      text: rep.findings.split('\n')[0],
+      impression: rep.impression,
+      status: [rep.verified, rep.status],
+      notice: [notice.urgent, notice.params.critical],
+      seen: seen?.findings?.length,
+      noReason,
+      amended: [
+        a.HGB.raw,
+        a.HGB.unit,
+        a.HGB.flag,
+        Number(a.HGB.main),
+        Number(a.HGB.range.low),
+        amended.amended.length,
+        amended.amended[0]?.reason,
+        amended.amended[0]?.before?.[0]?.raw,
+      ],
+      urineExam: uForm.exam?.code,
+      notChoice,
+      strip: [
+        u.COLOUR.raw,
+        u.COLOUR.flag,
+        u.COLOUR.color,
+        u.PH.color,
+        u.PH.flag,
+        u.GLU.flag,
+        u.GLU.color,
+        u.NIT.flag,
+      ],
+      badColour,
+      recoloured: recoloured.findings.find((x) => x.code === 'GLU').colors['2+'],
+      oldKeeps,
+    }
+    if (
+      json198(r.blank) !== json198([null, true]) ||
+      noExam !== '22023/lab_no_exam' ||
+      json198(r.form) !== json198(['FBC', 21, 'F', 10957]) ||
+      impossible !== '22023/lab_impossible' ||
+      word !== '22023/lab_not_number' ||
+      !none.startsWith('22023') ||
+      json198(r.hgb) !== json198(['9.2', 'g/dL', 'L', 12, 15.5, 'F']) ||
+      json198(r.plt) !== json198(['LL', 20]) ||
+      r.wbc !== 'N' ||
+      json198(r.summary) !== json198({ total: 3, abnormal: 2, critical: 1 }) ||
+      r.text !== 'White blood cells (leucocytes): 7.50 10^3/µL  (normal 4.00 – 10.00)' ||
+      !r.impression.startsWith(
+        'CRITICAL: Platelets 15 10^3/µL. Outside normal: Haemoglobin (low). Film: hypochromic',
+      ) ||
+      json198(r.status) !== json198([true, 'verified']) ||
+      json198(r.notice) !== json198([true, 1]) ||
+      r.seen !== 3 ||
+      noReason !== '22023' ||
+      json198(r.amended) !==
+        json198(['98', 'g/L', 'L', 9.8, 120, 1, 'typed 9.2 for 9.8', '7.50']) ||
+      r.urineExam !== 'URINALYSIS' ||
+      notChoice !== '22023/lab_not_option' ||
+      json198(r.strip) !==
+        json198(['Yellow', 'N', '#f6df4c', '#f0c43d', 'N', 'A', '#a9a04c', 'N']) ||
+      badColour !== '22023' ||
+      r.recoloured !== '#123456' ||
+      oldKeeps !== '#a9a04c'
+    )
+      throw new Error(json198(r))
+    return `the clinic's own test tied to the full blood count by the laboratory (it was offered among the suggestions); woman of 30: haemoglobin 9.2 g/dL low against 12.0–15.5, platelets 15 critical at ≤ 20, white cells normal; the doctor's notice is urgent; impossible 92 g/dL ${impossible}, a word ${word}; corrected with a reason as 98 g/L (still low, against 120), the first values kept; urinalysis found by its name: Yellow, pH 6.0 and glucose 2+ saved with their colours, 5+ ${notChoice}; a colour changed by the laboratory, the old result keeps ${oldKeeps}`
+  },
+)
+// @@t224-end
 finish()
 
 function finish() {

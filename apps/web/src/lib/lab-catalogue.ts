@@ -10,6 +10,9 @@ import type { TFunction } from 'i18next'
 export type LabScale = 'QN' | 'ORD' | 'NOM' | 'NAR'
 export type LabSex = 'M' | 'F' | 'ALL'
 
+/** The colours of a finding read by colour: one per answer, or bands of values for a number. */
+export type LabColors = Record<string, string> | { bands: { upTo: number | null; color: string }[] }
+
 export interface LabRange {
   id: string
   sex: LabSex
@@ -45,6 +48,8 @@ export interface LabFinding {
   rangeNote: string | null
   source: string | null
   confidence: 'high' | 'medium' | 'low' | null
+  /** 0224: the colours of a finding read by colour (a strip pad, a named colour). */
+  colors?: LabColors | null
   ranges: LabRange[]
 }
 
@@ -136,6 +141,16 @@ export function ageParts(days: number): { n: number; unit: AgeUnit } {
 }
 export const ageText = (t: TFunction, days: number) => {
   const a = ageParts(days)
+  return t(`labCat.age.${a.unit}`, { count: a.n, n: a.n })
+}
+/** A patient's age: days under a month, whole months under two years, then whole years. */
+export const patientAge = (t: TFunction, days: number) => {
+  const a: { n: number; unit: AgeUnit } =
+    days < 30
+      ? { n: days, unit: 'd' }
+      : days < 730
+        ? { n: Math.floor(days / 30), unit: 'mo' }
+        : { n: Math.floor(days / 365), unit: 'y' }
   return t(`labCat.age.${a.unit}`, { count: a.n, n: a.n })
 }
 /** "All ages", "From 18 years", "Under 7 days", "1 month to under 6 months". */
