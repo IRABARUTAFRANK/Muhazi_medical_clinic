@@ -55,16 +55,6 @@ export function LabExamPanel({
 }) {
   const { t } = useTranslation()
   const { data: exam, error } = useLabExam(code)
-  const actions = useLabCatalogueActions()
-  const [failed, setFailed] = useState<string | null>(null)
-  const guard = async (work: () => Promise<unknown>) => {
-    setFailed(null)
-    try {
-      await work()
-    } catch (e) {
-      setFailed(e instanceof Error ? e.message : String(e))
-    }
-  }
 
   return (
     <SidePanel
@@ -123,33 +113,6 @@ export function LabExamPanel({
             )}
             {exam.notes && <Meta label={t('labCat.exam.notes')} value={exam.notes} />}
           </dl>
-
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="text-ink-2 text-[13px] font-medium">{t('labCat.exam.where')}</span>
-            {mayEdit ? (
-              <Seg
-                size="sm"
-                label={t('labCat.exam.where')}
-                value={exam.place}
-                onChange={(place) =>
-                  void guard(() => actions.setExam.mutateAsync({ exam: exam.code, place }))
-                }
-                options={[
-                  { value: 'clinic', label: t('labCat.place.clinic') },
-                  { value: 'referral', label: t('labCat.place.referral') },
-                ]}
-              />
-            ) : (
-              <Badge tone={exam.place === 'clinic' ? 'green' : 'grey'} dot={false}>
-                {t(`labCat.place.${exam.place}`)}
-              </Badge>
-            )}
-          </div>
-          {failed && (
-            <p role="alert" className={errorBox}>
-              {failed}
-            </p>
-          )}
 
           <section className="flex min-w-0 flex-col gap-3">
             <h3 className="text-ink m-0 text-[15px] font-semibold">

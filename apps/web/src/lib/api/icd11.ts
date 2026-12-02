@@ -12,7 +12,7 @@
  * cannot be reached, what the clinic keeps is shown, and said. The manager's page shows what is
  * kept and fetches the whole list in steps (icd11_status, `action: "sync"`).
  */
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { apiError, isMissingFunction } from './errors'
 
@@ -299,4 +299,109 @@ export function useIcd11Sync() {
       await qc.invalidateQueries({ queryKey: STATUS_KEY })
     }
   }
+}
+
+/** A line of the ICD-11 list kept at the clinic. */
+export interface Icd11ListRow {
+  code: string
+  title: string
+  chapter: string
+  /** Of the whole WHO list (false: kept only because a search met it). */
+  whole: boolean
+}
+export interface Icd11ListPart {
+  /** Codes kept in all, and those the words and the chapter leave. */
+  total: number
+  found: number
+  rows: Icd11ListRow[]
+  release: string | null
+  /** With the first part only: the chapters and how many codes each holds. */
+  chapters: { name: string; n: number }[] | null
+}
+
+/** Lines asked for at a time. */
+export const ICD11_LIST_STEP = 50
+
+/** The chapter of a sample code, by its first character (ICD-11 MMS). */
+const SAMPLE_CHAPTER: Record<string, string> = {
+  '1': 'Certain infectious or parasitic diseases',
+  '5': 'Endocrine, nutritional or metabolic diseases',
+  '8': 'Diseases of the nervous system',
+  B: 'Diseases of the circulatory system',
+  C: 'Diseases of the respiratory system',
+  D: 'Diseases of the digestive system',
+  G: 'Diseases of the genitourinary system',
+  M: 'Symptoms, signs or clinical findings, not elsewhere classified',
+}
+
+/**
+ * 0231 · The ICD-11 codes kept at the clinic, read in parts of 50 in the order of the codes,
+ * narrowed by words (every word found in the code, the titles or the index terms) and to one
+ * chapter. The whole list is some 36,000 codes: the next part is asked for when wanted.
+ */
+export function useIcd11List(q: string, chapter: string | null, lang: string, enabled = true) {
+  const words = q.trim()
+  return useInfiniteQuery({
+    queryKey: ['icd11', 'list', words, chapter, lang],
+    enabled,
+    staleTime: 60_000,
+    // what was shown stays while other words or another chapter are asked for
+    placeholderData: keepPreviousData,
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }): Promise<Icd11ListPart> => {
+      if (!supabase) {
+        const all = SAMPLE.map((s) => ({
+          ...s,
+          chapter: SAMPLE_CHAPTER[s.code[0] ?? ''] ?? '',
+          whole: true,
+        })).sort((a, b) => a.code.localeCompare(b.code))
+        const w = fold(words).split(/\s+/).filter(Boolean)
+        const left = all.filter(
+          (r) =>
+            (chapter == null || r.chapter === chapter) &&
+            w.every((x) => fold(`${r.code} ${r.title}`).includes(x)),
+        )
+        const counts = new Map<string, number>()
+        for (const r of all) counts.set(r.chapter, (counts.get(r.chapter) ?? 0) + 1)
+        return {
+          total: all.length,
+          found: left.length,
+          rows: left.slice(pageParam, pageParam + ICD11_LIST_STEP),
+          release: sample.release,
+          chapters: pageParam === 0 ? [...counts].map(([name, n]) => ({ name, n })) : null,
+        }
+      }
+      const { data, error } = await supabase.rpc('icd11_list', {
+        p_q: words,
+        p_chapter: chapter,
+        p_lang: lang === 'fr' ? 'fr' : 'en',
+        p_offset: pageParam,
+        p_limit: ICD11_LIST_STEP,
+      })
+      if (error) throw apiError(error)
+      const j = (data ?? {}) as Record<string, unknown>
+      const rows = (Array.isArray(j.rows) ? j.rows : []) as Record<string, unknown>[]
+      return {
+        total: Number(j.total ?? 0),
+        found: Number(j.found ?? 0),
+        rows: rows.map((r) => ({
+          code: String(r.code ?? ''),
+          title: String(r.title ?? ''),
+          chapter: String(r.chapter ?? ''),
+          whole: r.whole === true,
+        })),
+        release: text(j.release),
+        chapters: Array.isArray(j.chapters)
+          ? (j.chapters as Record<string, unknown>[]).map((c) => ({
+              name: String(c.name ?? ''),
+              n: Number(c.n ?? 0),
+            }))
+          : null,
+      }
+    },
+    getNextPageParam: (last, all) => {
+      const got = all.reduce((n, p) => n + p.rows.length, 0)
+      return got < last.found ? got : undefined
+    },
+  })
 }

@@ -109,8 +109,10 @@ export function NotificationBell({ user }: { user: StaffUser }) {
           {/* the header on the amber band of every notices panel */}
           <div
             className={cn(
-              // wraps: with long words (Kinyarwanda) the two actions go under the title
-              'border-border flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 py-1.5',
+              // wraps: with long words (Kinyarwanda) the two actions go under the title.
+              // flex-none (0231): the panel has a height limit, and a header left to shrink was
+              // cut to one row, its second row ("Send a message") lying over the first notice
+              'border-border flex min-h-10 flex-none flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 py-1.5',
               headerBand('amber'),
             )}
           >
@@ -245,7 +247,7 @@ export function NotificationBell({ user }: { user: StaffUser }) {
               setOpen(false)
               void navigate({ to: '/app/notifications' })
             }}
-            className="border-border text-primary hover:bg-hover flex min-h-10 items-center justify-center gap-1.5 border-t px-4 text-[14px] font-medium"
+            className="border-border text-primary hover:bg-hover flex min-h-10 flex-none items-center justify-center gap-1.5 border-t px-4 text-[14px] font-medium"
           >
             <Inbox size={14} aria-hidden="true" />
             {t('notices.manage')}
@@ -333,7 +335,7 @@ export function Composer({
   return (
     <form
       onSubmit={submit}
-      className="border-border bg-surface flex flex-col gap-2.5 border-b px-3 py-3"
+      className="border-border bg-surface flex max-h-[65%] flex-none flex-col gap-2.5 overflow-y-auto border-b px-3 py-3"
     >
       <div className="flex items-center justify-between">
         <span className="text-[14px] font-semibold">{t('notify.compose')}</span>

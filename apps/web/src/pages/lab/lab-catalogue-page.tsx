@@ -9,7 +9,6 @@ import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { controlClass } from '@/components/ui/field'
 import { Flash } from '@/components/ui/flash'
 import { ShownList } from '@/components/ui/list-tools'
-import { Seg } from '@/components/ui/seg'
 import { Select } from '@/components/ui/select'
 import { StaffShell } from '@/components/staff/staff-shell'
 import { useLabCatalogue, useLabCatalogueActions } from '@/lib/api/lab-catalogue'
@@ -19,8 +18,6 @@ import { navForUser } from '@/lib/nav'
 import { cn } from '@/lib/utils'
 import { LabExamPanel } from './lab-exam-panel'
 import { LabLinksCard } from './lab-links-card'
-
-type Place = 'all' | 'clinic' | 'referral'
 
 /**
  * 0223 · Lab catalogue: every laboratory exam with what the laboratory measures for it (its
@@ -36,7 +33,6 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
   const actions = useLabCatalogueActions()
   const [q, setQ] = useState('')
   const [section, setSection] = useState('')
-  const [place, setPlace] = useState<Place>('all')
   const [toCheck, setToCheck] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -51,7 +47,6 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
   const shown = exams.filter(
     (e) =>
       (!section || e.discipline === section) &&
-      (place === 'all' || e.place === place) &&
       (!toCheck || e.toCheck) &&
       words.every((w) => e.hay.includes(w)),
   )
@@ -60,7 +55,7 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
     count: exams.filter((e) => e.discipline === s).length,
   })).filter((s) => s.count > 0)
   const nameOf = new Map(exams.map((e) => [e.code, e]))
-  const filtered = !!(q.trim() || section || place !== 'all' || toCheck)
+  const filtered = !!(q.trim() || section || toCheck)
 
   const allUnits = async (alt: boolean) => {
     if (!cat) return
@@ -95,10 +90,9 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                 <Badge tone="blue" dot={false}>
                   {t('labCat.count', { count: exams.length, n: formatNumber(exams.length) })}
                 </Badge>
+                {/* 0232: every exam is done at the clinic's own laboratory */}
                 <Badge tone="green" dot={false}>
-                  {t('labCat.atClinic', {
-                    n: formatNumber(exams.filter((e) => e.place === 'clinic').length),
-                  })}
+                  {t('labCat.allHere')}
                 </Badge>
               </>
             ) : undefined
@@ -208,16 +202,6 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                     </option>
                   ))}
                 </Select>
-                <Seg
-                  label={t('labCat.placeLabel')}
-                  value={place}
-                  onChange={setPlace}
-                  options={[
-                    { value: 'all', label: t('labCat.place.all') },
-                    { value: 'clinic', label: t('labCat.place.clinic') },
-                    { value: 'referral', label: t('labCat.place.referral') },
-                  ]}
-                />
                 <button
                   type="button"
                   aria-pressed={toCheck}
@@ -327,15 +311,6 @@ function ExamRow({ exam: e, onOpen }: { exam: LabExamLine; onOpen: () => void })
           <Badge tone="grey" dot={false}>
             {t('labCat.findings', { count: e.findings, n: e.findings })}
           </Badge>
-          {e.place === 'clinic' ? (
-            <Badge tone="green" dot={false}>
-              {t('labCat.place.clinic')}
-            </Badge>
-          ) : (
-            <Badge tone="grey" dot={false}>
-              {t('labCat.place.referral')}
-            </Badge>
-          )}
           {e.toCheck && (
             <Badge tone="yellow" dot={false}>
               {t('labCat.toCheck')}

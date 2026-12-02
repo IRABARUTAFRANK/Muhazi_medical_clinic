@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CloudDownload, DatabaseZap, RefreshCw, Square } from 'lucide-react'
+import { CloudDownload, DatabaseZap, ListTree, RefreshCw, Square } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatNumber } from '@mmc/shared'
 import { tileClass, type Hue } from '@/components/dash/kit-style'
@@ -10,6 +10,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { useIcd11Status, useIcd11Sync } from '@/lib/api/icd11'
 import { clock, useElapsed } from '@/lib/elapsed'
 import { cn } from '@/lib/utils'
+import { Icd11ListPanel } from './icd11-list-panel'
 
 const when = (iso: string | null) => (iso ? formatDate(new Date(iso)) : '')
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
@@ -30,6 +31,7 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
   const step = useIcd11Sync()
   const [running, setRunning] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [viewing, setViewing] = useState(false)
   /** WHO did not answer a step: which try is running, and what it said. */
   const [retry, setRetry] = useState<{ n: number; message: string } | null>(null)
   const [stopping, setStopping] = useState(false)
@@ -206,6 +208,13 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
+          {/* 0231 · what is kept, line by line */}
+          {status.kept > 0 && (
+            <Button type="button" variant="tint-grey" onClick={() => setViewing(true)}>
+              <ListTree size={16} aria-hidden="true" />
+              {t('listView.open')}
+            </Button>
+          )}
           {running ? (
             <Button
               type="button"
@@ -240,6 +249,7 @@ export function Icd11KeptCard({ onNotice }: { onNotice: (text: string) => void }
           {status.scheduled ? t('dxCode.kept.scheduled') : t('dxCode.kept.notScheduled')}
         </p>
       </CardBody>
+      {viewing && <Icd11ListPanel onClose={() => setViewing(false)} />}
     </Card>
   )
 }

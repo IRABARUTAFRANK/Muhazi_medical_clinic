@@ -33173,10 +33173,11 @@ await step(
     const oneUnit = noAlt
       ? await codeAs(lab, `select set_lab_finding($1, true, null)`, [noAlt.id])
       : '22023'
-    // an exam the clinic sends out is marked done at the clinic
-    const sent = list.exams.find((e) => e.place === 'referral')
-    const place = await as197b(lab, `select set_lab_exam($1, 'clinic', null) as j`, [sent.code])
+    // the mark of where an exam is done can still be set (0232: every exam is at the clinic and
+    // the app no longer asks; the mark is put back to "at the clinic")
+    const sent = list.exams.find((e) => e.code !== 'FBC')
     await as197b(lab, `select set_lab_exam($1, 'referral', null) as j`, [sent.code])
+    const place = await as197b(lab, `select set_lab_exam($1, 'clinic', null) as j`, [sent.code])
     // loading the research again leaves what is here
     await asAdmin()
     const again = (
@@ -33238,7 +33239,9 @@ await step(
       byNurse !== '42501' ||
       r.unit !== true ||
       !(all > 100) ||
-      back !== all + 1 ||
+      // going back changes haemoglobin too, and (0232) the findings reported in mmol/L or µmol/L
+      // from the start, which "all" had no need to change
+      back < all + 1 ||
       oneUnit !== '22023' ||
       r.place !== 'clinic' ||
       again !== 0 ||
@@ -33608,6 +33611,134 @@ await step(
   },
 )
 // @@t228-end
+// @@t231-begin
+// 0231: the ICD-11 codes kept at the clinic, read in parts
+await step(
+  '0231: the ICD-11 list read in parts — words narrow it (every word found), one chapter narrows it, a part is given from a line on, the chapters come with their counts on the first part; someone not signed in is refused',
+  async () => {
+    await asAdmin()
+    await db.query(
+      `insert into icd11_code (code, title_en, title_fr, chapter, release, whole, hay)
+       values ('ZZ31.0', 'Fever of test 231', 'Fièvre de test 231', 'Chapter 231', '2099-01', true, icd11_fold('ZZ31.0 Fever of test 231 Fièvre de test 231')),
+              ('ZZ31.1', 'Cough of test 231', null, 'Chapter 231', '2099-01', true, icd11_fold('ZZ31.1 Cough of test 231'))
+       on conflict (code) do nothing`,
+    )
+    const list = (...a) =>
+      as197b(staff.manager, `select icd11_list($1, $2, $3, $4, $5) as j`, [
+        a[0] ?? '',
+        a[1] ?? null,
+        a[2] ?? 'en',
+        a[3] ?? 0,
+        a[4] ?? 50,
+      ])
+    const words = await list('zz31')
+    const both = await list('231 fever')
+    const chapter = await list('', 'Chapter 231')
+    const part = await list('', 'Chapter 231', 'fr', 1, 1)
+    const french = await list('zz31.0', null, 'fr')
+    // someone who is not signed in (every employee may read the lists)
+    let refused = 'ok'
+    await as(null, 'anon')
+    try {
+      await db.query(`select icd11_list('zz31')`)
+    } catch (e) {
+      refused = String(e.code)
+    } finally {
+      await asAdmin()
+    }
+    await asAdmin()
+    await db.query(`delete from icd11_code where code like 'ZZ31.%'`)
+    const r = {
+      words: [words.found, words.rows.map((x) => x.code).join()],
+      both: [both.found, both.rows[0]?.title],
+      chapter: [chapter.found, chapter.chapters.find((c) => c.name === 'Chapter 231')?.n],
+      total: words.total >= 2,
+      part: [part.rows.length, part.rows[0]?.code, part.chapters],
+      french: french.rows[0]?.title,
+      refused,
+    }
+    const want = {
+      words: [2, 'ZZ31.0,ZZ31.1'],
+      both: [1, 'Fever of test 231'],
+      chapter: [2, 2],
+      total: true,
+      part: [1, 'ZZ31.1', null],
+      french: 'Fièvre de test 231',
+      refused: '42501',
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return `"zz31" finds its two codes in order, "231 fever" one; the chapter counts 2 and comes with the first part only; the second line alone is given when asked from line 2; the French title where there is one; someone not signed in is refused`
+  },
+)
+// @@t231-end
+// @@t232-begin
+// 0232: every exam at the clinic; the unit of a value chosen when it is typed
+await step(
+  '0232: the laboratory as the clinic works — no exam is marked sent out and a new one is "at the clinic"; a glucose typed as 5.0 with the unit mmol/L is kept in mmol/L with its normal values in mmol/L (90 mg/dL underneath), and corrected as 90 with mg/dL it is kept in mg/dL; the migration runs twice',
+  async () => {
+    await asAdmin()
+    const sql = await readFile(
+      path.join(migrationsDir, '20270311090000_lab_here_units.sql'),
+      'utf8',
+    )
+    await db.exec(sql)
+    await db.exec(sql)
+    const out = (await one(`select count(*)::int as n from lab_exam where place <> 'clinic'`)).n
+    const dflt = (
+      await one(
+        `select column_default as d from information_schema.columns where table_name = 'lab_exam' and column_name = 'place'`,
+      )
+    ).d
+    const doc = t127.doc
+    const lab = staff.lab_tech
+    const enc = await t127.ov(doc)
+    await asAdmin()
+    await db.query(
+      `update patient set sex = 'female', birth_date = current_date - 10957
+       where id = (select patient_id from encounter where id = $1)`,
+      [enc],
+    )
+    await as(staff.manager)
+    const svc = (await one(`select upsert_service(null, 'Sugar 232', 'lab', 1500) as id`)).id
+    await asAdmin()
+    const req = (await one197(doc, `select order_test($1, $2, 'thirst', 3) as id`, [enc, svc])).id
+    await as197b(lab, `select set_lab_service_exam($1, 'GLUCOSE') as j`, [svc])
+    const alt = await as197b(lab, `select record_lab_result($1, $2::jsonb) as j`, [
+      req,
+      JSON.stringify([{ code: 'GLU', value: '5.0', unit: 'alt' }]),
+    ])
+    const main = await as197b(
+      lab,
+      `select record_lab_result($1, $2::jsonb, null, true, 'typed in the other unit') as j`,
+      [req, JSON.stringify([{ code: 'GLU', value: '90', unit: 'main' }])],
+    )
+    await asAdmin()
+    await db.query(`update service set active = false where id = $1`, [svc])
+    const a = alt.findings[0]
+    const m = main.findings[0]
+    const r = {
+      out,
+      dflt: String(dflt).includes('clinic'),
+      alt: [a.unit, Number(a.value), Math.round(Number(a.main)), a.flag, Number(a.range.high) < 12],
+      main: [
+        m.unit,
+        Number(m.value),
+        Math.round(Number(m.main)),
+        m.flag,
+        Number(m.range.high) > 50,
+      ],
+    }
+    const want = {
+      out: 0,
+      dflt: true,
+      alt: ['mmol/L', 5, 90, 'N', true],
+      main: ['mg/dL', 90, 90, 'N', true],
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return `no exam is "sent out" and a new exam starts "at the clinic"; glucose 5.0 chosen in mmol/L is kept as 5.0 mmol/L (90 mg/dL, normal, its normal values in mmol/L), and corrected as 90 in mg/dL it is kept in mg/dL`
+  },
+)
+// @@t232-end
 finish()
 
 function finish() {

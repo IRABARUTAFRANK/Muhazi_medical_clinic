@@ -15,7 +15,16 @@ import {
   type LabValueInput,
 } from '@/lib/api/lab-results'
 import { useConfirm } from '@/lib/confirm'
-import { ageSpan, patientAge, sexText, shownUnit, spanText } from '@/lib/lab-catalogue'
+import {
+  ageSpan,
+  patientAge,
+  sexText,
+  shownUnit,
+  spanText,
+  unitChoiceOf,
+  withUnit,
+  type UnitChoice,
+} from '@/lib/lab-catalogue'
 import {
   inkOn,
   judge,
@@ -30,7 +39,8 @@ import { Loading } from '@/components/ui/busy'
 
 const errorBox =
   'bg-red-bg text-red border-red/30 m-0 rounded-md border px-3 py-2 text-[14px] font-medium'
-type Typed = Record<string, { value: string; note: string }>
+type TypedLine = { value: string; note: string; unit: UnitChoice }
+type Typed = Record<string, TypedLine>
 
 const sexOf = (o: Pick<LabOrder, 'sex'>): 'M' | 'F' | null =>
   o.sex === 'male' ? 'M' : o.sex === 'female' ? 'F' : null
@@ -224,7 +234,14 @@ function Entry({
     Object.fromEntries(
       form.findings.map((f) => {
         const was = form.saved?.findings.find((s) => s.code === f.code)
-        return [f.code, { value: was?.raw ?? '', note: was?.range?.note ?? '' }]
+        // a saved value comes back in the unit it was kept in; a new one in the laboratory's
+        const unit: UnitChoice =
+          was?.unit && f.altUnit && was.unit === f.altUnit
+            ? 'alt'
+            : was?.unit && was.unit === f.unit
+              ? 'main'
+              : unitChoiceOf(f)
+        return [f.code, { value: was?.raw ?? '', note: was?.range?.note ?? '', unit }]
       }),
     ),
   )
@@ -232,7 +249,7 @@ function Entry({
   const [verify, setVerify] = useState(true)
   const [reason, setReason] = useState('')
   const [failed, setFailed] = useState<string | null>(null)
-  const set = (code: string, patch: Partial<{ value: string; note: string }>) =>
+  const set = (code: string, patch: Partial<TypedLine>) =>
     setTyped((now) => ({ ...now, [code]: { ...now[code]!, ...patch } }))
   const who = [
     form.sex ? sexText(t, form.sex) : t('labRes.form.sexUnknown'),
@@ -245,12 +262,18 @@ function Entry({
     for (const f of form.findings) {
       const v = typed[f.code]!
       if (!v.value.trim()) continue
-      const j = judge(f, form.sex, form.ageDays, v.value, v.note || null)
+      const two = f.scale === 'QN' && !!f.altUnit && !!f.altFactor
+      const j = judge(withUnit(f, v.unit), form.sex, form.ageDays, v.value, v.note || null)
       if (j && !j.ok) {
         setFailed(t(`labRes.problem.${j.problem}`, { name: f.name }))
         return
       }
-      values.push({ code: f.code, value: v.value.trim(), note: v.note || null })
+      values.push({
+        code: f.code,
+        value: v.value.trim(),
+        note: v.note || null,
+        ...(two ? { unit: v.unit } : {}),
+      })
     }
     if (values.length === 0) {
       setFailed(t('labRes.form.needOne'))
@@ -399,7 +422,7 @@ function Entry({
 
 /** One finding of the form: its field, and what the value typed means for this patient. */
 function FindingLine({
-  finding: f,
+  finding: base,
   sex,
   ageDays,
   typed,
@@ -409,11 +432,14 @@ function FindingLine({
   finding: LabFormFinding
   sex: 'M' | 'F' | null
   ageDays: number | null
-  typed: { value: string; note: string }
+  typed: TypedLine
   autoFocus: boolean
-  onChange: (patch: Partial<{ value: string; note: string }>) => void
+  onChange: (patch: Partial<TypedLine>) => void
 }) {
   const { t } = useTranslation()
+  // 0232: the line is read in the unit chosen for it (normal values, marks and bar follow)
+  const f = withUnit(base, typed.unit)
+  const twoUnits = base.scale === 'QN' && !!base.altUnit && !!base.altFactor
   const notes = f.scale === 'QN' ? rangeNotes(f, sex, ageDays) : []
   const j = judge(f, sex, ageDays, typed.value, typed.note || null)
   // the range this patient is read against, shown before anything is typed too
@@ -449,7 +475,21 @@ function FindingLine({
                 j?.ok && (j.flag === 'LL' || j.flag === 'HH') && 'border-red text-red',
               )}
             />
-            {unit && <span className="text-ink-3 font-mono text-[12.5px]">{unit}</span>}
+            {twoUnits ? (
+              // the unit of this value, chosen as it is typed: what is typed is what is kept
+              <select
+                aria-label={t('labRes.form.unitOf', { name: f.name })}
+                title={t('labRes.form.unitHint')}
+                value={typed.unit}
+                onChange={(e) => onChange({ unit: e.target.value as UnitChoice })}
+                className={cn(controlClass, 'h-[38px] max-w-full px-2 font-mono text-[12.5px]')}
+              >
+                <option value="main">{base.unit || '—'}</option>
+                <option value="alt">{base.altUnit}</option>
+              </select>
+            ) : (
+              unit && <span className="text-ink-3 font-mono text-[12.5px]">{unit}</span>
+            )}
             {j?.ok && <FlagChip flag={j.flag} />}
           </span>
           <span className="text-ink-2 min-w-[min(9rem,100%)] flex-[2_1_9rem] text-[13px]">

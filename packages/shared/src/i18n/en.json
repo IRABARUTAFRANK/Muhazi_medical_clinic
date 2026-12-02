@@ -12738,7 +12738,11 @@
       "stopping": "Stopping after this step…",
       "partly": "Part of WHO’s list {{release}} is kept: {{read}} entries read, {{pending}} still to read. Go on fetching to finish it.",
       "wholeFetching": "Being fetched…",
-      "latestAsking": "Asking…"
+      "latestAsking": "Asking…",
+      "listTitle": "The ICD-11 codes kept at the clinic",
+      "listOf": "WHO’s list, version {{release}}",
+      "listPartly": "Only what the searches found: the whole list is not fetched yet",
+      "listFromSearch": "kept from a search"
     },
     "hivGrey": "The grey lines are HIV codes. HIV is coded with ICD-10 (B20 to B24), which keeps the diagnosis hidden from people who may not see HIV results: choose ICD-10 for it."
   },
@@ -12945,7 +12949,8 @@
       "set": "Choose its form",
       "change": "Change",
       "undo": "Take my choice back"
-    }
+    },
+    "allHere": "All done at the clinic’s laboratory"
   },
   "labRes": {
     "flag": {
@@ -12995,7 +13000,9 @@
       "which": "Which normal values apply to {{name}}",
       "usual": "Usual",
       "notReady": "The forms of the exams are not in this database yet (they arrive with the next database update): the result is written as text for now.",
-      "unreadable": "The form of this exam could not be read ({{message}}): the result is written as text for now."
+      "unreadable": "The form of this exam could not be read ({{message}}): the result is written as text for now.",
+      "unitOf": "Unit of {{name}}",
+      "unitHint": "The unit of the value you type. It is kept and shown in this unit, with its normal values."
     }
   },
   "listView": {

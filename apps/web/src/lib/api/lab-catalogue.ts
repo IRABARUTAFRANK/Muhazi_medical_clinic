@@ -58,7 +58,7 @@ const loadSample = () =>
           specimen: e.specimen,
           method: e.method,
           format: e.format,
-          place: e.where,
+          place: 'clinic',
           loinc: e.loinc,
           conclusion: e.conclusion,
           notes: e.notes || null,
@@ -86,7 +86,11 @@ const loadSample = () =>
               unit: p.scale === 'QN' ? ((p.unit as string) ?? '') : null,
               altUnit: p.altFactor ? ((p.altUnit as string) ?? null) : null,
               altFactor: (p.altFactor as number) ?? null,
-              reportAlt: false,
+              // 0232: mg/dL with mmol/L or µmol/L beside it is reported in that unit
+              reportAlt:
+                !!p.altFactor &&
+                p.unit === 'mg/dL' &&
+                (p.altUnit === 'mmol/L' || p.altUnit === 'µmol/L'),
               decimals: p.scale === 'QN' ? ((p.decimals as number) ?? 2) : null,
               options: (p.options as string[]) ?? null,
               normalOptions: (p.normalOptions as string[]) ?? null,

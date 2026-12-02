@@ -10,6 +10,8 @@ import {
   shownUnit,
   spanText,
   toShown,
+  unitChoiceOf,
+  withUnit,
   type LabFinding,
   type LabRange,
 } from './lab-catalogue'
@@ -151,5 +153,24 @@ describe('the lab catalogue as the screens show it (0223)', () => {
   it('the search ignores accents and capitals', () => {
     expect(labFold('  Numération  Formule sanguine ')).toBe('numeration formule sanguine')
     expect(labFold('Glycémie')).toBe('glycemie')
+  })
+})
+
+describe('the unit of one value (0232)', () => {
+  const glucose = { unit: 'mg/dL', altUnit: 'mmol/L', altFactor: 0.0555, reportAlt: true }
+  const sodium = { unit: 'mmol/L', altUnit: null, altFactor: null, reportAlt: false }
+
+  it('reads the finding in the unit chosen for the value', () => {
+    expect(shownUnit(withUnit(glucose, 'main'))).toBe('mg/dL')
+    expect(shownUnit(withUnit(glucose, 'alt'))).toBe('mmol/L')
+    // no choice: the laboratory's unit
+    expect(shownUnit(withUnit(glucose, null))).toBe('mmol/L')
+    expect(unitChoiceOf(glucose)).toBe('alt')
+    expect(unitChoiceOf({ ...glucose, reportAlt: false })).toBe('main')
+  })
+
+  it('leaves a finding with one unit as it is', () => {
+    expect(withUnit(sodium, 'alt')).toBe(sodium)
+    expect(unitChoiceOf(sodium)).toBe('main')
   })
 })

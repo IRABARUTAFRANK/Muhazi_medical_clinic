@@ -6,7 +6,14 @@
  * the form is `null` and the laboratory writes the result as text, as before.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { labFold, shownUnit, type LabColors, type LabExamDetail } from '@/lib/lab-catalogue'
+import {
+  labFold,
+  shownUnit,
+  withUnit,
+  type LabColors,
+  type LabExamDetail,
+  type UnitChoice,
+} from '@/lib/lab-catalogue'
 import {
   decimalsOf,
   isCritical,
@@ -39,6 +46,8 @@ export interface LabValueInput {
   code: string
   value: string
   note?: string | null
+  /** 0232: the unit the value is typed in, for a finding with two (else the catalogue's). */
+  unit?: UnitChoice
 }
 
 const formKey = (id: string) => ['lab', 'result-form', id] as const
@@ -116,9 +125,11 @@ export function detailOf(
   comment: string | null,
 ): LabResultDetail {
   const findings: SavedFinding[] = []
-  for (const f of form.findings) {
-    const v = values.find((x) => x.code === f.code)
+  for (const base of form.findings) {
+    const v = values.find((x) => x.code === base.code)
     if (!v || !v.value.trim()) continue
+    // the unit chosen for this value: its normal values and its unit follow
+    const f = withUnit(base, v.unit)
     const j = judge(f, form.sex, form.ageDays, v.value, v.note)
     if (!j) continue
     if (!j.ok) throw new Error(`${j.problem}:${f.name}`)

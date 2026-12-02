@@ -12747,7 +12747,11 @@
       "stopping": "Birahagarara nyuma y’iki cyiciro…",
       "partly": "Igice cy’urutonde rwa OMS rwa {{release}} kirabitswe: ibyasomwe {{read}}, ibisigaye gusomwa {{pending}}. Komeza kuzana urutonde kugira ngo rurangire.",
       "wholeFetching": "Rurimo kuzanwa…",
-      "latestAsking": "Turabaza…"
+      "latestAsking": "Turabaza…",
+      "listTitle": "Kode za ICD-11 zibitswe kuri kiliniki",
+      "listOf": "Urutonde rwa OMS, verisiyo {{release}}",
+      "listPartly": "Ibyabonetse mu gushakisha gusa: urutonde rwose ntirurazanwa",
+      "listFromSearch": "yabitswe ivuye mu gushakisha"
     },
     "hivGrey": "Imirongo y’ikijuju ni kode za VIH. VIH ihabwa kode ya ICD-10 (B20 kugeza B24), bituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH: hitamo ICD-10 kuri yo."
   },
@@ -12954,7 +12958,8 @@
       "set": "Hitamo ifishi yacyo",
       "change": "Hindura",
       "undo": "Kuraho ibyo nahisemo"
-    }
+    },
+    "allHere": "Byose bikorerwa muri laboratwari ya kiliniki"
   },
   "labRes": {
     "flag": {
@@ -13004,7 +13009,9 @@
       "which": "Ibipimo bisanzwe bireba {{name}}",
       "usual": "Ibisanzwe",
       "notReady": "Amafishi y’ibizamini ntaragera muri iyi bubiko bw’amakuru (azazana n’ivugururwa ritaha): ubu igisubizo cyandikwa mu magambo.",
-      "unreadable": "Ifishi y’iki kizamini ntiyashoboye gusomwa ({{message}}): ubu igisubizo cyandikwa mu magambo."
+      "unreadable": "Ifishi y’iki kizamini ntiyashoboye gusomwa ({{message}}): ubu igisubizo cyandikwa mu magambo.",
+      "unitOf": "Igipimo cya {{name}}",
+      "unitHint": "Igipimo cy’umubare wandika. Ubikwa kandi ukerekanwa muri iki gipimo, hamwe n’ibipimo bisanzwe byawo."
     }
   },
   "listView": {

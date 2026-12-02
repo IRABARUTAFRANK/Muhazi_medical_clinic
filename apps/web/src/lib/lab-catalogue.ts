@@ -169,6 +169,28 @@ export const sexText = (t: TFunction, sex: LabSex) => t(`labCat.sex.${sex}`)
 
 // ---------------------------------------------------------------- units
 /** The unit the laboratory reports the finding in. */
+/** The unit a value is typed in when it is not the laboratory's own choice (0232). */
+export type UnitChoice = 'main' | 'alt'
+
+/** The unit a finding is reported in by the laboratory's choice. */
+export const unitChoiceOf = (
+  f: Pick<LabFinding, 'altUnit' | 'altFactor' | 'reportAlt'>,
+): UnitChoice => (f.reportAlt && f.altUnit && f.altFactor ? 'alt' : 'main')
+
+/**
+ * The finding read in the unit chosen for ONE value: everything that follows the unit (the
+ * unit shown, the decimals, the normal values, the judgement) takes it from `reportAlt`, so the
+ * choice is set there. A finding with one unit, or no choice, is returned as it is.
+ */
+export function withUnit<T extends Pick<LabFinding, 'altUnit' | 'altFactor' | 'reportAlt'>>(
+  f: T,
+  unit: UnitChoice | null | undefined,
+): T {
+  if (!unit || !f.altUnit || !f.altFactor) return f
+  const alt = unit === 'alt'
+  return f.reportAlt === alt ? f : { ...f, reportAlt: alt }
+}
+
 export const shownUnit = (f: Pick<LabFinding, 'unit' | 'altUnit' | 'reportAlt'>) =>
   (f.reportAlt && f.altUnit ? f.altUnit : f.unit) ?? ''
 
