@@ -12714,7 +12714,8 @@
       "scheduled": "Done by itself too: every week WHO is asked whether a new version is out, and a new list is fetched in the background.",
       "notScheduled": "Nothing is scheduled on this database: press the button from time to time (WHO publishes a new version about once a year).",
       "whoDown": "WHO could not be reached: these are the codes kept at the clinic."
-    }
+    },
+    "hivGrey": "The grey lines are HIV codes. HIV is coded with ICD-10 (B20 to B24), which keeps the diagnosis hidden from people who may not see HIV results: choose ICD-10 for it."
   },
   "labCat": {
     "title": "Lab catalogue",
@@ -12898,6 +12899,24 @@
       "help": "Set each colour to the chart on the bottle of the strips you use, then save. Results already saved keep the colours they had.",
       "save": "Save the colours",
       "remove": "Remove the colours"
+    },
+    "links": {
+      "title": "The clinic’s tests and the form each opens",
+      "lead": "A test is what the doctor orders and the cashier bills; its form comes from an exam of the catalogue. The form is found by the Ministry code the test carries, else by its name, or you choose it here. A test without a form is written as text, as before.",
+      "without_one": "{{count}} test without a form",
+      "without_other": "{{count}} tests without a form",
+      "allSet": "Every test has its form",
+      "none": "No form yet: written as text",
+      "how": {
+        "chosen": "Chosen by the laboratory",
+        "code": "By its Ministry code",
+        "list": "By a code on an insurer’s list",
+        "name": "By its name"
+      },
+      "choose": "The exam of “{{name}}”",
+      "set": "Choose its form",
+      "change": "Change",
+      "undo": "Take my choice back"
     }
   },
   "labRes": {
@@ -12946,7 +12965,9 @@
       "needReason": "Say why the result is corrected.",
       "commentPh": "What the doctor should know (if anything)",
       "which": "Which normal values apply to {{name}}",
-      "usual": "Usual"
+      "usual": "Usual",
+      "notReady": "The forms of the exams are not in this database yet (they arrive with the next database update): the result is written as text for now.",
+      "unreadable": "The form of this exam could not be read ({{message}}): the result is written as text for now."
     }
   }
 }

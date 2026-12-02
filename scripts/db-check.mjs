@@ -33456,6 +33456,53 @@ await step(
   },
 )
 // @@t224-end
+// @@t225-begin
+// 0225: a clinic test finds its exam by its Ministry code
+await step(
+  '0225: lab links — a test that carries a Ministry code opens the exam of that code whatever its name; a test named as the Ministry prints it is found by its name; a test of the clinic’s own stays without a form until the laboratory chooses one, and that choice wins over the code; the list shows each test with its exam and how it was found, those without one first',
+  async () => {
+    await as(staff.manager)
+    const byCode = (await one(`select upsert_service(null, 'Hémoculture 225', 'lab', 7000) as id`))
+      .id
+    const byName = (await one(`select upsert_service(null, 'BLOOD CULTURE', 'lab', 7000) as id`)).id
+    const own = (await one(`select upsert_service(null, 'Bilan maison 225', 'lab', 3000) as id`)).id
+    await asAdmin()
+    await db.query(`update service set tariff_code = 'rltc-bact-003 ' where id = $1`, [byCode])
+    const list = await as197b(staff.lab_tech, `select lab_links() as j`)
+    const row = (id) => list.find((x) => x.id === id)
+    await as197b(staff.lab_tech, `select set_lab_service_exam($1, 'FBC') as j`, [byCode])
+    const chosen = (await as197b(staff.lab_tech, `select lab_links() as j`)).find(
+      (x) => x.id === byCode,
+    )
+    await as197b(staff.lab_tech, `select set_lab_service_exam($1, '') as j`, [byCode])
+    const back = (await as197b(staff.lab_tech, `select lab_links() as j`)).find(
+      (x) => x.id === byCode,
+    )
+    await asAdmin()
+    await db.query(`update service set active = false where id = any($1::uuid[])`, [
+      [byCode, byName, own],
+    ])
+    const r = {
+      code: [row(byCode)?.how, row(byCode)?.exam, row(byCode)?.findings > 3],
+      name: [row(byName)?.how, row(byName)?.exam],
+      own: [row(own)?.how ?? null, row(own)?.exam ?? null],
+      first: list[0]?.exam ?? null,
+      chosen: [chosen?.how, chosen?.exam],
+      back: [back?.how, back?.exam],
+    }
+    if (
+      json198(r.code) !== json198(['code', 'BLOOD_CULTURE', true]) ||
+      json198(r.name) !== json198(['name', 'BLOOD_CULTURE']) ||
+      json198(r.own) !== json198([null, null]) ||
+      r.first !== null ||
+      json198(r.chosen) !== json198(['chosen', 'FBC']) ||
+      json198(r.back) !== json198(['code', 'BLOOD_CULTURE'])
+    )
+      throw new Error(json198(r))
+    return `"Hémoculture 225" with the code RLTC-BACT-003 opens the blood culture form (by its code); "BLOOD CULTURE" by its name; the clinic's own "Bilan maison 225" has no form and comes first in the list; the laboratory's choice wins, and removing it goes back to the code`
+  },
+)
+// @@t225-end
 finish()
 
 function finish() {

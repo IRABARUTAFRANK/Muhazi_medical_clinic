@@ -18,6 +18,7 @@ import { labFold, LAB_SECTIONS, type LabExamLine } from '@/lib/lab-catalogue'
 import { navForUser } from '@/lib/nav'
 import { cn } from '@/lib/utils'
 import { LabExamPanel } from './lab-exam-panel'
+import { LabLinksCard } from './lab-links-card'
 
 type Place = 'all' | 'clinic' | 'referral'
 
@@ -162,6 +163,15 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                   )}
                 </CardBody>
               </Card>
+            )}
+
+            {!filtered && (
+              <LabLinksCard
+                mayEdit={cat.mayEdit}
+                exams={exams}
+                onOpen={setOpen}
+                onError={setActionError}
+              />
             )}
 
             <div className="flex flex-col gap-2">

@@ -12714,7 +12714,8 @@
       "scheduled": "Fait aussi tout seul : chaque semaine, on demande à l’OMS si une nouvelle version est sortie, et une nouvelle liste est téléchargée en arrière-plan.",
       "notScheduled": "Rien n’est programmé sur cette base de données : appuyez sur le bouton de temps en temps (l’OMS publie une nouvelle version environ une fois par an).",
       "whoDown": "L’OMS n’a pas pu être jointe : voici les codes gardés à la clinique."
-    }
+    },
+    "hivGrey": "Les lignes grises sont des codes du VIH. Le VIH se code avec la CIM-10 (B20 à B24), ce qui garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH : choisissez la CIM-10 pour lui."
   },
   "labCat": {
     "title": "Catalogue du laboratoire",
@@ -12898,6 +12899,24 @@
       "help": "Réglez chaque couleur sur l’échelle du flacon des bandelettes que vous utilisez, puis enregistrez. Les résultats déjà enregistrés gardent leurs couleurs.",
       "save": "Enregistrer les couleurs",
       "remove": "Retirer les couleurs"
+    },
+    "links": {
+      "title": "Les examens de la clinique et le formulaire que chacun ouvre",
+      "lead": "Un examen est ce que le médecin demande et que la caisse facture ; son formulaire vient d’un examen du catalogue. Le formulaire est trouvé par le code du Ministère que porte l’examen, sinon par son nom, ou vous le choisissez ici. Un examen sans formulaire est écrit en texte, comme avant.",
+      "without_one": "{{count}} examen sans formulaire",
+      "without_other": "{{count}} examens sans formulaire",
+      "allSet": "Chaque examen a son formulaire",
+      "none": "Pas encore de formulaire : écrit en texte",
+      "how": {
+        "chosen": "Choisi par le laboratoire",
+        "code": "Par son code du Ministère",
+        "list": "Par un code de la liste d’un assureur",
+        "name": "Par son nom"
+      },
+      "choose": "L’examen de « {{name}} »",
+      "set": "Choisir son formulaire",
+      "change": "Changer",
+      "undo": "Reprendre mon choix"
     }
   },
   "labRes": {
@@ -12946,7 +12965,9 @@
       "needReason": "Dites pourquoi le résultat est corrigé.",
       "commentPh": "Ce que le médecin doit savoir (s’il y a lieu)",
       "which": "Quelles valeurs normales s’appliquent à {{name}}",
-      "usual": "Habituel"
+      "usual": "Habituel",
+      "notReady": "Les formulaires des examens ne sont pas encore dans cette base de données (ils arrivent avec la prochaine mise à jour) : le résultat est écrit en texte pour l’instant.",
+      "unreadable": "Le formulaire de cet examen n’a pas pu être lu ({{message}}) : le résultat est écrit en texte pour l’instant."
     }
   }
 }

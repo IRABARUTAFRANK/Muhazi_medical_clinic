@@ -80,8 +80,19 @@ export function LabResultForm({
   if (plain) return <>{fallback}</>
   if (isLoading)
     return <p className="text-ink-3 m-0 px-1 text-[13px]">{t('labRes.form.loading')}</p>
-  // a database that makes no forms yet, or a result this test already has as text
-  if (!form || error) return <>{fallback}</>
+  // a database that makes no forms yet, or a form that could not be read: the text form of
+  // before, and why (0225: it used to appear without a word)
+  if (!form || error)
+    return (
+      <div className="flex min-w-0 flex-col gap-2">
+        <p className="bg-amber-bg text-ink border-amber/30 m-0 rounded-md border px-3 py-2 text-[13px]">
+          {error
+            ? t('labRes.form.unreadable', { message: error.message })
+            : t('labRes.form.notReady')}
+        </p>
+        {fallback}
+      </div>
+    )
   if (asText || (correcting && !form.saved))
     return (
       <div className="flex min-w-0 flex-col gap-2">

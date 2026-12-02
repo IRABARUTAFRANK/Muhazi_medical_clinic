@@ -345,6 +345,9 @@ export function DxCodeField({
               )}
             </>
           )}
+          {(found?.items ?? []).some((x) => isHivIcd11(x.code)) && !hiv && (
+            <span className="text-ink-2 text-[13px]">{t('dxCode.hivGrey')}</span>
+          )}
           <span className="text-ink-3 text-xs">{t('dxCode.icd11Hint')}</span>
         </div>
       )}

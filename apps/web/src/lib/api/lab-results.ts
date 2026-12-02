@@ -349,9 +349,94 @@ export function useLabResultActions() {
       })
       if (error) throw apiError(error)
     },
-    onSuccess: (_d, i) => qc.invalidateQueries({ queryKey: formKey(i.id) }),
+    onSuccess: (_d, i) => {
+      void qc.invalidateQueries({ queryKey: formKey(i.id) })
+      void qc.invalidateQueries({ queryKey: LINKS_KEY })
+    },
   })
   return { record, setExam }
+}
+
+// ---------------------------------------------------------------- the clinic's tests and their exams
+/** A laboratory test of the clinic, the exam whose form it opens, and how that was found. */
+export interface LabLink {
+  id: string
+  code: string | null
+  name: string
+  /** The Ministry code the test carries (it came from the tariff). */
+  tariffCode: string | null
+  /** chosen by the laboratory · by the test's Ministry code · by an insurer's list · by its name. */
+  how: 'chosen' | 'code' | 'list' | 'name' | null
+  exam: string | null
+  examName: string | null
+  findings: number
+}
+const LINKS_KEY = ['lab', 'links'] as const
+const SAMPLE_TESTS = [
+  'Full blood count',
+  'Malaria RDT',
+  'Urinalysis',
+  'Stool examination',
+  'Widal test',
+  'Haemoglobin A1c',
+  'Blood thin smear',
+  'Bilan de la maison',
+]
+
+/** Every laboratory test of the clinic with its exam (null: this database has no links yet). */
+export function useLabLinks() {
+  return useQuery({
+    queryKey: LINKS_KEY,
+    queryFn: async (): Promise<LabLink[] | null> => {
+      if (!supabase) {
+        const out: LabLink[] = []
+        for (const name of SAMPLE_TESTS) {
+          const e = await sampleExamFor(name)
+          out.push({
+            id: name,
+            code: null,
+            name,
+            tariffCode: null,
+            how: e ? (sampleLinks.has(labFold(name)) ? 'chosen' : 'name') : null,
+            exam: e?.code ?? null,
+            examName: e?.name ?? null,
+            findings: e?.findings.length ?? 0,
+          })
+        }
+        return out.sort(
+          (a, b) => Number(!!a.exam) - Number(!!b.exam) || a.name.localeCompare(b.name),
+        )
+      }
+      const { data, error } = await supabase.rpc('lab_links')
+      if (error) {
+        if (isMissingFunction(error)) return null
+        throw apiError(error)
+      }
+      return ((data ?? []) as LabLink[]).map((l) => ({ ...l, findings: Number(l.findings ?? 0) }))
+    },
+  })
+}
+/** The laboratory chooses the exam of a test ('' takes the choice back). */
+export function useSetLabLink() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (i: { link: LabLink; exam: string }) => {
+      if (!supabase) {
+        if (i.exam) sampleLinks.set(labFold(i.link.name), i.exam)
+        else sampleLinks.delete(labFold(i.link.name))
+        return
+      }
+      const { error } = await supabase.rpc('set_lab_service_exam', {
+        p_service: i.link.id,
+        p_exam: i.exam,
+      })
+      if (error) throw apiError(error)
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: LINKS_KEY })
+      void qc.invalidateQueries({ queryKey: ['lab', 'result-form'] })
+    },
+  })
 }
 
 /** The colours of a finding read by colour, set by the laboratory to its own strips. */

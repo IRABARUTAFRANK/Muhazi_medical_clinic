@@ -12723,7 +12723,8 @@
       "scheduled": "Binikora ubwabyo: buri cyumweru OMS ibazwa niba hari verisiyo nshya, kandi urutonde rushya rukazanwa nta wubikozeho.",
       "notScheduled": "Nta cyateganyijwe kuri iyi bubiko bw’amakuru: kanda buto rimwe na rimwe (OMS isohora verisiyo nshya hafi rimwe mu mwaka).",
       "whoDown": "OMS ntiyabonetse: izi ni kode zibitswe kuri kiliniki."
-    }
+    },
+    "hivGrey": "Imirongo y’ikijuju ni kode za VIH. VIH ihabwa kode ya ICD-10 (B20 kugeza B24), bituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH: hitamo ICD-10 kuri yo."
   },
   "labCat": {
     "title": "Igitabo cya laboratwari",
@@ -12907,6 +12908,24 @@
       "help": "Huza buri bara n’iriri ku icupa ry’udupimisho mukoresha, hanyuma ubike. Ibisubizo byamaze kubikwa bigumana amabara byari bifite.",
       "save": "Bika amabara",
       "remove": "Kuraho amabara"
+    },
+    "links": {
+      "title": "Ibizamini bya kiliniki n’ifishi buri kimwe gifungura",
+      "lead": "Ikizamini ni icyo muganga asaba kandi uwakira ubwishyu akishyuza; ifishi yacyo iva ku kizamini cyo mu gitabo. Ifishi iboneka hakoreshejwe kode ya Minisiteri ikizamini gifite, bitaba ibyo izina ryacyo, cyangwa ukayihitamo hano. Ikizamini kidafite ifishi cyandikwa mu magambo, nka mbere.",
+      "without_one": "ikizamini {{count}} kidafite ifishi",
+      "without_other": "ibizamini {{count}} bidafite ifishi",
+      "allSet": "Buri kizamini gifite ifishi yacyo",
+      "none": "Nta fishi kirabona: cyandikwa mu magambo",
+      "how": {
+        "chosen": "Byahiswemo na laboratwari",
+        "code": "Kuri kode yacyo ya Minisiteri",
+        "list": "Kuri kode iri ku rutonde rw’ikigo cy’ubwishingizi",
+        "name": "Ku izina ryacyo"
+      },
+      "choose": "Ikizamini cya “{{name}}”",
+      "set": "Hitamo ifishi yacyo",
+      "change": "Hindura",
+      "undo": "Kuraho ibyo nahisemo"
     }
   },
   "labRes": {
@@ -12955,7 +12974,9 @@
       "needReason": "Vuga impamvu igisubizo gikosowe.",
       "commentPh": "Icyo muganga agomba kumenya (niba gihari)",
       "which": "Ibipimo bisanzwe bireba {{name}}",
-      "usual": "Ibisanzwe"
+      "usual": "Ibisanzwe",
+      "notReady": "Amafishi y’ibizamini ntaragera muri iyi bubiko bw’amakuru (azazana n’ivugururwa ritaha): ubu igisubizo cyandikwa mu magambo.",
+      "unreadable": "Ifishi y’iki kizamini ntiyashoboye gusomwa ({{message}}): ubu igisubizo cyandikwa mu magambo."
     }
   }
 }
