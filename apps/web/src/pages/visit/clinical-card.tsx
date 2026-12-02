@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { SearchSelect } from '@/components/ui/search-select'
 import { EmptyNote } from '@/components/clinical/empty-note'
+import { RxRuleNotice } from '@/components/clinical/rx-rule-notice'
 import {
   FolderClosed,
   FolderOpen,
@@ -92,6 +93,7 @@ import { buildPrescriptionHtml, type RxDoc, type RxDocMedicine } from '@/lib/pre
 import { BlankRxForm } from '@/components/clinical/blank-rx'
 import { isDoctorUser, professionLabel, roleLabel } from '@/lib/roles'
 import { ForDoctorsNote } from '@/components/clinical/record-privacy'
+import { medicineRuleNotice, pickedMedicineRule } from '@/lib/medicine-rule'
 import { cn } from '@/lib/utils'
 import { useCan, useSwitchedOff } from '@/lib/api/permissions'
 import { NotAllowedNotice } from '@/components/clinical/perm-gate'
@@ -404,6 +406,13 @@ export function ClinicalCard({
     value.startsWith(REF) ? refs.find((r) => r.code === value.slice(REF.length)) : undefined
   const listOf = (value: string) =>
     value.startsWith(LIST) ? listMeds.find((l) => l.code === value.slice(LIST.length)) : undefined
+  /** 0230 · The official list's instruction for a chosen medicine (null: none, or the list is
+   *  not read yet): a clinic medicine and an uploaded list's medicine are found by their code. */
+  const ruleOf = (value: string) =>
+    value === TYPED ? null : pickedMedicineRule(value, items, refs)
+  /** The instruction's code as a short second line in the list of medicines. */
+  const ruleTag = (rule: string | null | undefined) =>
+    rule?.trim() ? t('clinical.rxRule.tag', { code: rule.trim() }) : null
   /** Usable units at the clinic pharmacy (null: not a clinic medicine, or not known). */
   const stockOf = (value: string) =>
     rxStock && items.some((it) => it.id === value) ? (rxStock[value] ?? 0) : null
@@ -460,18 +469,25 @@ export function ClinicalCard({
           label: [it.name, it.strength, it.form ? `· ${it.form}` : null].filter(Boolean).join(' '),
           group: rule === 'out' ? notCoveredGroup : t('clinical.medGroups.clinic'),
           hint: price == null ? undefined : formatRwf(price),
-          sub: insurerRuleSub(t, rule, insurerName),
+          sub:
+            [insurerRuleSub(t, rule, insurerName), ruleTag(ruleOf(it.id))]
+              .filter(Boolean)
+              .join(' · ') || undefined,
           keywords: it.code,
           rank: rule === 'out' ? 2 : 0,
         }
       })
       .sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label)),
     // the official list's medicines the clinic does not hold: for an outside pharmacy
-    ...sortMedicineRefs(refs.filter((r) => !itemCodes.has(r.code))).map((r) => ({
-      ...medicineRefOption(r, t, REF + r.code),
-      group: t('clinical.medGroups.rhia'),
-      hint: t('clinical.stock.notSold'),
-    })),
+    ...sortMedicineRefs(refs.filter((r) => !itemCodes.has(r.code))).map((r) => {
+      const o = medicineRefOption(r, t, REF + r.code)
+      return {
+        ...o,
+        sub: [o.sub, ruleTag(r.rule)].filter(Boolean).join(' · ') || undefined,
+        group: t('clinical.medGroups.rhia'),
+        hint: t('clinical.stock.notSold'),
+      }
+    }),
     // 0172: the uploaded lists' medicines the clinic does not hold: for an outside pharmacy
     ...listMeds
       .filter((l) => !itemCodes.has(l.code))
@@ -928,7 +944,9 @@ export function ClinicalCard({
           if (!r.charged) unpriced.push(medicineName)
         } else if (line.supply === 'outside') outside += 1
         else pharmacy += 1
-        for (const w of r.warnings) found.push({ item: medicineName, w })
+        // 0230: told when the medicine was chosen; after saving only what could not be told
+        if (!medicineRuleNotice(ruleOf(line.item), creds?.specialty))
+          for (const w of r.warnings) found.push({ item: medicineName, w })
       }
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e)
@@ -1610,6 +1628,8 @@ export function ClinicalCard({
                   }}
                   writeLabel={(text) => t('clinical.writeMedicine', { name: text })}
                 />
+                {/* 0230 · the list's instruction, before the doctor decides */}
+                <RxRuleNotice rule={ruleOf(line.item)} specialty={creds?.specialty} />
                 {(() => {
                   const note = stockNote(line)
                   return note ? (

@@ -1154,6 +1154,25 @@ export const sampleReference: MedicineRef[] = [
   ['A01AB09001', 'Miconazole 20g/1g', 'DAKTARIN Oral  gel   40g', null, 'TUBE', 12683, null],
   ['A11AA03003', 'Multivitamin', 'MULTIVITAMIN Syrup  100ml', null, 'BOTTLE', 600.75, null],
   ['J01DB04001', 'Cefazolin', 'CEFAZOLIN  1G injection', null, 'VIAL', 845, null],
+  // 0230 · three lines of the list whose instruction asks for more than a specialist
+  [
+    'B03XA02001',
+    'Darbepoetin alfa',
+    'DARBEPOETIN 40 mcg injection',
+    'HU & M',
+    'VIAL',
+    29370,
+    'B03 · ANTIANEMIC DRUGS',
+  ],
+  [
+    'L01AA01001',
+    'Cyclophosphamide 200mg',
+    'ENDOXAN 200mg injection',
+    'AC',
+    'VIAL',
+    1028,
+    'L01A · ALKYLATING AGENTS',
+  ],
 ].map(([code, generic, presentation, rule, unit, price, group]) => ({
   code: code as string,
   generic: generic as string,

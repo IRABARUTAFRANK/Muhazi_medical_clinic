@@ -3292,6 +3292,12 @@
       "AD": "Auriculaire : gouttes, oreille droite",
       "AS": "Auriculaire : gouttes, oreille gauche",
       "NG": "Sonde nasogastrique (NGT) : par la sonde d’alimentation du nez à l’estomac"
+    },
+    "rxRule": {
+      "title": "Avant de prescrire ce médicament",
+      "fits": "Cela correspond à votre spécialité.",
+      "hint": "Un assureur peut refuser de payer si cela n’est pas respecté. À vous de décider : choisissez un autre médicament, ou prescrivez celui-ci.",
+      "tag": "Instruction de la liste : {{code}}"
     }
   },
   "adjust": {

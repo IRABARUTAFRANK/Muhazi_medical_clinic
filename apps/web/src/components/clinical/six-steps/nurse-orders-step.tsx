@@ -28,6 +28,9 @@ import {
   useTreatments,
 } from '@/lib/api/catalogue'
 import { useItems } from '@/lib/api/patients'
+import { useMyCredentials } from '@/lib/api/staff'
+import { pickedMedicineRule } from '@/lib/medicine-rule'
+import { RxRuleNotice } from '@/components/clinical/rx-rule-notice'
 import {
   useClinicStock,
   useNurseOrderActions,
@@ -203,6 +206,8 @@ export function NurseOrdersStep({
   // 0197: the official list and the uploaded lists join the picker (as on Add stock)
   const { data: refs = [] } = useMedicineReference(adding)
   const { data: listMeds = [] } = useListMedicines(adding)
+  // 0230: the list's instruction is told when the medicine is chosen (the doctor's specialty)
+  const { data: creds } = useMyCredentials(myId)
   // the treatments charged on the visit (not the tests a desk carries out)
   const acts = treatments.filter(
     (x) => !x.orderStation && x.active !== false && x.code !== 'BED-STAY',
@@ -376,6 +381,11 @@ export function NurseOrdersStep({
     const inGroup = t('nurseOrders.groupInStock')
     const noGroup = t('nurseOrders.groupNoStock')
     const none = t('nurseOrders.noStock')
+    /** The instruction's code as a short second line, seen while the medicine is looked for. */
+    const ruleTag = (value: string) => {
+      const rule = pickedMedicineRule(value, items, refs)
+      return rule ? t('clinical.rxRule.tag', { code: rule }) : null
+    }
     const own = items.map((it) => {
       const n = stock ? (stock.units[it.id] ?? 0) : null
       const p = stock?.packs[it.id]
@@ -401,6 +411,7 @@ export function NurseOrdersStep({
             p
               ? t('nurseOrders.boxOf', { pack: p.packUnit || t('nurseOrders.pack'), size: p.size })
               : null,
+            ruleTag(it.id),
           ]
             .filter(Boolean)
             .join(' · ') || undefined,
@@ -414,12 +425,18 @@ export function NurseOrdersStep({
     // list (the clinic's own lists come before the official one) once, whatever the lists
     const seen = new Set(items.map((it) => it.code))
     const once = (code: string) => !seen.has(code) && !!seen.add(code)
+    const withTag = (o: SearchOption): SearchOption => ({
+      ...o,
+      sub: [o.sub, ruleTag(o.value)].filter(Boolean).join(' · ') || undefined,
+    })
     const uploaded = listMeds
       .filter((l) => once(l.code))
-      .map((l) => ({ ...listMedicineOption(l, t, LIST + l.code), group: noGroup, hint: none }))
+      .map((l) =>
+        withTag({ ...listMedicineOption(l, t, LIST + l.code), group: noGroup, hint: none }),
+      )
     const official = sortMedicineRefs(refs)
       .filter((r) => once(r.code))
-      .map((r) => ({ ...medicineRefOption(r, t, REF + r.code), group: noGroup, hint: none }))
+      .map((r) => withTag({ ...medicineRefOption(r, t, REF + r.code), group: noGroup, hint: none }))
     return [
       ...own.filter((x) => x.has).map((x) => x.option),
       ...own.filter((x) => !x.has).map((x) => x.option),
@@ -670,6 +687,11 @@ export function NurseOrdersStep({
                     favorites="medicine"
                   />
                 </Hinted>
+                {/* 0230 · the list's instruction, before the doctor decides */}
+                <RxRuleNotice
+                  rule={pickedMedicineRule(f.itemId, items, refs)}
+                  specialty={creds?.specialty}
+                />
                 {notInStock && (
                   <div
                     role="alert"

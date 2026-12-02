@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { resources } from '@mmc/shared/i18n'
-import { medicineRuleText, readMedicineRule } from './medicine-rule'
+import {
+  medicineRuleFits,
+  medicineRuleNotice,
+  medicineRuleText,
+  readMedicineRule,
+} from './medicine-rule'
 
 /** The English words, with their {{values}} filled in. */
 const t = (key: string, o: Record<string, unknown> = {}) => {
@@ -61,5 +66,31 @@ describe('the instructions of the official medicine list', () => {
 
   it('leaves a code the legend does not explain as it is', () => {
     expect(medicineRuleText('XYZ', t)).toBe('Who may prescribe it (RHIA): XYZ')
+  })
+})
+
+describe('the instruction, told when the medicine is chosen', () => {
+  it('says whether the prescriber fits, as the database does', () => {
+    expect(medicineRuleFits('PED & M', 'Paediatrics')).toBe(true)
+    expect(medicineRuleFits('PED & M', 'General practice')).toBe(false)
+    expect(medicineRuleFits('AC', 'General practice')).toBeNull()
+    expect(medicineRuleFits('HU & M', null)).toBeNull()
+    expect(medicineRuleFits('OPHT or OCO', 'Ophthalmic clinical officer')).toBe(true)
+    expect(medicineRuleFits('OPHT', 'Ophthalmic clinical officer')).toBe(false)
+    expect(medicineRuleFits('SPEC/PED', 'General practice')).toBe(false)
+    expect(medicineRuleFits('SPEC', 'Cardiology')).toBe(true)
+    expect(medicineRuleFits('IM or ENT & M', 'ENT')).toBe(true)
+    expect(medicineRuleFits('IM', null)).toBe(false)
+  })
+
+  it('chooses what to tell', () => {
+    expect(medicineRuleNotice('IM', 'General practice')).toBe('mismatch')
+    expect(medicineRuleNotice('IM', 'Internal medicine')).toBe('fits')
+    expect(medicineRuleNotice('PED & M', 'Paediatrics')).toBe('ask')
+    expect(medicineRuleNotice('HU', 'General practice')).toBe('ask')
+    expect(medicineRuleNotice('AC', null)).toBe('ask')
+    expect(medicineRuleNotice('', 'General practice')).toBeNull()
+    expect(medicineRuleNotice(null, 'General practice')).toBeNull()
+    expect(medicineRuleNotice('XYZ', 'General practice')).toBeNull()
   })
 })

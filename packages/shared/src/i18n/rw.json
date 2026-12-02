@@ -2164,6 +2164,12 @@
       "AD": "Mu matwi: ibitonyanga, ugutwi kw’iburyo",
       "AS": "Mu matwi: ibitonyanga, ugutwi kw’ibumoso",
       "NG": "Agapira ko mu zuru (NGT): unyuzwa mu gapira kava mu zuru kagera mu gifu"
+    },
+    "rxRule": {
+      "title": "Mbere yo kwandika uyu muti",
+      "fits": "Bihuye n’ubuhanga bwawe bwihariye.",
+      "hint": "Ikigo cy’ubwishingizi gishobora kwanga kwishyura iyo ibi bitubahirijwe. Ni wowe uhitamo: hitamo undi muti, cyangwa wandike uyu.",
+      "tag": "Amabwiriza y’urutonde: {{code}}"
     }
   },
   "adjust": {

@@ -3292,6 +3292,12 @@
       "AD": "Otic: ear drops, right ear",
       "AS": "Otic: ear drops, left ear",
       "NG": "Nasogastric tube (NGT): through the feeding tube from the nose to the stomach"
+    },
+    "rxRule": {
+      "title": "Before you prescribe this medicine",
+      "fits": "It fits your specialty.",
+      "hint": "An insurer may refuse to pay when this is not followed. You decide: choose another medicine, or prescribe this one.",
+      "tag": "List instruction: {{code}}"
     }
   },
   "adjust": {
