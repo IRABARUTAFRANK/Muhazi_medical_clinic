@@ -19,6 +19,7 @@ import {
   Pill,
   Plus,
   Printer,
+  ChevronDown,
   Stethoscope,
   Store,
   Trash2,
@@ -32,7 +33,7 @@ import { Badge } from '@/components/ui/badge'
 import { Reveal } from '@/components/ui/reveal'
 import { Button } from '@/components/ui/button'
 import { WideResult } from '@/components/clinical/wide-result'
-import { LabResultView } from '@/components/lab/lab-result-view'
+import { LabOutsideLine, LabResultView, LabSummary } from '@/components/lab/lab-result-view'
 import { toDetail as labDetailOf } from '@/lib/api/lab-results'
 import { Card, CardBody, CardHeader, Row } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
@@ -342,6 +343,14 @@ export function ClinicalCard({
   const canCorrect = (o: Parameters<typeof mayResult>[0]) =>
     user.role === 'manager' || (!lockedOut && mayResult(o))
   const [resultFor, setResultFor] = useState<string | null>(null)
+  // 0234: a result is folded to one line; the ones the doctor unfolded
+  const [shownResults, setShownResults] = useState<ReadonlySet<string>>(new Set())
+  const toggleResult = (id: string) =>
+    setShownResults((now) => {
+      const next = new Set(now)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
   const [result, setResult] = useState({
     findings: '',
     impression: '',
@@ -2602,72 +2611,102 @@ export function ClinicalCard({
           serviceRequestId={o.id}
           patientName={patient?.name}
         />
-        {o.result && (
-          // "Open wide" at the top right; in a narrow box it takes its own line and the result
-          // keeps the whole width (it used to float, squeezing the words beside it letter by letter)
-          <span className="bg-green-bg/60 mt-1 flex flex-row-reverse flex-wrap items-start gap-x-2 gap-y-0.5 rounded-md px-2.5 py-1.5 text-[13px]">
-            {/* 0150: the result at reading size, in a panel */}
-            <span className="flex-none">
-              <WideResult
-                result={{
-                  requestId: o.id,
-                  test: o.test,
-                  patient: patient?.name ?? null,
-                  station: o.station
-                    ? t(`register.stations.${o.station}`, { defaultValue: o.station })
-                    : null,
-                  region: o.result.detail?.region ?? null,
-                  findings: o.result.findings ?? null,
-                  impression: o.result.impression ?? null,
-                  verified: o.result.verified,
-                  corrected: !!o.result.corrected,
-                  correctionReason: o.result.correctionReason ?? null,
-                  by: o.result.by ?? null,
-                  at: o.result.at ?? null,
-                  doer: o.doer ?? null,
-                  orderedBy: null,
-                  orderedAt: o.at ?? null,
-                  reason: o.reason ?? null,
-                }}
-              />
-            </span>
-            <span className="min-w-0 flex-[1_1_8rem]">
-              {o.result.detail?.region && (
-                <span className="text-ink-2 block text-xs font-semibold">
-                  {t('clinical.region')}: {o.result.detail.region}
+        {o.result &&
+          (() => {
+            // 0234 · the owner: "the two exams I ordered took the whole page … he clicks a
+            // drop-down icon and only then sees those lab tests". The result is one line (how
+            // many values are normal or not, the ones outside normal by name, who verified it
+            // and when) and unfolds to the whole result; "Open wide" as before.
+            const lab = labDetailOf((o.result.detail as { lab?: unknown } | null | undefined)?.lab)
+            const shown = shownResults.has(o.id)
+            const words = [o.result.impression, o.result.findings].filter(Boolean).join(' · ')
+            return (
+              <span className="bg-green-bg/60 mt-1 flex min-w-0 flex-col gap-1 rounded-md px-2.5 py-1.5 text-[13px]">
+                <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <button
+                    type="button"
+                    aria-expanded={shown}
+                    onClick={() => toggleResult(o.id)}
+                    className="text-primary hover:bg-card/70 focus-visible:ring-primary/30 -ml-1 inline-flex min-h-8 flex-none cursor-pointer items-center gap-1 rounded-md bg-transparent px-1.5 text-[13px] font-semibold outline-none focus-visible:ring-2"
+                  >
+                    <ChevronDown
+                      size={16}
+                      aria-hidden="true"
+                      className={cn(
+                        'flex-none transition-transform motion-reduce:transition-none',
+                        shown && 'rotate-180',
+                      )}
+                    />
+                    {t(shown ? 'clinical.resultHide' : 'clinical.resultShow')}
+                  </button>
+                  {!shown && lab && <LabSummary detail={lab} />}
+                  {/* 0150: the result at reading size, in a panel */}
+                  <span className="ml-auto flex-none">
+                    <WideResult
+                      result={{
+                        requestId: o.id,
+                        test: o.test,
+                        patient: patient?.name ?? null,
+                        station: o.station
+                          ? t(`register.stations.${o.station}`, { defaultValue: o.station })
+                          : null,
+                        region: o.result.detail?.region ?? null,
+                        findings: o.result.findings ?? null,
+                        impression: o.result.impression ?? null,
+                        verified: o.result.verified,
+                        corrected: !!o.result.corrected,
+                        correctionReason: o.result.correctionReason ?? null,
+                        by: o.result.by ?? null,
+                        at: o.result.at ?? null,
+                        doer: o.doer ?? null,
+                        orderedBy: null,
+                        orderedAt: o.at ?? null,
+                        reason: o.reason ?? null,
+                      }}
+                    />
+                  </span>
                 </span>
-              )}
-              {/* 0224: a result typed into the form of its exam: each value with its mark, its
-                  normal values and its bar or colours; else the text as written */}
-              {labDetailOf((o.result.detail as { lab?: unknown } | null | undefined)?.lab) ? (
-                <LabResultView
-                  compact
-                  className="text-ink my-1 text-left"
-                  detail={labDetailOf((o.result.detail as { lab?: unknown }).lab)!}
-                />
-              ) : (
-                <>
-                  {o.result.findings && <span className="block">{o.result.findings}</span>}
-                  {o.result.impression && (
-                    <span className="block font-semibold">{o.result.impression}</span>
-                  )}
-                </>
-              )}
-              <span className="text-ink-3 block text-xs">
-                {[
-                  o.result.verified ? t('clinical.verified') : t('clinical.notVerified'),
-                  o.result.corrected
-                    ? t('clinical.correctedWhy', { reason: o.result.correctionReason ?? '' })
-                    : null,
-                  o.result.by,
-                  o.result.at ? when(o.result.at) : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {/* folded: what needs the eye, on one line */}
+                {!shown && lab && <LabOutsideLine detail={lab} className="text-left" />}
+                {!shown && !lab && words && (
+                  <span className="text-ink block truncate text-left">{words}</span>
+                )}
+                {shown && (
+                  <span className="min-w-0">
+                    {o.result.detail?.region && (
+                      <span className="text-ink-2 block text-xs font-semibold">
+                        {t('clinical.region')}: {o.result.detail.region}
+                      </span>
+                    )}
+                    {/* 0224: a result typed into the form of its exam: each value with its mark,
+                        its normal values and its bar or colours; else the text as written */}
+                    {lab ? (
+                      <LabResultView compact className="text-ink my-1 text-left" detail={lab} />
+                    ) : (
+                      <>
+                        {o.result.findings && <span className="block">{o.result.findings}</span>}
+                        {o.result.impression && (
+                          <span className="block font-semibold">{o.result.impression}</span>
+                        )}
+                      </>
+                    )}
+                  </span>
+                )}
+                <span className="text-ink-3 block text-xs">
+                  {[
+                    o.result.verified ? t('clinical.verified') : t('clinical.notVerified'),
+                    o.result.corrected
+                      ? t('clinical.correctedWhy', { reason: o.result.correctionReason ?? '' })
+                      : null,
+                    o.result.by,
+                    o.result.at ? when(o.result.at) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
               </span>
-            </span>
-          </span>
-        )}
+            )
+          })()}
         {resultFor === o.id && (
           <Reveal focus block="nearest">
             <form

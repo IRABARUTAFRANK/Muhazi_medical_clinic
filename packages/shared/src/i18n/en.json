@@ -3300,7 +3300,9 @@
       "tag": "List instruction: {{code}}"
     },
     "noPriceYet": "No price yet",
-    "noPriceOrder": "No price yet: it is asked for all the same, and the laboratory sets the price before it goes on the bill."
+    "noPriceOrder": "No price yet: it is asked for all the same, and the laboratory sets the price before it goes on the bill.",
+    "resultShow": "Show the result",
+    "resultHide": "Hide the result"
   },
   "adjust": {
     "mode": "How to enter it",

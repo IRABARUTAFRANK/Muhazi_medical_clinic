@@ -363,3 +363,44 @@ export function LabResultView({
     </div>
   )
 }
+
+/**
+ * 0234 · The values outside normal of a result, on one line: "Red blood cells 4.0 10^6/µL Low".
+ * For a result shown folded (the visit lists the tests and the doctor unfolds the one to read):
+ * what needs the eye is said without opening it. At most `max`, then how many more.
+ */
+export function LabOutsideLine({
+  detail,
+  max = 4,
+  className,
+}: {
+  detail: LabResultDetail
+  max?: number
+  className?: string
+}) {
+  // the critical ones first
+  const out = [
+    ...detail.findings.filter((f) => isCritical(f.flag)),
+    ...detail.findings.filter((f) => isOutside(f.flag) && !isCritical(f.flag)),
+  ]
+  if (out.length === 0) return null
+  return (
+    <span
+      className={cn('flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[13px]', className)}
+    >
+      {out.slice(0, max).map((f) => (
+        <span key={f.code} className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
+          <span className="text-ink-2 min-w-0 break-words">{f.name}</span>
+          <span className="text-ink font-semibold whitespace-nowrap tabular-nums">
+            {f.raw}
+            {f.unit ? ` ${f.unit}` : ''}
+          </span>
+          <FlagChip flag={f.flag} />
+        </span>
+      ))}
+      {out.length > max && (
+        <span className="text-ink-3 whitespace-nowrap">+{out.length - max}</span>
+      )}
+    </span>
+  )
+}

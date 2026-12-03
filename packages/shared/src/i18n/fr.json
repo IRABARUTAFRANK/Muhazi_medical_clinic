@@ -3300,7 +3300,9 @@
       "tag": "Instruction de la liste : {{code}}"
     },
     "noPriceYet": "Pas encore de prix",
-    "noPriceOrder": "Pas encore de prix : il est demandé quand même, et le laboratoire fixe le prix avant qu’il n’aille sur la facture."
+    "noPriceOrder": "Pas encore de prix : il est demandé quand même, et le laboratoire fixe le prix avant qu’il n’aille sur la facture.",
+    "resultShow": "Voir le résultat",
+    "resultHide": "Masquer le résultat"
   },
   "adjust": {
     "mode": "Comment le saisir",

@@ -2172,7 +2172,9 @@
       "tag": "Amabwiriza y’urutonde: {{code}}"
     },
     "noPriceYet": "Nta giciro kirashyirwaho",
-    "noPriceOrder": "Nta giciro kirashyirwaho: kirasabwa uko biri, laboratwari igashyiraho igiciro mbere y’uko kijya ku nyemezabwishyu."
+    "noPriceOrder": "Nta giciro kirashyirwaho: kirasabwa uko biri, laboratwari igashyiraho igiciro mbere y’uko kijya ku nyemezabwishyu.",
+    "resultShow": "Erekana igisubizo",
+    "resultHide": "Hisha igisubizo"
   },
   "adjust": {
     "mode": "Uko ubyandika",
