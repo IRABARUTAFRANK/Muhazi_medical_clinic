@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { BookOpenText, ChevronRight, Layers, Ruler, Search } from 'lucide-react'
+import { BookOpenText, Check, ChevronRight, Layers, Link2, Ruler, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber, formatRwf, type StaffUser } from '@mmc/shared'
 import { PageBanner } from '@/components/dash/page-banner'
@@ -12,6 +12,7 @@ import { ShownList } from '@/components/ui/list-tools'
 import { Select } from '@/components/ui/select'
 import { StaffShell } from '@/components/staff/staff-shell'
 import { useLabCatalogue, useLabCatalogueActions } from '@/lib/api/lab-catalogue'
+import { useLabLinks } from '@/lib/api/lab-results'
 import { useConfirm } from '@/lib/confirm'
 import { labFold, LAB_SECTIONS, type LabExamLine } from '@/lib/lab-catalogue'
 import { navForUser } from '@/lib/nav'
@@ -34,6 +35,15 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
   const [q, setQ] = useState('')
   const [section, setSection] = useState('')
   const [toCheck, setToCheck] = useState(false)
+  // 0237: the exams a test of the clinic's price list opens the form of
+  const [soldOnly, setSoldOnly] = useState(false)
+  const { data: links } = useLabLinks()
+  const sold = useMemo(
+    () => new Set((links ?? []).map((l) => l.exam).filter((c): c is string => !!c)),
+    [links],
+  )
+  const jump = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   const [open, setOpen] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -48,6 +58,7 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
     (e) =>
       (!section || e.discipline === section) &&
       (!toCheck || e.toCheck) &&
+      (!soldOnly || sold.has(e.code)) &&
       words.every((w) => e.hay.includes(w)),
   )
   const sections = LAB_SECTIONS.map((s) => ({
@@ -55,7 +66,6 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
     count: exams.filter((e) => e.discipline === s).length,
   })).filter((s) => s.count > 0)
   const nameOf = new Map(exams.map((e) => [e.code, e]))
-  const filtered = !!(q.trim() || section || toCheck)
 
   const allUnits = async (alt: boolean) => {
     if (!cat) return
@@ -159,75 +169,48 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
               </Card>
             )}
 
-            {!filtered && (
+            {/* 0237 · the page holds three lists: what each is, and the way to each */}
+            <nav
+              aria-label={t('labCat.nav.label')}
+              className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(230px,100%),1fr))] gap-2"
+            >
+              {(
+                [
+                  ['lab-links', Link2, 'links', links?.length ?? 0],
+                  ['lab-profiles', Layers, 'profiles', cat.profiles.length],
+                  ['lab-exams', BookOpenText, 'exams', exams.length],
+                ] as const
+              ).map(([id, Icon, key, n]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => jump(id)}
+                  className="border-border bg-card hover:border-primary hover:bg-primary-tint focus-visible:ring-primary/30 flex min-w-0 cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left outline-none focus-visible:ring-2"
+                >
+                  <Icon size={18} aria-hidden="true" className="text-primary mt-0.5 flex-none" />
+                  <span className="min-w-0">
+                    <span className="text-ink block text-[14px] font-semibold break-words">
+                      {t(`labCat.nav.${key}`, { n: formatNumber(n) })}
+                    </span>
+                    <span className="text-ink-3 block text-[13px] break-words">
+                      {t(`labCat.nav.${key}Sub`)}
+                    </span>
+                  </span>
+                </button>
+              ))}
+            </nav>
+
+            <div id="lab-links" className="scroll-mt-4">
               <LabLinksCard
                 mayEdit={cat.mayEdit}
                 exams={exams}
                 onOpen={setOpen}
                 onError={setActionError}
               />
-            )}
-
-            <div className="flex flex-col gap-2">
-              <div className="relative min-w-0">
-                <Search
-                  size={16}
-                  aria-hidden="true"
-                  className="text-ink-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-                />
-                <input
-                  type="search"
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder={t('labCat.search')}
-                  aria-label={t('labCat.searchAria')}
-                  autoComplete="off"
-                  spellCheck={false}
-                  className={cn(controlClass, 'w-full pl-9')}
-                />
-              </div>
-              <div className="flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2">
-                <Select
-                  label={t('labCat.sectionLabel')}
-                  value={section}
-                  onChange={(e) => setSection(e.target.value)}
-                  wrapperClassName="min-w-[min(240px,100%)]"
-                >
-                  <option value="">
-                    {t('labCat.allSections', { n: formatNumber(exams.length) })}
-                  </option>
-                  {sections.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {t(`labCat.section.${s.id}`)} ({s.count})
-                    </option>
-                  ))}
-                </Select>
-                <button
-                  type="button"
-                  aria-pressed={toCheck}
-                  onClick={() => setToCheck((v) => !v)}
-                  className={cn(
-                    'focus-visible:ring-primary/30 inline-flex min-h-9 cursor-pointer items-center rounded-md border px-3 text-[13px] font-medium outline-none focus-visible:ring-2',
-                    toCheck
-                      ? 'border-amber/50 bg-amber-bg text-amber'
-                      : 'border-border bg-card text-ink-2 hover:bg-hover',
-                  )}
-                >
-                  {t('labCat.toCheckFilter')}
-                </button>
-              </div>
-              <span role="status" className="text-ink-3 text-[13px]">
-                {shown.length === exams.length
-                  ? t('labCat.count', { count: exams.length, n: formatNumber(exams.length) })
-                  : t('labCat.countOf', {
-                      shown: formatNumber(shown.length),
-                      n: formatNumber(exams.length),
-                    })}
-              </span>
             </div>
 
-            {!filtered && cat.profiles.length > 0 && (
-              <Card className="overflow-hidden">
+            {cat.profiles.length > 0 && (
+              <Card id="lab-profiles" className="overflow-hidden">
                 <CardHeader icon={Layers} hue="violet">
                   <span className="min-w-0 flex-1">{t('labCat.profiles.title')}</span>
                 </CardHeader>
@@ -249,9 +232,26 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                               key={c}
                               type="button"
                               onClick={() => setOpen(c)}
-                              className="border-border bg-card text-primary hover:bg-primary-tint cursor-pointer rounded border px-1.5 py-0.5 text-[12.5px] font-medium"
+                              title={sold.has(c) ? t('labCat.sold') : t('labCat.notSold')}
+                              className={cn(
+                                'border-border hover:bg-primary-tint inline-flex max-w-full cursor-pointer items-center gap-1 rounded border px-1.5 py-0.5 text-left text-[12.5px] font-medium',
+                                sold.has(c) ? 'bg-card text-primary' : 'bg-surface text-ink-3',
+                              )}
                             >
-                              {nameOf.get(c)?.name ?? c}
+                              {sold.has(c) && (
+                                <Check
+                                  size={12}
+                                  aria-hidden="true"
+                                  className="text-green flex-none"
+                                />
+                              )}
+                              <span className="min-w-0 break-words">
+                                {nameOf.get(c)?.name ?? c}
+                              </span>
+                              <span className="sr-only">
+                                {' '}
+                                ({sold.has(c) ? t('labCat.sold') : t('labCat.notSold')})
+                              </span>
                             </button>
                           ))}
                         </span>
@@ -262,21 +262,114 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
               </Card>
             )}
 
-            {shown.length === 0 ? (
-              <p className="text-ink-3 m-0 py-6 text-[14px]">{t('labCat.none')}</p>
-            ) : (
-              <Card className="overflow-hidden">
-                <ShownList items={shown} step={40} footerClassName="px-4 py-2">
-                  {(rows) => (
-                    <ul className="m-0 list-none p-0">
-                      {rows.map((e) => (
-                        <ExamRow key={e.code} exam={e} onOpen={() => setOpen(e.code)} />
+            {/* 0237 · the catalogue itself, under its own heading: what it is, then the search */}
+            <Card id="lab-exams" className="overflow-hidden">
+              <CardHeader icon={BookOpenText} hue="teal">
+                <span className="min-w-0 flex-1">{t('labCat.exams.title')}</span>
+                <Badge tone="blue" dot={false}>
+                  {t('labCat.count', { count: exams.length, n: formatNumber(exams.length) })}
+                </Badge>
+                <Badge tone="green" dot={false}>
+                  {t('labCat.exams.sold', { n: formatNumber(sold.size) })}
+                </Badge>
+              </CardHeader>
+              <CardBody className="flex flex-col gap-3">
+                <p className="text-ink-2 m-0 max-w-[90ch] text-[14px]">{t('labCat.exams.lead')}</p>
+                <div className="flex flex-col gap-2">
+                  <div className="relative min-w-0">
+                    <Search
+                      size={16}
+                      aria-hidden="true"
+                      className="text-ink-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+                    />
+                    <input
+                      type="search"
+                      value={q}
+                      onChange={(e) => setQ(e.target.value)}
+                      placeholder={t('labCat.search')}
+                      aria-label={t('labCat.searchAria')}
+                      autoComplete="off"
+                      spellCheck={false}
+                      className={cn(controlClass, 'w-full pl-9')}
+                    />
+                  </div>
+                  <div className="flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2">
+                    <Select
+                      label={t('labCat.sectionLabel')}
+                      value={section}
+                      onChange={(e) => setSection(e.target.value)}
+                      wrapperClassName="min-w-[min(240px,100%)]"
+                    >
+                      <option value="">
+                        {t('labCat.allSections', { n: formatNumber(exams.length) })}
+                      </option>
+                      {sections.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {t(`labCat.section.${s.id}`)} ({s.count})
+                        </option>
                       ))}
-                    </ul>
-                  )}
-                </ShownList>
-              </Card>
-            )}
+                    </Select>
+                    <button
+                      type="button"
+                      aria-pressed={toCheck}
+                      onClick={() => setToCheck((v) => !v)}
+                      className={cn(
+                        'focus-visible:ring-primary/30 inline-flex min-h-9 cursor-pointer items-center rounded-md border px-3 text-[13px] font-medium outline-none focus-visible:ring-2',
+                        toCheck
+                          ? 'border-amber/50 bg-amber-bg text-amber'
+                          : 'border-border bg-card text-ink-2 hover:bg-hover',
+                      )}
+                    >
+                      {t('labCat.toCheckFilter')}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={soldOnly}
+                      onClick={() => setSoldOnly((v) => !v)}
+                      className={cn(
+                        'focus-visible:ring-primary/30 inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md border px-3 text-[13px] font-medium outline-none focus-visible:ring-2',
+                        soldOnly
+                          ? 'border-green/40 bg-green-bg text-green'
+                          : 'border-border bg-card text-ink-2 hover:bg-hover',
+                      )}
+                    >
+                      <Check size={14} aria-hidden="true" />
+                      {t('labCat.soldFilter')}
+                    </button>
+                  </div>
+                  <span role="status" className="text-ink-3 text-[13px]">
+                    {shown.length === exams.length
+                      ? t('labCat.count', { count: exams.length, n: formatNumber(exams.length) })
+                      : t('labCat.countOf', {
+                          shown: formatNumber(shown.length),
+                          n: formatNumber(exams.length),
+                        })}
+                  </span>
+                </div>
+              </CardBody>
+              {shown.length === 0 ? (
+                <p className="text-ink-3 border-border m-0 border-t px-4 py-6 text-[14px]">
+                  {t('labCat.none')}
+                </p>
+              ) : (
+                <div className="border-border border-t">
+                  <ShownList items={shown} step={40} footerClassName="px-4 py-2">
+                    {(rows) => (
+                      <ul className="m-0 list-none p-0">
+                        {rows.map((e) => (
+                          <ExamRow
+                            key={e.code}
+                            exam={e}
+                            sold={sold.has(e.code)}
+                            onOpen={() => setOpen(e.code)}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                  </ShownList>
+                </div>
+              )}
+            </Card>
           </>
         )}
       </main>
@@ -287,7 +380,16 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
   )
 }
 
-function ExamRow({ exam: e, onOpen }: { exam: LabExamLine; onOpen: () => void }) {
+function ExamRow({
+  exam: e,
+  sold,
+  onOpen,
+}: {
+  exam: LabExamLine
+  /** A test of the clinic's price list opens the form of this exam. */
+  sold: boolean
+  onOpen: () => void
+}) {
   const { t } = useTranslation()
   return (
     <li className="border-border border-b last:border-b-0">
@@ -311,6 +413,11 @@ function ExamRow({ exam: e, onOpen }: { exam: LabExamLine; onOpen: () => void })
           <Badge tone="grey" dot={false}>
             {t('labCat.findings', { count: e.findings, n: e.findings })}
           </Badge>
+          {sold && (
+            <Badge tone="green" dot={false}>
+              {t('labCat.sold')}
+            </Badge>
+          )}
           {e.toCheck && (
             <Badge tone="yellow" dot={false}>
               {t('labCat.toCheck')}
@@ -322,7 +429,12 @@ function ExamRow({ exam: e, onOpen }: { exam: LabExamLine; onOpen: () => void })
             </Badge>
           )}
           {e.price != null && (
-            <span className="text-ink-2 text-[13px] tabular-nums">{formatRwf(e.price)}</span>
+            <span
+              className="text-ink-2 text-[13px] whitespace-nowrap tabular-nums"
+              title={t('labCat.mohPriceHint')}
+            >
+              {t('labCat.mohPrice', { price: formatRwf(e.price) })}
+            </span>
           )}
         </span>
         <ChevronRight size={16} aria-hidden="true" className="text-ink-3 flex-none" />

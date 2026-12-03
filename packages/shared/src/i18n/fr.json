@@ -12815,7 +12815,7 @@
     },
     "profiles": {
       "title": "Examens demandés ensemble",
-      "lead": "Le Ministère fixe le prix de ces examens un par un ; les médecins les demandent ensemble. Chacun est une liste d’examens du catalogue."
+      "lead": "Groupes d’examens que les médecins demandent d’habitude ensemble. Ils sont faits d’examens du catalogue ci-dessous, non des examens de la clinique : un examen coché est sur la liste de prix de la clinique, un gris ne l’est pas. Pour référence : chaque examen se demande encore un par un."
     },
     "age": {
       "d_one": "{{n}} jour",
@@ -12969,9 +12969,33 @@
       "choose": "L’examen de « {{name}} »",
       "set": "Choisir son formulaire",
       "change": "Changer",
-      "undo": "Reprendre mon choix"
+      "undo": "Reprendre mon choix",
+      "search": "Chercher un examen : son nom, son code ou son formulaire",
+      "total_one": "{{n}} examen",
+      "total_other": "{{n}} examens",
+      "shown": "{{shown}} sur {{n}} examens",
+      "noMatch": "Aucun examen ne correspond à ces mots."
     },
-    "allHere": "Tous faits au laboratoire de la clinique"
+    "allHere": "Tous faits au laboratoire de la clinique",
+    "nav": {
+      "label": "Les trois listes de cette page",
+      "links": "Les examens de la clinique ({{n}})",
+      "linksSub": "Ce que les médecins demandent et que la caisse facture, chacun avec son formulaire",
+      "profiles": "Examens demandés ensemble ({{n}})",
+      "profilesSub": "Groupes habituels d’examens, pour référence",
+      "exams": "Tous les examens du catalogue ({{n}})",
+      "examsSub": "Les formulaires de résultat : éléments, unités, valeurs normales"
+    },
+    "exams": {
+      "title": "Tous les examens du catalogue",
+      "sold": "{{n}} sur la liste de prix de la clinique",
+      "lead": "Tous les examens de laboratoire du tarif du Ministère de la Santé. Chacun est un formulaire de résultat : les éléments à écrire, leurs unités et leurs valeurs normales selon le sexe et l’âge. Les examens de la clinique ci-dessus prennent leur formulaire ici. « Sur la liste de prix » marque les examens que la clinique vend aujourd’hui ; les autres sont gardés prêts, pour qu’un examen ajouté plus tard à la liste de prix trouve aussitôt son formulaire."
+    },
+    "sold": "Sur la liste de prix",
+    "notSold": "Pas sur la liste de prix de la clinique",
+    "soldFilter": "Seulement ceux de la liste de prix",
+    "mohPrice": "Ministère : {{price}}",
+    "mohPriceHint": "Le prix que le tarif du Ministère donne aux cliniques générales. Ce que la clinique facture est dans Listes de prix et assureurs."
   },
   "labRes": {
     "flag": {

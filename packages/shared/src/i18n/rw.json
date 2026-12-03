@@ -12824,7 +12824,7 @@
     },
     "profiles": {
       "title": "Ibizamini bisabirwa hamwe",
-      "lead": "Minisiteri ishyiraho igiciro cy’ibi bizamini kimwe kimwe; abaganga babisabira hamwe. Buri tsinda ni urutonde rw’ibizamini byo mu gitabo."
+      "lead": "Amatsinda y’ibizamini abaganga bakunze gusabira hamwe. Agizwe n’ibizamini byo mu gitabo kiri hasi, si ibizamini bya kiliniki: ikizamini gifite akamenyetso kiri ku rutonde rw’ibiciro rwa kiliniki, icy’ikijuju ntikiriho. Ni ibyo kwifashisha: buri kizamini kiracyasabwa kimwe kimwe."
     },
     "age": {
       "d_one": "umunsi {{n}}",
@@ -12978,9 +12978,33 @@
       "choose": "Ikizamini cya “{{name}}”",
       "set": "Hitamo ifishi yacyo",
       "change": "Hindura",
-      "undo": "Kuraho ibyo nahisemo"
+      "undo": "Kuraho ibyo nahisemo",
+      "search": "Shakisha ikizamini: izina ryacyo, kode yacyo cyangwa ifishi yacyo",
+      "total_one": "Ikizamini {{n}}",
+      "total_other": "Ibizamini {{n}}",
+      "shown": "{{shown}} mu bizamini {{n}}",
+      "noMatch": "Nta kizamini gihuye n’aya magambo."
     },
-    "allHere": "Byose bikorerwa muri laboratwari ya kiliniki"
+    "allHere": "Byose bikorerwa muri laboratwari ya kiliniki",
+    "nav": {
+      "label": "Intonde eshatu z’iyi paji",
+      "links": "Ibizamini bya kiliniki ({{n}})",
+      "linksSub": "Ibyo abaganga basaba kandi bikishyuzwa, buri kimwe n’ifishi gifungura",
+      "profiles": "Ibizamini bisabirwa hamwe ({{n}})",
+      "profilesSub": "Amatsinda asanzwe y’ibizamini, yo kwifashisha",
+      "exams": "Ibizamini byose byo mu gitabo ({{n}})",
+      "examsSub": "Amafishi y’ibisubizo: ibyandikwa, ibipimo, ibipimo bisanzwe"
+    },
+    "exams": {
+      "title": "Ibizamini byose byo mu gitabo",
+      "sold": "{{n}} biri ku rutonde rw’ibiciro rwa kiliniki",
+      "lead": "Ibizamini byose bya laboratwari biri mu biciro bya Minisiteri y’Ubuzima. Buri kimwe ni ifishi y’igisubizo: ibyandikwa, ibipimo byabyo n’ibipimo bisanzwe hakurikijwe igitsina n’imyaka. Ibizamini bya kiliniki biri hejuru bikura ifishi yabyo hano. “Kiri ku rutonde rw’ibiciro” kigaragaza ibizamini kiliniki igurisha ubu; ibindi bibitswe byiteguye, kugira ngo ikizamini cyongewe ku rutonde rw’ibiciro nyuma gihite kibona ifishi yacyo."
+    },
+    "sold": "Kiri ku rutonde rw’ibiciro",
+    "notSold": "Ntikiri ku rutonde rw’ibiciro rwa kiliniki",
+    "soldFilter": "Ibiri ku rutonde rw’ibiciro gusa",
+    "mohPrice": "Minisiteri: {{price}}",
+    "mohPriceHint": "Igiciro ibiciro bya Minisiteri biha amavuriro rusange. Icyo kiliniki yishyuza kiri mu Ntonde z’ibiciro n’abishingizi."
   },
   "labRes": {
     "flag": {

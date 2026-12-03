@@ -12815,7 +12815,7 @@
     },
     "profiles": {
       "title": "Tests ordered together",
-      "lead": "The Ministry prices these tests one by one; doctors ask for them together. Each is a list of exams of the catalogue."
+      "lead": "Groups of exams that doctors usually ask for together. They are made of exams of the catalogue below, not of the clinic’s tests: an exam with a tick is on the clinic’s price list, a grey one is not. For reference: each test is still ordered one by one."
     },
     "age": {
       "d_one": "{{n}} day",
@@ -12969,9 +12969,33 @@
       "choose": "The exam of “{{name}}”",
       "set": "Choose its form",
       "change": "Change",
-      "undo": "Take my choice back"
+      "undo": "Take my choice back",
+      "search": "Search a test: its name, its code, or its form",
+      "total_one": "{{n}} test",
+      "total_other": "{{n}} tests",
+      "shown": "{{shown}} of {{n}} tests",
+      "noMatch": "No test matches these words."
     },
-    "allHere": "All done at the clinic’s laboratory"
+    "allHere": "All done at the clinic’s laboratory",
+    "nav": {
+      "label": "The three lists of this page",
+      "links": "The clinic’s tests ({{n}})",
+      "linksSub": "What doctors order and the cashier bills, each with the form it opens",
+      "profiles": "Tests ordered together ({{n}})",
+      "profilesSub": "Usual groups of exams, for reference",
+      "exams": "Every exam of the catalogue ({{n}})",
+      "examsSub": "The result forms: findings, units, normal values"
+    },
+    "exams": {
+      "title": "Every exam of the catalogue",
+      "sold": "{{n}} on the clinic’s price list",
+      "lead": "All the laboratory exams of the Ministry of Health’s tariff. Each one is a result form: the findings to write, their units and their normal values by sex and age. The clinic’s tests above take their form from here. “On the price list” marks the exams the clinic sells today; the others are kept ready, so that a test added to the price list later finds its form at once."
+    },
+    "sold": "On the price list",
+    "notSold": "Not on the clinic’s price list",
+    "soldFilter": "Only those on the price list",
+    "mohPrice": "Ministry: {{price}}",
+    "mohPriceHint": "The price the Ministry’s tariff gives general clinics. What the clinic charges is in Price lists & insurers."
   },
   "labRes": {
     "flag": {

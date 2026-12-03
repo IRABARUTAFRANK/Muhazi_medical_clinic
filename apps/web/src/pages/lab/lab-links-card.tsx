@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { Link2 } from 'lucide-react'
+import { Link2, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
+import { controlClass } from '@/components/ui/field'
 import { ShownList } from '@/components/ui/list-tools'
 import { SearchSelect } from '@/components/ui/search-select'
 import { useLabLinks, useSetLabLink, type LabLink } from '@/lib/api/lab-results'
-import type { LabExamLine } from '@/lib/lab-catalogue'
+import { labFold, type LabExamLine } from '@/lib/lab-catalogue'
+import { formatNumber } from '@mmc/shared'
+import { cn } from '@/lib/utils'
 
 /**
  * 0225 · Lab catalogue › the clinic's tests and the form each opens. A test (what is ordered and
@@ -34,8 +37,17 @@ export function LabLinksCard({
   const set = useSetLabLink()
   const [editing, setEditing] = useState<string | null>(null)
   const [pick, setPick] = useState('')
+  // 0237: a test is found by its name, its code or the name of its form
+  const [q, setQ] = useState('')
   if (!links || links.length === 0) return null
   const without = links.filter((l) => !l.exam).length
+  const words = labFold(q).split(' ').filter(Boolean)
+  const found = words.length
+    ? links.filter((l) => {
+        const hay = labFold([l.name, l.tariffCode, l.code, l.examName].filter(Boolean).join(' '))
+        return words.every((w) => hay.includes(w))
+      })
+    : links
   const save = async (link: LabLink, exam: string) => {
     try {
       await set.mutateAsync({ link, exam })
@@ -49,6 +61,9 @@ export function LabLinksCard({
     <Card className="overflow-hidden">
       <CardHeader icon={Link2} hue="teal">
         <span className="min-w-0 flex-1">{t('labCat.links.title')}</span>
+        <Badge tone="blue" dot={false}>
+          {t('labCat.links.total', { count: links.length, n: formatNumber(links.length) })}
+        </Badge>
         {without > 0 ? (
           <Badge tone="yellow">{t('labCat.links.without', { count: without })}</Badge>
         ) : (
@@ -57,7 +72,34 @@ export function LabLinksCard({
       </CardHeader>
       <CardBody className="flex flex-col gap-2">
         <p className="text-ink-2 m-0 max-w-[90ch] text-[14px]">{t('labCat.links.lead')}</p>
-        <ShownList items={links} step={8} footerClassName="pt-1">
+        <div className="relative min-w-0">
+          <Search
+            size={16}
+            aria-hidden="true"
+            className="text-ink-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+          />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('labCat.links.search')}
+            aria-label={t('labCat.links.search')}
+            autoComplete="off"
+            spellCheck={false}
+            className={cn(controlClass, 'w-full pl-9')}
+          />
+        </div>
+        {words.length > 0 && (
+          <span role="status" className="text-ink-3 text-[13px]">
+            {found.length === 0
+              ? t('labCat.links.noMatch')
+              : t('labCat.links.shown', {
+                  shown: formatNumber(found.length),
+                  n: formatNumber(links.length),
+                })}
+          </span>
+        )}
+        <ShownList key={words.join(' ')} items={found} step={8} footerClassName="pt-1">
           {(rows) => (
             <ul className="border-border m-0 list-none rounded-md border p-0">
               {rows.map((l) => (
