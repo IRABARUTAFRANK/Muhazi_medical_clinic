@@ -9006,7 +9006,8 @@
     "ca3dacde": "{{p1}}: the value must be a number.",
     "62a323de": "Give the values of the result.",
     "29024acc": "This test is already on the bill.",
-    "1361fea1": "Give the price of the test: a number above zero."
+    "1361fea1": "Give the price of the test: a number above zero.",
+    "126545f5": "A test of this visit has no price yet: the laboratory sets it, or the bill is closed without that test."
   },
   "panel": {
     "close": "Close",
@@ -13056,5 +13057,26 @@
     "confirmCovered": "{{insurer}} pays {{pct}}% of it, the patient the rest.",
     "confirmNotCovered": "{{insurer}} does not cover it: the patient pays all of it.",
     "confirmYes": "Yes, put it on the bill"
+  },
+  "unpricedHold": {
+    "title_one": "A test has no price yet",
+    "title_other": "{{count}} tests have no price yet",
+    "list": "{{tests}}: not on the bill.",
+    "finish": "If you finish now, the visit stays open at the cashier and its bill stays open until the laboratory sets the price.",
+    "left": "If the patient leaves now, the bill stays open and the test is charged only once its price is set.",
+    "pay": "You can take the payment for what is on the bill. The bill stays open until the laboratory sets that price, or until it is closed without that test.",
+    "yes": {
+      "finish": "Finish all the same",
+      "left": "Yes, the patient has left",
+      "pay": "Take the payment"
+    },
+    "note_one": "A test has no price yet: it is not on this bill, and the bill stays open.",
+    "note_other": "{{count}} tests have no price yet: they are not on this bill, and the bill stays open.",
+    "noteWait": "The laboratory sets the price on its worklist. Then the amount is added here and the patient pays it.",
+    "release": "Close the bill without it",
+    "releaseTitle": "Leave {{test}} uncharged?",
+    "releaseBody": "The test will not be on the bill, and the bill can then close. Say why: it is kept with your name.",
+    "releaseYes": "Yes, leave it uncharged",
+    "released": "{{test}} is left uncharged."
   }
 }

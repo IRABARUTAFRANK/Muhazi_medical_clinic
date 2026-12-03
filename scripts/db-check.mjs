@@ -33878,6 +33878,110 @@ await step(
   },
 )
 // @@t233-end
+// @@t235-begin
+// 0235: a bill does not close while a test waits for its price
+await step(
+  '0235: a test waiting for its price holds the bill — the visit is not settled though its result is written; posting the bill by hand is refused with the reason; the doctor finishes and the visit stays open at the cashier; the manager leaves the test uncharged with a reason and the visit closes; on another visit the price given puts the patient back on the cashier’s list with the amount due; the laboratory and an empty reason are refused',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270313090000_unpriced_holds_bill.sql'), 'utf8'),
+    )
+    const svc = (
+      await one(
+        `insert into service (code, name_en, service_group, active) values ('NP235', 'No price 235', 'lab', true) returning id`,
+      )
+    ).id
+    const doc = t127.doc
+    const lab = staff.lab_tech
+    const visit = async () => {
+      const enc = await t127.ov(doc)
+      await one197(doc, `select save_visit_section($1, 'complaint', 'fever 235') as j`, [enc])
+      const req = (await one197(doc, `select order_test($1, $2, 'check 235', 3) as id`, [enc, svc]))
+        .id
+      await as(lab)
+      await db.query(`select record_result($1, 'done 235', null, true, null)`, [req])
+      await asAdmin()
+      return { enc, req }
+    }
+    const state = async (enc) =>
+      one(
+        `select e.status::text as visit, e.clinical_done_at is not null as done,
+                (select i.status::text from invoice i where i.encounter_id = e.id) as bill,
+                visit_unpriced(e.id) as waiting, visit_work_left(e.id) as left,
+                (select count(*)::int from queue_entry q where q.encounter_id = e.id and q.station = 'cashier'
+                   and q.finished_at is null and q.deleted_at is null) as cashier,
+                (select coalesce(sum(invoice_balance(i.id)), 0)::float8 from invoice i where i.encounter_id = e.id) as due
+         from encounter e where e.id = $1`,
+        [enc],
+      )
+    // the result is written; the bill is not posted, by itself or by hand
+    const a = await visit()
+    const settled = (await one(`select settle_visit($1) as b`, [a.enc])).b
+    const byHand = await hintAs(
+      staff.cashier,
+      `select post_invoice((select id from invoice where encounter_id = $1))`,
+      [a.enc],
+    )
+    await as(doc)
+    await db.query(`select finish_visit($1, 'no_disease')`, [a.enc])
+    await asAdmin()
+    const finished = await state(a.enc)
+    // left uncharged, with the reason
+    const byLab = await msg197b(lab, `select release_unpriced_order($1, 'no reason to')`, [a.req])
+    const noReason = await hintAs(staff.manager, `select release_unpriced_order($1, ' ')`, [a.req])
+    const released = await as197b(
+      staff.manager,
+      `select release_unpriced_order($1, 'done as a favour 235') as j`,
+      [a.req],
+    )
+    await asAdmin()
+    const after = await state(a.enc)
+    // another visit: the price is given after the patient left the cashier
+    const b = await visit()
+    await as(doc)
+    await db.query(`select finish_visit($1, 'no_disease')`, [b.enc])
+    await asAdmin()
+    await db.query(
+      `update queue_entry set finished_at = now() where encounter_id = $1 and station = 'cashier' and finished_at is null`,
+      [b.enc],
+    )
+    await as197b(lab, `select price_test_order($1, 2500, true, false) as j`, [b.req])
+    await asAdmin()
+    const priced = await state(b.enc)
+    await db.query(`update service set active = false where id = $1`, [svc])
+    const r = {
+      settled,
+      byHand,
+      finished: [
+        finished.visit,
+        finished.done,
+        finished.bill,
+        finished.waiting,
+        finished.left,
+        finished.cashier,
+      ],
+      byLab: byLab.split('|')[0],
+      noReason,
+      released: [released.left, released.closed],
+      after: [after.visit, after.waiting],
+      priced: [priced.visit, priced.waiting, priced.cashier, priced.due],
+    }
+    const want = {
+      settled: false,
+      byHand: '23514/unpriced_tests',
+      finished: ['open', true, 'draft', 1, true, 1],
+      byLab: '42501',
+      noReason: '22023/',
+      released: [0, true],
+      after: ['closed', 0],
+      priced: ['open', 0, 1, 2500],
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return `with a test still without a price the visit is not settled and its bill cannot be posted by hand; finished by the doctor it waits at the cashier; left uncharged by the manager with a reason, it closes; on another visit the price of 2,500 given by the laboratory puts the patient back on the cashier's list with 2,500 due`
+  },
+)
+// @@t235-end
 finish()
 
 function finish() {

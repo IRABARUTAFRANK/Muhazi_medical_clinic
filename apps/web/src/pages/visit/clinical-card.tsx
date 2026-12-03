@@ -96,6 +96,7 @@ import { isDoctorUser, professionLabel, roleLabel } from '@/lib/roles'
 import { ForDoctorsNote } from '@/components/clinical/record-privacy'
 import { medicineRuleNotice, pickedMedicineRule } from '@/lib/medicine-rule'
 import { useUnpricedTests } from '@/lib/api/unpriced'
+import { useUnpricedGuard } from '@/lib/unpriced-guard'
 import { cn } from '@/lib/utils'
 import { useCan, useSwitchedOff } from '@/lib/api/permissions'
 import { NotAllowedNotice } from '@/components/clinical/perm-gate'
@@ -276,6 +277,8 @@ export function ClinicalCard({
   const { data: pricedTreatments = [], error: treatmentsError } = useTreatments(true)
   // 0233: the tests of the lists that have no price are offered too (the desk gives the price)
   const { data: unpricedTests = [] } = useUnpricedTests()
+  // 0235: asked before the visit is finished while a test of it has no price
+  const unpricedGuard = useUnpricedGuard(encounterId)
   const treatments = useMemo(
     () => [
       ...pricedTreatments,
@@ -1490,6 +1493,7 @@ export function ClinicalCard({
       if (stepper) goStep(5)
       return
     }
+    if (!(await unpricedGuard('finish'))) return
     if (
       !(await confirm({
         title: t('confirm.visit.finish', { name }),
@@ -1511,6 +1515,7 @@ export function ClinicalCard({
     if (noDx.kind === 'other' && noDx.note.trim().length < 3)
       return setLocalError(t('noDx.needNote'))
     const reason = noDiagnosisText({ kind: noDx.kind, note: noDx.note.trim() || null })
+    if (!(await unpricedGuard('finish'))) return
     if (
       !(await confirm({
         title: t('noDx.confirm', { name }),

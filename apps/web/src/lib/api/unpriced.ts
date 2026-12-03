@@ -181,3 +181,35 @@ export function usePriceTestOrder() {
       ]),
   })
 }
+
+/** The tests of ONE visit still waiting for their price (0235: they hold its bill open). */
+export function useVisitUnpriced(encounterId: string | null | undefined): UnpricedOrder[] {
+  const { data } = useUnpricedOrders(!!encounterId)
+  if (!data || !encounterId) return []
+  return [...data.values()].filter((o) => o.encounterId === encounterId)
+}
+
+/** The test is left uncharged, with the reason: it stops holding the bill (cashier, manager). */
+export function useReleaseUnpriced() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (i: { id: string; reason: string }) => {
+      if (!supabase) {
+        const at = sampleUnpricedOrders.findIndex((x) => x.id === i.id)
+        if (at >= 0) sampleUnpricedOrders.splice(at, 1)
+        return
+      }
+      const { error } = await supabase.rpc('release_unpriced_order', {
+        p_request: i.id,
+        p_reason: i.reason,
+      })
+      if (error) throw apiError(error)
+    },
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['unpriced'] }),
+        qc.invalidateQueries({ queryKey: ['visit'] }),
+        qc.invalidateQueries({ queryKey: ['lab'] }),
+      ]),
+  })
+}

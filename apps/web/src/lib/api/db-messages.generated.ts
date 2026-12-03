@@ -9,6 +9,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this patient is with (.+?): record the measurements without choosing where they go next; the nurse there sends them on$/, 'dbErrors.ed0c022b', 1], // record_vitals_to
   [/^money is still due \((.+?) RWF\): take the payment first, or someone allowed may let the patient go with a debt$/, 'dbErrors.da828030', 1], // end_visit
   [/^only a clinician who treated the patient in this visit \(or the manager\) may edit it after it is finished$/, 'dbErrors.f96f1e67', 0], // request_visit_edit
+  [/^a test of this visit has no price yet: the laboratory sets it, or the bill is closed without that test$/, 'dbErrors.126545f5', 0], // post_invoice
   [/^deleting, switching off, the code, the box size and the stock levels change only through their screens$/, 'dbErrors.621ea696', 0], // guard_item
   [/^this part is not possible for this medicine \(½ for halves; ¼, ½ or ¾ for quarters; ml for a bottle\)$/, 'dbErrors.24976874', 0], // create_order_planned
   [/^the price of a part is a share of the piece price, the price of a whole piece, or a price you set$/, 'dbErrors.ab3c3cb9', 0], // set_item_dose
@@ -391,7 +392,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this patient is already in a bed$/, 'dbErrors.ae436dd1', 0], // keep_in_bed
   [/^this patient is not waiting at (.+?)$/, 'dbErrors.f45d52da', 1], // call_patient_at
   [/^this store is kept by the system$/, 'dbErrors.b04ff339', 0], // save_location, set_location_active
-  [/^this test is already on the bill$/, 'dbErrors.29024acc', 0], // price_test_order
+  [/^this test is already on the bill$/, 'dbErrors.29024acc', 0], // price_test_order, release_unpriced_order
   [/^unknown or inactive service\/item$/, 'dbErrors.377e78c4', 0], // add_charge_internal, link_tariff_line, link_tariff_service, …
   [/^unknown part of the visit record$/, 'dbErrors.22d39b98', 0], // save_visit_section
   [/^a kind is money in or money out$/, 'dbErrors.35035ca7', 0], // set_money_kind
@@ -548,7 +549,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^price list not found$/, 'dbErrors.0efaaf29', 0], // adopt_tariff_lines, import_tariff, link_tariff_line, …
   [/^room store not found$/, 'dbErrors.fb0e8bbe', 0], // room_store_summary, save_room_store
   [/^say whose list it is$/, 'dbErrors.083acf5a', 0], // import_tariff
-  [/^test order not found$/, 'dbErrors.8a617326', 0], // correct_result, price_test_order, record_lab_result
+  [/^test order not found$/, 'dbErrors.8a617326', 0], // correct_result, price_test_order, record_lab_result, …
   [/^the lines are a list$/, 'dbErrors.18d283bc', 0], // confirm_receipt
   [/^the list has no rows$/, 'dbErrors.4f0bcaa5', 0], // import_price_list, import_reference_list, import_tariff, …
   [/^the text is too long$/, 'dbErrors.2c7e8550', 0], // save_visit_section
@@ -589,7 +590,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^decimals: 0 to 4$/, 'dbErrors.9ca85339', 0], // set_lab_finding
   [/^holder not found$/, 'dbErrors.09090032', 0], // unassign_store_holder
   [/^person not found$/, 'dbErrors.a94e756a', 0], // staff_activity_detail
-  [/^give the reason$/, 'dbErrors.e10eb18e', 0], // change_charge_cover, skip_remittance, skip_salary, …
+  [/^give the reason$/, 'dbErrors.e10eb18e', 0], // change_charge_cover, release_unpriced_order, skip_remittance, …
   [/^nothing changed$/, 'dbErrors.60cc8286', 0], // update_condition, update_note
   [/^store not found$/, 'dbErrors.e16649c3', 0], // add_stock, assert_store_work, receive_batch, …
   [/^unknown ID type$/, 'dbErrors.5dfde301', 0], // patient_identity

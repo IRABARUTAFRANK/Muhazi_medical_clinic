@@ -9015,7 +9015,8 @@
     "ca3dacde": "{{p1}}: igipimo kigomba kuba umubare.",
     "62a323de": "Tanga ibipimo by’igisubizo.",
     "29024acc": "Iki kizamini kimaze kujya ku nyemezabwishyu.",
-    "1361fea1": "Tanga igiciro cy’ikizamini: umubare uruta zeru."
+    "1361fea1": "Tanga igiciro cy’ikizamini: umubare uruta zeru.",
+    "126545f5": "Hari ikizamini cy’uku kwivuza kitaragira igiciro: laboratwari iragishyiraho, cyangwa inyemezabwishyu igafungwa icyo kizamini kitarimo."
   },
   "panel": {
     "close": "Funga",
@@ -13065,5 +13066,26 @@
     "confirmCovered": "{{insurer}} yishyura {{pct}}%, umurwayi akishyura ibisigaye.",
     "confirmNotCovered": "{{insurer}} ntikicyishyura: umurwayi yishyura byose.",
     "confirmYes": "Yego, gishyire ku nyemezabwishyu"
+  },
+  "unpricedHold": {
+    "title_one": "Hari ikizamini kitaragira igiciro",
+    "title_other": "Ibizamini {{count}} ntibiragira igiciro",
+    "list": "{{tests}}: ntibiri ku nyemezabwishyu.",
+    "finish": "Nurangiza ubu, uku kwivuza kuguma gufunguye ku wakira ubwishyu, n’inyemezabwishyu ikaguma ifunguye kugeza laboratwari ishyizeho igiciro.",
+    "left": "Umurwayi nagenda ubu, inyemezabwishyu iguma ifunguye, ikizamini kikishyuzwa ari uko igiciro cyacyo gishyizweho.",
+    "pay": "Ushobora kwakira ubwishyu bw’ibiri ku nyemezabwishyu. Iguma ifunguye kugeza laboratwari ishyizeho icyo giciro, cyangwa ifunzwe icyo kizamini kitarimo.",
+    "yes": {
+      "finish": "Rangiza uko biri",
+      "left": "Yego, umurwayi yagiye",
+      "pay": "Akira ubwishyu"
+    },
+    "note_one": "Hari ikizamini kitaragira igiciro: ntikiri kuri iyi nyemezabwishyu, kandi iguma ifunguye.",
+    "note_other": "Ibizamini {{count}} ntibiragira igiciro: ntibiri kuri iyi nyemezabwishyu, kandi iguma ifunguye.",
+    "noteWait": "Laboratwari ishyiraho igiciro ku rutonde rw’akazi rwayo. Amafaranga agahita yongerwa hano, umurwayi akayishyura.",
+    "release": "Funga inyemezabwishyu kitarimo",
+    "releaseTitle": "Kureka {{test}} kitishyuzwa?",
+    "releaseBody": "Ikizamini ntikizajya ku nyemezabwishyu, na yo ibashe gufungwa. Vuga impamvu: ibikwa hamwe n’izina ryawe.",
+    "releaseYes": "Yego, ntikishyuzwe",
+    "released": "{{test}} nticyishyujwe."
   }
 }

@@ -9006,7 +9006,8 @@
     "ca3dacde": "{{p1}} : la valeur doit être un nombre.",
     "62a323de": "Donnez les valeurs du résultat.",
     "29024acc": "Cet examen est déjà sur la facture.",
-    "1361fea1": "Donnez le prix de l’examen : un nombre supérieur à zéro."
+    "1361fea1": "Donnez le prix de l’examen : un nombre supérieur à zéro.",
+    "126545f5": "Un examen de cette visite n’a pas encore de prix : le laboratoire le fixe, ou la facture est fermée sans cet examen."
   },
   "panel": {
     "close": "Fermer",
@@ -13056,5 +13057,26 @@
     "confirmCovered": "{{insurer}} en paie {{pct}} %, le patient le reste.",
     "confirmNotCovered": "{{insurer}} ne le couvre pas : le patient paie tout.",
     "confirmYes": "Oui, mettre sur la facture"
+  },
+  "unpricedHold": {
+    "title_one": "Un examen n’a pas encore de prix",
+    "title_other": "{{count}} examens n’ont pas encore de prix",
+    "list": "{{tests}} : pas sur la facture.",
+    "finish": "Si vous terminez maintenant, la visite reste ouverte à la caisse et sa facture reste ouverte jusqu’à ce que le laboratoire fixe le prix.",
+    "left": "Si le patient part maintenant, la facture reste ouverte et l’examen n’est facturé qu’une fois son prix fixé.",
+    "pay": "Vous pouvez encaisser ce qui est sur la facture. La facture reste ouverte jusqu’à ce que le laboratoire fixe ce prix, ou qu’elle soit fermée sans cet examen.",
+    "yes": {
+      "finish": "Terminer quand même",
+      "left": "Oui, le patient est parti",
+      "pay": "Encaisser"
+    },
+    "note_one": "Un examen n’a pas encore de prix : il n’est pas sur cette facture, et la facture reste ouverte.",
+    "note_other": "{{count}} examens n’ont pas encore de prix : ils ne sont pas sur cette facture, et la facture reste ouverte.",
+    "noteWait": "Le laboratoire fixe le prix sur sa liste de travail. Le montant est alors ajouté ici et le patient le paie.",
+    "release": "Fermer la facture sans lui",
+    "releaseTitle": "Laisser {{test}} sans le facturer ?",
+    "releaseBody": "L’examen ne sera pas sur la facture, et la facture pourra se fermer. Dites pourquoi : c’est gardé avec votre nom.",
+    "releaseYes": "Oui, ne pas le facturer",
+    "released": "{{test}} n’est pas facturé."
   }
 }

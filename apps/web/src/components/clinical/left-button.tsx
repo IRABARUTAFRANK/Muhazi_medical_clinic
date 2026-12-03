@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api/errors'
 import { useCan } from '@/lib/api/permissions'
 import { useVisitActions } from '@/lib/api/visits'
 import { useConfirm } from '@/lib/confirm'
+import { useUnpricedGuard } from '@/lib/unpriced-guard'
 
 /*
  * "Patient has left": closes the visit and takes the patient off every queue. With money still
@@ -37,8 +38,12 @@ export function LeftButton({
   const can = useCan(user)
   const mayLeaveOwing = user.role === 'manager' || can('visit.leave_owing')
 
+  // 0235: asked first while a test of the visit has no price
+  const unpricedGuard = useUnpricedGuard(encounterId)
+
   const leave = async () => {
     setError(null)
+    if (!(await unpricedGuard('left'))) return
     if (
       !(await confirm({
         title: t('confirm.visit.left', { name }),

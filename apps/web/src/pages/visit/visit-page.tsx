@@ -72,6 +72,8 @@ import { HandoverCard } from './handover-card'
 import { openReceipt } from '@/lib/receipt-doc'
 import { useLetterhead } from '@/lib/report-parts'
 import { useConfirm } from '@/lib/confirm'
+import { useUnpricedGuard } from '@/lib/unpriced-guard'
+import { UnpricedBillNote } from '@/components/clinical/unpriced-bill-note'
 import { stageOf, useVisitClinical } from '@/lib/api/patients'
 import { useInsuranceEnabled } from '@/lib/api/settings'
 import { payerLine, useInsurerTariff, usePayerLines } from '@/lib/api/insurers'
@@ -246,6 +248,8 @@ export function VisitPage({
   const isCashier = user.role === 'cashier'
   // What the manager allows this person (Settings → Who may do what).
   const can = useCan(user)
+  // 0235: asked before a payment is taken while a test of the visit has no price
+  const unpricedGuard = useUnpricedGuard(encounterId)
   // …and what the role normally does but the manager has switched off: said, not hidden
   const switchedOff = useSwitchedOff(user)
   // The desks I have (the clinical record, the pharmacy, nurse tasks), not my bare role.
@@ -1046,6 +1050,12 @@ export function VisitPage({
               )}
 
               <div className="flex flex-col gap-4">
+                {/* 0235 · the tests without a price hold the bill open: said, with the way out */}
+                <UnpricedBillNote
+                  encounterId={encounterId}
+                  mayRelease={user.role === 'manager' || can('payment.take')}
+                  onDone={setDone}
+                />
                 {/* a finished visit still owing money can be paid later (debt) */}
                 {switchedOff('payment.take') && bill && (!closed || bill.balance !== 0) && (
                   <NotAllowedNotice feature="payment.take" compact />
@@ -1070,6 +1080,8 @@ export function VisitPage({
                       }}
                       onPay={async (input) => {
                         setActionError(null)
+                        // 0235: a test of the visit has no price yet: said before the payment
+                        if (!(await unpricedGuard('pay'))) return
                         try {
                           const r = await actions.takePayment.mutateAsync(input)
                           setLastPayment({
