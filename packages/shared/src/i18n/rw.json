@@ -2176,7 +2176,24 @@
     "resultShow": "Erekana igisubizo",
     "resultHide": "Hisha igisubizo",
     "testForm": "Ifishi: {{form}}",
-    "groupHint": "Gukanda byongera ibizamini byose by’itsinda ku bisabwa; kuraho ibyo udakeneye."
+    "groupHint": "Gukanda byongera ibizamini byose by’itsinda ku bisabwa; kuraho ibyo udakeneye.",
+    "standard": {
+      "group": "Ibizamini bisanzwe bitari ku rutonde na rumwe rwa kiliniki",
+      "sub": "Ntikiri ku rutonde na rumwe rwa kiliniki",
+      "subNo": "Ntikiri ku rutonde na rumwe rwa kiliniki: umuyobozi agomba kubikwemerera",
+      "chosen": "Ikizamini gisanzwe kitari ku rutonde na rumwe rwa kiliniki.",
+      "askTitle_one": "“{{list}}” ntikiri ku rutonde na rumwe rwa kiliniki. Kugisaba n’ubundi?",
+      "askTitle_other": "Ibizamini {{count}} ntibiri ku rutonde na rumwe rwa kiliniki. Kubisaba n’ubundi?",
+      "askBody_one": "Ni ikizamini gisanzwe cyo mu gitabo cya laboratwari, gifite ifishi y’igisubizo, ariko nta rutonde kiliniki yashyizemo rugifite kandi kiliniki nta kizamini igifitiye. Nta giciro gifite: laboratwari igishyiraho mbere y’uko kijya ku nyemezabwishyu.",
+      "askBody_other": "{{list}}. Ni ibizamini bisanzwe byo mu gitabo cya laboratwari, bifite amafishi y’ibisubizo, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Nta giciro bifite: laboratwari igishyiraho mbere y’uko bijya ku nyemezabwishyu.",
+      "askYes_one": "Yego, cyongere ku bisabwa",
+      "askYes_other": "Yego, byongere ku bisabwa",
+      "refusedTitle_one": "“{{list}}” ntigishobora gusabwa: ntikiri ku rutonde na rumwe rwa kiliniki",
+      "refusedTitle_other": "Ibizamini {{count}} ntibishobora gusabwa: ntibiri ku rutonde na rumwe rwa kiliniki",
+      "refusedBody_one": "Ni ikizamini gisanzwe cyo mu gitabo cya laboratwari, ariko nta rutonde kiliniki yashyizemo rugifite kandi kiliniki nta kizamini igifitiye. Umuyobozi ntiyakwemereye gusaba ibizamini nk’ibi (Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”). Bisabe umuyobozi, cyangwa usabe laboratwari kugihuza na kimwe mu bizamini bya kiliniki.",
+      "refusedBody_other": "{{list}}. Ni ibizamini bisanzwe byo mu gitabo cya laboratwari, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Umuyobozi ntiyakwemereye gusaba ibizamini nk’ibi (Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”). Bisabe umuyobozi, cyangwa usabe laboratwari kubihuza n’ibizamini bya kiliniki. Ibindi bizamini by’itsinda byongeweho.",
+      "understood": "Ndabyumvise"
+    }
   },
   "adjust": {
     "mode": "Uko ubyandika",
@@ -5309,7 +5326,8 @@
         "chargeOverride": "guhindura uko serivisi yishyurwa ku murwayi",
         "visitLeaveOwing": "kureka umurwayi akagenda afite amafaranga asigaye",
         "displaySetup": "gutegura televiziyo y’icyumba cyo gutegerereza",
-        "reportsFinance": "gusoma raporo z’imari"
+        "reportsFinance": "gusoma raporo z’imari",
+        "ordersUnlisted": "gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki"
       }
     },
     "f": {
@@ -5368,6 +5386,10 @@
       "reports.finance": {
         "name": "Gusoma raporo z’imari",
         "hint": "Kubona raporo z’imari aho raporo zikorerwa (ayinjiye, fagitire, ayasubijwe, ibarura ry’isanduku, imishahara, imisoro, amasohoka…). Umuyobozi n’uwakira ubwishyu mbere na mbere. Nta wundi uzibona keretse ushyize akamenyetso ku nshingano ye hano, cyangwa ku muntu umwe mu mwirondoro we."
+      },
+      "orders.unlisted": {
+        "name": "Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki",
+        "hint": "Ku muntu usaba ibizamini: gusaba ikizamini gisanzwe cyo mu gitabo cya laboratwari kitari ku rutonde na rumwe kiliniki yashyizemo kandi kiliniki idafitiye ikizamini. Uwo muntu abibwirwa buri gihe; laboratwari ishyiraho igiciro. Umuyobozi wenyine mbere na mbere; nta na rimwe umwakiranyi, uwakira ubwishyu cyangwa ushinzwe ubutegetsi."
       }
     },
     "desks": {
@@ -9018,7 +9040,8 @@
     "62a323de": "Tanga ibipimo by’igisubizo.",
     "29024acc": "Iki kizamini kimaze kujya ku nyemezabwishyu.",
     "1361fea1": "Tanga igiciro cy’ikizamini: umubare uruta zeru.",
-    "126545f5": "Hari ikizamini cy’uku kwivuza kitaragira igiciro: laboratwari iragishyiraho, cyangwa inyemezabwishyu igafungwa icyo kizamini kitarimo."
+    "126545f5": "Hari ikizamini cy’uku kwivuza kitaragira igiciro: laboratwari iragishyiraho, cyangwa inyemezabwishyu igafungwa icyo kizamini kitarimo.",
+    "160c530f": "Iki kizamini ntikiri ku rutonde na rumwe rwa kiliniki: umuyobozi agomba kukwemerera kugisaba (Igenamiterere → Ninde ukora iki)."
   },
   "panel": {
     "close": "Funga",
@@ -12989,13 +13012,15 @@
     },
     "allHere": "Byose bikorerwa muri laboratwari ya kiliniki",
     "nav": {
-      "label": "Intonde eshatu z’iyi paji",
+      "label": "Intonde z’iyi paji",
       "links": "Ibizamini bya kiliniki ({{n}})",
       "linksSub": "Ibyo abaganga basaba kandi bikishyuzwa, buri kimwe n’ifishi gifungura",
       "profiles": "Ibizamini bya laboratwari - mu byiciro ({{n}})",
       "profilesSub": "Amatsinda asanzwe y’ibizamini, yo kwifashisha",
       "exams": "Ibizamini byose byo mu gitabo ({{n}})",
-      "examsSub": "Amafishi y’ibisubizo: ibyandikwa, ibipimo, ibipimo bisanzwe"
+      "examsSub": "Amafishi y’ibisubizo: ibyandikwa, ibipimo, ibipimo bisanzwe",
+      "standard": "Ibizamini bisanzwe bitari ku rutonde na rumwe rwa kiliniki ({{n}})",
+      "standardSub": "Biri mu gitabo, ariko nta rutonde kiliniki yashyizemo rubifite: bisabwa umuyobozi abyemeye"
     },
     "exams": {
       "title": "Ibizamini byose byo mu gitabo",
@@ -13006,7 +13031,20 @@
     "notSold": "Ntikiri ku rutonde rw’ibiciro rwa kiliniki",
     "soldFilter": "Ibiri ku rutonde rw’ibiciro gusa",
     "mohPrice": "Minisiteri: {{price}}",
-    "mohPriceHint": "Igiciro ibiciro bya Minisiteri biha amavuriro rusange. Icyo kiliniki yishyuza kiri mu Ntonde z’ibiciro n’abishingizi."
+    "mohPriceHint": "Igiciro ibiciro bya Minisiteri biha amavuriro rusange. Icyo kiliniki yishyuza kiri mu Ntonde z’ibiciro n’abishingizi.",
+    "standard": {
+      "title": "Ibizamini bisanzwe bitari ku rutonde na rumwe rwa kiliniki",
+      "badge": "Ntikiri ku rutonde na rumwe rwa kiliniki",
+      "short": "Nta rutonde kiriho",
+      "lead": "Ibi bizamini biri mu gitabo hamwe n’amafishi y’ibisubizo byabyo, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Ni ibizamini bisanzwe bya laboratwari, bihora biteguye. Kubera ko nta rutonde rwa kiliniki rubivuga, sisitemu ibivuga aho kimwe kigaragaye hose, kandi ababyemerewe n’umuyobozi ni bo bonyine babisaba.",
+      "wayAllow": "Umuyobozi yemerera inshingano cyangwa umuntu umwe: Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”. Uwo muntu abibwirwa mu kadirishya buri gihe, hanyuma akagisaba; laboratwari ishyiraho igiciro.",
+      "wayLink": "Huza kimwe mu bizamini bya kiliniki n’icyo kizamini, muri “Ibizamini bya kiliniki n’ifishi buri kimwe gifungura” hejuru (Hindura, hanyuma uhitemo ikizamini). Kuva ubwo gikoreshwa nk’ikindi cyose kandi kiva kuri uru rutonde.",
+      "wayList": "Shyiramo urutonde rugifite (Intonde z’ibiciro n’abishingizi): gihita kiva kuri uru rutonde.",
+      "none": "Nta kizamini kiri hano: buri kizamini cyo mu gitabo kiri ku rutonde kiliniki yashyizemo cyangwa gifite ikizamini cya kiliniki.",
+      "search": "Shaka muri ibi bizamini…",
+      "panel": "Nta rutonde kiliniki yashyizemo rufite iki kizamini kandi kiliniki nta kizamini igifitiye. Ababyemerewe n’umuyobozi ni bo bonyine bagisaba. Gihuze na kimwe mu bizamini bya kiliniki maze gikoreshwe nk’ikindi cyose.",
+      "linkNote": "Iki kizamini ntikiri ku rutonde na rumwe rwa kiliniki. Gihujwe n’iki kizamini cya kiliniki, gikoreshwa nk’ikindi cyose."
+    }
   },
   "labRes": {
     "flag": {
@@ -13105,7 +13143,8 @@
     "confirmOnce": "Igiciro ni icy’iyi nyemezabwishyu gusa.",
     "confirmCovered": "{{insurer}} yishyura {{pct}}%, umurwayi akishyura ibisigaye.",
     "confirmNotCovered": "{{insurer}} ntikicyishyura: umurwayi yishyura byose.",
-    "confirmYes": "Yego, gishyire ku nyemezabwishyu"
+    "confirmYes": "Yego, gishyire ku nyemezabwishyu",
+    "standard": "Ikizamini gisanzwe kitari ku rutonde na rumwe rwa kiliniki: cyasabwe umuyobozi abyemeye."
   },
   "unpricedHold": {
     "title_one": "Hari ikizamini kitaragira igiciro",

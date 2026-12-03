@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react'
-import { BookOpenText, Check, ChevronRight, Layers, Link2, Ruler, Search } from 'lucide-react'
+import {
+  BookOpenText,
+  Check,
+  ChevronRight,
+  Layers,
+  Link2,
+  Ruler,
+  Search,
+  ShieldAlert,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatNumber, formatRwf, type StaffUser } from '@mmc/shared'
 import { PageBanner } from '@/components/dash/page-banner'
@@ -13,6 +22,7 @@ import { Select } from '@/components/ui/select'
 import { StaffShell } from '@/components/staff/staff-shell'
 import { useLabCatalogue, useLabCatalogueActions } from '@/lib/api/lab-catalogue'
 import { useLabLinks } from '@/lib/api/lab-results'
+import { useUnpricedTests } from '@/lib/api/unpriced'
 import { useConfirm } from '@/lib/confirm'
 import { labFold, LAB_SECTIONS, type LabExamLine } from '@/lib/lab-catalogue'
 import { navForUser } from '@/lib/nav'
@@ -42,6 +52,17 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
     () => new Set((links ?? []).map((l) => l.exam).filter((c): c is string => !!c)),
     [links],
   )
+  // 0239: the standard exams on none of the clinic's lists (no uploaded list has them and no
+  // test the clinic sells opens them): a list of their own, and a mark wherever they show
+  const { data: offered } = useUnpricedTests()
+  const standard = useMemo(
+    () =>
+      new Set(
+        (offered ?? []).filter((x) => x.standard && x.examCode).map((x) => x.examCode as string),
+      ),
+    [offered],
+  )
+  const [standardQ, setStandardQ] = useState('')
   const jump = (id: string) =>
     document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
   const [open, setOpen] = useState<string | null>(null)
@@ -66,6 +87,9 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
     count: exams.filter((e) => e.discipline === s).length,
   })).filter((s) => s.count > 0)
   const nameOf = new Map(exams.map((e) => [e.code, e]))
+  const standardExams = exams.filter((e) => standard.has(e.code))
+  const standardWords = labFold(standardQ).split(' ').filter(Boolean)
+  const standardShown = standardExams.filter((e) => standardWords.every((w) => e.hay.includes(w)))
 
   const allUnits = async (alt: boolean) => {
     if (!cat) return
@@ -178,6 +202,7 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                 [
                   ['lab-links', Link2, 'links', links?.length ?? 0],
                   ['lab-profiles', Layers, 'profiles', cat.profiles.length],
+                  ['lab-standard', ShieldAlert, 'standard', standardExams.length],
                   ['lab-exams', BookOpenText, 'exams', exams.length],
                 ] as const
               ).map(([id, Icon, key, n]) => (
@@ -204,6 +229,7 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
               <LabLinksCard
                 mayEdit={cat.mayEdit}
                 exams={exams}
+                standard={standard}
                 onOpen={setOpen}
                 onError={setActionError}
               />
@@ -261,6 +287,90 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                 </CardBody>
               </Card>
             )}
+
+            {/* 0239 · the standard exams on none of the clinic's lists, said as such */}
+            <Card id="lab-standard" className="overflow-hidden">
+              <CardHeader icon={ShieldAlert} hue="amber">
+                <span className="min-w-0 flex-1">{t('labCat.standard.title')}</span>
+                <Badge tone={standardExams.length ? 'yellow' : 'green'} dot={false}>
+                  {t('labCat.count', {
+                    count: standardExams.length,
+                    n: formatNumber(standardExams.length),
+                  })}
+                </Badge>
+              </CardHeader>
+              <CardBody className="flex flex-col gap-3">
+                <p className="text-ink-2 m-0 max-w-[90ch] text-[14px]">
+                  {t('labCat.standard.lead')}
+                </p>
+                <ul className="text-ink-2 m-0 flex max-w-[90ch] list-disc flex-col gap-1 pl-5 text-[14px]">
+                  <li>{t('labCat.standard.wayAllow')}</li>
+                  <li>{t('labCat.standard.wayLink')}</li>
+                  <li>{t('labCat.standard.wayList')}</li>
+                </ul>
+                {standardExams.length === 0 ? (
+                  <p className="border-green/30 bg-green-bg text-green m-0 rounded-md border px-3 py-2 text-[14px] font-medium">
+                    {t('labCat.standard.none')}
+                  </p>
+                ) : (
+                  standardExams.length > 8 && (
+                    <div className="flex flex-col gap-1.5">
+                      <div className="relative min-w-0">
+                        <Search
+                          size={16}
+                          aria-hidden="true"
+                          className="text-ink-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+                        />
+                        <input
+                          type="search"
+                          value={standardQ}
+                          onChange={(e) => setStandardQ(e.target.value)}
+                          placeholder={t('labCat.standard.search')}
+                          aria-label={t('labCat.standard.search')}
+                          autoComplete="off"
+                          spellCheck={false}
+                          className={cn(controlClass, 'w-full pl-9')}
+                        />
+                      </div>
+                      {standardWords.length > 0 && (
+                        <span role="status" className="text-ink-3 text-[13px]">
+                          {standardShown.length === 0
+                            ? t('labCat.none')
+                            : t('labCat.countOf', {
+                                shown: formatNumber(standardShown.length),
+                                n: formatNumber(standardExams.length),
+                              })}
+                        </span>
+                      )}
+                    </div>
+                  )
+                )}
+              </CardBody>
+              {standardShown.length > 0 && (
+                <div className="border-border border-t">
+                  <ShownList
+                    key={standardWords.join(' ')}
+                    items={standardShown}
+                    step={12}
+                    footerClassName="px-4 py-2"
+                  >
+                    {(rows) => (
+                      <ul className="m-0 list-none p-0">
+                        {rows.map((e) => (
+                          <ExamRow
+                            key={e.code}
+                            exam={e}
+                            sold={false}
+                            standard
+                            onOpen={() => setOpen(e.code)}
+                          />
+                        ))}
+                      </ul>
+                    )}
+                  </ShownList>
+                </div>
+              )}
+            </Card>
 
             {/* 0237 · the catalogue itself, under its own heading: what it is, then the search */}
             <Card id="lab-exams" className="overflow-hidden">
@@ -361,6 +471,7 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                             key={e.code}
                             exam={e}
                             sold={sold.has(e.code)}
+                            standard={standard.has(e.code)}
                             onOpen={() => setOpen(e.code)}
                           />
                         ))}
@@ -374,7 +485,12 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
         )}
       </main>
       {open && cat && (
-        <LabExamPanel code={open} mayEdit={cat.mayEdit} onClose={() => setOpen(null)} />
+        <LabExamPanel
+          code={open}
+          mayEdit={cat.mayEdit}
+          standard={standard.has(open)}
+          onClose={() => setOpen(null)}
+        />
       )}
     </StaffShell>
   )
@@ -383,11 +499,14 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
 function ExamRow({
   exam: e,
   sold,
+  standard,
   onOpen,
 }: {
   exam: LabExamLine
   /** A test of the clinic's price list opens the form of this exam. */
   sold: boolean
+  /** 0239: a standard exam on none of the clinic's lists. */
+  standard?: boolean
   onOpen: () => void
 }) {
   const { t } = useTranslation()
@@ -416,6 +535,11 @@ function ExamRow({
           {sold && (
             <Badge tone="green" dot={false}>
               {t('labCat.sold')}
+            </Badge>
+          )}
+          {standard && (
+            <Badge tone="yellow" dot={false}>
+              {t('labCat.standard.badge')}
             </Badge>
           )}
           {e.toCheck && (

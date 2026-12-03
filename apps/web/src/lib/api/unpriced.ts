@@ -31,6 +31,8 @@ export interface UnpricedOrder {
   /** What the insurer's plan pays of a laboratory line, in percent (null without an insurer). */
   planPct: number | null
   billOpen: boolean
+  /** 0239: asked for while its exam was a standard exam on none of the clinic's lists. */
+  standard?: boolean
 }
 
 /** A test without a price, in the shape the pickers list treatments in. */
@@ -40,6 +42,7 @@ const asTreatment = (r: Record<string, unknown>): Treatment => ({
   id: r.id ? String(r.id) : `${EXAM}${String(r.exam ?? r.code)}`,
   examCode: (r.exam as string | null) ?? null,
   formName: (r.examName as string | null) ?? null,
+  standard: r.standard === true,
   code: String(r.code ?? ''),
   nameEn: String(r.nameEn ?? ''),
   nameKin: (r.nameKin as string | null) ?? null,
@@ -68,6 +71,8 @@ const SAMPLE_GROUP_EXAMS = new Set(
     ' ',
   ),
 )
+// sample mode: a few exams on none of the sample clinic's lists (0239)
+const SAMPLE_STANDARD = new Set('FIBRINOGEN CO2_TOTAL GGT DNA_BANK HTLV_AB PTH IGF1'.split(' '))
 // sample mode: one test of the Ministry's list without a price, and what is asked of it
 const sampleTests: Treatment[] = [
   asTreatment({
@@ -89,6 +94,7 @@ export const sampleUnpricedOrders: UnpricedOrder[] = [
     insurer: null,
     planPct: null,
     billOpen: true,
+    standard: true,
   },
   {
     id: 'lo-same-3',
@@ -118,7 +124,7 @@ export function useUnpricedTests(enabled = true) {
         return [
           ...sampleTests,
           ...[...exams.values()]
-            .filter((e) => SAMPLE_GROUP_EXAMS.has(e.code))
+            .filter((e) => SAMPLE_GROUP_EXAMS.has(e.code) || SAMPLE_STANDARD.has(e.code))
             .map((e) =>
               asTreatment({
                 exam: e.code,
@@ -127,6 +133,7 @@ export function useUnpricedTests(enabled = true) {
                 nameFr: e.nameFr,
                 examName: e.name,
                 station: 'laboratory',
+                standard: SAMPLE_STANDARD.has(e.code),
               }),
             ),
         ]
@@ -178,6 +185,7 @@ export function useUnpricedOrders(enabled = true) {
             insurer: (r.insurer as string | null) ?? null,
             planPct: r.planPct == null ? null : Number(r.planPct),
             billOpen: r.billOpen !== false,
+            standard: r.standard === true,
           }
         })
       }

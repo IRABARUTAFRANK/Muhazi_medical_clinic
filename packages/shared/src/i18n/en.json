@@ -3304,7 +3304,24 @@
     "resultShow": "Show the result",
     "resultHide": "Hide the result",
     "testForm": "Form: {{form}}",
-    "groupHint": "A click adds every test of the group to the order; take off the ones you do not need."
+    "groupHint": "A click adds every test of the group to the order; take off the ones you do not need.",
+    "standard": {
+      "group": "Standard exams on none of the clinic’s lists",
+      "sub": "On none of the clinic’s lists",
+      "subNo": "On none of the clinic’s lists: the manager must allow you",
+      "chosen": "A standard exam on none of the clinic’s lists.",
+      "askTitle_one": "“{{list}}” is on none of the clinic’s lists. Order it all the same?",
+      "askTitle_other": "{{count}} exams are on none of the clinic’s lists. Order them all the same?",
+      "askBody_one": "It is a standard exam of the laboratory catalogue, with its result form, but no list the clinic uploaded has it and the clinic has no test for it. It has no price: the laboratory sets it before it goes on the bill.",
+      "askBody_other": "{{list}}. They are standard exams of the laboratory catalogue, with their result forms, but no list the clinic uploaded has them and the clinic has no test for them. They have no price: the laboratory sets it before they go on the bill.",
+      "askYes_one": "Yes, add it to the order",
+      "askYes_other": "Yes, add them to the order",
+      "refusedTitle_one": "“{{list}}” cannot be ordered: it is on none of the clinic’s lists",
+      "refusedTitle_other": "{{count}} exams cannot be ordered: they are on none of the clinic’s lists",
+      "refusedBody_one": "It is a standard exam of the laboratory catalogue, but no list the clinic uploaded has it and the clinic has no test for it. The manager has not allowed you to order such exams (Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”). Ask the manager, or ask the laboratory to link one of the clinic’s tests to it.",
+      "refusedBody_other": "{{list}}. They are standard exams of the laboratory catalogue, but no list the clinic uploaded has them and the clinic has no test for them. The manager has not allowed you to order such exams (Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”). Ask the manager, or ask the laboratory to link the clinic’s tests to them. The other tests of the group are added.",
+      "understood": "I understand"
+    }
   },
   "adjust": {
     "mode": "How to enter it",
@@ -5300,7 +5317,8 @@
         "chargeOverride": "change how a charge is covered for a patient",
         "visitLeaveOwing": "let a patient go with money due",
         "displaySetup": "set up a waiting-room TV",
-        "reportsFinance": "read the finance reports"
+        "reportsFinance": "read the finance reports",
+        "ordersUnlisted": "order an exam that is on none of the clinic’s lists"
       }
     },
     "f": {
@@ -5359,6 +5377,10 @@
       "reports.finance": {
         "name": "Read the finance reports",
         "hint": "See the finance reports in the report centre (revenue, bills, refunds, cash counts, salaries, taxes, expenses…). The manager and the cashier at first. Nobody else sees them unless you tick their role here, or one person in their profile."
+      },
+      "orders.unlisted": {
+        "name": "Order an exam that is on none of the clinic’s lists",
+        "hint": "For someone who requests tests: order a standard exam of the laboratory catalogue that no list the clinic uploaded has and that the clinic has no test for. The person is told each time; the laboratory sets the price. Only the manager at first; never reception, the cashier or the administrator."
       }
     },
     "desks": {
@@ -9009,7 +9031,8 @@
     "62a323de": "Give the values of the result.",
     "29024acc": "This test is already on the bill.",
     "1361fea1": "Give the price of the test: a number above zero.",
-    "126545f5": "A test of this visit has no price yet: the laboratory sets it, or the bill is closed without that test."
+    "126545f5": "A test of this visit has no price yet: the laboratory sets it, or the bill is closed without that test.",
+    "160c530f": "This exam is on none of the clinic’s lists: the manager must allow you to order it (Settings → Who may do what)."
   },
   "panel": {
     "close": "Close",
@@ -12980,13 +13003,15 @@
     },
     "allHere": "All done at the clinic’s laboratory",
     "nav": {
-      "label": "The three lists of this page",
+      "label": "The lists of this page",
       "links": "The clinic’s tests ({{n}})",
       "linksSub": "What doctors order and the cashier bills, each with the form it opens",
       "profiles": "Laboratory Test - Categorized ({{n}})",
       "profilesSub": "Usual groups of exams, for reference",
       "exams": "Every exam of the catalogue ({{n}})",
-      "examsSub": "The result forms: findings, units, normal values"
+      "examsSub": "The result forms: findings, units, normal values",
+      "standard": "Standard exams on none of the clinic’s lists ({{n}})",
+      "standardSub": "In the catalogue, but on no list the clinic uploaded: ordered with the manager’s leave"
     },
     "exams": {
       "title": "Every exam of the catalogue",
@@ -12997,7 +13022,20 @@
     "notSold": "Not on the clinic’s price list",
     "soldFilter": "Only those on the price list",
     "mohPrice": "Ministry: {{price}}",
-    "mohPriceHint": "The price the Ministry’s tariff gives general clinics. What the clinic charges is in Price lists & insurers."
+    "mohPriceHint": "The price the Ministry’s tariff gives general clinics. What the clinic charges is in Price lists & insurers.",
+    "standard": {
+      "title": "Standard exams on none of the clinic’s lists",
+      "badge": "On none of the clinic’s lists",
+      "short": "On no list",
+      "lead": "These exams are in the catalogue with their result forms, but no list the clinic uploaded has them and the clinic has no test for them. They are standard laboratory exams, kept ready. Because no list of the clinic names them, the system says so wherever one shows, and only those the manager allows may order them.",
+      "wayAllow": "The manager allows a role or one person: Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”. That person is told in a pop-up each time, then orders it; the laboratory sets the price.",
+      "wayLink": "Link one of the clinic’s tests to the exam, in “The clinic’s tests and the form each opens” above (Change, then choose the exam). From then on it is used like any other exam and leaves this list.",
+      "wayList": "Upload a list that has the exam (Price lists & insurers): it leaves this list by itself.",
+      "none": "No exam here: every exam of the catalogue is on a list the clinic uploaded or has a test of the clinic.",
+      "search": "Search these exams…",
+      "panel": "No list the clinic uploaded has this exam and the clinic has no test for it. Only those the manager allows may order it. Link one of the clinic’s tests to it and it is used like any other.",
+      "linkNote": "This exam is on none of the clinic’s lists. Linked to this test, it is used like any other exam."
+    }
   },
   "labRes": {
     "flag": {
@@ -13096,7 +13134,8 @@
     "confirmOnce": "The price is for this bill only.",
     "confirmCovered": "{{insurer}} pays {{pct}}% of it, the patient the rest.",
     "confirmNotCovered": "{{insurer}} does not cover it: the patient pays all of it.",
-    "confirmYes": "Yes, put it on the bill"
+    "confirmYes": "Yes, put it on the bill",
+    "standard": "A standard exam on none of the clinic’s lists: ordered with the manager’s leave."
   },
   "unpricedHold": {
     "title_one": "A test has no price yet",

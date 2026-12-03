@@ -90,6 +90,10 @@ export function UnpricedOrder({
           </Button>
         )}
       </div>
+      {/* 0239 · asked for while its exam was on none of the clinic's lists */}
+      {o.standard && (
+        <span className="text-ink-2 text-[13px] break-words">{t('labUnpriced.standard')}</span>
+      )}
       {o.billOpen && !mayPrice && (
         <span className="text-ink-2 text-[13px]">{t('labUnpriced.onlyDesk')}</span>
       )}

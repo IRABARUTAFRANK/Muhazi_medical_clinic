@@ -33993,6 +33993,12 @@ await step(
     )
     const doc = t127.doc
     const lab = staff.lab_tech
+    // since 0239 an exam on none of the clinic's lists is asked for with the manager's leave
+    await db.query(
+      `insert into staff_permission (profile_id, permission, allowed) values ($1, 'orders.unlisted', true)
+       on conflict (profile_id, permission) do update set allowed = true`,
+      [doc],
+    )
     const offered = async () => await as197b(doc, `select unpriced_tests() as j`)
     const of = (list, exam) => list.filter((x) => x.exam === exam)
     const first = await offered()
@@ -34045,6 +34051,10 @@ await step(
       [[id1, same, dnaA, dnaB]],
     )
     await db.query(`update tariff_book set deleted_at = now() where id = $1`, [book])
+    await db.query(
+      `delete from staff_permission where profile_id = $1 and permission = 'orders.unlisted'`,
+      [doc],
+    )
     const r = {
       first: [ks0.length, ks0[0]?.id ?? null, ks0[0]?.nameEn],
       byReception: byReception.split('|')[0],
@@ -34070,6 +34080,144 @@ await step(
   },
 )
 // @@t238-end
+// @@t239-begin
+// 0239: a standard exam on none of the clinic's lists needs the manager's switch
+await step(
+  "0239: a standard exam on none of the clinic's lists — marked for whoever asks for tests; refused to a doctor without the switch (its test and the order), allowed once the manager gives the switch, kept on the order for the laboratory; once a list has it, or a test of the clinic is linked to it, it is an exam like any other",
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270315090000_standard_exams.sql'), 'utf8'),
+    )
+    const doc = t127.doc
+    const mgr = staff.manager
+    const asMgr = async (sql, params = []) => {
+      await as(mgr)
+      try {
+        await db.query(sql, params)
+      } finally {
+        await asAdmin()
+      }
+    }
+    const offered = async () => await as197b(doc, `select unpriced_tests() as j`)
+    const row = (list, exam) => list.find((x) => x.exam === exam)
+    const short = (m) => m.split('|').slice(0, 2).join('|')
+    const mine = async (who) => (await one197(who, `select my_permissions() as p`)).p
+    const first = await offered()
+    const ks = row(first, 'KS17_U')
+    const other = first.find((x) => x.standard && !x.id && x.exam !== 'KS17_U')
+    const before = await mine(doc)
+    const refused = await msg197b(doc, `select exam_test('KS17_U')`)
+    const id = (await one197(mgr, `select exam_test('KS17_U') as id`)).id
+    const enc = await t127.ov(doc)
+    const order = await msg197b(doc, `select order_test($1, $2, 'check 239', 3)`, [enc, id])
+    const toReception = await msg197b(
+      mgr,
+      `select set_role_permission('receptionist', 'orders.unlisted', true)`,
+    )
+    await asMgr(`select set_staff_permission($1, 'orders.unlisted', true)`, [doc])
+    const after = await mine(doc)
+    const id2 = (await one197(doc, `select exam_test('KS17_U') as id`)).id
+    const req = (await one197(doc, `select order_test($1, $2, 'check 239', 3) as id`, [enc, id])).id
+    const kept = await one(`select unlisted, unpriced from service_request where id = $1`, [req])
+    const waiting = (await as197b(staff.lab_tech, `select unpriced_orders($1) as j`, [enc])).find(
+      (x) => x.id === req,
+    )
+    // the switch taken back; then a list the clinic uploads has the exam
+    await asMgr(`select set_staff_permission($1, 'orders.unlisted', null)`, [doc])
+    const again = await msg197b(doc, `select exam_test('KS17_U')`)
+    const book = (
+      await one(
+        `insert into tariff_book (name, publisher, kind) values ('List 239', 'Check', 'treatments') returning id`,
+      )
+    ).id
+    const ver = (
+      await one(
+        `insert into tariff_version (book_id, name, effective_from) values ($1, '2027', current_date) returning id`,
+        [book],
+      )
+    ).id
+    await db.query(
+      `insert into tariff_line (version_id, code, name)
+       select $1, t.code, 'Line 239' from lab_exam_tariff t join lab_exam e on e.id = t.exam_id
+       where e.code = 'KS17_U' order by t.code limit 1`,
+      [ver],
+    )
+    const listed = row(await offered(), 'KS17_U')
+    const onList = await msg197b(doc, `select exam_test('KS17_U')`)
+    const order2 = await msg197b(doc, `select order_test($1, $2, 'check 239 b', 3)`, [enc, id])
+    const kept2 = await one(
+      `select unlisted from service_request where encounter_id = $1 and reason = 'check 239 b'`,
+      [enc],
+    )
+    // a test of the clinic linked to another standard exam: an exam like any other
+    const svc = (
+      await one(
+        `insert into service (code, name_en, service_group, active) values ('T239', 'Check 239 house test', 'lab', true) returning id`,
+      )
+    ).id
+    const wasStandard = (
+      await one(`select lab_exam_standard((select id from lab_exam where code = $1)) as s`, [
+        other?.exam ?? '',
+      ])
+    ).s
+    await asMgr(`select set_lab_service_exam($1, $2)`, [svc, other?.exam ?? ''])
+    const offeredAfter = (await offered()).some((x) => x.exam === other?.exam)
+    const stillStandard = (
+      await one(`select lab_exam_standard((select id from lab_exam where code = $1)) as s`, [
+        other?.exam ?? '',
+      ])
+    ).s
+    await asAdmin()
+    await db.query(`delete from lab_service_exam where service_id = $1`, [svc])
+    await db.query(
+      `update service set active = false, deleted_at = now() where id = any($1::uuid[])`,
+      [[id, svc]],
+    )
+    await db.query(`update tariff_book set deleted_at = now() where id = $1`, [book])
+    const has = (p, f) => p.includes(f)
+    const r = {
+      first: [ks?.id ?? null, ks?.standard ?? null],
+      other: !!other,
+      before: [has(before, 'orders.unlisted'), has(before, '@orders.unlisted')],
+      refused: short(refused),
+      order: short(order),
+      toReception: short(toReception),
+      after: has(after, 'orders.unlisted'),
+      same: id2 === id,
+      kept: [kept.unlisted, kept.unpriced],
+      waiting: waiting?.standard ?? null,
+      again: short(again),
+      listed: [listed?.id === id, listed?.standard ?? null],
+      onList,
+      order2,
+      kept2: kept2?.unlisted ?? null,
+      link: [wasStandard, offeredAfter, stillStandard],
+    }
+    const want = {
+      first: [null, true],
+      other: true,
+      before: [false, true],
+      refused: '42501|unlisted_exam',
+      order: '42501|unlisted_exam',
+      toReception: '22023|not_clinical',
+      after: true,
+      same: true,
+      kept: [true, true],
+      waiting: true,
+      again: '42501|unlisted_exam',
+      listed: [true, false],
+      onList: 'ok',
+      order2: 'ok',
+      kept2: false,
+      link: [true, false, false],
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    const n = first.filter((x) => x.standard).length
+    return `${n} exams of the check database are on none of its lists; "17-ketosteroids, 24-hour urine": refused to the doctor (its test, then the order), asked for once the manager gives the switch and kept on the order; with a line of an uploaded list it is asked for without the switch; a test of the clinic linked to another one makes it an exam like any other`
+  },
+)
+// @@t239-end
 finish()
 
 function finish() {

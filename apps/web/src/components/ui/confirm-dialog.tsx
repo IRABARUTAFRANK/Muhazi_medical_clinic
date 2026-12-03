@@ -65,7 +65,12 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!pending) return
-    ;(pending.input ? inputRef : pending.tone === 'danger' ? noRef : yesRef).current?.focus()
+    ;(pending.input
+      ? inputRef
+      : pending.tone === 'danger' && !pending.alert
+        ? noRef
+        : yesRef
+    ).current?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()
@@ -158,12 +163,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               </form>
             )}
             <div className="flex flex-wrap justify-end gap-2 px-5 py-4">
-              <Button ref={noRef} variant="ghost" onClick={() => answer(false)}>
-                {pending.cancelLabel ?? t('confirm.no')}
-              </Button>
+              {!pending.alert && (
+                <Button ref={noRef} variant="ghost" onClick={() => answer(false)}>
+                  {pending.cancelLabel ?? t('confirm.no')}
+                </Button>
+              )}
               <Button
                 ref={yesRef}
-                variant={danger ? 'danger' : 'primary'}
+                variant={danger && !pending.alert ? 'danger' : 'primary'}
                 disabled={missing}
                 onClick={() => answer(true)}
               >

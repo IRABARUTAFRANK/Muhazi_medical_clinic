@@ -23,6 +23,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^not allowed: bookings are made by the people who treat patients, reception and the manager$/, 'dbErrors.e80bc03d', 0], // book_follow_up
   [/^this medicine is no longer waiting at the pharmacy \(handed over, not given or cancelled\)$/, 'dbErrors.d8d1076f', 0], // cancel_prescription
   [/^Bed stay is built in: bed nights are billed under it \(change its name or price instead\)$/, 'dbErrors.6c3bb7c1', 0], // delete_service
+  [/^this exam is on none of the lists of the clinic: the manager must allow you to order it$/, 'dbErrors.160c530f', 0], // exam_test, service_request_standard_guard
   [/^the doctor who wrote it stops a repeated order: record each time as given or not given$/, 'dbErrors.1968e799', 0], // stop_nurse_order
   [/^this was already given on this visit in the last 12 hours: say why you record it again$/, 'dbErrors.d6cb69e2', 0], // record_for_task
   [/^a tax is on the profit, on the turnover, a fixed amount, withheld at source or other$/, 'dbErrors.b3230e3a', 0], // set_tax

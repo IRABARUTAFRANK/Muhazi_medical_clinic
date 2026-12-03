@@ -47,10 +47,13 @@ const td = 'border-border border-t px-2.5 py-2 align-top text-[14px]'
 export function LabExamPanel({
   code,
   mayEdit,
+  standard,
   onClose,
 }: {
   code: string
   mayEdit: boolean
+  /** 0239: a standard exam on none of the clinic's lists (said at the top). */
+  standard?: boolean
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -85,6 +88,12 @@ export function LabExamPanel({
       {!exam && !error && <LoadingRows rows={5} label={t('labCat.loading')} className="p-0" />}
       {exam && (
         <div className="flex min-w-0 flex-col gap-5">
+          {standard && (
+            <p className="border-amber/40 bg-amber-bg text-ink m-0 rounded-md border px-3 py-2 text-[14px]">
+              <strong className="text-amber">{t('labCat.standard.badge')}.</strong>{' '}
+              {t('labCat.standard.panel')}
+            </p>
+          )}
           <dl className="m-0 grid grid-cols-[minmax(96px,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14px]">
             <Meta label={t('labCat.exam.sample')} value={exam.specimen} />
             <Meta label={t('labCat.exam.method')} value={exam.method} />

@@ -31,6 +31,8 @@ export const MANAGED_FEATURES = [
   'display.setup',
   // the finance reports of the report centre (0215): the manager and the cashier at first
   'reports.finance',
+  // asking for a standard exam that is on none of the clinic's lists (0239): the manager at first
+  'orders.unlisted',
 ] as const
 export type Feature = (typeof MANAGED_FEATURES)[number]
 
@@ -52,6 +54,7 @@ export const TREATING_FEATURES: readonly Feature[] = [
   'charge.write',
   'clinical.write',
   'orders.write',
+  'orders.unlisted',
 ]
 export const NON_TREATING_ROLES: readonly string[] = ['receptionist', 'cashier', 'administrator']
 export const neverTreats = (role: string, f: Feature) =>
@@ -91,6 +94,8 @@ const DEFAULTS: Record<Feature, string[]> = {
   'visit.leave_owing': ['manager', 'cashier', 'receptionist', 'doctor'],
   'display.setup': ['manager', 'receptionist'],
   'reports.finance': ['manager', 'cashier'],
+  // nobody but the manager until they give it (to the doctors, or to one person)
+  'orders.unlisted': ['manager'],
 }
 const defaultsFor = (role: string) => MANAGED_FEATURES.filter((f) => DEFAULTS[f].includes(role))
 
@@ -113,6 +118,7 @@ export const FEATURE_KEY: Record<Feature, string> = {
   'visit.leave_owing': 'visitLeaveOwing',
   'display.setup': 'displaySetup',
   'reports.finance': 'reportsFinance',
+  'orders.unlisted': 'ordersUnlisted',
 }
 
 export interface PermissionException {
@@ -143,7 +149,8 @@ function loadSample() {
     const j = JSON.parse(raw) as Partial<PermissionMatrix>
     // a switch added since the sample was saved keeps its default (0215)
     const known =
-      (j as { known?: string[] }).known ?? MANAGED_FEATURES.filter((f) => f !== 'reports.finance')
+      (j as { known?: string[] }).known ??
+      MANAGED_FEATURES.filter((f) => f !== 'reports.finance' && f !== 'orders.unlisted')
     for (const [r, list] of Object.entries(j.roles ?? {}))
       sampleRoles[r] = [
         ...list.filter((f) => (MANAGED_FEATURES as readonly string[]).includes(f)),
@@ -184,6 +191,8 @@ const mineKey = (userId: string) => ['permissions', 'mine', userId] as const
 
 /** The mark a database of 0215 or later adds to my_permissions. */
 const KNOWS_FINANCE = '@reports.finance'
+/** The mark a database of 0239 or later adds: it knows the switch of the exams on no list. */
+const KNOWS_UNLISTED = '@orders.unlisted'
 
 async function readMine(user: Who): Promise<Set<Feature>> {
   if (!supabase) return samplePermsOf(user.id, roleOf(user))
@@ -197,6 +206,8 @@ async function readMine(user: Who): Promise<Set<Feature>> {
   // 0215: a database that does not know the finance-reports switch yet (no KNOWS_FINANCE mark)
   // keeps the reports as they were, so nobody loses them between the release and its update
   if (!list.includes(KNOWS_FINANCE)) mine.add('reports.finance')
+  // 0239: likewise, a database without the switch asks nobody for it (ordering as it was)
+  if (!list.includes(KNOWS_UNLISTED)) mine.add('orders.unlisted')
   return mine
 }
 

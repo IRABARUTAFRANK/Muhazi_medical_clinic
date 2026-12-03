@@ -23,11 +23,14 @@ import { cn } from '@/lib/utils'
 export function LabLinksCard({
   mayEdit,
   exams,
+  standard,
   onOpen,
   onError,
 }: {
   mayEdit: boolean
   exams: LabExamLine[]
+  /** 0239: the standard exams on none of the clinic's lists (said when one is chosen). */
+  standard?: Set<string>
   /** Open an exam of the catalogue. */
   onOpen: (code: string) => void
   onError: (message: string) => void
@@ -130,10 +133,17 @@ export function LabLinksCard({
                             value: e.code,
                             label: e.name,
                             sub: e.nameFr ?? undefined,
+                            // 0239: seen, and linked like any other
+                            hint: standard?.has(e.code) ? t('labCat.standard.short') : undefined,
                             keywords: e.hay,
                           }))}
                         wrapperClassName="min-w-[min(240px,100%)] flex-1"
                       />
+                      {standard?.has(pick) && (
+                        <span className="text-amber basis-full text-[13px] font-medium break-words">
+                          {t('labCat.standard.linkNote')}
+                        </span>
+                      )}
                       <Button
                         size="sm"
                         variant="primary"

@@ -25,6 +25,8 @@ export interface ConfirmOptions {
   cancelLabel?: string
   /** danger: permanent or money actions (red button). */
   tone?: 'primary' | 'danger'
+  /** Something to be told, not asked: one button only (the answer is true once it is read). */
+  alert?: boolean
   /** A text box under the question (a reason); the answer then carries its value. */
   input?: ConfirmInput
 }

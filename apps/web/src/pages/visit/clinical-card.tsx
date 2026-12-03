@@ -1239,8 +1239,42 @@ export function ClinicalCard({
       ...o,
       services: o.services.includes(id) ? o.services.filter((x) => x !== id) : [...o.services, id],
     }))
-  const addTest = (id: string) =>
+  // 0239 · a standard exam of the catalogue that is on none of the clinic's lists: the person
+  // is told in a pop-up before it joins the order; those the manager has not allowed are told
+  // why it cannot be asked for (Settings › Who may do what)
+  // (the manager keeps every switch, also where they are a doctor by profession)
+  const mayUnlisted = user.role === 'manager' || can('orders.unlisted')
+  const standardAmong = (ids: string[]) =>
+    ids
+      .filter((id) => !order.services.includes(id))
+      .map((id) => treatments.find((x) => x.id === id))
+      .filter((x): x is Treatment => !!x?.standard)
+  const tellStandard = async (list: Treatment[]): Promise<boolean> => {
+    const names = {
+      count: list.length,
+      list: list.map((x) => treatmentName(x, i18n.language)).join(', '),
+    }
+    if (!mayUnlisted) {
+      await confirm({
+        title: t('clinical.standard.refusedTitle', names),
+        body: t('clinical.standard.refusedBody', names),
+        confirmLabel: t('clinical.standard.understood'),
+        tone: 'danger',
+        alert: true,
+      })
+      return false
+    }
+    return confirm({
+      title: t('clinical.standard.askTitle', names),
+      body: t('clinical.standard.askBody', names),
+      confirmLabel: t('clinical.standard.askYes', names),
+    })
+  }
+  const addTest = async (id: string) => {
+    const standard = standardAmong([id])
+    if (standard.length && !(await tellStandard(standard))) return
     setOrder((o) => (o.services.includes(id) ? o : { ...o, services: [...o.services, id] }))
+  }
   // 0130: the tests of the desks this person may ask, as one list grouped by desk; the price the
   // visit pays (the insurer's when it has one, else the cash price)
   const testPrice = (s: Treatment): number | null =>
@@ -1267,6 +1301,13 @@ export function ClinicalCard({
       keywords: [s.code, s.nameEn, s.nameFr, s.nameKin, s.formName].filter(Boolean).join(' '),
     }
   }
+  // 0239: the standard exams on none of the clinic's lists, under their own heading
+  const standardOption = (s: Treatment) => ({
+    ...testOption(s, t('clinical.standard.group')),
+    // (no price tag here: on a phone it squeezed the name; the order line says it)
+    hint: undefined,
+    sub: t(mayUnlisted ? 'clinical.standard.sub' : 'clinical.standard.subNo'),
+  })
   // 0149: one list — the person's departments (their tests and treatments), then the desks'
   // tests (Laboratory, Ultrasound), then every other treatment of the clinic; a desk's staff
   // registering their own test see that desk only
@@ -1285,7 +1326,7 @@ export function ClinicalCard({
       : []),
     ...testDesks.flatMap((g) =>
       tests
-        .filter((s) => s.orderStation === g && offered(s))
+        .filter((s) => s.orderStation === g && !s.standard && offered(s))
         .sort(byName)
         .map(
           (s) => (
@@ -1300,6 +1341,10 @@ export function ClinicalCard({
           .sort(byName)
           .map((s) => (placed.add(s.id), testOption(s, t('clinical.otherTreatmentsGroup'))))
       : []),
+    ...tests
+      .filter((s) => s.standard && testDesks.includes(s.orderStation ?? '') && offered(s))
+      .sort(byName)
+      .map((s) => (placed.add(s.id), standardOption(s))),
   ]
   // 0238 · "Laboratory Test - Categorized": the test by which each exam of a group is asked
   // for (the one the clinic sells first, else the one without a price, else the exam itself)
@@ -1320,8 +1365,18 @@ export function ClinicalCard({
         }))
         .filter((g) => g.tests.length > 0)
     : []
-  const addGroup = (ids: string[]) =>
-    setOrder((o) => ({ ...o, services: [...new Set([...o.services, ...ids])] }))
+  const addGroup = async (ids: string[]) => {
+    // 0239: the exams on none of the clinic's lists are said first; without the manager's
+    // leave the rest of the group is added without them
+    const standard = standardAmong(ids)
+    let add = ids
+    if (standard.length) {
+      const yes = await tellStandard(standard)
+      if (!yes && mayUnlisted) return
+      if (!yes) add = ids.filter((id) => !standard.some((x) => x.id === id))
+    }
+    setOrder((o) => ({ ...o, services: [...new Set([...o.services, ...add])] }))
+  }
   const chosenTests = order.services
     .map((id) => treatments.find((x) => x.id === id))
     .filter((x): x is Treatment => !!x)
@@ -1883,13 +1938,17 @@ export function ClinicalCard({
             </span>
             <span className="flex min-w-0 flex-wrap gap-1.5">
               {labGroups.map((g) => {
-                const all = g.tests.every((id) => order.services.includes(id))
+                // (the tests the person may add: an exam on no list needs the manager's leave)
+                const mine = g.tests.filter(
+                  (id) => mayUnlisted || !treatments.find((x) => x.id === id)?.standard,
+                )
+                const all = mine.length > 0 && mine.every((id) => order.services.includes(id))
                 return (
                   <button
                     key={g.code}
                     type="button"
                     aria-pressed={all}
-                    onClick={() => addGroup(g.tests)}
+                    onClick={() => void addGroup(g.tests)}
                     className={cn(
                       'focus-visible:ring-primary/30 inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-left text-[13px] font-medium outline-none focus-visible:ring-2',
                       all
@@ -1912,7 +1971,7 @@ export function ClinicalCard({
               label={t('clinical.testPick')}
               value=""
               onChange={(id) => {
-                if (id) addTest(id)
+                if (id) void addTest(id)
               }}
               emptyLabel={t('clinical.testPickEmpty')}
               options={testOptions}
@@ -1948,6 +2007,12 @@ export function ClinicalCard({
                         defaultValue: s.orderStation ?? '',
                       })}
                     </span>
+                    {/* 0239 · a standard exam on none of the clinic's lists */}
+                    {s.standard && (
+                      <span className="text-amber block text-xs font-semibold">
+                        {t('clinical.standard.chosen')}
+                      </span>
+                    )}
                     {/* 0233 · asked for all the same: the desk gives the price */}
                     {price == null && s.orderStation && (
                       <span className="text-amber block text-xs font-medium">
