@@ -35,6 +35,7 @@ import { Button } from '@/components/ui/button'
 import { WideResult } from '@/components/clinical/wide-result'
 import { LabOutsideLine, LabResultView, LabSummary } from '@/components/lab/lab-result-view'
 import { toDetail as labDetailOf } from '@/lib/api/lab-results'
+import { isCritical, isOutside } from '@/lib/lab-result'
 import { Card, CardBody, CardHeader, Row } from '@/components/ui/card'
 import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
@@ -348,6 +349,8 @@ export function ClinicalCard({
   const [resultFor, setResultFor] = useState<string | null>(null)
   // 0234: a result is folded to one line; the ones the doctor unfolded
   const [shownResults, setShownResults] = useState<ReadonlySet<string>>(new Set())
+  // 0236: in step 4 the list of tests and results is folded behind one line
+  const [testsShown, setTestsShown] = useState(false)
   const toggleResult = (id: string) =>
     setShownResults((now) => {
       const next = new Set(now)
@@ -3120,9 +3123,77 @@ export function ClinicalCard({
             {noTests && <p className="text-ink-3 m-0 text-xs">{t('clinical.testsWhoHint')}</p>}
             {mode === 'test' && testForm}
             {data.orders.length > 0 ? (
-              <div className="border-border -mx-3 border-t sm:-mx-4">
-                {data.orders.map(renderOrder)}
-              </div>
+              (() => {
+                // 0236 · the owner: "I want all that part hidden by default, with a drop-down, so
+                // that when it is clicked the results and tests appear". One line says what is
+                // there (how many tests, results ready, still waiting, with values outside
+                // normal); the list opens under it. A result being written keeps it open.
+                const ready = data.orders.filter((o) => o.result).length
+                const waiting = data.orders.filter(
+                  (o) => !o.result && o.status !== 'cancelled',
+                ).length
+                let outside = 0
+                let critical = 0
+                for (const o of data.orders) {
+                  const lab = o.result
+                    ? labDetailOf((o.result.detail as { lab?: unknown } | null | undefined)?.lab)
+                    : null
+                  if (!lab) continue
+                  if (lab.findings.some((f) => isCritical(f.flag))) critical += 1
+                  else if (lab.findings.some((f) => isOutside(f.flag))) outside += 1
+                }
+                const open = testsShown || resultFor !== null
+                return (
+                  <div className="border-border -mx-3 border-t sm:-mx-4">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => setTestsShown(!open)}
+                      className="hover:bg-hover focus-visible:ring-primary/30 flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1.5 bg-transparent px-3 py-2.5 text-left outline-none focus-visible:ring-2 sm:px-4"
+                    >
+                      <ChevronDown
+                        size={18}
+                        aria-hidden="true"
+                        className={cn(
+                          'text-primary flex-none transition-transform motion-reduce:transition-none',
+                          open && 'rotate-180',
+                        )}
+                      />
+                      <span className="text-primary text-[14px] font-semibold">
+                        {t(open ? 'sixSteps.testsFold.hide' : 'sixSteps.testsFold.show')}
+                      </span>
+                      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                        <Badge tone="grey" dot={false}>
+                          {t('sixSteps.testsFold.count', { count: data.orders.length })}
+                        </Badge>
+                        {ready > 0 && (
+                          <Badge tone="green" dot={false}>
+                            {t('sixSteps.testsFold.ready', { count: ready })}
+                          </Badge>
+                        )}
+                        {waiting > 0 && (
+                          <Badge tone="blue" dot={false}>
+                            {t('sixSteps.testsFold.waiting', { count: waiting })}
+                          </Badge>
+                        )}
+                        {critical > 0 && (
+                          <Badge tone="red" dot={false}>
+                            {t('sixSteps.testsFold.critical', { count: critical })}
+                          </Badge>
+                        )}
+                        {outside > 0 && (
+                          <Badge tone="yellow" dot={false}>
+                            {t('sixSteps.testsFold.outside', { count: outside })}
+                          </Badge>
+                        )}
+                      </span>
+                    </button>
+                    {open && (
+                      <div className="border-border border-t">{data.orders.map(renderOrder)}</div>
+                    )}
+                  </div>
+                )
+              })()
             ) : (
               <EmptyNote>{t('sixSteps.noTests')}</EmptyNote>
             )}

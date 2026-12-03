@@ -11752,7 +11752,21 @@
     },
     "goConfirm": "Hitamo izemejwe (intambwe ya 5)",
     "notConfirmedBy": "ntiyemejwe na {{name}} ku wa {{when}}",
-    "useLastBackground": "Hera ku mateka y’uburwayi yo ku ya {{date}}"
+    "useLastBackground": "Hera ku mateka y’uburwayi yo ku ya {{date}}",
+    "testsFold": {
+      "show": "Erekana ibizamini n’ibisubizo",
+      "hide": "Hisha ibizamini n’ibisubizo",
+      "count_one": "Ikizamini {{count}}",
+      "count_other": "Ibizamini {{count}}",
+      "ready_one": "Igisubizo {{count}} cyabonetse",
+      "ready_other": "Ibisubizo {{count}} byabonetse",
+      "waiting_one": "{{count}} kigitegerejwe",
+      "waiting_other": "{{count}} bigitegerejwe",
+      "critical_one": "{{count}} gikomeye cyane",
+      "critical_other": "{{count}} bikomeye cyane",
+      "outside_one": "{{count}} kirenze ibipimo bisanzwe",
+      "outside_other": "{{count}} birenze ibipimo bisanzwe"
+    }
   },
   "pastHistory": {
     "title_one": "Amakuru ya kera: kwivuza {{count}} kwabanje",

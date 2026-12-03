@@ -11743,7 +11743,21 @@
     },
     "goConfirm": "Tick the confirmed ones (step 5)",
     "notConfirmedBy": "not confirmed by {{name}} on {{when}}",
-    "useLastBackground": "Start from the background of {{date}}"
+    "useLastBackground": "Start from the background of {{date}}",
+    "testsFold": {
+      "show": "Show the tests and results",
+      "hide": "Hide the tests and results",
+      "count_one": "{{count}} test",
+      "count_other": "{{count}} tests",
+      "ready_one": "{{count}} result ready",
+      "ready_other": "{{count}} results ready",
+      "waiting_one": "{{count}} waiting",
+      "waiting_other": "{{count}} waiting",
+      "critical_one": "{{count}} critical",
+      "critical_other": "{{count}} critical",
+      "outside_one": "{{count}} outside normal",
+      "outside_other": "{{count}} outside normal"
+    }
   },
   "pastHistory": {
     "title_one": "Past history: {{count}} earlier visit",

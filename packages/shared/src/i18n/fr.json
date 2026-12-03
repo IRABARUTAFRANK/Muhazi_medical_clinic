@@ -11743,7 +11743,21 @@
     },
     "goConfirm": "Cocher les confirmés (étape 5)",
     "notConfirmedBy": "non confirmé par {{name}} le {{when}}",
-    "useLastBackground": "Partir des antécédents du {{date}}"
+    "useLastBackground": "Partir des antécédents du {{date}}",
+    "testsFold": {
+      "show": "Voir les examens et les résultats",
+      "hide": "Masquer les examens et les résultats",
+      "count_one": "{{count}} examen",
+      "count_other": "{{count}} examens",
+      "ready_one": "{{count}} résultat prêt",
+      "ready_other": "{{count}} résultats prêts",
+      "waiting_one": "{{count}} en attente",
+      "waiting_other": "{{count}} en attente",
+      "critical_one": "{{count}} critique",
+      "critical_other": "{{count}} critiques",
+      "outside_one": "{{count}} hors des valeurs normales",
+      "outside_other": "{{count}} hors des valeurs normales"
+    }
   },
   "pastHistory": {
     "title_one": "Antécédents : {{count}} consultation précédente",
