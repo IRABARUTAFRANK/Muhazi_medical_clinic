@@ -13,8 +13,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { Treatment } from './catalogue'
 import { apiError, isMissingFunction } from './errors'
+import { sampleLabExams } from './lab-catalogue'
 
 const TESTS_KEY = ['unpriced', 'tests'] as const
+/** What the id of an exam without a test starts with, in the lists of tests to ask for. */
+export const EXAM = 'exam:'
 const ORDERS_KEY = ['unpriced', 'orders'] as const
 
 /** An order waiting for its price, as the worklist shows it. */
@@ -32,7 +35,11 @@ export interface UnpricedOrder {
 
 /** A test without a price, in the shape the pickers list treatments in. */
 const asTreatment = (r: Record<string, unknown>): Treatment => ({
-  id: String(r.id),
+  // 0238: an exam no test leads to yet is asked for as itself ("exam:" + its code); its test is
+  // made when it is first asked for (examTest)
+  id: r.id ? String(r.id) : `${EXAM}${String(r.exam ?? r.code)}`,
+  examCode: (r.exam as string | null) ?? null,
+  formName: (r.examName as string | null) ?? null,
   code: String(r.code ?? ''),
   nameEn: String(r.nameEn ?? ''),
   nameKin: (r.nameKin as string | null) ?? null,
@@ -56,6 +63,11 @@ const asTreatment = (r: Record<string, unknown>): Treatment => ({
   listName: (r.list as string | null) ?? null,
 })
 
+const SAMPLE_GROUP_EXAMS = new Set(
+  'ALT AST ALP GGT BILIRUBIN_TOTAL DBIL PROTEIN_TOTAL ALBUMIN UREA CREATININE SODIUM POTASSIUM CHLORIDE CHOLESTEROL_TOTAL HDL LDL TRIGLYCERIDES CO2_TOTAL TSH FT4 FT3 PT_INR APTT FIBRINOGEN'.split(
+    ' ',
+  ),
+)
 // sample mode: one test of the Ministry's list without a price, and what is asked of it
 const sampleTests: Treatment[] = [
   asTreatment({
@@ -100,7 +112,25 @@ export function useUnpricedTests(enabled = true) {
     enabled,
     staleTime: 120_000,
     queryFn: async (): Promise<Treatment[]> => {
-      if (!supabase) return sampleTests
+      if (!supabase) {
+        // the exams of the six groups (and one more), as exams no test of the sample leads to
+        const exams = await sampleLabExams()
+        return [
+          ...sampleTests,
+          ...[...exams.values()]
+            .filter((e) => SAMPLE_GROUP_EXAMS.has(e.code))
+            .map((e) =>
+              asTreatment({
+                exam: e.code,
+                code: e.code,
+                nameEn: e.name,
+                nameFr: e.nameFr,
+                examName: e.name,
+                station: 'laboratory',
+              }),
+            ),
+        ]
+      }
       const { data, error } = await supabase.rpc('unpriced_tests')
       if (error) {
         if (isMissingFunction(error)) return []
@@ -109,6 +139,18 @@ export function useUnpricedTests(enabled = true) {
       return (Array.isArray(data) ? data : []).map((r) => asTreatment(r as Record<string, unknown>))
     },
   })
+}
+
+/**
+ * The test to ask for an exam that has none yet (an id starting with EXAM): the database gives
+ * the one that opens it, or makes one named as the catalogue names it, without a price.
+ */
+export async function examTest(id: string): Promise<string> {
+  if (!id.startsWith(EXAM)) return id
+  if (!supabase) return id
+  const { data, error } = await supabase.rpc('exam_test', { p_exam: id.slice(EXAM.length) })
+  if (error) throw apiError(error)
+  return String(data)
 }
 
 /** The orders still off the bill for want of a price, by order id. */

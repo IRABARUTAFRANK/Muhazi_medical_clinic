@@ -3302,7 +3302,9 @@
     "noPriceYet": "Pas encore de prix",
     "noPriceOrder": "Pas encore de prix : il est demandé quand même, et le laboratoire fixe le prix avant qu’il n’aille sur la facture.",
     "resultShow": "Voir le résultat",
-    "resultHide": "Masquer le résultat"
+    "resultHide": "Masquer le résultat",
+    "testForm": "Formulaire : {{form}}",
+    "groupHint": "Un clic ajoute tous les examens du groupe à la demande ; retirez ceux dont vous n’avez pas besoin."
   },
   "adjust": {
     "mode": "Comment le saisir",
@@ -12814,8 +12816,8 @@
       "done_other": "L’unité de {{n}} résultats a été changée."
     },
     "profiles": {
-      "title": "Examens demandés ensemble",
-      "lead": "Groupes d’examens que les médecins demandent d’habitude ensemble. Ils sont faits d’examens du catalogue ci-dessous, non des examens de la clinique : un examen coché est sur la liste de prix de la clinique, un gris ne l’est pas. Pour référence : chaque examen se demande encore un par un."
+      "title": "Examens de laboratoire - par catégorie",
+      "lead": "Groupes d’examens que les médecins demandent d’habitude ensemble. Ils sont faits d’examens du catalogue ci-dessous : un examen coché est sur la liste de prix de la clinique, un gris ne l’est pas. Là où l’on demande les examens d’une visite, un clic sur un groupe ajoute tous ses examens."
     },
     "age": {
       "d_one": "{{n}} jour",
@@ -12981,7 +12983,7 @@
       "label": "Les trois listes de cette page",
       "links": "Les examens de la clinique ({{n}})",
       "linksSub": "Ce que les médecins demandent et que la caisse facture, chacun avec son formulaire",
-      "profiles": "Examens demandés ensemble ({{n}})",
+      "profiles": "Examens de laboratoire - par catégorie ({{n}})",
       "profilesSub": "Groupes habituels d’examens, pour référence",
       "exams": "Tous les examens du catalogue ({{n}})",
       "examsSub": "Les formulaires de résultat : éléments, unités, valeurs normales"

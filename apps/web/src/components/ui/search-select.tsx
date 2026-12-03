@@ -250,8 +250,11 @@ export function SearchSelect({
     setQuery(q)
     setActiveValue(null)
     const hit = matches(options, wordsOf(q))
-    // a single match is chosen at once (as before); the popover stays open to confirm it
-    if (wordsOf(q).length && hit.length === 1 && hit[0]!.value !== value) onChange(hit[0]!.value)
+    // a single match is chosen at once (as before); the popover stays open to confirm it.
+    // Not in a picker that adds to a list (0238): there the choice left the list at once, the
+    // popover said "nothing matches" and a test was on the order without having been clicked.
+    if (!adder && wordsOf(q).length && hit.length === 1 && hit[0]!.value !== value)
+      onChange(hit[0]!.value)
   }
   const move = (to: number) => {
     if (!rows.length) return

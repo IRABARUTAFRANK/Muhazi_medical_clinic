@@ -33982,6 +33982,94 @@ await step(
   },
 )
 // @@t235-end
+// @@t238-begin
+// 0238: every exam of the catalogue can be asked for, once
+await step(
+  '0238: any exam of the catalogue is asked for — an exam no test leads to is offered as itself and gets its own test the first time (the same test the second time); priced and kept, it is sold like any other and no longer offered apart; a list line without a price for an exam already sold is not offered; two tests without a price for one exam are offered once; a receptionist is refused',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270314090000_order_any_exam.sql'), 'utf8'),
+    )
+    const doc = t127.doc
+    const lab = staff.lab_tech
+    const offered = async () => await as197b(doc, `select unpriced_tests() as j`)
+    const of = (list, exam) => list.filter((x) => x.exam === exam)
+    const first = await offered()
+    const ks0 = of(first, 'KS17_U')
+    const byReception = await msg197b(staff.receptionist, `select exam_test('KS17_U')`)
+    const unknown = await msg197b(doc, `select exam_test('NO_SUCH_EXAM')`)
+    const id1 = (await one197(doc, `select exam_test('KS17_U') as id`)).id
+    const id2 = (await one197(doc, `select exam_test('ks17_u ') as id`)).id
+    await asAdmin()
+    const made = await one(
+      `select s.active, s.catalogue_exam as exam, s.name_en as name, test_to_price(s.id) as open,
+              (select e.code from lab_exam e where e.id = lab_exam_of_service(s.id)) as form
+       from service s where s.id = $1`,
+      [id1],
+    )
+    const second = of(await offered(), 'KS17_U')
+    // asked for, priced and kept: sold like any other
+    const enc = await t127.ov(doc)
+    const req = (await one197(doc, `select order_test($1, $2, 'check 238', 3) as id`, [enc, id1]))
+      .id
+    await as197b(lab, `select price_test_order($1, 4000, true, true) as j`, [req])
+    const third = of(await offered(), 'KS17_U')
+    const id3 = (await one197(doc, `select exam_test('KS17_U') as id`)).id
+    // a list line without a price for the exam now sold; two tests without a price for one exam
+    await asAdmin()
+    const book = (
+      await one(
+        `insert into tariff_book (name, publisher, kind) values ('List 238', 'Check', 'treatments') returning id`,
+      )
+    ).id
+    const line = async (code, name, tariff) =>
+      (
+        await one(
+          `insert into service (code, name_en, service_group, active, list_book_id, tariff_code)
+           values ($1, $2, 'lab', false, $3, $4) returning id`,
+          [code, name, book, tariff],
+        )
+      ).id
+    const same = await line('NP238A', 'KETOSTEROIDS 238', 'RLTC-CHEM-124')
+    const dnaA = await line('NP238B', 'DNA Bank 238', 'RLTC-MOLE-002')
+    const dnaB = await line('NP238C', 'DNA storage 238', null)
+    await db.query(
+      `insert into lab_service_exam (service_id, exam_id) select $1, id from lab_exam where code = 'DNA_BANK'`,
+      [dnaB],
+    )
+    const last = await offered()
+    await asAdmin()
+    await db.query(
+      `update service set active = false, deleted_at = now() where id = any($1::uuid[])`,
+      [[id1, same, dnaA, dnaB]],
+    )
+    await db.query(`update tariff_book set deleted_at = now() where id = $1`, [book])
+    const r = {
+      first: [ks0.length, ks0[0]?.id ?? null, ks0[0]?.nameEn],
+      byReception: byReception.split('|')[0],
+      unknown: unknown.split('|')[0],
+      made: [id1 === id2, made.active, made.exam, made.name, made.open, made.form],
+      second: [second.length, second[0]?.id === id1],
+      sold: [third.length, id3 === id1],
+      same: last.some((x) => x.id === same),
+      dna: [of(last, 'DNA_BANK').length, of(last, 'DNA_BANK')[0]?.id === dnaA],
+    }
+    const want = {
+      first: [1, null, '17-ketosteroids, 24-hour urine'],
+      byReception: '42501',
+      unknown: 'P0002',
+      made: [true, false, 'KS17_U', '17-ketosteroids, 24-hour urine', true, 'KS17_U'],
+      second: [1, true],
+      sold: [0, true],
+      same: false,
+      dna: [1, true],
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return `"17-ketosteroids, 24-hour urine" is offered as itself, gets its own test the first time and the same one after; priced at 4,000 and kept, it is no longer offered apart and a list line without a price for it is not offered either; two tests without a price for the DNA bank are offered once; a receptionist and an unknown exam are refused`
+  },
+)
+// @@t238-end
 finish()
 
 function finish() {

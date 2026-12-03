@@ -2174,7 +2174,9 @@
     "noPriceYet": "Nta giciro kirashyirwaho",
     "noPriceOrder": "Nta giciro kirashyirwaho: kirasabwa uko biri, laboratwari igashyiraho igiciro mbere y’uko kijya ku nyemezabwishyu.",
     "resultShow": "Erekana igisubizo",
-    "resultHide": "Hisha igisubizo"
+    "resultHide": "Hisha igisubizo",
+    "testForm": "Ifishi: {{form}}",
+    "groupHint": "Gukanda byongera ibizamini byose by’itsinda ku bisabwa; kuraho ibyo udakeneye."
   },
   "adjust": {
     "mode": "Uko ubyandika",
@@ -12823,8 +12825,8 @@
       "done_other": "Igipimo cy’ibisubizo {{n}} cyahinduwe."
     },
     "profiles": {
-      "title": "Ibizamini bisabirwa hamwe",
-      "lead": "Amatsinda y’ibizamini abaganga bakunze gusabira hamwe. Agizwe n’ibizamini byo mu gitabo kiri hasi, si ibizamini bya kiliniki: ikizamini gifite akamenyetso kiri ku rutonde rw’ibiciro rwa kiliniki, icy’ikijuju ntikiriho. Ni ibyo kwifashisha: buri kizamini kiracyasabwa kimwe kimwe."
+      "title": "Ibizamini bya laboratwari - mu byiciro",
+      "lead": "Amatsinda y’ibizamini abaganga bakunze gusabira hamwe. Agizwe n’ibizamini byo mu gitabo kiri hasi: ikizamini gifite akamenyetso kiri ku rutonde rw’ibiciro rwa kiliniki, icy’ikijuju ntikiriho. Aho basabira ibizamini by’uwivuza, gukanda ku itsinda byongera ibizamini byaryo byose."
     },
     "age": {
       "d_one": "umunsi {{n}}",
@@ -12990,7 +12992,7 @@
       "label": "Intonde eshatu z’iyi paji",
       "links": "Ibizamini bya kiliniki ({{n}})",
       "linksSub": "Ibyo abaganga basaba kandi bikishyuzwa, buri kimwe n’ifishi gifungura",
-      "profiles": "Ibizamini bisabirwa hamwe ({{n}})",
+      "profiles": "Ibizamini bya laboratwari - mu byiciro ({{n}})",
       "profilesSub": "Amatsinda asanzwe y’ibizamini, yo kwifashisha",
       "exams": "Ibizamini byose byo mu gitabo ({{n}})",
       "examsSub": "Amafishi y’ibisubizo: ibyandikwa, ibipimo, ibipimo bisanzwe"

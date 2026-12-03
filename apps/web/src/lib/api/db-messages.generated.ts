@@ -374,7 +374,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the date of the note is not valid$/, 'dbErrors.f4aeb90a', 0], // add_staff_note
   [/^the diagnosis needs a description$/, 'dbErrors.279fe729', 0], // add_visit_diagnosis, update_condition
   [/^this desk cannot carry out orders$/, 'dbErrors.5ce1cecf', 0], // save_category
-  [/^this exam is not in the catalogue$/, 'dbErrors.5847b323', 0], // set_lab_exam, set_lab_service_exam
+  [/^this exam is not in the catalogue$/, 'dbErrors.5847b323', 0], // exam_test, set_lab_exam, set_lab_service_exam
   [/^this request is for another store$/, 'dbErrors.3f65b02b', 0], // send_to_room
   [/^visit not found or already closed$/, 'dbErrors.34898e71', 0], // add_clinical_note, add_visit_diagnosis, ask_help, …
   [/^choose at the clinic or sent out$/, 'dbErrors.c8656445', 0], // set_lab_exam

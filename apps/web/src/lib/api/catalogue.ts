@@ -300,6 +300,9 @@ export interface Treatment {
   ownPrice?: number | null
   /** 0135: the clinic-wide list that prices it. */
   listName?: string | null
+  /** 0238: the exam of the laboratory catalogue this test opens the form of (its code, name). */
+  examCode?: string | null
+  formName?: string | null
 }
 
 export interface TreatmentInput {

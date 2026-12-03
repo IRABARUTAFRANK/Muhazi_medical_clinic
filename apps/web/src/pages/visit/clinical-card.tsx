@@ -96,7 +96,10 @@ import { BlankRxForm } from '@/components/clinical/blank-rx'
 import { isDoctorUser, professionLabel, roleLabel } from '@/lib/roles'
 import { ForDoctorsNote } from '@/components/clinical/record-privacy'
 import { medicineRuleNotice, pickedMedicineRule } from '@/lib/medicine-rule'
-import { useUnpricedTests } from '@/lib/api/unpriced'
+import { examTest, useUnpricedTests } from '@/lib/api/unpriced'
+import { useLabCatalogue } from '@/lib/api/lab-catalogue'
+import { labFold } from '@/lib/lab-catalogue'
+import { useLabLinks } from '@/lib/api/lab-results'
 import { useUnpricedGuard } from '@/lib/unpriced-guard'
 import { cn } from '@/lib/utils'
 import { useCan, useSwitchedOff } from '@/lib/api/permissions'
@@ -387,6 +390,9 @@ export function ClinicalCard({
   }
   // 0197: the old "Diagnosis" tab (mode 'dx') is gone: a definitive diagnosis is step 5's form
   const [mode, setMode] = useState<'note' | 'dd' | 'rx' | 'test' | null>(null)
+  // 0238: the groups of exams usually asked for together, and the test each exam is asked by
+  const { data: labCat } = useLabCatalogue(mode === 'test')
+  const { data: labLinks } = useLabLinks(mode === 'test')
   // editing or removing a diagnosis, editing a note (0104): the line's form, with the reason
   const [dxEdit, setDxEdit] = useState<{
     id: string
@@ -1149,10 +1155,14 @@ export function ClinicalCard({
     )
       return
     void run(
-      () =>
-        actions.orderTests
+      async () => {
+        // 0238: an exam without a test yet gets its test now (made once, found again after)
+        const tests = []
+        for (const s of chosen)
+          tests.push({ serviceId: await examTest(s.id), name: s.nameEn, group: s.group })
+        return actions.orderTests
           .mutateAsync({
-            tests: chosen.map((s) => ({ serviceId: s.id, name: s.nameEn, group: s.group })),
+            tests,
             reason: order.reason,
             // the lab registering its own test: the patient is already there
             from: order.send && !deskStaff && !doer ? (station ?? stationFor(user)) : null,
@@ -1169,7 +1179,8 @@ export function ClinicalCard({
               scanBy: order.scanBy,
               scanDoctor: order.scanDoctor,
             }),
-          ),
+          )
+      },
       [
         t(
           doer
@@ -1248,7 +1259,12 @@ export function ClinicalCard({
       // 0233: a test without a price is asked for all the same; the desk gives the price
       hint:
         price != null ? formatRwf(price) : s.orderStation ? t('clinical.noPriceYet') : undefined,
-      keywords: [s.code, s.nameEn, s.nameFr, s.nameKin].filter(Boolean).join(' '),
+      // 0238: the form it opens, when the test bears another name (a line of a list)
+      sub:
+        s.formName && labFold(s.formName) !== labFold(treatmentName(s, i18n.language))
+          ? t('clinical.testForm', { form: s.formName })
+          : undefined,
+      keywords: [s.code, s.nameEn, s.nameFr, s.nameKin, s.formName].filter(Boolean).join(' '),
     }
   }
   // 0149: one list — the person's departments (their tests and treatments), then the desks'
@@ -1285,6 +1301,27 @@ export function ClinicalCard({
           .map((s) => (placed.add(s.id), testOption(s, t('clinical.otherTreatmentsGroup'))))
       : []),
   ]
+  // 0238 · "Laboratory Test - Categorized": the test by which each exam of a group is asked
+  // for (the one the clinic sells first, else the one without a price, else the exam itself)
+  const testOfExam = new Map<string, string>()
+  for (const l of labLinks ?? [])
+    if (l.exam && treatments.some((x) => x.id === l.id)) testOfExam.set(l.exam, l.id)
+  for (const u of unpricedTests)
+    if (u.examCode && !testOfExam.has(u.examCode)) testOfExam.set(u.examCode, u.id)
+  const labGroups = testDesks.includes('laboratory')
+    ? (labCat?.profiles ?? [])
+        .map((p) => ({
+          code: p.code,
+          name: (i18n.language.startsWith('fr') && p.nameFr) || p.name,
+          tests: p.exams
+            .map((c) => testOfExam.get(c))
+            .filter((id): id is string => !!id && treatments.some((x) => x.id === id)),
+          members: p.exams.length,
+        }))
+        .filter((g) => g.tests.length > 0)
+    : []
+  const addGroup = (ids: string[]) =>
+    setOrder((o) => ({ ...o, services: [...new Set([...o.services, ...ids])] }))
   const chosenTests = order.services
     .map((id) => treatments.find((x) => x.id === id))
     .filter((x): x is Treatment => !!x)
@@ -1838,6 +1875,37 @@ export function ClinicalCard({
         <p className="text-ink-3 m-0 text-xs">{t('clinical.testHint')}</p>
         {/* 0130: one searchable list grouped by desk (Laboratory, Ultrasound…), not every test
             spread out; the tests chosen are listed under it with their price */}
+        {/* 0238 · the groups of laboratory tests: a click adds every test of the group */}
+        {labGroups.length > 0 && (
+          <div className="border-border bg-surface/60 flex min-w-0 flex-col gap-1.5 rounded-md border px-3 py-2">
+            <span className="text-ink-2 text-[13px] font-semibold">
+              {t('labCat.profiles.title')}
+            </span>
+            <span className="flex min-w-0 flex-wrap gap-1.5">
+              {labGroups.map((g) => {
+                const all = g.tests.every((id) => order.services.includes(id))
+                return (
+                  <button
+                    key={g.code}
+                    type="button"
+                    aria-pressed={all}
+                    onClick={() => addGroup(g.tests)}
+                    className={cn(
+                      'focus-visible:ring-primary/30 inline-flex min-h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-left text-[13px] font-medium outline-none focus-visible:ring-2',
+                      all
+                        ? 'border-primary bg-primary-tint text-primary'
+                        : 'border-border bg-card text-ink hover:border-primary hover:bg-primary-tint',
+                    )}
+                  >
+                    <span className="min-w-0 break-words">{g.name}</span>
+                    <span className="text-ink-3 flex-none tabular-nums">{g.tests.length}</span>
+                  </button>
+                )
+              })}
+            </span>
+            <span className="text-ink-3 text-xs">{t('clinical.groupHint')}</span>
+          </div>
+        )}
         {testOptions.length + chosenTests.length > 0 && (
           <div className="flex min-w-0 flex-col gap-1.5">
             <SearchSelect

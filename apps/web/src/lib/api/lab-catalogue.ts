@@ -191,9 +191,10 @@ const toDetail = (data: unknown): LabExamDetail | null => {
 }
 
 /** The whole list (null: this database has no catalogue yet). */
-export function useLabCatalogue() {
+export function useLabCatalogue(enabled = true) {
   return useQuery({
     queryKey: LIST_KEY,
+    enabled,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<LabCatalogue | null> => {
       if (!supabase) return { ...(await loadSample()).cat }

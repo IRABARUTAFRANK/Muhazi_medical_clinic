@@ -395,9 +395,10 @@ const SAMPLE_TESTS = [
 ]
 
 /** Every laboratory test of the clinic with its exam (null: this database has no links yet). */
-export function useLabLinks() {
+export function useLabLinks(enabled = true) {
   return useQuery({
     queryKey: LINKS_KEY,
+    enabled,
     queryFn: async (): Promise<LabLink[] | null> => {
       if (!supabase) {
         const out: LabLink[] = []

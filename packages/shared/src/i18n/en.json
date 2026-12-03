@@ -3302,7 +3302,9 @@
     "noPriceYet": "No price yet",
     "noPriceOrder": "No price yet: it is asked for all the same, and the laboratory sets the price before it goes on the bill.",
     "resultShow": "Show the result",
-    "resultHide": "Hide the result"
+    "resultHide": "Hide the result",
+    "testForm": "Form: {{form}}",
+    "groupHint": "A click adds every test of the group to the order; take off the ones you do not need."
   },
   "adjust": {
     "mode": "How to enter it",
@@ -12814,8 +12816,8 @@
       "done_other": "The unit of {{n}} findings was changed."
     },
     "profiles": {
-      "title": "Tests ordered together",
-      "lead": "Groups of exams that doctors usually ask for together. They are made of exams of the catalogue below, not of the clinic’s tests: an exam with a tick is on the clinic’s price list, a grey one is not. For reference: each test is still ordered one by one."
+      "title": "Laboratory Test - Categorized",
+      "lead": "Groups of exams that doctors usually ask for together. They are made of exams of the catalogue below: an exam with a tick is on the clinic’s price list, a grey one is not. Where tests are asked for on a visit, a click on a group adds all its tests."
     },
     "age": {
       "d_one": "{{n}} day",
@@ -12981,7 +12983,7 @@
       "label": "The three lists of this page",
       "links": "The clinic’s tests ({{n}})",
       "linksSub": "What doctors order and the cashier bills, each with the form it opens",
-      "profiles": "Tests ordered together ({{n}})",
+      "profiles": "Laboratory Test - Categorized ({{n}})",
       "profilesSub": "Usual groups of exams, for reference",
       "exams": "Every exam of the catalogue ({{n}})",
       "examsSub": "The result forms: findings, units, normal values"
