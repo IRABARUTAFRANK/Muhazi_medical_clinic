@@ -33739,6 +33739,145 @@ await step(
   },
 )
 // @@t232-end
+// @@t233-begin
+// 0233: a test without a price is asked for, and the desk that does it gives its price
+await step(
+  '0233: a test without a price — the doctor asks for one of the clinic’s own and one of a list, neither on the bill; the laboratory gives a price kept as the clinic’s (the next order is charged by itself) and a price for one bill only (the test stays without a price); on an insurer’s visit the line is left to the patient or shared by the plan as the laboratory says; a receptionist, no price and a second time are refused',
+  async () => {
+    await asAdmin()
+    const sql = await readFile(
+      path.join(migrationsDir, '20270312090000_test_without_price.sql'),
+      'utf8',
+    )
+    await db.exec(sql)
+    const own = (
+      await one(
+        `insert into service (code, name_en, service_group, active) values ('NP233A', 'No price 233', 'lab', true) returning id`,
+      )
+    ).id
+    const book = (
+      await one(
+        `insert into tariff_book (name, publisher, kind) values ('List 233', 'Check', 'treatments') returning id`,
+      )
+    ).id
+    const listed = (
+      await one(
+        `insert into service (code, name_en, service_group, active, list_book_id, tariff_code)
+         values ('NP233B', 'Listed, no price 233', 'lab', false, $1, 'NP233B') returning id`,
+        [book],
+      )
+    ).id
+    const doc = t127.doc
+    const lab = staff.lab_tech
+    const picker = await as197b(doc, `select unpriced_tests() as j`)
+    const enc = await t127.ov(doc)
+    const order = async (visit, svc) =>
+      (await one197(doc, `select order_test($1, $2, 'check 233', 3) as id`, [visit, svc])).id
+    const reqOwn = await order(enc, own)
+    const reqListed = await order(enc, listed)
+    await asAdmin()
+    const lines = async (req) =>
+      (
+        await db.query(
+          `select unit_price::float8 as unit, patient_share::float8 as patient, insurer_share::float8 as insurer,
+                  coverage_pct::float8 as pct, price_origin::text as origin, cover_mode
+           from invoice_line where source_type = 'service_request' and source_id = $1 and deleted_at is null`,
+          [req],
+        )
+      ).rows
+    const before = [(await lines(reqOwn)).length, (await lines(reqListed)).length]
+    const waiting = await as197b(lab, `select unpriced_orders($1) as j`, [enc])
+    const byReception = await msg197b(
+      staff.receptionist,
+      `select price_test_order($1, 3500, true, true)`,
+      [reqOwn],
+    )
+    const noPrice = await hintAs(lab, `select price_test_order($1, 0, true, true)`, [reqOwn])
+    // kept as the clinic's price
+    const kept = await as197b(lab, `select price_test_order($1, 3500, true, true) as j`, [reqOwn])
+    const twice = await hintAs(lab, `select price_test_order($1, 3500, true, true)`, [reqOwn])
+    const again = await order(enc, own)
+    await asAdmin()
+    const ownLine = (await lines(reqOwn))[0]
+    const againLine = (await lines(again))[0]
+    const cash = (
+      await one(`select price::float8 as p from price_source_for($1, null, null)`, [own])
+    )?.p
+    // for one bill only
+    const once = await as197b(lab, `select price_test_order($1, 9000, true, false) as j`, [
+      reqListed,
+    ])
+    await asAdmin()
+    const listedLine = (await lines(reqListed))[0]
+    const still = await one(
+      `select active, allow_manual_price as manual, test_to_price(id) as open from service where id = $1`,
+      [listed],
+    )
+    // an insurer's visit: left to the patient, then shared by the plan
+    await as(staff.manager)
+    await db.query(`select save_setting('insurance.enabled', 'true'::jsonb)`)
+    const enc2 = await t127.ov(doc)
+    await as(staff.manager)
+    await db.query(`select set_visit_payer($1, $2, 'MMI-233-1')`, [enc2, t115.mmi])
+    const reqNo = await order(enc2, listed)
+    const reqYes = await order(enc2, listed)
+    const insured = await as197b(lab, `select unpriced_orders($1) as j`, [enc2])
+    const pct = insured[0]?.planPct
+    await as197b(lab, `select price_test_order($1, 8000, false, false) as j`, [reqNo])
+    await as197b(lab, `select price_test_order($1, 8000, true, false) as j`, [reqYes])
+    await asAdmin()
+    const noLine = (await lines(reqNo))[0]
+    const yesLine = (await lines(reqYes))[0]
+    const flags = (
+      await db.query(
+        `select count(*) filter (where unpriced)::int as n from service_request where id = any($1::uuid[])`,
+        [[reqOwn, reqListed, again, reqNo, reqYes]],
+      )
+    ).rows[0].n
+    await db.query(`update service set active = false where id = any($1::uuid[])`, [[own, listed]])
+    await db.query(`update tariff_book set deleted_at = now() where id = $1`, [book])
+    const r = {
+      picker: [picker.some((x) => x.id === listed), picker.some((x) => x.id === own)],
+      before,
+      waiting: [waiting.length, waiting[0]?.insurer ?? null],
+      byReception: byReception.split('|')[0],
+      noPrice,
+      kept: [kept.price, kept.kept, ownLine?.unit, ownLine?.patient, ownLine?.origin],
+      twice,
+      next: [againLine?.unit, cash],
+      once: [once.kept, listedLine?.unit, listedLine?.origin],
+      still: [still.active, still.manual, still.open],
+      insured: [insured.length, !!insured[0]?.insurer, pct > 0 && pct <= 100],
+      no: [noLine?.unit, noLine?.pct, noLine?.patient, noLine?.insurer, noLine?.cover_mode],
+      yes: [
+        yesLine?.unit,
+        yesLine?.pct === pct,
+        yesLine?.insurer === Math.round((8000 * pct) / 100),
+        yesLine?.patient + yesLine?.insurer,
+      ],
+      flags,
+    }
+    const want = {
+      picker: [true, false],
+      before: [0, 0],
+      waiting: [2, null],
+      byReception: '42501',
+      noPrice: '22023/price_needed',
+      kept: [3500, true, 3500, 3500, 'preset'],
+      twice: '22023/already_billed',
+      next: [3500, 3500],
+      once: [false, 9000, 'manual'],
+      still: [false, false, true],
+      insured: [2, true, true],
+      no: [8000, 0, 8000, 0, 'not_covered'],
+      yes: [8000, true, true, 8000],
+      flags: 0,
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return `two tests without a price are asked for and stay off the bill; the laboratory gives 3,500 as the clinic's price (the next order is charged 3,500 by itself) and 9,000 for one bill (that test keeps no price); under MMI one line is left to the patient and the other shared at ${pct}%; a receptionist, a price of 0 and a second pricing are refused`
+  },
+)
+// @@t233-end
 finish()
 
 function finish() {

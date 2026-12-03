@@ -3298,7 +3298,9 @@
       "fits": "Cela correspond à votre spécialité.",
       "hint": "Un assureur peut refuser de payer si cela n’est pas respecté. À vous de décider : choisissez un autre médicament, ou prescrivez celui-ci.",
       "tag": "Instruction de la liste : {{code}}"
-    }
+    },
+    "noPriceYet": "Pas encore de prix",
+    "noPriceOrder": "Pas encore de prix : il est demandé quand même, et le laboratoire fixe le prix avant qu’il n’aille sur la facture."
   },
   "adjust": {
     "mode": "Comment le saisir",
@@ -9000,7 +9002,9 @@
     "91af2f59": "Ce test n’est pas dans la liste de la clinique.",
     "a0b0cf6e": "Les couleurs ne sont pas comme attendu.",
     "ca3dacde": "{{p1}} : la valeur doit être un nombre.",
-    "62a323de": "Donnez les valeurs du résultat."
+    "62a323de": "Donnez les valeurs du résultat.",
+    "29024acc": "Cet examen est déjà sur la facture.",
+    "1361fea1": "Donnez le prix de l’examen : un nombre supérieur à zéro."
   },
   "panel": {
     "close": "Fermer",
@@ -13028,5 +13032,27 @@
   "busy": {
     "loading": "Chargement…",
     "working": "En cours…"
+  },
+  "labUnpriced": {
+    "note": "Pas encore sur la facture : cet examen n’a de prix sur aucune liste.",
+    "billClosed": "Cet examen n’avait pas de prix et la facture de la visite est fermée : il n’a pas été facturé.",
+    "onlyDesk": "Le poste qui fait l’examen fixe son prix.",
+    "set": "Fixer le prix",
+    "title": "Prix de {{test}}",
+    "price": "Prix (RWF)",
+    "coverLabel": "{{insurer}}",
+    "covered": "Paie sa part ({{pct}} %)",
+    "notCovered": "Ne le couvre pas : le patient paie tout",
+    "keep": "C’est le prix de la clinique pour cet examen à partir de maintenant",
+    "keepYes": "Le prix est enregistré : la prochaine fois que cet examen est demandé, il va sur la facture tout seul.",
+    "keepNo": "Non coché : le prix vaut pour cette facture seulement, et l’examen reste sans prix.",
+    "save": "Mettre sur la facture",
+    "needPrice": "Tapez le prix : un nombre supérieur à zéro.",
+    "confirmTitle": "Mettre {{test}} sur la facture à {{price}} ?",
+    "confirmKeep": "Le prix est enregistré comme prix de la clinique pour cet examen.",
+    "confirmOnce": "Le prix vaut pour cette facture seulement.",
+    "confirmCovered": "{{insurer}} en paie {{pct}} %, le patient le reste.",
+    "confirmNotCovered": "{{insurer}} ne le couvre pas : le patient paie tout.",
+    "confirmYes": "Oui, mettre sur la facture"
   }
 }

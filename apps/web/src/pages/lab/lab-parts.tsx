@@ -34,6 +34,7 @@ import { useSessionCan, useSessionCanDesk } from '@/components/clinical/session-
 import { TestFilesPanel } from '@/components/clinical/supporting-files'
 import { useVisitFiles } from '@/lib/api/files'
 import { STATUS_LOOK, ageOf, minutesSince, sexLetterOf, useLabReport } from './lab-report'
+import { UnpricedOrder } from './unpriced-order'
 
 const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}`
 
@@ -350,6 +351,10 @@ export function LabOrderRow({
           )}
         </span>
       </div>
+      {/* 0233 · asked for while it had no price: not on the bill until the desk gives one */}
+      {o.status !== 'cancelled' && (
+        <UnpricedOrder orderId={o.id} test={o.test} mayPrice={mayWork} />
+      )}
       {cancelling && mayWork && (
         <div className={cn(card, 'border-red/30 gap-2 p-3')}>
           <span className="text-ink-2 flex items-center gap-1.5 text-[13px] font-medium">

@@ -41,6 +41,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^not allowed: a booking is closed by its doctor, reception or the manager$/, 'dbErrors.b1be2496', 0], // set_appointment_outcome, undo_no_show
   [/^only the manager, or a head for their own department, can send messages$/, 'dbErrors.cdc4fb66', 0], // send_notification
   [/^the rule for a line without a price is cash_covered, not_covered or ask$/, 'dbErrors.a588956d', 0], // upsert_payer
+  [/^this test was marked "not done": order it again if it is done after all$/, 'dbErrors.d5d5700e', 0], // price_test_order
   [/^count whole pieces here; a part of a piece \(½, ¼ or ml\) is given apart$/, 'dbErrors.4dd3f277', 0], // create_order_planned, record_for_task
   [/^no code was asked for this visit, or it has expired: ask for a new one$/, 'dbErrors.33a6138f', 0], // verify_visit_edit
   [/^the visit is finished: a medicine added now can only be bought outside$/, 'dbErrors.82c10481', 0], // prescribe
@@ -254,6 +255,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this appointment can no longer be changed$/, 'dbErrors.87b51b7d', 0], // set_appointment_outcome
   [/^a category with this name already exists$/, 'dbErrors.af608345', 0], // save_category
   [/^dashboard must be manager, head or empty$/, 'dbErrors.c360b741', 0], // update_profile
+  [/^only an ultrasound is done by the doctor$/, 'dbErrors.4431f9e0', 0], // order_test
   [/^only the manager can merge patient files$/, 'dbErrors.04623b87', 0], // merge_patients
   [/^send it to a nurse, or to all the nurses$/, 'dbErrors.d8c88bcd', 0], // create_order_here, create_order_planned, create_task_for
   [/^that colleague is not an active employee$/, 'dbErrors.c8abd0fd', 0], // refer_patient
@@ -389,6 +391,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this patient is already in a bed$/, 'dbErrors.ae436dd1', 0], // keep_in_bed
   [/^this patient is not waiting at (.+?)$/, 'dbErrors.f45d52da', 1], // call_patient_at
   [/^this store is kept by the system$/, 'dbErrors.b04ff339', 0], // save_location, set_location_active
+  [/^this test is already on the bill$/, 'dbErrors.29024acc', 0], // price_test_order
   [/^unknown or inactive service\/item$/, 'dbErrors.377e78c4', 0], // add_charge_internal, link_tariff_line, link_tariff_service, …
   [/^unknown part of the visit record$/, 'dbErrors.22d39b98', 0], // save_visit_section
   [/^a kind is money in or money out$/, 'dbErrors.35035ca7', 0], // set_money_kind
@@ -485,6 +488,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^count in boxes or in units$/, 'dbErrors.52e68280', 0], // receive_delivery
   [/^emergency access not found$/, 'dbErrors.cf92dadb', 0], // review_emergency_access
   [/^give the price list a name$/, 'dbErrors.b17cfad6', 0], // import_tariff, save_tariff_book
+  [/^give the price of the test$/, 'dbErrors.1361fea1', 0], // price_test_order
   [/^give the TV a shorter name$/, 'dbErrors.b65a487b', 0], // setup_display_device
   [/^say the price of one piece$/, 'dbErrors.f5cca4c2', 0], // apply_item_packaging
   [/^say who publishes the list$/, 'dbErrors.0d57b400', 0], // import_tariff, save_tariff_book
@@ -544,7 +548,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^price list not found$/, 'dbErrors.0efaaf29', 0], // adopt_tariff_lines, import_tariff, link_tariff_line, …
   [/^room store not found$/, 'dbErrors.fb0e8bbe', 0], // room_store_summary, save_room_store
   [/^say whose list it is$/, 'dbErrors.083acf5a', 0], // import_tariff
-  [/^test order not found$/, 'dbErrors.8a617326', 0], // correct_result, record_lab_result
+  [/^test order not found$/, 'dbErrors.8a617326', 0], // correct_result, price_test_order, record_lab_result
   [/^the lines are a list$/, 'dbErrors.18d283bc', 0], // confirm_receipt
   [/^the list has no rows$/, 'dbErrors.4f0bcaa5', 0], // import_price_list, import_reference_list, import_tariff, …
   [/^the text is too long$/, 'dbErrors.2c7e8550', 0], // save_visit_section

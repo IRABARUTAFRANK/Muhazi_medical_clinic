@@ -2170,7 +2170,9 @@
       "fits": "Bihuye n’ubuhanga bwawe bwihariye.",
       "hint": "Ikigo cy’ubwishingizi gishobora kwanga kwishyura iyo ibi bitubahirijwe. Ni wowe uhitamo: hitamo undi muti, cyangwa wandike uyu.",
       "tag": "Amabwiriza y’urutonde: {{code}}"
-    }
+    },
+    "noPriceYet": "Nta giciro kirashyirwaho",
+    "noPriceOrder": "Nta giciro kirashyirwaho: kirasabwa uko biri, laboratwari igashyiraho igiciro mbere y’uko kijya ku nyemezabwishyu."
   },
   "adjust": {
     "mode": "Uko ubyandika",
@@ -9009,7 +9011,9 @@
     "91af2f59": "Iki kizamini ntikiri ku rutonde rwa kiliniki.",
     "a0b0cf6e": "Amabara ntameze uko byari byitezwe.",
     "ca3dacde": "{{p1}}: igipimo kigomba kuba umubare.",
-    "62a323de": "Tanga ibipimo by’igisubizo."
+    "62a323de": "Tanga ibipimo by’igisubizo.",
+    "29024acc": "Iki kizamini kimaze kujya ku nyemezabwishyu.",
+    "1361fea1": "Tanga igiciro cy’ikizamini: umubare uruta zeru."
   },
   "panel": {
     "close": "Funga",
@@ -13037,5 +13041,27 @@
   "busy": {
     "loading": "Birimo kuza…",
     "working": "Birakorwa…"
+  },
+  "labUnpriced": {
+    "note": "Ntikirajya ku nyemezabwishyu: iki kizamini nta giciro gifite ku rutonde na rumwe.",
+    "billClosed": "Iki kizamini nta giciro cyari gifite kandi inyemezabwishyu y’uku kwivuza yarafunzwe: nticyishyujwe.",
+    "onlyDesk": "Aho bakorera ikizamini ni ho bashyiraho igiciro cyacyo.",
+    "set": "Shyiraho igiciro",
+    "title": "Igiciro cya {{test}}",
+    "price": "Igiciro (RWF)",
+    "coverLabel": "{{insurer}}",
+    "covered": "Yishyura uruhare rwayo ({{pct}}%)",
+    "notCovered": "Ntikicyishyura: umurwayi yishyura byose",
+    "keep": "Iki ni cyo giciro cya kiliniki kuri iki kizamini guhera ubu",
+    "keepYes": "Igiciro kirabitswe: ubutaha iki kizamini nigisabwa, kizajya ku nyemezabwishyu ubwacyo.",
+    "keepNo": "Nticyatoranyijwe: igiciro ni icy’iyi nyemezabwishyu gusa, ikizamini kigumana nta giciro.",
+    "save": "Gishyire ku nyemezabwishyu",
+    "needPrice": "Andika igiciro: umubare uruta zeru.",
+    "confirmTitle": "Gushyira {{test}} ku nyemezabwishyu kuri {{price}}?",
+    "confirmKeep": "Igiciro kirabikwa nk’igiciro cya kiliniki kuri iki kizamini.",
+    "confirmOnce": "Igiciro ni icy’iyi nyemezabwishyu gusa.",
+    "confirmCovered": "{{insurer}} yishyura {{pct}}%, umurwayi akishyura ibisigaye.",
+    "confirmNotCovered": "{{insurer}} ntikicyishyura: umurwayi yishyura byose.",
+    "confirmYes": "Yego, gishyire ku nyemezabwishyu"
   }
 }

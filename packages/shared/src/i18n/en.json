@@ -3298,7 +3298,9 @@
       "fits": "It fits your specialty.",
       "hint": "An insurer may refuse to pay when this is not followed. You decide: choose another medicine, or prescribe this one.",
       "tag": "List instruction: {{code}}"
-    }
+    },
+    "noPriceYet": "No price yet",
+    "noPriceOrder": "No price yet: it is asked for all the same, and the laboratory sets the price before it goes on the bill."
   },
   "adjust": {
     "mode": "How to enter it",
@@ -9000,7 +9002,9 @@
     "91af2f59": "This test is not in the clinic’s list.",
     "a0b0cf6e": "The colours are not as expected.",
     "ca3dacde": "{{p1}}: the value must be a number.",
-    "62a323de": "Give the values of the result."
+    "62a323de": "Give the values of the result.",
+    "29024acc": "This test is already on the bill.",
+    "1361fea1": "Give the price of the test: a number above zero."
   },
   "panel": {
     "close": "Close",
@@ -13028,5 +13032,27 @@
   "busy": {
     "loading": "Loading…",
     "working": "Working…"
+  },
+  "labUnpriced": {
+    "note": "Not on the bill yet: this test has no price on any list.",
+    "billClosed": "This test had no price and the bill of the visit is closed: it was not charged.",
+    "onlyDesk": "The desk that does the test sets its price.",
+    "set": "Set the price",
+    "title": "Price of {{test}}",
+    "price": "Price (RWF)",
+    "coverLabel": "{{insurer}}",
+    "covered": "Pays its share ({{pct}}%)",
+    "notCovered": "Does not cover it: the patient pays all",
+    "keep": "This is the clinic’s price for this test from now on",
+    "keepYes": "The price is saved: the next time this test is asked for, it goes on the bill by itself.",
+    "keepNo": "Not ticked: the price is for this bill only, and the test keeps no price.",
+    "save": "Put it on the bill",
+    "needPrice": "Type the price: a number above zero.",
+    "confirmTitle": "Put {{test}} on the bill at {{price}}?",
+    "confirmKeep": "The price is saved as the clinic’s price for this test.",
+    "confirmOnce": "The price is for this bill only.",
+    "confirmCovered": "{{insurer}} pays {{pct}}% of it, the patient the rest.",
+    "confirmNotCovered": "{{insurer}} does not cover it: the patient pays all of it.",
+    "confirmYes": "Yes, put it on the bill"
   }
 }

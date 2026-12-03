@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { SearchSelect } from '@/components/ui/search-select'
 import { EmptyNote } from '@/components/clinical/empty-note'
@@ -94,6 +94,7 @@ import { BlankRxForm } from '@/components/clinical/blank-rx'
 import { isDoctorUser, professionLabel, roleLabel } from '@/lib/roles'
 import { ForDoctorsNote } from '@/components/clinical/record-privacy'
 import { medicineRuleNotice, pickedMedicineRule } from '@/lib/medicine-rule'
+import { useUnpricedTests } from '@/lib/api/unpriced'
 import { cn } from '@/lib/utils'
 import { useCan, useSwitchedOff } from '@/lib/api/permissions'
 import { NotAllowedNotice } from '@/components/clinical/perm-gate'
@@ -271,7 +272,16 @@ export function ClinicalCard({
   const payerId = bill?.payerId ?? null
   const insurerName = bill?.payerName ?? ''
   // 0148: a catalogue that cannot be read is said under the chooser (not "no test yet")
-  const { data: treatments = [], error: treatmentsError } = useTreatments(true)
+  const { data: pricedTreatments = [], error: treatmentsError } = useTreatments(true)
+  // 0233: the tests of the lists that have no price are offered too (the desk gives the price)
+  const { data: unpricedTests = [] } = useUnpricedTests()
+  const treatments = useMemo(
+    () => [
+      ...pricedTreatments,
+      ...unpricedTests.filter((u) => !pricedTreatments.some((x) => x.id === u.id)),
+    ],
+    [pricedTreatments, unpricedTests],
+  )
   // Orderable treatments, grouped by the desk that carries them out.
   const tests = treatments.filter((x) => x.orderStation)
   const desks = [...new Set(tests.map((x) => x.orderStation!))]
@@ -1220,7 +1230,9 @@ export function ClinicalCard({
       value: s.id,
       label: treatmentName(s, i18n.language),
       group,
-      hint: price != null ? formatRwf(price) : undefined,
+      // 0233: a test without a price is asked for all the same; the desk gives the price
+      hint:
+        price != null ? formatRwf(price) : s.orderStation ? t('clinical.noPriceYet') : undefined,
       keywords: [s.code, s.nameEn, s.nameFr, s.nameKin].filter(Boolean).join(' '),
     }
   }
@@ -1851,6 +1863,12 @@ export function ClinicalCard({
                         defaultValue: s.orderStation ?? '',
                       })}
                     </span>
+                    {/* 0233 · asked for all the same: the desk gives the price */}
+                    {price == null && s.orderStation && (
+                      <span className="text-amber block text-xs font-medium">
+                        {t('clinical.noPriceOrder')}
+                      </span>
+                    )}
                   </span>
                   <span className="text-ink-2 ml-auto text-[13px] font-semibold whitespace-nowrap tabular-nums">
                     {price != null ? formatRwf(price) : t('clinical.testNoPrice')}
