@@ -149,7 +149,7 @@
     "priceLists": "Listes de prix et assureurs",
     "finance": "Finances",
     "patientsInBeds": "Hospitalisés",
-    "labCatalogue": "Catalogue du laboratoire"
+    "labCatalogue": "Répertoire des examens de laboratoire"
   },
   "roles": {
     "receptionist": "Réceptionniste",
@@ -3312,14 +3312,14 @@
       "chosen": "Examen standard sur aucune liste de la clinique.",
       "askTitle_one": "« {{list}} » n’est sur aucune liste de la clinique. Le demander quand même ?",
       "askTitle_other": "{{count}} examens ne sont sur aucune liste de la clinique. Les demander quand même ?",
-      "askBody_one": "C’est un examen standard du catalogue du laboratoire, avec son formulaire de résultat, mais aucune liste chargée par la clinique ne le contient et la clinique ne le propose pas parmi ses examens. Il n’a pas de prix : le laboratoire le fixe avant qu’il aille sur la facture.",
-      "askBody_other": "{{list}}. Ce sont des examens standard du catalogue du laboratoire, avec leurs formulaires de résultat, mais aucune liste chargée par la clinique ne les contient et la clinique ne les propose pas parmi ses examens. Ils n’ont pas de prix : le laboratoire le fixe avant qu’ils aillent sur la facture.",
+      "askBody_one": "C’est un examen standard du répertoire des examens de laboratoire, avec son formulaire de résultat, mais aucune liste chargée par la clinique ne le contient et la clinique ne le propose pas parmi ses examens. Il n’a pas de prix : le laboratoire le fixe avant qu’il aille sur la facture.",
+      "askBody_other": "{{list}}. Ce sont des examens standard du répertoire des examens de laboratoire, avec leurs formulaires de résultat, mais aucune liste chargée par la clinique ne les contient et la clinique ne les propose pas parmi ses examens. Ils n’ont pas de prix : le laboratoire le fixe avant qu’ils aillent sur la facture.",
       "askYes_one": "Oui, l’ajouter à la demande",
       "askYes_other": "Oui, les ajouter à la demande",
       "refusedTitle_one": "« {{list}} » ne peut pas être demandé : il n’est sur aucune liste de la clinique",
       "refusedTitle_other": "{{count}} examens ne peuvent pas être demandés : ils ne sont sur aucune liste de la clinique",
-      "refusedBody_one": "C’est un examen standard du catalogue du laboratoire, mais aucune liste chargée par la clinique ne le contient et la clinique ne le propose pas parmi ses examens. Le gérant ne vous a pas autorisé à demander de tels examens (Paramètres → Qui peut faire quoi → « Demander un examen qui n’est sur aucune liste de la clinique »). Demandez au gérant, ou demandez au laboratoire de lui relier un examen de la clinique.",
-      "refusedBody_other": "{{list}}. Ce sont des examens standard du catalogue du laboratoire, mais aucune liste chargée par la clinique ne les contient et la clinique ne les propose pas parmi ses examens. Le gérant ne vous a pas autorisé à demander de tels examens (Paramètres → Qui peut faire quoi → « Demander un examen qui n’est sur aucune liste de la clinique »). Demandez au gérant, ou demandez au laboratoire de leur relier des examens de la clinique. Les autres examens du groupe sont ajoutés.",
+      "refusedBody_one": "C’est un examen standard du répertoire des examens de laboratoire, mais aucune liste chargée par la clinique ne le contient et la clinique ne le propose pas parmi ses examens. Le gérant ne vous a pas autorisé à demander de tels examens (Paramètres → Qui peut faire quoi → « Demander un examen qui n’est sur aucune liste de la clinique »). Demandez au gérant, ou demandez au laboratoire de lui relier un examen de la clinique.",
+      "refusedBody_other": "{{list}}. Ce sont des examens standard du répertoire des examens de laboratoire, mais aucune liste chargée par la clinique ne les contient et la clinique ne les propose pas parmi ses examens. Le gérant ne vous a pas autorisé à demander de tels examens (Paramètres → Qui peut faire quoi → « Demander un examen qui n’est sur aucune liste de la clinique »). Demandez au gérant, ou demandez au laboratoire de leur relier des examens de la clinique. Les autres examens du groupe sont ajoutés.",
       "understood": "J’ai compris"
     }
   },
@@ -5380,7 +5380,7 @@
       },
       "orders.unlisted": {
         "name": "Demander un examen qui n’est sur aucune liste de la clinique",
-        "hint": "Pour quelqu’un qui demande des examens : demander un examen standard du catalogue du laboratoire qu’aucune liste chargée par la clinique ne contient et que la clinique ne propose pas parmi ses examens. La personne est prévenue à chaque fois ; le laboratoire fixe le prix. Seulement le gérant au départ ; jamais l’accueil, la caisse ni l’administrateur."
+        "hint": "Pour quelqu’un qui demande des examens : demander un examen standard du répertoire des examens de laboratoire qu’aucune liste chargée par la clinique ne contient et que la clinique ne propose pas parmi ses examens. La personne est prévenue à chaque fois ; le laboratoire fixe le prix. Seulement le gérant au départ ; jamais l’accueil, la caisse ni l’administrateur."
       }
     },
     "desks": {
@@ -9012,7 +9012,7 @@
     "14b422cb": "Les limites ne sont pas dans l’ordre : impossible, critique, normal bas, normal haut, critique, impossible.",
     "4d0718ca": "Donnez la valeur normale la plus basse ou la plus haute.",
     "9b11ced5": "Seul un résultat qui est un nombre a une unité.",
-    "5847b323": "Cet examen n’est pas dans le catalogue.",
+    "5847b323": "Cet examen n’est pas dans le répertoire.",
     "c8656445": "Choisissez à la clinique ou envoyé ailleurs.",
     "b186786f": "Ce résultat n’a qu’une unité.",
     "162ef729": "Ces valeurs normales n’existent plus.",
@@ -9021,7 +9021,7 @@
     "8fc1e56c": "Choisissez les unités.",
     "9ca85339": "Décimales : de 0 à 4.",
     "f39f043c": "{{p1}} : cette valeur n’est pas possible. Vérifiez l’unité et la virgule.",
-    "b08e0add": "Dites d’abord quel examen du catalogue du laboratoire est ce test.",
+    "b08e0add": "Dites d’abord quel examen du répertoire des examens de laboratoire est ce test.",
     "1becd7b7": "Seuls un nombre, un grade ou un choix ont des couleurs.",
     "7b444634": "{{p1}} : la réponse n’est pas un de ses choix.",
     "9ff307ba": "Donnez au moins une valeur du résultat.",
@@ -12793,7 +12793,7 @@
     "hivGrey": "Les lignes grises sont des codes du VIH. Le VIH se code avec la CIM-10 (B20 à B24), ce qui garde le diagnostic caché aux personnes qui ne peuvent pas voir les résultats VIH : choisissez la CIM-10 pour lui."
   },
   "labCat": {
-    "title": "Catalogue du laboratoire",
+    "title": "Répertoire des examens de laboratoire",
     "lead": "Chaque examen de laboratoire : ce que le laboratoire mesure, sur quel prélèvement, comment chaque résultat est noté, et les valeurs normales selon le sexe et l’âge. Cherchez par n’importe quel nom, en anglais ou en français, ou par le code du Ministère.",
     "count_one": "{{n}} examen",
     "count_other": "{{n}} examens",
@@ -12802,11 +12802,11 @@
     "findings_one": "{{n}} résultat",
     "findings_other": "{{n}} résultats",
     "loading": "Chargement de l’examen…",
-    "notReady": "Le catalogue du laboratoire n’est pas encore dans cette base de données : il arrive avec la prochaine mise à jour.",
+    "notReady": "Le répertoire des examens de laboratoire n’est pas encore dans cette base de données : il arrive avec la prochaine mise à jour.",
     "confirmTitle": "À confirmer par le laboratoire.",
     "confirmNote": "Les valeurs normales, critiques et impossibles viennent de références publiées (OMS, manuels de laboratoire, notices des réactifs). Elles diffèrent selon les automates et les méthodes : vérifiez-les avec les appareils de la clinique et corrigez-les ici. Les examens marqués « À vérifier » dépendent le plus de la méthode.",
     "search": "Chercher un examen, un résultat, un autre nom (FBC, NFS, glycémie, RLTC-HEMA-104)…",
-    "searchAria": "Chercher dans le catalogue du laboratoire",
+    "searchAria": "Chercher dans le répertoire des examens de laboratoire",
     "sectionLabel": "Section du laboratoire",
     "allSections": "Toutes les sections ({{n}})",
     "placeLabel": "Où l’examen est fait",
@@ -12840,7 +12840,7 @@
     },
     "profiles": {
       "title": "Examens de laboratoire - par catégorie",
-      "lead": "Groupes d’examens que les médecins demandent d’habitude ensemble. Ils sont faits d’examens du catalogue ci-dessous : un examen coché est sur la liste de prix de la clinique, un gris ne l’est pas. Là où l’on demande les examens d’une visite, un clic sur un groupe ajoute tous ses examens."
+      "lead": "Groupes d’examens que les médecins demandent d’habitude ensemble. Ils sont faits d’examens du répertoire ci-dessous : un examen coché est sur la liste de prix de la clinique, un gris ne l’est pas. Là où l’on demande les examens d’une visite, un clic sur un groupe ajoute tous ses examens."
     },
     "age": {
       "d_one": "{{n}} jour",
@@ -12980,7 +12980,7 @@
     },
     "links": {
       "title": "Les examens de la clinique et le formulaire que chacun ouvre",
-      "lead": "Un examen est ce que le médecin demande et que la caisse facture ; son formulaire vient d’un examen du catalogue. Le formulaire est trouvé par le code du Ministère que porte l’examen, sinon par son nom, ou vous le choisissez ici. Un examen sans formulaire est écrit en texte, comme avant.",
+      "lead": "Un examen est ce que le médecin demande et que la caisse facture ; son formulaire vient d’un examen du répertoire. Le formulaire est trouvé par le code du Ministère que porte l’examen, sinon par son nom, ou vous le choisissez ici. Un examen sans formulaire est écrit en texte, comme avant.",
       "without_one": "{{count}} examen sans formulaire",
       "without_other": "{{count}} examens sans formulaire",
       "allSet": "Chaque examen a son formulaire",
@@ -13008,13 +13008,13 @@
       "linksSub": "Ce que les médecins demandent et que la caisse facture, chacun avec son formulaire",
       "profiles": "Examens de laboratoire - par catégorie ({{n}})",
       "profilesSub": "Groupes habituels d’examens, pour référence",
-      "exams": "Tous les examens du catalogue ({{n}})",
+      "exams": "Tous les examens du répertoire ({{n}})",
       "examsSub": "Les formulaires de résultat : éléments, unités, valeurs normales",
       "standard": "Examens standard sur aucune liste de la clinique ({{n}})",
-      "standardSub": "Dans le catalogue, mais sur aucune liste chargée par la clinique : demandés avec l’accord du gérant"
+      "standardSub": "Dans le répertoire, mais sur aucune liste chargée par la clinique : demandés avec l’accord du gérant"
     },
     "exams": {
-      "title": "Tous les examens du catalogue",
+      "title": "Tous les examens du répertoire",
       "sold": "{{n}} sur la liste de prix de la clinique",
       "lead": "Tous les examens de laboratoire du tarif du Ministère de la Santé. Chacun est un formulaire de résultat : les éléments à écrire, leurs unités et leurs valeurs normales selon le sexe et l’âge. Les examens de la clinique ci-dessus prennent leur formulaire ici. « Sur la liste de prix » marque les examens que la clinique vend aujourd’hui ; les autres sont gardés prêts, pour qu’un examen ajouté plus tard à la liste de prix trouve aussitôt son formulaire."
     },
@@ -13027,11 +13027,11 @@
       "title": "Examens standard sur aucune liste de la clinique",
       "badge": "Sur aucune liste de la clinique",
       "short": "Sur aucune liste",
-      "lead": "Ces examens sont dans le catalogue avec leurs formulaires de résultat, mais aucune liste chargée par la clinique ne les contient et la clinique ne les propose pas parmi ses examens. Ce sont des examens de laboratoire standard, tenus prêts. Comme aucune liste de la clinique ne les nomme, le système le dit partout où l’un d’eux apparaît, et seules les personnes autorisées par le gérant peuvent les demander.",
+      "lead": "Ces examens sont dans le répertoire avec leurs formulaires de résultat, mais aucune liste chargée par la clinique ne les contient et la clinique ne les propose pas parmi ses examens. Ce sont des examens de laboratoire standard, tenus prêts. Comme aucune liste de la clinique ne les nomme, le système le dit partout où l’un d’eux apparaît, et seules les personnes autorisées par le gérant peuvent les demander.",
       "wayAllow": "Le gérant autorise un rôle ou une personne : Paramètres → Qui peut faire quoi → « Demander un examen qui n’est sur aucune liste de la clinique ». Cette personne est prévenue par une fenêtre à chaque fois, puis le demande ; le laboratoire fixe le prix.",
-      "wayLink": "Reliez un examen de la clinique à l’examen du catalogue, dans « Les examens de la clinique et le formulaire que chacun ouvre » ci-dessus (Changer, puis choisir l’examen). Dès lors il s’utilise comme tout autre examen et quitte cette liste.",
+      "wayLink": "Reliez un examen de la clinique à l’examen du répertoire, dans « Les examens de la clinique et le formulaire que chacun ouvre » ci-dessus (Changer, puis choisir l’examen). Dès lors il s’utilise comme tout autre examen et quitte cette liste.",
       "wayList": "Chargez une liste qui contient l’examen (Listes de prix et assureurs) : il quitte cette liste de lui-même.",
-      "none": "Aucun examen ici : chaque examen du catalogue est sur une liste chargée par la clinique ou a un examen de la clinique.",
+      "none": "Aucun examen ici : chaque examen du répertoire est sur une liste chargée par la clinique ou a un examen de la clinique.",
       "search": "Chercher dans ces examens…",
       "panel": "Aucune liste chargée par la clinique ne contient cet examen et la clinique ne le propose pas parmi ses examens. Seules les personnes autorisées par le gérant peuvent le demander. Reliez-lui un examen de la clinique et il s’utilise comme tout autre.",
       "linkNote": "Cet examen n’est sur aucune liste de la clinique. Relié à cet examen de la clinique, il s’utilise comme tout autre."
@@ -13071,10 +13071,10 @@
     "form": {
       "loading": "Chargement du formulaire de cet examen…",
       "useForm": "Utiliser le formulaire de l’examen",
-      "whichExam": "Quel examen du catalogue du laboratoire est « {{test}} » ?",
+      "whichExam": "Quel examen du répertoire des examens de laboratoire est « {{test}} » ?",
       "whichExamLead": "Choisissez-le une fois : désormais ce test ouvre le formulaire de cet examen, avec ses résultats et ses valeurs normales.",
-      "otherExam": "Un autre examen du catalogue",
-      "otherExamEmpty": "Chercher dans le catalogue",
+      "otherExam": "Un autre examen du répertoire",
+      "otherExamEmpty": "Chercher dans le répertoire",
       "useExam": "Utiliser cet examen",
       "asText": "Écrire le résultat en texte",
       "sexUnknown": "sexe non renseigné",

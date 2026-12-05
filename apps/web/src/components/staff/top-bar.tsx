@@ -34,8 +34,9 @@ export function TopBar({ user, sync, onOpenSheet, title, group }: TopBarProps) {
         {/* the breadcrumb takes the free space, so nothing is cut while there is room */}
         <span className="text-ink-3 flex min-w-0 flex-1 items-center gap-1.5 text-[14px]">
           {/* the clinic's name is in the sidebar's header right beside it: it shows on a wide
-              screen only (1600 px) and is the first to be shortened, then the group; the page's
-              name is the last (long in Kinyarwanda) */}
+              screen only (1600 px) and is the first to be shortened; the group keeps its words up
+              to 40 % of the line; the page's name (long in French and Kinyarwanda) takes a
+              second line before anything of it is cut */}
           <span className="wide:inline hidden min-w-0 shrink-[100] truncate">
             {t('app.clinicName')}
           </span>
@@ -44,7 +45,7 @@ export function TopBar({ user, sync, onOpenSheet, title, group }: TopBarProps) {
               <span className="text-ink-4 wide:inline hidden" aria-hidden="true">
                 /
               </span>
-              <span className="min-w-0 shrink-[10] truncate">{group}</span>
+              <span className="max-w-[40%] flex-none truncate">{group}</span>
             </>
           )}
           {title && (
@@ -55,7 +56,12 @@ export function TopBar({ user, sync, onOpenSheet, title, group }: TopBarProps) {
               >
                 /
               </span>
-              <span className="text-ink min-w-0 truncate font-medium" title={title}>
+              {/* a long page name (Répertoire des examens de laboratoire) takes a second line
+                  of the 48 px row instead of being cut */}
+              <span
+                className="text-ink line-clamp-2 min-w-0 leading-[1.15] font-medium [text-wrap:balance]"
+                title={title}
+              >
                 {title}
               </span>
             </>

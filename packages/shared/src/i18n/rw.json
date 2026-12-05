@@ -158,7 +158,7 @@
     "priceLists": "Intonde z’ibiciro n’ubwishingizi",
     "finance": "Imari",
     "patientsInBeds": "Abari ku bitanda",
-    "labCatalogue": "Igitabo cya laboratwari"
+    "labCatalogue": "Igitabo cy’ibizamini bya laboratwari"
   },
   "roles": {
     "receptionist": "Umwakiranyi",
@@ -2184,14 +2184,14 @@
       "chosen": "Ikizamini gisanzwe kitari ku rutonde na rumwe rwa kiliniki.",
       "askTitle_one": "“{{list}}” ntikiri ku rutonde na rumwe rwa kiliniki. Kugisaba n’ubundi?",
       "askTitle_other": "Ibizamini {{count}} ntibiri ku rutonde na rumwe rwa kiliniki. Kubisaba n’ubundi?",
-      "askBody_one": "Ni ikizamini gisanzwe cyo mu gitabo cya laboratwari, gifite ifishi y’igisubizo, ariko nta rutonde kiliniki yashyizemo rugifite kandi kiliniki nta kizamini igifitiye. Nta giciro gifite: laboratwari igishyiraho mbere y’uko kijya ku nyemezabwishyu.",
-      "askBody_other": "{{list}}. Ni ibizamini bisanzwe byo mu gitabo cya laboratwari, bifite amafishi y’ibisubizo, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Nta giciro bifite: laboratwari igishyiraho mbere y’uko bijya ku nyemezabwishyu.",
+      "askBody_one": "Ni ikizamini gisanzwe cyo mu gitabo cy’ibizamini bya laboratwari, gifite ifishi y’igisubizo, ariko nta rutonde kiliniki yashyizemo rugifite kandi kiliniki nta kizamini igifitiye. Nta giciro gifite: laboratwari igishyiraho mbere y’uko kijya ku nyemezabwishyu.",
+      "askBody_other": "{{list}}. Ni ibizamini bisanzwe byo mu gitabo cy’ibizamini bya laboratwari, bifite amafishi y’ibisubizo, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Nta giciro bifite: laboratwari igishyiraho mbere y’uko bijya ku nyemezabwishyu.",
       "askYes_one": "Yego, cyongere ku bisabwa",
       "askYes_other": "Yego, byongere ku bisabwa",
       "refusedTitle_one": "“{{list}}” ntigishobora gusabwa: ntikiri ku rutonde na rumwe rwa kiliniki",
       "refusedTitle_other": "Ibizamini {{count}} ntibishobora gusabwa: ntibiri ku rutonde na rumwe rwa kiliniki",
-      "refusedBody_one": "Ni ikizamini gisanzwe cyo mu gitabo cya laboratwari, ariko nta rutonde kiliniki yashyizemo rugifite kandi kiliniki nta kizamini igifitiye. Umuyobozi ntiyakwemereye gusaba ibizamini nk’ibi (Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”). Bisabe umuyobozi, cyangwa usabe laboratwari kugihuza na kimwe mu bizamini bya kiliniki.",
-      "refusedBody_other": "{{list}}. Ni ibizamini bisanzwe byo mu gitabo cya laboratwari, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Umuyobozi ntiyakwemereye gusaba ibizamini nk’ibi (Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”). Bisabe umuyobozi, cyangwa usabe laboratwari kubihuza n’ibizamini bya kiliniki. Ibindi bizamini by’itsinda byongeweho.",
+      "refusedBody_one": "Ni ikizamini gisanzwe cyo mu gitabo cy’ibizamini bya laboratwari, ariko nta rutonde kiliniki yashyizemo rugifite kandi kiliniki nta kizamini igifitiye. Umuyobozi ntiyakwemereye gusaba ibizamini nk’ibi (Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”). Bisabe umuyobozi, cyangwa usabe laboratwari kugihuza na kimwe mu bizamini bya kiliniki.",
+      "refusedBody_other": "{{list}}. Ni ibizamini bisanzwe byo mu gitabo cy’ibizamini bya laboratwari, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Umuyobozi ntiyakwemereye gusaba ibizamini nk’ibi (Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”). Bisabe umuyobozi, cyangwa usabe laboratwari kubihuza n’ibizamini bya kiliniki. Ibindi bizamini by’itsinda byongeweho.",
       "understood": "Ndabyumvise"
     }
   },
@@ -5389,7 +5389,7 @@
       },
       "orders.unlisted": {
         "name": "Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki",
-        "hint": "Ku muntu usaba ibizamini: gusaba ikizamini gisanzwe cyo mu gitabo cya laboratwari kitari ku rutonde na rumwe kiliniki yashyizemo kandi kiliniki idafitiye ikizamini. Uwo muntu abibwirwa buri gihe; laboratwari ishyiraho igiciro. Umuyobozi wenyine mbere na mbere; nta na rimwe umwakiranyi, uwakira ubwishyu cyangwa ushinzwe ubutegetsi."
+        "hint": "Ku muntu usaba ibizamini: gusaba ikizamini gisanzwe cyo mu gitabo cy’ibizamini bya laboratwari kitari ku rutonde na rumwe kiliniki yashyizemo kandi kiliniki idafitiye ikizamini. Uwo muntu abibwirwa buri gihe; laboratwari ishyiraho igiciro. Umuyobozi wenyine mbere na mbere; nta na rimwe umwakiranyi, uwakira ubwishyu cyangwa ushinzwe ubutegetsi."
       }
     },
     "desks": {
@@ -9030,7 +9030,7 @@
     "8fc1e56c": "Hitamo ibipimo.",
     "9ca85339": "Imibare nyuma y’akadomo: kuva kuri 0 kugeza kuri 4.",
     "f39f043c": "{{p1}}: uyu mubare ntushoboka. Genzura igipimo n’akadomo.",
-    "b08e0add": "Banza uvuge ikizamini cyo mu gitabo cya laboratwari iki ari cyo.",
+    "b08e0add": "Banza uvuge ikizamini cyo mu gitabo cy’ibizamini bya laboratwari iki ari cyo.",
     "1becd7b7": "Umubare, urwego cyangwa guhitamo ni byo byonyine bigira amabara.",
     "7b444634": "{{p1}}: igisubizo si kimwe mu byo guhitamo.",
     "9ff307ba": "Tanga nibura igipimo kimwe cy’igisubizo.",
@@ -12802,7 +12802,7 @@
     "hivGrey": "Imirongo y’ikijuju ni kode za VIH. VIH ihabwa kode ya ICD-10 (B20 kugeza B24), bituma indwara ikomeza guhishwa abatemerewe kubona ibisubizo bya VIH: hitamo ICD-10 kuri yo."
   },
   "labCat": {
-    "title": "Igitabo cya laboratwari",
+    "title": "Igitabo cy’ibizamini bya laboratwari",
     "lead": "Buri kizamini cya laboratwari: icyo laboratwari ipima, ku kihe gipimo cyafashwe, uko buri gisubizo cyandikwa, n’ibipimo bisanzwe hakurikijwe igitsina n’imyaka. Shakisha ukoresheje izina iryo ari ryo ryose, mu Cyongereza cyangwa mu Gifaransa, cyangwa kode ya Minisiteri.",
     "count_one": "ikizamini {{n}}",
     "count_other": "ibizamini {{n}}",
@@ -12811,11 +12811,11 @@
     "findings_one": "igisubizo {{n}}",
     "findings_other": "ibisubizo {{n}}",
     "loading": "Ikizamini kirimo kuza…",
-    "notReady": "Igitabo cya laboratwari ntikiragera muri iyi bubiko bw’amakuru: kizazana n’ivugururwa ritaha.",
+    "notReady": "Igitabo cy’ibizamini bya laboratwari ntikiragera muri iyi bubiko bw’amakuru: kizazana n’ivugururwa ritaha.",
     "confirmTitle": "Bigomba kwemezwa na laboratwari.",
     "confirmNote": "Ibipimo bisanzwe, ibikomeye n’ibidashoboka byavuye mu nyandiko zatangajwe (OMS, ibitabo bya laboratwari, impapuro z’ibikoresho). Bitandukana bitewe n’imashini n’uburyo bwakoreshejwe: bigenzure ku mashini za kiliniki ubikosore hano. Ibizamini byanditseho “Kugenzura” ni byo biterwa cyane n’uburyo bwakoreshejwe.",
     "search": "Shakisha ikizamini, igisubizo, irindi zina (FBC, NFS, glycémie, RLTC-HEMA-104)…",
-    "searchAria": "Shakisha mu gitabo cya laboratwari",
+    "searchAria": "Shakisha mu gitabo cy’ibizamini bya laboratwari",
     "sectionLabel": "Igice cya laboratwari",
     "allSections": "Ibice byose ({{n}})",
     "placeLabel": "Aho ikizamini gikorerwa",
@@ -13080,7 +13080,7 @@
     "form": {
       "loading": "Ifishi y’iki kizamini irimo kuza…",
       "useForm": "Koresha ifishi y’ikizamini",
-      "whichExam": "“{{test}}” ni ikihe kizamini cyo mu gitabo cya laboratwari?",
+      "whichExam": "“{{test}}” ni ikihe kizamini cyo mu gitabo cy’ibizamini bya laboratwari?",
       "whichExamLead": "Gihitemo rimwe: guhera ubu iki kizamini gifungura ifishi y’icyo kizamini, hamwe n’ibisubizo n’ibipimo bisanzwe byacyo.",
       "otherExam": "Ikindi kizamini cyo mu gitabo",
       "otherExamEmpty": "Shakisha mu gitabo",

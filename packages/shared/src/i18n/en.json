@@ -149,7 +149,7 @@
     "priceLists": "Price lists & insurers",
     "finance": "Finance",
     "patientsInBeds": "Patients in beds",
-    "labCatalogue": "Lab catalogue"
+    "labCatalogue": "Laboratory Test Directory"
   },
   "roles": {
     "receptionist": "Receptionist",
@@ -3312,14 +3312,14 @@
       "chosen": "A standard exam on none of the clinic’s lists.",
       "askTitle_one": "“{{list}}” is on none of the clinic’s lists. Order it all the same?",
       "askTitle_other": "{{count}} exams are on none of the clinic’s lists. Order them all the same?",
-      "askBody_one": "It is a standard exam of the laboratory catalogue, with its result form, but no list the clinic uploaded has it and the clinic has no test for it. It has no price: the laboratory sets it before it goes on the bill.",
-      "askBody_other": "{{list}}. They are standard exams of the laboratory catalogue, with their result forms, but no list the clinic uploaded has them and the clinic has no test for them. They have no price: the laboratory sets it before they go on the bill.",
+      "askBody_one": "It is a standard exam of the Laboratory Test Directory, with its result form, but no list the clinic uploaded has it and the clinic has no test for it. It has no price: the laboratory sets it before it goes on the bill.",
+      "askBody_other": "{{list}}. They are standard exams of the Laboratory Test Directory, with their result forms, but no list the clinic uploaded has them and the clinic has no test for them. They have no price: the laboratory sets it before they go on the bill.",
       "askYes_one": "Yes, add it to the order",
       "askYes_other": "Yes, add them to the order",
       "refusedTitle_one": "“{{list}}” cannot be ordered: it is on none of the clinic’s lists",
       "refusedTitle_other": "{{count}} exams cannot be ordered: they are on none of the clinic’s lists",
-      "refusedBody_one": "It is a standard exam of the laboratory catalogue, but no list the clinic uploaded has it and the clinic has no test for it. The manager has not allowed you to order such exams (Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”). Ask the manager, or ask the laboratory to link one of the clinic’s tests to it.",
-      "refusedBody_other": "{{list}}. They are standard exams of the laboratory catalogue, but no list the clinic uploaded has them and the clinic has no test for them. The manager has not allowed you to order such exams (Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”). Ask the manager, or ask the laboratory to link the clinic’s tests to them. The other tests of the group are added.",
+      "refusedBody_one": "It is a standard exam of the Laboratory Test Directory, but no list the clinic uploaded has it and the clinic has no test for it. The manager has not allowed you to order such exams (Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”). Ask the manager, or ask the laboratory to link one of the clinic’s tests to it.",
+      "refusedBody_other": "{{list}}. They are standard exams of the Laboratory Test Directory, but no list the clinic uploaded has them and the clinic has no test for them. The manager has not allowed you to order such exams (Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”). Ask the manager, or ask the laboratory to link the clinic’s tests to them. The other tests of the group are added.",
       "understood": "I understand"
     }
   },
@@ -5380,7 +5380,7 @@
       },
       "orders.unlisted": {
         "name": "Order an exam that is on none of the clinic’s lists",
-        "hint": "For someone who requests tests: order a standard exam of the laboratory catalogue that no list the clinic uploaded has and that the clinic has no test for. The person is told each time; the laboratory sets the price. Only the manager at first; never reception, the cashier or the administrator."
+        "hint": "For someone who requests tests: order a standard exam of the Laboratory Test Directory that no list the clinic uploaded has and that the clinic has no test for. The person is told each time; the laboratory sets the price. Only the manager at first; never reception, the cashier or the administrator."
       }
     },
     "desks": {
@@ -9012,7 +9012,7 @@
     "14b422cb": "The limits are not in order: impossible, critical, normal low, normal high, critical, impossible.",
     "4d0718ca": "Give the lowest or the highest normal value.",
     "9b11ced5": "Only a finding that is a number has a unit.",
-    "5847b323": "This exam is not in the catalogue.",
+    "5847b323": "This exam is not in the directory.",
     "c8656445": "Choose at the clinic or sent out.",
     "b186786f": "This finding has only one unit.",
     "162ef729": "These normal values are no longer there.",
@@ -9021,7 +9021,7 @@
     "8fc1e56c": "Choose the units.",
     "9ca85339": "Decimals: 0 to 4.",
     "f39f043c": "{{p1}}: this value is not possible. Check the unit and the decimal point.",
-    "b08e0add": "Say first which exam of the lab catalogue this test is.",
+    "b08e0add": "Say first which exam of the Laboratory Test Directory this test is.",
     "1becd7b7": "Only a number, a grade or a choice has colours.",
     "7b444634": "{{p1}}: the answer is not one of its choices.",
     "9ff307ba": "Give at least one value of the result.",
@@ -12793,7 +12793,7 @@
     "hivGrey": "The grey lines are HIV codes. HIV is coded with ICD-10 (B20 to B24), which keeps the diagnosis hidden from people who may not see HIV results: choose ICD-10 for it."
   },
   "labCat": {
-    "title": "Lab catalogue",
+    "title": "Laboratory Test Directory",
     "lead": "Every laboratory exam: what the laboratory measures for it, on which sample, how each finding is written down, and the normal values by sex and age. Search by any name, in English or French, or by the Ministry’s code.",
     "count_one": "{{n}} exam",
     "count_other": "{{n}} exams",
@@ -12802,11 +12802,11 @@
     "findings_one": "{{n}} finding",
     "findings_other": "{{n}} findings",
     "loading": "Loading the exam…",
-    "notReady": "The lab catalogue is not in this database yet: it arrives with the next database update.",
+    "notReady": "The Laboratory Test Directory is not in this database yet: it arrives with the next database update.",
     "confirmTitle": "For the laboratory to confirm.",
     "confirmNote": "The normal, critical and impossible values come from published references (WHO, standard laboratory textbooks, kit ranges). They differ between analysers and methods: check them against the clinic’s own instruments and correct them here. Exams marked “To check” depend most on the method.",
     "search": "Search an exam, a finding, another name (FBC, NFS, glycémie, RLTC-HEMA-104)…",
-    "searchAria": "Search the lab catalogue",
+    "searchAria": "Search the Laboratory Test Directory",
     "sectionLabel": "Laboratory section",
     "allSections": "All sections ({{n}})",
     "placeLabel": "Where the exam is done",
@@ -12840,7 +12840,7 @@
     },
     "profiles": {
       "title": "Laboratory Test - Categorized",
-      "lead": "Groups of exams that doctors usually ask for together. They are made of exams of the catalogue below: an exam with a tick is on the clinic’s price list, a grey one is not. Where tests are asked for on a visit, a click on a group adds all its tests."
+      "lead": "Groups of exams that doctors usually ask for together. They are made of exams of the directory below: an exam with a tick is on the clinic’s price list, a grey one is not. Where tests are asked for on a visit, a click on a group adds all its tests."
     },
     "age": {
       "d_one": "{{n}} day",
@@ -12980,7 +12980,7 @@
     },
     "links": {
       "title": "The clinic’s tests and the form each opens",
-      "lead": "A test is what the doctor orders and the cashier bills; its form comes from an exam of the catalogue. The form is found by the Ministry code the test carries, else by its name, or you choose it here. A test without a form is written as text, as before.",
+      "lead": "A test is what the doctor orders and the cashier bills; its form comes from an exam of the directory. The form is found by the Ministry code the test carries, else by its name, or you choose it here. A test without a form is written as text, as before.",
       "without_one": "{{count}} test without a form",
       "without_other": "{{count}} tests without a form",
       "allSet": "Every test has its form",
@@ -13008,13 +13008,13 @@
       "linksSub": "What doctors order and the cashier bills, each with the form it opens",
       "profiles": "Laboratory Test - Categorized ({{n}})",
       "profilesSub": "Usual groups of exams, for reference",
-      "exams": "Every exam of the catalogue ({{n}})",
+      "exams": "Every exam of the directory ({{n}})",
       "examsSub": "The result forms: findings, units, normal values",
       "standard": "Standard exams on none of the clinic’s lists ({{n}})",
-      "standardSub": "In the catalogue, but on no list the clinic uploaded: ordered with the manager’s leave"
+      "standardSub": "In the directory, but on no list the clinic uploaded: ordered with the manager’s leave"
     },
     "exams": {
-      "title": "Every exam of the catalogue",
+      "title": "Every exam of the directory",
       "sold": "{{n}} on the clinic’s price list",
       "lead": "All the laboratory exams of the Ministry of Health’s tariff. Each one is a result form: the findings to write, their units and their normal values by sex and age. The clinic’s tests above take their form from here. “On the price list” marks the exams the clinic sells today; the others are kept ready, so that a test added to the price list later finds its form at once."
     },
@@ -13027,11 +13027,11 @@
       "title": "Standard exams on none of the clinic’s lists",
       "badge": "On none of the clinic’s lists",
       "short": "On no list",
-      "lead": "These exams are in the catalogue with their result forms, but no list the clinic uploaded has them and the clinic has no test for them. They are standard laboratory exams, kept ready. Because no list of the clinic names them, the system says so wherever one shows, and only those the manager allows may order them.",
+      "lead": "These exams are in the directory with their result forms, but no list the clinic uploaded has them and the clinic has no test for them. They are standard laboratory exams, kept ready. Because no list of the clinic names them, the system says so wherever one shows, and only those the manager allows may order them.",
       "wayAllow": "The manager allows a role or one person: Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”. That person is told in a pop-up each time, then orders it; the laboratory sets the price.",
       "wayLink": "Link one of the clinic’s tests to the exam, in “The clinic’s tests and the form each opens” above (Change, then choose the exam). From then on it is used like any other exam and leaves this list.",
       "wayList": "Upload a list that has the exam (Price lists & insurers): it leaves this list by itself.",
-      "none": "No exam here: every exam of the catalogue is on a list the clinic uploaded or has a test of the clinic.",
+      "none": "No exam here: every exam of the directory is on a list the clinic uploaded or has a test of the clinic.",
       "search": "Search these exams…",
       "panel": "No list the clinic uploaded has this exam and the clinic has no test for it. Only those the manager allows may order it. Link one of the clinic’s tests to it and it is used like any other.",
       "linkNote": "This exam is on none of the clinic’s lists. Linked to this test, it is used like any other exam."
@@ -13071,10 +13071,10 @@
     "form": {
       "loading": "Loading the form of this test…",
       "useForm": "Use the form of the exam",
-      "whichExam": "Which exam of the lab catalogue is “{{test}}”?",
+      "whichExam": "Which exam of the Laboratory Test Directory is “{{test}}”?",
       "whichExamLead": "Choose it once: from now on this test opens the form of that exam, with its findings and normal values.",
-      "otherExam": "Another exam of the catalogue",
-      "otherExamEmpty": "Search the catalogue",
+      "otherExam": "Another exam of the directory",
+      "otherExamEmpty": "Search the directory",
       "useExam": "Use this exam",
       "asText": "Write the result as text",
       "sexUnknown": "sex not recorded",
