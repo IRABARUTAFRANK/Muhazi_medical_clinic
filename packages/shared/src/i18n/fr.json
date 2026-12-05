@@ -3562,7 +3562,7 @@
       "declinedWhy": "{{doctor}} a refusé : {{reason}}",
       "rebooked": "reprogrammé",
       "bookAgain": "Reprogrammer",
-      "managerOversees": "Vous supervisez les rendez-vous : la réception traite les demandes et chaque médecin accepte les rendez-vous de son propre agenda.",
+      "managerOversees": "Vous supervisez les rendez-vous : la réception traite les demandes et chaque médecin accepte les rendez-vous de son propre agenda. Vous pouvez refuser une demande et clore un rendez-vous en retard.",
       "arrivedHintDesk": "Le patient est là : ouvre une visite et le place dans la file du médecin."
     },
     "inquiries": {
@@ -3706,8 +3706,9 @@
       "notArrived": "Pas arrivé",
       "notArrivedDay": "Jamais venu",
       "requestsHint": "L’heure demandée par ces personnes est passée : appelez-les, réservez une autre heure ou refusez la demande.",
-      "notReception": "Vous pouvez clore ici un rendez-vous en retard (Non venu, Autre heure, Annuler le rendez-vous). Reprendre un rendez-vous et répondre aux demandes restent à la réception ; pour le faire vous-même, le gestionnaire active pour vous « Répondre aux demandes de rendez-vous » dans Paramètres → Qui peut faire quoi.",
-      "hint": "Un rendez-vous est en retard 15 minutes après son heure sans le patient ; une demande, dès que l’heure demandée est passée. La réception en est avertie une fois. Répondez à chacun ici : il quitte alors cette liste."
+      "notReception": "Vous pouvez clore ici un rendez-vous en retard. Reprendre un rendez-vous et répondre aux demandes restent à la réception.",
+      "hint": "Un rendez-vous est en retard 15 minutes après son heure sans le patient ; une demande, dès que l’heure demandée est passée. La réception en est avertie une fois. Répondez à chacun ici : il quitte alors cette liste.",
+      "managerMay": "Vous pouvez clore ici un rendez-vous en retard et refuser une demande. Pour réserver une demande vous-même, activez pour vous « Répondre aux demandes de rendez-vous » dans Paramètres → Qui peut faire quoi."
     }
   },
   "files": {
@@ -13027,10 +13028,6 @@
       "title": "Examens standard sur aucune liste de la clinique",
       "badge": "Sur aucune liste de la clinique",
       "short": "Sur aucune liste",
-      "lead": "Ces examens sont dans le répertoire avec leurs formulaires de résultat, mais aucune liste chargée par la clinique ne les contient et la clinique ne les propose pas parmi ses examens. Ce sont des examens de laboratoire standard, tenus prêts. Comme aucune liste de la clinique ne les nomme, le système le dit partout où l’un d’eux apparaît, et seules les personnes autorisées par le gérant peuvent les demander.",
-      "wayAllow": "Le gérant autorise un rôle ou une personne : Paramètres → Qui peut faire quoi → « Demander un examen qui n’est sur aucune liste de la clinique ». Cette personne est prévenue par une fenêtre à chaque fois, puis le demande ; le laboratoire fixe le prix.",
-      "wayLink": "Reliez un examen de la clinique à l’examen du répertoire, dans « Les examens de la clinique et le formulaire que chacun ouvre » ci-dessus (Changer, puis choisir l’examen). Dès lors il s’utilise comme tout autre examen et quitte cette liste.",
-      "wayList": "Chargez une liste qui contient l’examen (Listes de prix et assureurs) : il quitte cette liste de lui-même.",
       "none": "Aucun examen ici : chaque examen du répertoire est sur une liste chargée par la clinique ou a un examen de la clinique.",
       "search": "Chercher dans ces examens…",
       "panel": "Aucune liste chargée par la clinique ne contient cet examen et la clinique ne le propose pas parmi ses examens. Seules les personnes autorisées par le gérant peuvent le demander. Reliez-lui un examen de la clinique et il s’utilise comme tout autre.",

@@ -68,6 +68,8 @@ export function AppointmentsPage({ user, initialDay }: { user: StaffUser; initia
     !!user.isManager ||
     user.role === 'manager' ||
     (!!doctorUserId && doctorUserId === user.id)
+  // 0241: the manager rejects a request (reception books it)
+  const mayReject = canAct || !!user.isManager || user.role === 'manager'
   const rebook = (a: DayAppointment) =>
     a.patientId &&
     setBooking({
@@ -196,6 +198,7 @@ export function AppointmentsPage({ user, initialDay }: { user: StaffUser; initia
                   canAct={canAct}
                   canArrive={can('visit.start')}
                   mayClose={(a) => mayClose(a.doctorUserId)}
+                  mayReject={mayReject}
                   onChangeTime={(id) => {
                     setSelected(id)
                     setChangeFirst(true)
@@ -229,6 +232,7 @@ export function AppointmentsPage({ user, initialDay }: { user: StaffUser; initia
               )}
               <InquiriesPanel
                 canAct={canAct}
+                mayReject={mayReject}
                 onRegister={setRegistering}
                 onBookingClosed={() => setRegistering(null)}
               />

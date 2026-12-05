@@ -3562,7 +3562,7 @@
       "declinedWhy": "{{doctor}} declined: {{reason}}",
       "rebooked": "booked again",
       "bookAgain": "Book again",
-      "managerOversees": "You oversee the bookings: reception books the requests and each doctor accepts the bookings on their own calendar.",
+      "managerOversees": "You oversee the bookings: reception books the requests and each doctor accepts on their own calendar. You may reject a request and close a late booking.",
       "arrivedHintDesk": "The patient is here: opens a visit and queues them at the doctor’s desk."
     },
     "inquiries": {
@@ -3706,8 +3706,9 @@
       "notArrived": "Not arrived",
       "notArrivedDay": "Never arrived",
       "requestsHint": "The time these people asked for has passed: call them, book another time, or reject the request.",
-      "notReception": "You may close a late booking here (Did not come, Another time, Cancel the booking). Booking again and answering the requests stay with reception; to do them yourself, the manager switches on “Answer booking requests” for you in Settings → Who may do what.",
-      "hint": "A booking is late 15 minutes after its time without the patient; a request, once the time asked for has passed. Reception is told once of each. Answer each one here: it then leaves this list."
+      "notReception": "You may close a late booking here. Booking again and the requests stay with reception.",
+      "hint": "A booking is late 15 minutes after its time without the patient; a request, once the time asked for has passed. Reception is told once of each. Answer each one here: it then leaves this list.",
+      "managerMay": "You may close a late booking and reject a request here. To book a request yourself, switch on “Answer booking requests” for you in Settings → Who may do what."
     }
   },
   "files": {
@@ -13027,10 +13028,6 @@
       "title": "Standard exams on none of the clinic’s lists",
       "badge": "On none of the clinic’s lists",
       "short": "On no list",
-      "lead": "These exams are in the directory with their result forms, but no list the clinic uploaded has them and the clinic has no test for them. They are standard laboratory exams, kept ready. Because no list of the clinic names them, the system says so wherever one shows, and only those the manager allows may order them.",
-      "wayAllow": "The manager allows a role or one person: Settings → Who may do what → “Order an exam that is on none of the clinic’s lists”. That person is told in a pop-up each time, then orders it; the laboratory sets the price.",
-      "wayLink": "Link one of the clinic’s tests to the exam, in “The clinic’s tests and the form each opens” above (Change, then choose the exam). From then on it is used like any other exam and leaves this list.",
-      "wayList": "Upload a list that has the exam (Price lists & insurers): it leaves this list by itself.",
       "none": "No exam here: every exam of the directory is on a list the clinic uploaded or has a test of the clinic.",
       "search": "Search these exams…",
       "panel": "No list the clinic uploaded has this exam and the clinic has no test for it. Only those the manager allows may order it. Link one of the clinic’s tests to it and it is used like any other.",

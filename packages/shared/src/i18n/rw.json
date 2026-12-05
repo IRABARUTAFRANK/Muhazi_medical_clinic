@@ -3566,7 +3566,7 @@
       "declinedWhy": "{{doctor}} yanze: {{reason}}",
       "rebooked": "yongeye guhabwa gahunda",
       "bookAgain": "Ongera ufate gahunda",
-      "managerOversees": "Ugenzura gahunda: abakiranyi bafata gahunda z’ubusabe, buri muganga akemera gahunda zo ku ngengabihe ye.",
+      "managerOversees": "Ugenzura gahunda: abakiranyi bafata gahunda z’ubusabe, buri muganga akemera gahunda zo ku ngengabihe ye. Ushobora kwanga ubusabe no gufunga gahunda yatinze.",
       "arrivedHintDesk": "Umurwayi yageze: bifungura kwivuza bikamushyira ku murongo wa muganga."
     },
     "inquiries": {
@@ -3710,8 +3710,9 @@
       "notArrived": "Ntaraza",
       "notArrivedDay": "Ntiyigeze aza",
       "requestsHint": "Isaha aba bantu basabye yarenze: bahamagare, ufate indi saha cyangwa wange icyifuzo.",
-      "notReception": "Hano ushobora gufunga gahunda yatinze (Ntiyaje, Ikindi gihe, Hagarika gahunda). Kongera gufata gahunda no gusubiza ubusabe bikorwa n’aho bakirira abarwayi; kugira ngo ubyikorere, umuyobozi agufungurira “Gusubiza ubusabe bwa gahunda” muri Igenamiterere → Ninde ukora iki.",
-      "hint": "Gahunda iba yatinze iminota 15 nyuma y’isaha yayo umurwayi ataraza; icyifuzo, isaha yasabwe irenze. Abakira abarwayi babimenyeshwa rimwe. Subiza buri kimwe hano: gihita kiva kuri uru rutonde."
+      "notReception": "Hano ushobora gufunga gahunda yatinze. Kongera gufata gahunda no gusubiza ubusabe bikorwa n’aho bakirira abarwayi.",
+      "hint": "Gahunda iba yatinze iminota 15 nyuma y’isaha yayo umurwayi ataraza; icyifuzo, isaha yasabwe irenze. Abakira abarwayi babimenyeshwa rimwe. Subiza buri kimwe hano: gihita kiva kuri uru rutonde.",
+      "managerMay": "Hano ushobora gufunga gahunda yatinze no kwanga ubusabe. Kugira ngo wifatire gahunda y’ubusabe, ifungurire “Gusubiza ubusabe bwa gahunda” muri Igenamiterere → Ninde ukora iki."
     }
   },
   "files": {
@@ -13036,10 +13037,6 @@
       "title": "Ibizamini bisanzwe bitari ku rutonde na rumwe rwa kiliniki",
       "badge": "Ntikiri ku rutonde na rumwe rwa kiliniki",
       "short": "Nta rutonde kiriho",
-      "lead": "Ibi bizamini biri mu gitabo hamwe n’amafishi y’ibisubizo byabyo, ariko nta rutonde kiliniki yashyizemo rubifite kandi kiliniki nta bizamini ibifitiye. Ni ibizamini bisanzwe bya laboratwari, bihora biteguye. Kubera ko nta rutonde rwa kiliniki rubivuga, sisitemu ibivuga aho kimwe kigaragaye hose, kandi ababyemerewe n’umuyobozi ni bo bonyine babisaba.",
-      "wayAllow": "Umuyobozi yemerera inshingano cyangwa umuntu umwe: Igenamiterere → Ninde ukora iki → “Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki”. Uwo muntu abibwirwa mu kadirishya buri gihe, hanyuma akagisaba; laboratwari ishyiraho igiciro.",
-      "wayLink": "Huza kimwe mu bizamini bya kiliniki n’icyo kizamini, muri “Ibizamini bya kiliniki n’ifishi buri kimwe gifungura” hejuru (Hindura, hanyuma uhitemo ikizamini). Kuva ubwo gikoreshwa nk’ikindi cyose kandi kiva kuri uru rutonde.",
-      "wayList": "Shyiramo urutonde rugifite (Intonde z’ibiciro n’abishingizi): gihita kiva kuri uru rutonde.",
       "none": "Nta kizamini kiri hano: buri kizamini cyo mu gitabo kiri ku rutonde kiliniki yashyizemo cyangwa gifite ikizamini cya kiliniki.",
       "search": "Shaka muri ibi bizamini…",
       "panel": "Nta rutonde kiliniki yashyizemo rufite iki kizamini kandi kiliniki nta kizamini igifitiye. Ababyemerewe n’umuyobozi ni bo bonyine bagisaba. Gihuze na kimwe mu bizamini bya kiliniki maze gikoreshwe nk’ikindi cyose.",

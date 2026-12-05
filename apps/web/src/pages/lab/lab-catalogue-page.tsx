@@ -299,55 +299,52 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                   })}
                 </Badge>
               </CardHeader>
-              <CardBody className="flex flex-col gap-3">
-                <p className="text-ink-2 m-0 max-w-[90ch] text-[14px]">
-                  {t('labCat.standard.lead')}
-                </p>
-                <ul className="text-ink-2 m-0 flex max-w-[90ch] list-disc flex-col gap-1 pl-5 text-[14px]">
-                  <li>{t('labCat.standard.wayAllow')}</li>
-                  <li>{t('labCat.standard.wayLink')}</li>
-                  <li>{t('labCat.standard.wayList')}</li>
-                </ul>
-                {standardExams.length === 0 ? (
-                  <p className="border-green/30 bg-green-bg text-green m-0 rounded-md border px-3 py-2 text-[14px] font-medium">
-                    {t('labCat.standard.none')}
-                  </p>
-                ) : (
-                  standardExams.length > 8 && (
-                    <div className="flex flex-col gap-1.5">
-                      <div className="relative min-w-0">
-                        <Search
-                          size={16}
-                          aria-hidden="true"
-                          className="text-ink-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
-                        />
-                        <input
-                          type="search"
-                          value={standardQ}
-                          onChange={(e) => setStandardQ(e.target.value)}
-                          placeholder={t('labCat.standard.search')}
-                          aria-label={t('labCat.standard.search')}
-                          autoComplete="off"
-                          spellCheck={false}
-                          className={cn(controlClass, 'w-full pl-9')}
-                        />
+              {/* 0241: no explanation here (the owner: long text puts the staff off); the button at
+                  the top of the page and each exam's panel say what these are. A short list has
+                  no body at all: the exams follow the heading */}
+              {(standardExams.length === 0 || standardExams.length > 8) && (
+                <CardBody className="flex flex-col gap-3">
+                  {standardExams.length === 0 ? (
+                    <p className="border-green/30 bg-green-bg text-green m-0 rounded-md border px-3 py-2 text-[14px] font-medium">
+                      {t('labCat.standard.none')}
+                    </p>
+                  ) : (
+                    standardExams.length > 8 && (
+                      <div className="flex flex-col gap-1.5">
+                        <div className="relative min-w-0">
+                          <Search
+                            size={16}
+                            aria-hidden="true"
+                            className="text-ink-3 pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+                          />
+                          <input
+                            type="search"
+                            value={standardQ}
+                            onChange={(e) => setStandardQ(e.target.value)}
+                            placeholder={t('labCat.standard.search')}
+                            aria-label={t('labCat.standard.search')}
+                            autoComplete="off"
+                            spellCheck={false}
+                            className={cn(controlClass, 'w-full pl-9')}
+                          />
+                        </div>
+                        {standardWords.length > 0 && (
+                          <span role="status" className="text-ink-3 text-[13px]">
+                            {standardShown.length === 0
+                              ? t('labCat.none')
+                              : t('labCat.countOf', {
+                                  shown: formatNumber(standardShown.length),
+                                  n: formatNumber(standardExams.length),
+                                })}
+                          </span>
+                        )}
                       </div>
-                      {standardWords.length > 0 && (
-                        <span role="status" className="text-ink-3 text-[13px]">
-                          {standardShown.length === 0
-                            ? t('labCat.none')
-                            : t('labCat.countOf', {
-                                shown: formatNumber(standardShown.length),
-                                n: formatNumber(standardExams.length),
-                              })}
-                        </span>
-                      )}
-                    </div>
-                  )
-                )}
-              </CardBody>
+                    )
+                  )}
+                </CardBody>
+              )}
               {standardShown.length > 0 && (
-                <div className="border-border border-t">
+                <div className={cn(standardExams.length > 8 && 'border-border border-t')}>
                   <ShownList
                     key={standardWords.join(' ')}
                     items={standardShown}

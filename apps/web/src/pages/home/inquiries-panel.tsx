@@ -61,6 +61,7 @@ export interface RegisterRequest {
 export function InquiriesPanel({
   i = 2,
   canAct,
+  mayReject = canAct,
   onRegister,
   onBookingClosed,
   overdue = false,
@@ -68,6 +69,8 @@ export function InquiriesPanel({
 }: {
   i?: number
   canAct: boolean
+  /** 0241: who may reject a request without booking them (the manager). Reception: as canAct. */
+  mayReject?: boolean
   /** 0153: only the requests whose asked-for time has passed (else only those still in time). */
   overdue?: boolean
   /** 0153: the list alone, inside another panel ("Late and overdue"). */
@@ -224,27 +227,31 @@ export function InquiriesPanel({
                             : t('ops.inquiries.noFile')}
                       </span>
                     </span>
-                    {canAct && (
+                    {(canAct || mayReject) && (
                       <span className="flex flex-wrap gap-1">
-                        <Button
-                          size="sm"
-                          variant={open === q.id ? 'default' : 'primary'}
-                          onClick={() => {
-                            setDone(null)
-                            setOpen(open === q.id ? null : q.id)
-                          }}
-                        >
-                          {open === q.id ? (
+                        {canAct && (
+                          <Button
+                            size="sm"
+                            variant={open === q.id ? 'default' : 'primary'}
+                            onClick={() => {
+                              setDone(null)
+                              setOpen(open === q.id ? null : q.id)
+                            }}
+                          >
+                            {open === q.id ? (
+                              <X size={14} aria-hidden="true" />
+                            ) : (
+                              <CalendarCheck size={14} aria-hidden="true" />
+                            )}
+                            {open === q.id ? t('staff.form.cancel') : t('ops.inquiries.book')}
+                          </Button>
+                        )}
+                        {mayReject && (
+                          <Button size="sm" variant="tint-coral" onClick={() => void reject(q)}>
                             <X size={14} aria-hidden="true" />
-                          ) : (
-                            <CalendarCheck size={14} aria-hidden="true" />
-                          )}
-                          {open === q.id ? t('staff.form.cancel') : t('ops.inquiries.book')}
-                        </Button>
-                        <Button size="sm" variant="tint-coral" onClick={() => void reject(q)}>
-                          <X size={14} aria-hidden="true" />
-                          {t('ops.inquiries.reject')}
-                        </Button>
+                            {t('ops.inquiries.reject')}
+                          </Button>
+                        )}
                       </span>
                     )}
                   </div>

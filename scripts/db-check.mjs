@@ -34218,6 +34218,52 @@ await step(
   },
 )
 // @@t239-end
+// @@t241-begin
+// 0241: the manager rejects a booking request, as reception does
+await step(
+  '0241: a booking request is rejected by reception or the manager, with the reason kept; a doctor who does not answer the requests is refused',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270316090000_manager_rejects_requests.sql'), 'utf8'),
+    )
+    const inquiry = async (name) =>
+      (
+        await one(
+          `insert into appointment (status, contact_name, contact_phone, preferred_at)
+           values ('inquiry', $1, '0788000241', now() - interval '1 day') returning id`,
+          [name],
+        )
+      ).id
+    const a = await inquiry('Request 241 A')
+    const b = await inquiry('Request 241 B')
+    const doc = t127.doc
+    const mgr = staff.manager
+    // the manager of the check database does not hold "Answer booking requests"
+    const holds = (await one197(mgr, `select has_perm('appointment.approve') as v`)).v
+    const r = {
+      holds,
+      doctor: await hintAs(doc, `select reject_inquiry($1, 'check 241')`, [a]),
+      manager: await hintAs(mgr, `select reject_inquiry($1, 'no longer needed')`, [a]),
+      kept: await one(`select status::text as status, cancel_reason from appointment where id = $1`, [a]),
+      twice: await hintAs(mgr, `select reject_inquiry($1, 'again')`, [a]),
+      reception: await hintAs(staff.receptionist, `select reject_inquiry($1, 'check 241')`, [b]),
+    }
+    await asAdmin()
+    await db.query(`update appointment set deleted_at = now() where id = any ($1)`, [[a, b]])
+    const want = {
+      holds: false,
+      doctor: '42501/',
+      manager: 'ok',
+      kept: { status: 'rejected', cancel_reason: 'no longer needed' },
+      twice: 'P0002/',
+      reception: 'ok',
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'a doctor: refused; the manager (without "Answer booking requests"): rejected, the reason kept, not twice; reception: as before'
+  },
+)
+// @@t241-end
 finish()
 
 function finish() {
