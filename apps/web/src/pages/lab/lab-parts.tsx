@@ -35,6 +35,8 @@ import { TestFilesPanel } from '@/components/clinical/supporting-files'
 import { useVisitFiles } from '@/lib/api/files'
 import { STATUS_LOOK, ageOf, minutesSince, sexLetterOf, useLabReport } from './lab-report'
 import { UnpricedOrder } from './unpriced-order'
+import { LabSaid } from '@/components/lab/lab-said'
+import { useLabWords } from '@/lib/lab-words'
 
 const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}`
 
@@ -75,6 +77,7 @@ export function LabOrderRow({
   note?: string | null
 }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   const actions = useLabActions()
   // "Call": the waiting-room screen tells the patient to come to the bench (0114)
   const call = useCallPatient()
@@ -127,7 +130,7 @@ export function LabOrderRow({
   const look = STATUS_LOOK[o.status]
   const urgent = o.priority <= 2
   const confirm = useConfirm()
-  const names = { test: o.test, patient: o.patient }
+  const names = { test: lw.test(o.test), patient: o.patient }
   const run = async (fn: () => Promise<unknown>) => {
     setError(null)
     try {
@@ -182,7 +185,7 @@ export function LabOrderRow({
                 className="text-primary mr-1.5 inline-block align-[-1px]"
               />
             )}
-            {o.test}
+            <LabSaid test={o.test} />
             {!grouped && <span className="text-ink-2 font-normal"> · {o.patient}</span>}
             {hit === true && <span className="sr-only"> ({t('lab.block.hitTag')})</span>}
           </span>
@@ -332,7 +335,7 @@ export function LabOrderRow({
               variant="tint-grey"
               aria-expanded={showFiles}
               onClick={() => setShowFiles((v) => !v)}
-              title={t('supportingFiles.titleTest', { test: o.test })}
+              title={t('supportingFiles.titleTest', { test: lw.test(o.test) })}
             >
               <Paperclip size={14} aria-hidden="true" />
               {t('supportingFiles.title')}
@@ -353,7 +356,7 @@ export function LabOrderRow({
       </div>
       {/* 0233 · asked for while it had no price: not on the bill until the desk gives one */}
       {o.status !== 'cancelled' && (
-        <UnpricedOrder orderId={o.id} test={o.test} mayPrice={mayWork} />
+        <UnpricedOrder orderId={o.id} test={lw.test(o.test)} mayPrice={mayWork} />
       )}
       {cancelling && mayWork && (
         <div className={cn(card, 'border-red/30 gap-2 p-3')}>
@@ -443,8 +446,16 @@ export function LabOrderRow({
             </span>
             <span className="min-w-0 flex-[1_1_8rem]">
               {labDetail && <LabSummary detail={labDetail} className="mb-1" />}
-              {o.findings && <span className="block whitespace-pre-wrap">{o.findings}</span>}
-              {o.impression && <span className="block font-semibold">{o.impression}</span>}
+              {o.findings && (
+                <span className="block whitespace-pre-wrap">
+                  <LabSaid text={o.findings} />
+                </span>
+              )}
+              {o.impression && (
+                <span className="block font-semibold">
+                  <LabSaid impression={o.impression} />
+                </span>
+              )}
               {o.resultBy && o.resultAt && (
                 <span className="text-ink-3 block text-xs">
                   {[
@@ -488,7 +499,10 @@ export function LabOrderRow({
                 if (correcting) {
                   if (
                     !(await confirm({
-                      title: t('confirm.visit.resultCorrect', { test: o.test, name: o.patient }),
+                      title: t('confirm.visit.resultCorrect', {
+                        test: lw.test(o.test),
+                        name: o.patient,
+                      }),
                       body: t('confirm.visit.resultCorrectBody'),
                       confirmLabel: t('confirm.visit.resultCorrectYes'),
                     }))
@@ -599,7 +613,7 @@ export function LabOrderRow({
           patientId={o.patientId}
           patientName={o.patient}
           serviceRequestId={o.id}
-          test={o.test}
+          test={lw.test(o.test)}
           imaging={o.category === 'imaging'}
         />
       )}

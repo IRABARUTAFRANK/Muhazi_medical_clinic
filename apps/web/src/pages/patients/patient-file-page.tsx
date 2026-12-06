@@ -99,6 +99,8 @@ import {
   type PatientDraft,
 } from '@/lib/patient-rules'
 import { LoadingRows } from '@/components/ui/busy'
+import { LabSaid } from '@/components/lab/lab-said'
+import { useLabWords } from '@/lib/lab-words'
 
 type Tab = 'overview' | 'visits' | 'bookings' | 'clinical' | 'files' | 'bills'
 const TABS: Tab[] = ['overview', 'visits', 'bookings', 'clinical', 'files', 'bills']
@@ -183,6 +185,8 @@ export function PatientFilePage({
   const letterhead = useLetterhead()
   const reportLabels = useMedicalReportLabels()
   const { data: allResults = [] } = usePatientResults(patientId)
+  // 0242: the tests of a printed visit in the person's language
+  const lw = useLabWords()
   // the signer's specialty and council registration (nulls on a database before 0084)
   const { data: creds } = useMyCredentials(user.id)
   const printHistory = () => {
@@ -270,9 +274,9 @@ export function PatientFilePage({
             tests: allResults
               .filter((r) => r.encounterId === v.id)
               .map((r) => ({
-                name: r.test,
-                findings: r.findings,
-                impression: r.impression,
+                name: lw.test(r.test),
+                findings: lw.text(r.findings) || null,
+                impression: lw.impression(r.impression) || null,
                 verified: r.verified,
               })),
             treatments: [],
@@ -1506,10 +1510,18 @@ function ResultsCard({ patientId, partial = false }: { patientId: string; partia
                       : t('file.awaitingResult')}
                 </Badge>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{r.test}</span>
-                  {r.findings && <span className="block text-[14px]">{r.findings}</span>}
+                  <span className="block font-semibold">
+                    <LabSaid test={r.test} />
+                  </span>
+                  {r.findings && (
+                    <span className="block text-[14px]">
+                      <LabSaid text={r.findings} />
+                    </span>
+                  )}
                   {r.impression && (
-                    <span className="block text-[14px] font-semibold">{r.impression}</span>
+                    <span className="block text-[14px] font-semibold">
+                      <LabSaid impression={r.impression} />
+                    </span>
                   )}
                   <span className="text-ink-3 block text-xs">
                     {[

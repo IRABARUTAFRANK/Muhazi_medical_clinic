@@ -33,6 +33,7 @@ import {
   savedRangeOf,
   type LabFormFinding,
 } from '@/lib/lab-result'
+import { useLabWords } from '@/lib/lab-words'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { Loading } from '@/components/ui/busy'
@@ -80,6 +81,7 @@ export function LabResultForm({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
+  const w = useLabWords()
   const subject = { test: o.test, sex: sexOf(o), ageDays: ageDaysOf(o) }
   const { data: form, isLoading, error } = useLabResultForm(o.id, subject, !plain)
   const [asText, setAsText] = useState(false)
@@ -137,7 +139,7 @@ export function LabResultForm({
     return (
       <div className="border-border bg-card flex min-w-0 flex-col gap-3 rounded-md border p-3">
         <span className="text-ink text-[14px] font-semibold">
-          {t('labRes.form.whichExam', { test: o.test })}
+          {t('labRes.form.whichExam', { test: w.test(o.test) })}
         </span>
         <span className="text-ink-2 text-[13px]">{t('labRes.form.whichExamLead')}</span>
         {form.suggestions.length > 0 && (
@@ -151,7 +153,7 @@ export function LabResultForm({
                 disabled={actions.setExam.isPending}
                 onClick={() => void choose(s.code)}
               >
-                {s.name}
+                {w.name(s.name, s.nameFr)}
               </Button>
             ))}
           </span>
@@ -166,9 +168,8 @@ export function LabResultForm({
               .filter((e) => e.active)
               .map((e) => ({
                 value: e.code,
-                label: e.name,
-                sub: e.nameFr ?? undefined,
-                keywords: e.hay,
+                label: w.name(e.name, e.nameFr),
+                keywords: `${e.hay} ${w.name(e.name, e.nameFr)}`,
               }))}
             wrapperClassName="min-w-[min(280px,100%)] flex-1"
           />
@@ -227,6 +228,7 @@ function Entry({
   onText?: () => void
 }) {
   const { t } = useTranslation()
+  const w = useLabWords()
   const confirm = useConfirm()
   const actions = useLabResultActions()
   const labActions = useLabActions()
@@ -265,7 +267,7 @@ function Entry({
       const two = f.scale === 'QN' && !!f.altUnit && !!f.altFactor
       const j = judge(withUnit(f, v.unit), form.sex, form.ageDays, v.value, v.note || null)
       if (j && !j.ok) {
-        setFailed(t(`labRes.problem.${j.problem}`, { name: f.name }))
+        setFailed(t(`labRes.problem.${j.problem}`, { name: w.name(f.name, f.nameFr) }))
         return
       }
       values.push({
@@ -283,7 +285,7 @@ function Entry({
       setFailed(t('labRes.form.needReason'))
       return
     }
-    const names = { test: o.test, name: o.patient }
+    const names = { test: w.test(o.test), name: o.patient }
     if (
       !(await confirm(
         correcting
@@ -340,9 +342,11 @@ function Entry({
       }}
     >
       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span className="text-ink text-[14px] font-semibold">{form.exam!.name}</span>
+        <span className="text-ink text-[14px] font-semibold">
+          {w.name(form.exam!.name, form.exam!.nameFr)}
+        </span>
         <span className="text-ink-3 text-[13px]">
-          {[form.exam!.specimen, t('labRes.rangesFor', { who })].filter(Boolean).join(' · ')}
+          {[w(form.exam!.specimen), t('labRes.rangesFor', { who })].filter(Boolean).join(' · ')}
         </span>
       </span>
 
@@ -437,8 +441,11 @@ function FindingLine({
   onChange: (patch: Partial<TypedLine>) => void
 }) {
   const { t } = useTranslation()
+  const w = useLabWords()
   // 0232: the line is read in the unit chosen for it (normal values, marks and bar follow)
   const f = withUnit(base, typed.unit)
+  // 0242: the finding's name in the person's language
+  const name = w.name(f.name, f.nameFr)
   const twoUnits = base.scale === 'QN' && !!base.altUnit && !!base.altFactor
   const notes = f.scale === 'QN' ? rangeNotes(f, sex, ageDays) : []
   const j = judge(f, sex, ageDays, typed.value, typed.note || null)
@@ -451,10 +458,7 @@ function FindingLine({
   return (
     <li className="border-border flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-3 py-2 last:border-b-0">
       <span className="min-w-[min(10rem,100%)] flex-[2_1_10rem]">
-        <span className="text-ink block text-[14px] font-medium break-words">{f.name}</span>
-        {f.nameFr && f.nameFr !== f.name && (
-          <span className="text-ink-3 block text-[12.5px] break-words">{f.nameFr}</span>
-        )}
+        <span className="text-ink block text-[14px] font-medium break-words">{name}</span>
       </span>
 
       {f.scale === 'QN' && (
@@ -464,7 +468,7 @@ function FindingLine({
               inputMode="decimal"
               autoComplete="off"
               autoFocus={autoFocus}
-              aria-label={`${f.name}${unit ? ` (${unit})` : ''}`}
+              aria-label={`${name}${unit ? ` (${unit})` : ''}`}
               aria-invalid={bad ? true : undefined}
               value={typed.value}
               onChange={(e) => onChange({ value: e.target.value })}
@@ -478,7 +482,7 @@ function FindingLine({
             {twoUnits ? (
               // the unit of this value, chosen as it is typed: what is typed is what is kept
               <select
-                aria-label={t('labRes.form.unitOf', { name: f.name })}
+                aria-label={t('labRes.form.unitOf', { name })}
                 title={t('labRes.form.unitHint')}
                 value={typed.unit}
                 onChange={(e) => onChange({ unit: e.target.value as UnitChoice })}
@@ -495,14 +499,14 @@ function FindingLine({
           <span className="text-ink-2 min-w-[min(9rem,100%)] flex-[2_1_9rem] text-[13px]">
             {notes.length > 0 && (
               <select
-                aria-label={t('labRes.form.which', { name: f.name })}
+                aria-label={t('labRes.form.which', { name })}
                 value={typed.note}
                 onChange={(e) => onChange({ note: e.target.value })}
                 className={cn(controlClass, 'mb-1 h-8 w-full px-2 text-[13px]')}
               >
                 {notes.map((n) => (
                   <option key={n} value={n}>
-                    {n || t('labRes.form.usual')}
+                    {n ? w(n) : t('labRes.form.usual')}
                   </option>
                 ))}
               </select>
@@ -517,7 +521,9 @@ function FindingLine({
                 </span>
               </>
             ) : (
-              <span className="text-ink-3">{f.rangeNote || t('labRes.noRange')}</span>
+              <span className="text-ink-3">
+                {f.rangeNote ? w(f.rangeNote) : t('labRes.noRange')}
+              </span>
             )}
           </span>
           <span className="min-w-[min(8rem,100%)] flex-[2_1_8rem]">
@@ -542,7 +548,7 @@ function FindingLine({
           </span>
           {bad && (
             <span role="alert" className="text-red basis-full text-[13px] font-semibold">
-              {t(`labRes.problem.${bad}`, { name: f.name })}
+              {t(`labRes.problem.${bad}`, { name })}
             </span>
           )}
         </>
@@ -551,7 +557,7 @@ function FindingLine({
       {(f.scale === 'ORD' || f.scale === 'NOM') && (
         <span
           role="group"
-          aria-label={f.name}
+          aria-label={name}
           className="flex min-w-[min(14rem,100%)] flex-[6_1_14rem] flex-wrap items-center gap-1.5"
         >
           {(f.options ?? []).map((o) => {
@@ -578,7 +584,7 @@ function FindingLine({
                     style={{ background: colour, color: inkOn(colour) }}
                   />
                 )}
-                <span className="min-w-0 break-words">{o}</span>
+                <span className="min-w-0 break-words">{w(o)}</span>
               </button>
             )
           })}
@@ -589,8 +595,8 @@ function FindingLine({
       {f.scale === 'NAR' && (
         <textarea
           rows={2}
-          aria-label={f.name}
-          placeholder={f.hint ?? undefined}
+          aria-label={name}
+          placeholder={f.hint ? w(f.hint) : undefined}
           value={typed.value}
           onChange={(e) => onChange({ value: e.target.value })}
           className={cn(controlClass, 'h-auto min-w-[min(14rem,100%)] flex-[6_1_14rem] py-2')}

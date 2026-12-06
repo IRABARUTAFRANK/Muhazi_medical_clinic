@@ -54,6 +54,8 @@ import { OpenNextButton } from '../home/open-next'
 import { MyQueuePanel } from '../home/role-panels'
 import { RxPatientPanel, RxPatientRow } from './rx-by-patient'
 import { VisitLink } from './visit-link'
+import { LabSaid } from '@/components/lab/lab-said'
+import { useLabWords } from '@/lib/lab-words'
 
 const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}`
 
@@ -255,7 +257,7 @@ function OrderRow({
                 className="text-primary mr-1.5 inline-block align-[-1px]"
               />
             )}
-            {o.test}
+            <LabSaid test={o.test} />
             {!grouped && <span className="text-ink-2 font-normal"> · {o.patient}</span>}
             {hit === true && <span className="sr-only"> ({t('lab.block.hitTag')})</span>}
           </span>
@@ -288,9 +290,15 @@ function OrderRow({
           </span>
           <span className="min-w-0 flex-[1_1_8rem]">
             {/* the result as it was written: its lines are kept */}
-            {o.findings && <span className="block whitespace-pre-wrap">{o.findings}</span>}
+            {o.findings && (
+              <span className="block whitespace-pre-wrap">
+                <LabSaid text={o.findings} />
+              </span>
+            )}
             {o.impression && (
-              <span className="block font-semibold whitespace-pre-wrap">{o.impression}</span>
+              <span className="block font-semibold whitespace-pre-wrap">
+                <LabSaid impression={o.impression} />
+              </span>
             )}
             <span className="text-ink-3 block text-xs">
               {[
@@ -401,6 +409,7 @@ function OrdersBlock({ block, i }: { block: VisitBlock<MyOrder>; i: number }) {
  */
 export function ResultsPage({ user }: { user: StaffUser }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   // the same period filter as the dashboards (the last 7 days by default)
   const period = useLastWeekPeriod()
   const [tab, setTab] = useState<OrderTab>('ready')
@@ -412,7 +421,8 @@ export function ResultsPage({ user }: { user: StaffUser }) {
   const shown = visitBlocks(
     data,
     (o) =>
-      (tab === 'all' || orderTab(o) === tab) && matches(query, o.patient, o.test, o.fileNumber),
+      (tab === 'all' || orderTab(o) === tab) &&
+      matches(query, o.patient, o.test, lw.test(o.test), o.fileNumber),
   )
   const totals = blockTotals(shown)
   const paged = usePaged(shown, 15, `${tab}|${query}|${period.from}|${period.to}`)

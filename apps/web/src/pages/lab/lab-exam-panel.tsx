@@ -28,6 +28,7 @@ import {
   type LabSex,
   type RangeDraft,
 } from '@/lib/lab-catalogue'
+import { useLabWords } from '@/lib/lab-words'
 import { cn } from '@/lib/utils'
 import { LoadingRows } from '@/components/ui/busy'
 
@@ -57,6 +58,8 @@ export function LabExamPanel({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  // 0242: the exam's words in the person's language
+  const w = useLabWords()
   const { data: exam, error } = useLabExam(code)
 
   return (
@@ -65,8 +68,7 @@ export function LabExamPanel({
       onClose={onClose}
       hue="teal"
       icon={FlaskConical}
-      title={exam?.name ?? code}
-      subtitle={exam?.nameFr ?? undefined}
+      title={exam ? w.name(exam.name, exam.nameFr) : code}
       tags={
         exam ? (
           <>
@@ -95,9 +97,9 @@ export function LabExamPanel({
             </p>
           )}
           <dl className="m-0 grid grid-cols-[minmax(96px,max-content)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14px]">
-            <Meta label={t('labCat.exam.sample')} value={exam.specimen} />
-            <Meta label={t('labCat.exam.method')} value={exam.method} />
-            <Meta label={t('labCat.exam.read')} value={exam.conclusion} />
+            <Meta label={t('labCat.exam.sample')} value={w(exam.specimen)} />
+            <Meta label={t('labCat.exam.method')} value={w(exam.method)} />
+            <Meta label={t('labCat.exam.read')} value={w(exam.conclusion)} />
             {exam.aliases.length > 0 && (
               <Meta label={t('labCat.exam.otherNames')} value={exam.aliases.join(' · ')} />
             )}
@@ -120,7 +122,8 @@ export function LabExamPanel({
                 value={t('labCat.exam.formOf', { code: exam.formOf })}
               />
             )}
-            {exam.notes && <Meta label={t('labCat.exam.notes')} value={exam.notes} />}
+            {/* 0242: the research notes (where the Ministry files the exam, its codes) are no
+                longer shown: long, in English only, and of no use at the bench */}
           </dl>
 
           <section className="flex min-w-0 flex-col gap-3">
@@ -181,6 +184,7 @@ function FindingBlock({
   mayEdit: boolean
 }) {
   const { t } = useTranslation()
+  const w = useLabWords()
   const confirm = useConfirm()
   const actions = useLabCatalogueActions()
   /** The range being written: an existing one, or 'new'. */
@@ -193,7 +197,7 @@ function FindingBlock({
     if (
       !(await confirm({
         title: t('labCat.range.removeTitle'),
-        body: `${sexText(t, r.sex)}, ${ageSpan(t, r)}${r.note ? ` (${r.note})` : ''}: ${spanText(f, r.low, r.high)} ${unit}`,
+        body: `${sexText(t, r.sex)}, ${ageSpan(t, r)}${r.note ? ` (${w(r.note)})` : ''}: ${spanText(f, r.low, r.high)} ${unit}`,
         confirmLabel: t('labCat.range.removeYes'),
         tone: 'danger',
       }))
@@ -211,10 +215,12 @@ function FindingBlock({
     <div className="border-border flex min-w-0 flex-col gap-2 rounded-lg border p-3">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="min-w-[min(180px,100%)] flex-1">
-          <span className="text-ink block text-[14px] font-semibold break-words">{f.name}</span>
-          <span className="text-ink-3 block text-[13px] break-words">
-            {[f.nameFr, f.loinc ? `LOINC ${f.loinc}` : ''].filter(Boolean).join(' · ')}
+          <span className="text-ink block text-[14px] font-semibold break-words">
+            {w.name(f.name, f.nameFr)}
           </span>
+          {f.loinc && (
+            <span className="text-ink-3 block text-[13px] break-words">LOINC {f.loinc}</span>
+          )}
         </span>
         <Badge tone="grey" dot={false}>
           {t(`labCat.kind.${f.scale}`)}
@@ -232,7 +238,7 @@ function FindingBlock({
           {f.altUnit && mayEdit ? (
             <Seg
               size="sm"
-              label={`${t('labCat.unitLabel')}: ${f.name}`}
+              label={`${t('labCat.unitLabel')}: ${w.name(f.name, f.nameFr)}`}
               value={f.reportAlt ? 'alt' : 'main'}
               onChange={(v) =>
                 void actions.setUnit
@@ -262,14 +268,14 @@ function FindingBlock({
                     : 'border-border text-ink-2',
                 )}
               >
-                {o}
+                {w(o)}
               </span>
             ))}
           </span>
           <span className="text-ink-3 text-[13px]">
             {f.informational
               ? t('labCat.anyNormal')
-              : t('labCat.normalIs', { list: (f.normalOptions ?? []).join(', ') })}
+              : t('labCat.normalIs', { list: (f.normalOptions ?? []).map((o) => w(o)).join(', ') })}
           </span>
           <AnswerColours exam={exam} finding={f} mayEdit={mayEdit} />
         </div>
@@ -292,12 +298,14 @@ function FindingBlock({
         </div>
       )}
       {f.scale === 'NAR' && (
-        <span className="text-ink-3 text-[13px]">{f.hint || t('labCat.freeText')}</span>
+        <span className="text-ink-3 text-[13px]">{f.hint ? w(f.hint) : t('labCat.freeText')}</span>
       )}
 
       {number &&
         (f.ranges.length === 0 ? (
-          <p className="text-ink-3 m-0 text-[13px]">{f.rangeNote || t('labCat.noRange')}</p>
+          <p className="text-ink-3 m-0 text-[13px]">
+            {f.rangeNote ? w(f.rangeNote) : t('labCat.noRange')}
+          </p>
         ) : (
           <div className="border-border @container overflow-x-auto rounded-md border">
             <table className="w-full border-collapse">
@@ -317,7 +325,9 @@ function FindingBlock({
                     <tr className={cn(editing === r.id && 'bg-primary-tint/40')}>
                       <td className={cn(td, 'min-w-30')}>
                         {sexText(t, r.sex)}, {ageSpan(t, r)}
-                        {r.note && <span className="text-ink-3 block text-[13px]">{r.note}</span>}
+                        {r.note && (
+                          <span className="text-ink-3 block text-[13px]">{w(r.note)}</span>
+                        )}
                       </td>
                       <td
                         className={cn(td, 'font-mono text-[13px] whitespace-nowrap tabular-nums')}
@@ -434,6 +444,7 @@ function AnswerColours({
   mayEdit: boolean
 }) {
   const { t } = useTranslation()
+  const w = useLabWords()
   const save = useLabColours()
   const kept = (f.colors && !bandsOf(f.colors) ? f.colors : {}) as Record<string, string>
   const [draft, setDraft] = useState<Record<string, string> | null>(null)
@@ -478,7 +489,7 @@ function AnswerColours({
               {mayEdit ? (
                 <input
                   type="color"
-                  aria-label={t('labCat.colours.of', { answer: o })}
+                  aria-label={t('labCat.colours.of', { answer: w(o) })}
                   value={colour ?? '#ffffff'}
                   onChange={(e) => setDraft({ ...shown, [o]: e.target.value })}
                   className="size-6 flex-none cursor-pointer rounded border-0 bg-transparent p-0"
@@ -490,7 +501,7 @@ function AnswerColours({
                   style={{ background: colour ?? 'transparent' }}
                 />
               )}
-              <span className={cn('min-w-0 break-words', !colour && 'text-ink-3')}>{o}</span>
+              <span className={cn('min-w-0 break-words', !colour && 'text-ink-3')}>{w(o)}</span>
             </label>
           )
         })}

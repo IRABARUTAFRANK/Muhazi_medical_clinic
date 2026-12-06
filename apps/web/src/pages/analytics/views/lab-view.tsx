@@ -9,6 +9,7 @@ import { minutes, num, when, type TFn } from '../format'
 import { DataTable, Figures, LoadError, Quiet, useExport, ViewSkeleton } from '../kit'
 import { analyticsReport } from '../reports'
 import type { ViewProps } from '../view-props'
+import { useLabWords } from '@/lib/lab-words'
 
 type NotDone = NonNullable<LabSummary['notDone']>[number]
 
@@ -32,7 +33,8 @@ export function LabView({ view, period, dept, clinic }: ViewProps) {
   const focus: 'tests' | 'turnaround' | 'verification' | 'byTest' =
     view === 'turnaround' || view === 'verification' || view === 'byTest' ? view : 'tests'
 
-  useExport(() => (lab ? labReport(lab, p, ta, rules?.minN ?? 5, t, clinic) : null))
+  const lw = useLabWords()
+  useExport(() => (lab ? labReport(lab, p, ta, rules?.minN ?? 5, t, clinic, lw.test) : null))
 
   if (q.error) return <LoadError error={q.error} />
   if (!lab) return <ViewSkeleton />
@@ -102,6 +104,7 @@ function LabPanels({
   focus: 'tests' | 'turnaround' | 'verification' | 'byTest'
 }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   const mostOrdered = (
     <Panel key="most" i={1} icon={ListOrdered} tint="teal" title={t('analytics.lab.mostOrdered')}>
       {lab.byTest.length === 0 ? (
@@ -110,7 +113,7 @@ function LabPanels({
         <PickBars
           rows={lab.byTest.slice(0, 15).map((x) => ({
             key: x.test,
-            label: x.test,
+            label: lw.test(x.test),
             value: Number(x.count),
           }))}
         />
@@ -133,8 +136,8 @@ function LabPanels({
           {
             key: 'test',
             label: t('analytics.lab.test'),
-            cell: (r) => <b>{r.test}</b>,
-            sort: (r) => r.test,
+            cell: (r) => <b>{lw.test(r.test)}</b>,
+            sort: (r) => lw.test(r.test),
           },
           {
             key: 'patient',
@@ -274,6 +277,8 @@ function labReport(
   minN: number,
   t: TFn,
   clinic: ViewProps['clinic'],
+  /** 0242: the name of a test in the person's language */
+  said: (test: string) => string,
 ) {
   const fig = (n: number, v: number | null) => (n >= minN ? v : null)
   return analyticsReport({
@@ -299,7 +304,7 @@ function labReport(
               { label: t('analytics.lab.test') },
               { label: t('analytics.lab.count'), kind: 'number' },
             ],
-            rows: lab.byTest.map((x) => [x.test, Number(x.count)]),
+            rows: lab.byTest.map((x) => [said(x.test), Number(x.count)]),
             totals: [1],
           },
           {
@@ -310,7 +315,7 @@ function labReport(
               { label: t('analytics.patient') },
               { label: t('analytics.reason') },
             ],
-            rows: (lab.notDone ?? []).map((r) => [r.at, r.test, r.patient, r.reason]),
+            rows: (lab.notDone ?? []).map((r) => [r.at, said(r.test), r.patient, r.reason]),
           },
           {
             title: t('analytics.wait.turnaroundTitle'),

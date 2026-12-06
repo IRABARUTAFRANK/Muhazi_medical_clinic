@@ -9,6 +9,7 @@ import { ShownList } from '@/components/ui/list-tools'
 import { SearchSelect } from '@/components/ui/search-select'
 import { useLabLinks, useSetLabLink, type LabLink } from '@/lib/api/lab-results'
 import { labFold, type LabExamLine } from '@/lib/lab-catalogue'
+import { useLabWords } from '@/lib/lab-words'
 import { formatNumber } from '@mmc/shared'
 import { cn } from '@/lib/utils'
 
@@ -36,6 +37,7 @@ export function LabLinksCard({
   onError: (message: string) => void
 }) {
   const { t } = useTranslation()
+  const w = useLabWords()
   const { data: links } = useLabLinks()
   const set = useSetLabLink()
   const [editing, setEditing] = useState<string | null>(null)
@@ -47,7 +49,9 @@ export function LabLinksCard({
   const words = labFold(q).split(' ').filter(Boolean)
   const found = words.length
     ? links.filter((l) => {
-        const hay = labFold([l.name, l.tariffCode, l.code, l.examName].filter(Boolean).join(' '))
+        const hay = labFold(
+          [l.name, l.tariffCode, l.code, l.examName, w.name(l.examName)].filter(Boolean).join(' '),
+        )
         return words.every((w) => hay.includes(w))
       })
     : links
@@ -131,8 +135,7 @@ export function LabLinksCard({
                           .filter((e) => e.active)
                           .map((e) => ({
                             value: e.code,
-                            label: e.name,
-                            sub: e.nameFr ?? undefined,
+                            label: w.name(e.name, e.nameFr),
                             // 0239: seen, and linked like any other
                             hint: standard?.has(e.code) ? t('labCat.standard.short') : undefined,
                             keywords: e.hay,
@@ -173,7 +176,7 @@ export function LabLinksCard({
                               onClick={() => onOpen(l.exam!)}
                               className="text-primary cursor-pointer bg-transparent text-left text-[14px] font-medium break-words hover:underline"
                             >
-                              {l.examName}
+                              {w.name(l.examName)}
                             </button>
                             <Badge tone={l.how === 'chosen' ? 'blue' : 'grey'} dot={false}>
                               {t(`labCat.links.how.${l.how ?? 'name'}`)}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useReleaseUnpriced, useVisitUnpriced } from '@/lib/api/unpriced'
 import { useConfirm } from '@/lib/confirm'
+import { useLabWords } from '@/lib/lab-words'
 
 /**
  * 0235 · On the bill of a visit: the tests that have no price yet. They are not on the bill and
@@ -22,6 +23,7 @@ export function UnpricedBillNote({
   onDone?: (message: string) => void
 }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   const confirm = useConfirm()
   const waiting = useVisitUnpriced(encounterId)
   const release = useReleaseUnpriced()
@@ -66,14 +68,14 @@ export function UnpricedBillNote({
         {waiting.map((o) => (
           <li key={o.id} className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <span className="text-ink min-w-[min(10rem,100%)] flex-1 text-[14px] font-medium break-words">
-              {o.test}
+              {lw.test(o.test)}
             </span>
             {mayRelease && (
               <Button
                 size="sm"
                 variant="tint-grey"
                 disabled={release.isPending}
-                onClick={() => void leave(o.id, o.test)}
+                onClick={() => void leave(o.id, lw.test(o.test))}
               >
                 {t('unpricedHold.release')}
               </Button>

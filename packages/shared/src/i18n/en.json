@@ -13085,6 +13085,11 @@
       "unreadable": "The form of this exam could not be read ({{message}}): the result is written as text for now.",
       "unitOf": "Unit of {{name}}",
       "unitHint": "The unit of the value you type. It is kept and shown in this unit, with its normal values."
+    },
+    "words": {
+      "allNormal": "All values within normal limits.",
+      "critical": "CRITICAL:",
+      "outside": "Outside normal:"
     }
   },
   "listView": {

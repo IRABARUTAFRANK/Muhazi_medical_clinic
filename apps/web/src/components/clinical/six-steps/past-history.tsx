@@ -7,6 +7,7 @@ import { PrivacyNotice } from '@/components/clinical/record-privacy'
 import { usePastHistory, type PastVisit } from '@/lib/api/past-history'
 import { noDiagnosisText } from '@/lib/no-diagnosis'
 import { cn } from '@/lib/utils'
+import { LabSaid } from '@/components/lab/lab-said'
 
 /**
  * Step 1: the patient's past, when it is not their first time (0127 visit_past_history). Each
@@ -151,10 +152,19 @@ function PastVisitRow({ visit: v, open: first }: { visit: PastVisit; open: boole
                       aria-hidden="true"
                       className="mr-1 inline align-[-1px]"
                     />
-                    <b className="font-semibold">{x.test}</b>
+                    <b className="font-semibold">
+                      <LabSaid test={x.test} />
+                    </b>
                     {': '}
-                    {[x.findings, x.impression].filter(Boolean).join(' — ') ||
-                      t(`clinical.status.${x.status}`, { defaultValue: x.status })}
+                    {x.findings || x.impression ? (
+                      <>
+                        {x.findings && <LabSaid text={x.findings} />}
+                        {x.findings && x.impression ? ' — ' : ''}
+                        {x.impression && <LabSaid impression={x.impression} />}
+                      </>
+                    ) : (
+                      t(`clinical.status.${x.status}`, { defaultValue: x.status })
+                    )}
                   </span>
                 ))}
               </dd>

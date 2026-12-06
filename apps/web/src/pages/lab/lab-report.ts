@@ -13,6 +13,7 @@ import { allergiesForDoc } from '@/lib/api/patients'
 import { registrationText } from '@/lib/api/staff'
 import { openMedicalReport } from '@/lib/medical-report'
 import { useLetterhead, useMedicalReportLabels, usePrintedBy } from '@/lib/report-parts'
+import { useLabWords } from '@/lib/lab-words'
 
 /* What a test's row and the block of a patient's tests share: the look of a state, the age, the
  * wait, and the result report (one test, or several results of one visit on one report). */
@@ -58,6 +59,8 @@ export function useLabReport(desk = false) {
   const { t } = useTranslation()
   const letterhead = useLetterhead()
   const labels = useMedicalReportLabels()
+  // 0242: the report is printed in the person's language, like its headings
+  const w = useLabWords()
   const printedBy = usePrintedBy()
   const qc = useQueryClient()
   return (list: LabOrder[]): boolean => {
@@ -124,21 +127,21 @@ export function useLabReport(desk = false) {
               if (!d || d.findings.length === 0)
                 return [
                   {
-                    name: x.test,
-                    findings: x.findings,
-                    impression: x.impression,
+                    name: w.test(x.test),
+                    findings: w.text(x.findings) || null,
+                    impression: w.impression(x.impression) || null,
                     verified: x.verified,
                   },
                 ]
               const measured = d.findings.filter((f) => f.scale !== 'NAR')
               const text = d.findings.filter((f) => f.scale === 'NAR')
               const rows: ReportTest[] = measured.map((f) => ({
-                name: f.name,
+                name: w.name(f.name, f.nameFr),
                 findings: null,
                 impression: null,
                 verified: x.verified,
-                panel: x.test,
-                value: f.raw,
+                panel: w.test(x.test),
+                value: f.scale === 'ORD' || f.scale === 'NOM' ? w(f.raw) : f.raw,
                 unit: f.unit,
                 range:
                   f.scale === 'QN'
@@ -151,7 +154,7 @@ export function useLabReport(desk = false) {
                             ? `≤ ${numText(f.range.high, f.decimals ?? 0)}`
                             : null
                       : null
-                    : (f.normalOptions ?? []).join(', ') || null,
+                    : (f.normalOptions ?? []).map((o) => w(o)).join(', ') || null,
                 flag:
                   f.flag === 'LL' || f.flag === 'HH'
                     ? 'CRIT'
@@ -161,8 +164,9 @@ export function useLabReport(desk = false) {
               }))
               if (text.length || d.comment)
                 rows.push({
-                  name: x.test,
-                  findings: text.map((f) => `${f.name}: ${f.raw}`).join('\n') || null,
+                  name: w.test(x.test),
+                  findings:
+                    text.map((f) => `${w.name(f.name, f.nameFr)}: ${f.raw}`).join('\n') || null,
                   impression: d.comment,
                   verified: x.verified,
                 })

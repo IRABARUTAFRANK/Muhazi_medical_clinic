@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils'
 import './visit-motion.css'
 import { vitalName } from '@/lib/api/vitals'
 import { Loading } from '@/components/ui/busy'
+import { useLabWords } from '@/lib/lab-words'
 
 const at = (iso: string | null) => (iso ? formatTime(new Date(iso)) : '')
 const day = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}`
@@ -72,6 +73,7 @@ export function VisitJourney({
   compact?: boolean
 }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   const { data: j, isLoading, error } = useVisitJourney(encounterId)
   if (error)
     return (
@@ -246,7 +248,7 @@ export function VisitJourney({
               {j.tests.map((x, i) => (
                 <Line
                   key={i}
-                  main={`${x.test}${x.result ? ` — ${x.result}` : ''}`}
+                  main={`${lw.test(x.test)}${x.result ? ` — ${lw.impression(x.result)}` : ''}`}
                   meta={[t(`lab.status.${x.status}`, { defaultValue: x.status }), at(x.at), x.by]
                     .filter(Boolean)
                     .join(' · ')}

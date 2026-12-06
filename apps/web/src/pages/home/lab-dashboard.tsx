@@ -50,6 +50,7 @@ import { DeskBlocks } from './home-desks'
 import { NotAllowedNotice } from '@/components/clinical/perm-gate'
 import { useSwitchedOff } from '@/lib/api/permissions'
 import { useHomeDesks } from './home-desks-rules'
+import { useLabWords } from '@/lib/lab-words'
 
 /**
  * Laboratory dashboard (lab technicians; sonographers for imaging): the bench in the manager
@@ -60,6 +61,7 @@ import { useHomeDesks } from './home-desks-rules'
  */
 export function LabDashboard({ user }: { user: StaffUser }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   // samples and results follow the manager's switch; the worklist stays readable
   const switchedOff = useSwitchedOff(user)
   const now = useNow()
@@ -95,7 +97,9 @@ export function LabDashboard({ user }: { user: StaffUser }) {
   const [bookingError, setBookingError] = useState<string | null>(null)
   // the tests of one patient's visit stand together (as on the worklist); the search keeps a
   // block when one of its tests matches and points out which
-  const bench = visitBlocks(open, (o) => matches(query, o.patient, o.test, o.fileNumber, o.ticket))
+  const bench = visitBlocks(open, (o) =>
+    matches(query, o.patient, o.test, lw.test(o.test), o.fileNumber, o.ticket),
+  )
   const doneBlocks = visitBlocks(done)
   // the laboratory's own shelves (reagents, supplies): low or expiring soon
   const { data: stock } = useStockOverview()
@@ -307,7 +311,7 @@ export function LabDashboard({ user }: { user: StaffUser }) {
                     rows={s.byTest.map((b, i) => ({
                       key: b.test,
                       pill: <Pill tint={i === 0 ? 'amber' : 'teal'}>{i + 1}</Pill>,
-                      label: b.test,
+                      label: lw.test(b.test),
                       value: String(b.count),
                     }))}
                   />
@@ -365,7 +369,7 @@ export function LabDashboard({ user }: { user: StaffUser }) {
             <ListRows
               rows={s!.notDone!.map((x) => ({
                 key: x.id,
-                label: `${x.test} · ${x.patient}`,
+                label: `${lw.test(x.test)} · ${x.patient}`,
                 value: [formatTime(new Date(x.at)), x.reason].filter(Boolean).join(' · '),
               }))}
             />

@@ -99,6 +99,7 @@ import { medicineRuleNotice, pickedMedicineRule } from '@/lib/medicine-rule'
 import { examTest, useUnpricedTests } from '@/lib/api/unpriced'
 import { useLabCatalogue } from '@/lib/api/lab-catalogue'
 import { labFold } from '@/lib/lab-catalogue'
+import { useLabWords } from '@/lib/lab-words'
 import { useLabLinks } from '@/lib/api/lab-results'
 import { useUnpricedGuard } from '@/lib/unpriced-guard'
 import { cn } from '@/lib/utils'
@@ -392,6 +393,12 @@ export function ClinicalCard({
   const [mode, setMode] = useState<'note' | 'dd' | 'rx' | 'test' | null>(null)
   // 0238: the groups of exams usually asked for together, and the test each exam is asked by
   const { data: labCat } = useLabCatalogue(mode === 'test')
+  // 0242: a laboratory test, its group and its result in the person's language
+  const lw = useLabWords()
+  const testName = (s: Treatment) => {
+    const said = treatmentName(s, i18n.language)
+    return s.group === 'lab' ? lw.test(said) : said
+  }
   const { data: labLinks } = useLabLinks(mode === 'test')
   // editing or removing a diagnosis, editing a note (0104): the line's form, with the reason
   const [dxEdit, setDxEdit] = useState<{
@@ -679,9 +686,9 @@ export function ClinicalCard({
             // diagnoses, plan, the orders to the nurses); a removed diagnosis is not part of it
             ...sixStepsOfVisit(data, t),
             tests: data.orders.map((o) => ({
-              name: o.test,
-              findings: o.result?.findings ?? null,
-              impression: o.result?.impression ?? null,
+              name: lw.test(o.test),
+              findings: lw.text(o.result?.findings) || null,
+              impression: lw.impression(o.result?.impression) || null,
               verified: !!o.result?.verified,
             })),
             treatments: report?.treatments ?? [],
@@ -1123,7 +1130,7 @@ export function ClinicalCard({
     const plain = picked.filter((x) => !x.orderStation)
     const chosen = picked.filter((x) => !!x.orderStation)
     if (chosen.length === 0) {
-      const listP = plain.map((s) => treatmentName(s, i18n.language)).join(', ')
+      const listP = plain.map((s) => testName(s)).join(', ')
       if (
         !(await confirm({
           title: t('confirm.visit.treatments.title', { name }),
@@ -1142,7 +1149,7 @@ export function ClinicalCard({
     if (scans && order.scanBy === 'other' && !doer)
       return setLocalError(t('clinical.errors.scanDoctor'))
     if (doer && chosen.some((s) => !isScan(s))) return setLocalError(t('clinical.errors.scanOnly'))
-    const list = picked.map((s) => treatmentName(s, i18n.language)).join(', ')
+    const list = picked.map((s) => testName(s)).join(', ')
     if (
       !(await confirm({
         title: t('confirm.visit.tests', { name }),
@@ -1222,7 +1229,7 @@ export function ClinicalCard({
         if (
           !(await confirm({
             title: t('confirm.visit.askInsurer', {
-              item: treatmentName(s, i18n.language),
+              item: testName(s),
               insurer: insurerName,
             }),
             body: t('confirm.visit.askInsurerBody', { price: formatRwf(input.listPrice) }),
@@ -1252,7 +1259,7 @@ export function ClinicalCard({
   const tellStandard = async (list: Treatment[]): Promise<boolean> => {
     const names = {
       count: list.length,
-      list: list.map((x) => treatmentName(x, i18n.language)).join(', '),
+      list: list.map((x) => testName(x)).join(', '),
     }
     if (!mayUnlisted) {
       await confirm({
@@ -1288,17 +1295,21 @@ export function ClinicalCard({
     const price = testPrice(s)
     return {
       value: s.id,
-      label: treatmentName(s, i18n.language),
+      label: testName(s),
       group,
       // 0233: a test without a price is asked for all the same; the desk gives the price
       hint:
         price != null ? formatRwf(price) : s.orderStation ? t('clinical.noPriceYet') : undefined,
       // 0238: the form it opens, when the test bears another name (a line of a list)
       sub:
-        s.formName && labFold(s.formName) !== labFold(treatmentName(s, i18n.language))
-          ? t('clinical.testForm', { form: s.formName })
+        s.formName &&
+        labFold(s.formName) !== labFold(treatmentName(s, i18n.language)) &&
+        lw.name(s.formName) !== testName(s)
+          ? t('clinical.testForm', { form: lw.name(s.formName) })
           : undefined,
-      keywords: [s.code, s.nameEn, s.nameFr, s.nameKin, s.formName].filter(Boolean).join(' '),
+      keywords: [s.code, s.nameEn, s.nameFr, s.nameKin, s.formName, testName(s)]
+        .filter(Boolean)
+        .join(' '),
     }
   }
   // 0239: the standard exams on none of the clinic's lists, under their own heading
@@ -1312,8 +1323,7 @@ export function ClinicalCard({
   // tests (Laboratory, Ultrasound), then every other treatment of the clinic; a desk's staff
   // registering their own test see that desk only
   const placed = new Set<string>()
-  const byName = (a: Treatment, b: Treatment) =>
-    treatmentName(a, i18n.language).localeCompare(treatmentName(b, i18n.language))
+  const byName = (a: Treatment, b: Treatment) => testName(a).localeCompare(testName(b))
   const offered = (s: Treatment) => !order.services.includes(s.id) && !placed.has(s.id)
   const testOptions = [
     ...(clinician
@@ -1357,7 +1367,7 @@ export function ClinicalCard({
     ? (labCat?.profiles ?? [])
         .map((p) => ({
           code: p.code,
-          name: (i18n.language.startsWith('fr') && p.nameFr) || p.name,
+          name: lw.name(p.name, p.nameFr),
           tests: p.exams
             .map((c) => testOfExam.get(c))
             .filter((id): id is string => !!id && treatments.some((x) => x.id === id)),
@@ -1991,7 +2001,7 @@ export function ClinicalCard({
           >
             {chosenTests.map((s) => {
               const price = testPrice(s)
-              const label = treatmentName(s, i18n.language)
+              const label = testName(s)
               return (
                 // on a phone the price and the cross go under the name (to the right) instead of
                 // squeezing it into a strip where a long word runs over the price
@@ -2720,7 +2730,8 @@ export function ClinicalCard({
       </Badge>
       <span className="min-w-0 flex-[1_1_14rem]">
         <span className="block font-semibold">
-          {o.test} <span className="text-ink-3 text-xs">· {t(`clinical.status.${o.status}`)}</span>
+          {lw.test(o.test)}{' '}
+          <span className="text-ink-3 text-xs">· {t(`clinical.status.${o.status}`)}</span>
         </span>
         {o.reason && <span className="text-ink-3 block text-xs">{o.reason}</span>}
         {/* 0141: an ultrasound done by a doctor, not the desk */}
@@ -2760,7 +2771,9 @@ export function ClinicalCard({
             // and when) and unfolds to the whole result; "Open wide" as before.
             const lab = labDetailOf((o.result.detail as { lab?: unknown } | null | undefined)?.lab)
             const shown = shownResults.has(o.id)
-            const words = [o.result.impression, o.result.findings].filter(Boolean).join(' · ')
+            const words = [lw.impression(o.result.impression), lw.text(o.result.findings)]
+              .filter(Boolean)
+              .join(' · ')
             return (
               <span className="bg-green-bg/60 mt-1 flex min-w-0 flex-col gap-1 rounded-md px-2.5 py-1.5 text-[13px]">
                 <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -2825,9 +2838,13 @@ export function ClinicalCard({
                       <LabResultView compact className="text-ink my-1 text-left" detail={lab} />
                     ) : (
                       <>
-                        {o.result.findings && <span className="block">{o.result.findings}</span>}
+                        {o.result.findings && (
+                          <span className="block">{lw.text(o.result.findings)}</span>
+                        )}
                         {o.result.impression && (
-                          <span className="block font-semibold">{o.result.impression}</span>
+                          <span className="block font-semibold">
+                            {lw.impression(o.result.impression)}
+                          </span>
                         )}
                       </>
                     )}
@@ -2864,7 +2881,7 @@ export function ClinicalCard({
                         : result.verify
                           ? 'confirm.visit.resultVerify'
                           : 'confirm.visit.result',
-                      { test: o.test, name },
+                      { test: lw.test(o.test), name },
                     ),
                     body: t(
                       correcting

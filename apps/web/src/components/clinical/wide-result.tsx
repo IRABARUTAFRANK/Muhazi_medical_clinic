@@ -5,6 +5,7 @@ import { formatDate, formatTime } from '@mmc/shared'
 import { LabResultView } from '@/components/lab/lab-result-view'
 import { SidePanel } from '@/components/ui/side-panel'
 import { useLabResultDetail } from '@/lib/api/lab-results'
+import { useLabWords } from '@/lib/lab-words'
 
 /** What a result is made of, wherever it is shown (the record, the doctor's results, the lab). */
 export interface ResultView {
@@ -36,6 +37,8 @@ const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Dat
  */
 export function WideResult({ result, className }: { result: ResultView; className?: string }) {
   const { t } = useTranslation()
+  // 0242: the test's name and a result in words, in the person's language
+  const w = useLabWords()
   const [open, setOpen] = useState(false)
   // 0224: a result typed into the form of its exam is drawn value by value
   const { data: lab } = useLabResultDetail(result.requestId, open)
@@ -57,9 +60,9 @@ export function WideResult({ result, className }: { result: ResultView; classNam
         onClose={() => setOpen(false)}
         hue="teal"
         icon={FlaskConical}
-        title={result.test}
+        title={w.test(result.test)}
         subtitle={[result.patient, result.station].filter(Boolean).join(' · ') || undefined}
-        ariaLabel={t('results.wideAria', { test: result.test })}
+        ariaLabel={t('results.wideAria', { test: w.test(result.test) })}
       >
         <div className="flex flex-col gap-4 text-[16px] leading-relaxed">
           {(result.orderedBy || result.orderedAt || result.reason) && (
@@ -90,7 +93,7 @@ export function WideResult({ result, className }: { result: ResultView; classNam
               <h3 className="text-ink-2 m-0 mb-1 text-[13px] font-semibold uppercase">
                 {t('clinical.findings')}
               </h3>
-              <p className="m-0 whitespace-pre-wrap">{result.findings || '—'}</p>
+              <p className="m-0 whitespace-pre-wrap">{w.text(result.findings) || '—'}</p>
             </section>
           )}
           {!lab && result.impression && (
@@ -98,7 +101,9 @@ export function WideResult({ result, className }: { result: ResultView; classNam
               <h3 className="text-ink-2 m-0 mb-1 text-[13px] font-semibold uppercase">
                 {t('clinical.impression')}
               </h3>
-              <p className="m-0 font-semibold whitespace-pre-wrap">{result.impression}</p>
+              <p className="m-0 font-semibold whitespace-pre-wrap">
+                {w.impression(result.impression)}
+              </p>
             </section>
           )}
           <p className="text-ink-3 border-border m-0 border-t pt-3 text-[13px]">

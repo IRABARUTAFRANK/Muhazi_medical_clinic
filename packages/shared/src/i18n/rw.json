@@ -13094,6 +13094,11 @@
       "unreadable": "Ifishi y’iki kizamini ntiyashoboye gusomwa ({{message}}): ubu igisubizo cyandikwa mu magambo.",
       "unitOf": "Igipimo cya {{name}}",
       "unitHint": "Igipimo cy’umubare wandika. Ubikwa kandi ukerekanwa muri iki gipimo, hamwe n’ibipimo bisanzwe byawo."
+    },
+    "words": {
+      "allNormal": "Ibipimo byose biri mu bisanzwe.",
+      "critical": "BIKOMEYE:",
+      "outside": "Ibitari mu bisanzwe:"
     }
   },
   "listView": {

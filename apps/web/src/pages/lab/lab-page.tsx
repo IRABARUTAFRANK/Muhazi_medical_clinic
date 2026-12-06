@@ -24,6 +24,7 @@ import { NotAllowedNotice } from '@/components/clinical/perm-gate'
 import { useCan } from '@/lib/api/permissions'
 import { useCanDesk, type DeskId } from '@/lib/api/desks'
 import { LabVisitBlock } from './lab-visit-block'
+import { useLabWords } from '@/lib/lab-words'
 
 const LAB_DESKS: readonly DeskId[] = ['laboratory', 'ultrasound']
 
@@ -65,6 +66,7 @@ export function LabPage({ user }: { user: StaffUser }) {
 
 function LabWorklist({ user }: { user: StaffUser }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   // the list stays readable; taking samples and writing results follow the manager's switch
   const can = useCan(user)
   const now = useNow()
@@ -106,7 +108,7 @@ function LabWorklist({ user }: { user: StaffUser }) {
     sortOrders(orders, sort),
     (o) =>
       (tab === 'open' ? inFilter(o) : who === 'all' || byMe(o)) &&
-      matches(query, o.patient, o.test, o.fileNumber, o.ticket),
+      matches(query, o.patient, o.test, lw.test(o.test), o.fileNumber, o.ticket),
   )
   const totals = blockTotals(shown)
   const paged = usePaged(

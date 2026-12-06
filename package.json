@@ -26,6 +26,7 @@
     "sb:set-email": "node scripts/set-staff-email.mjs",
     "sb:create-staff": "node scripts/create-staff.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",
+    "lab:words": "node scripts/lab-words.mjs",
     "shots:responsive": "node scripts/responsive-sweep.mjs"
   },
   "devDependencies": {

@@ -26,6 +26,7 @@ import { useUnpricedTests } from '@/lib/api/unpriced'
 import { useConfirm } from '@/lib/confirm'
 import { labFold, LAB_SECTIONS, type LabExamLine } from '@/lib/lab-catalogue'
 import { navForUser } from '@/lib/nav'
+import { useLabWords } from '@/lib/lab-words'
 import { cn } from '@/lib/utils'
 import { LabExamPanel } from './lab-exam-panel'
 import { LabLinksCard } from './lab-links-card'
@@ -69,10 +70,17 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
   const [notice, setNotice] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  // a reference book: by name
+  // a reference book: by name, in the person's language (0242), found by that name too
+  const lw = useLabWords()
   const exams = useMemo(
-    () => [...(cat?.exams ?? [])].sort((x, y) => x.name.localeCompare(y.name)),
-    [cat],
+    () =>
+      [...(cat?.exams ?? [])]
+        .map((e) => {
+          const said = lw.name(e.name, e.nameFr)
+          return { ...e, said, hay: said === e.name ? e.hay : `${e.hay} ${labFold(said)}` }
+        })
+        .sort((x, y) => x.said.localeCompare(y.said)),
+    [cat, lw],
   )
   const words = labFold(q).split(' ').filter(Boolean)
   const shown = exams.filter(
@@ -250,8 +258,9 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                         key={p.code}
                         className="border-border bg-surface/60 flex min-w-0 flex-col gap-1 rounded-md border px-3 py-2"
                       >
-                        <span className="text-ink text-[14px] font-semibold">{p.name}</span>
-                        {p.nameFr && <span className="text-ink-3 text-[13px]">{p.nameFr}</span>}
+                        <span className="text-ink text-[14px] font-semibold">
+                          {lw.name(p.name, p.nameFr)}
+                        </span>
                         <span className="flex flex-wrap gap-1">
                           {p.exams.map((c) => (
                             <button
@@ -272,7 +281,7 @@ export function LabCataloguePage({ user }: { user: StaffUser }) {
                                 />
                               )}
                               <span className="min-w-0 break-words">
-                                {nameOf.get(c)?.name ?? c}
+                                {nameOf.get(c)?.said ?? c}
                               </span>
                               <span className="sr-only">
                                 {' '}
@@ -507,6 +516,7 @@ function ExamRow({
   onOpen: () => void
 }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   return (
     <li className="border-border border-b last:border-b-0">
       <button
@@ -518,9 +528,8 @@ function ExamRow({
           <span
             className={cn('text-ink block text-[14px] font-semibold', !e.active && 'text-ink-3')}
           >
-            {e.name}
+            {lw.name(e.name, e.nameFr)}
           </span>
-          {e.nameFr && <span className="text-ink-3 block text-[13px]">{e.nameFr}</span>}
         </span>
         <span className="flex min-w-0 flex-wrap items-center gap-1.5">
           <Badge tone="grey" dot={false}>

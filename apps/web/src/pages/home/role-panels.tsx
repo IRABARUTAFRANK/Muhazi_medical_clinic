@@ -64,6 +64,7 @@ import { HandoverBadge } from '@/components/clinical/handover-badge'
 import type { QueueHandover } from '@/lib/api/visits'
 import { useSession } from '@/store/session'
 import { cn } from '@/lib/utils'
+import { LabSaid } from '@/components/lab/lab-said'
 
 /*
  * Panels of the role homes (doctor, cashier, and the lab / pharmacy / sonography desks that
@@ -654,9 +655,12 @@ function InboxResult({
         {t(!r.verified ? 'home.unverified' : r.reviewed ? 'home.seen' : 'home.verified')}
       </Pill>
       <span className="min-w-[min(160px,100%)] flex-1">
-        <span className="block font-semibold">{grouped ? r.test : `${r.test} · ${r.name}`}</span>
+        <span className="block font-semibold">
+          <LabSaid test={r.test} />
+          {grouped ? '' : ` · ${r.name}`}
+        </span>
         <span className="text-ink-3 block text-[13px] tabular-nums">
-          {r.impression} · {r.at}
+          <LabSaid impression={r.impression} /> · {r.at}
           {r.corrected ? ` · ${t('home.correctedResult')}` : ''}
         </span>
       </span>

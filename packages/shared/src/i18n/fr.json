@@ -13085,6 +13085,11 @@
       "unreadable": "Le formulaire de cet examen n’a pas pu être lu ({{message}}) : le résultat est écrit en texte pour l’instant.",
       "unitOf": "Unité de {{name}}",
       "unitHint": "L’unité de la valeur que vous tapez. Elle est gardée et affichée dans cette unité, avec ses valeurs normales."
+    },
+    "words": {
+      "allNormal": "Toutes les valeurs sont dans les limites normales.",
+      "critical": "CRITIQUE :",
+      "outside": "Hors des valeurs normales :"
     }
   },
   "listView": {

@@ -14,6 +14,7 @@ import {
   type SavedFinding,
   type Zone,
 } from '@/lib/lab-result'
+import { useLabWords } from '@/lib/lab-words'
 import { cn } from '@/lib/utils'
 
 const TONE_TEXT: Record<FlagTone, string> = {
@@ -119,6 +120,8 @@ export function ColourScale({
   >
   className?: string
 }) {
+  // 0242: the answers are shown in the person's language (what was saved stays as the exam has it)
+  const w = useLabWords()
   const colors = finding.colors
   if (!colors) return null
   const pads: { label: string; color: string; on: boolean }[] =
@@ -135,7 +138,7 @@ export function ColourScale({
       : (finding.options ?? Object.keys(colors))
           .filter((o) => (colors as Record<string, string>)[o])
           .map((o) => ({
-            label: o,
+            label: w(o),
             color: (colors as Record<string, string>)[o]!,
             on: o === finding.raw,
           }))
@@ -216,6 +219,10 @@ export function LabResultView({
   className?: string
 }) {
   const { t } = useTranslation()
+  const w = useLabWords()
+  /** A number or a text typed stays as typed; an answer of the exam is said in the language. */
+  const shown = (f: Pick<SavedFinding, 'scale' | 'raw'>) =>
+    f.scale === 'ORD' || f.scale === 'NOM' ? w(f.raw) : f.raw
   const critical = detail.findings.filter((f) => isCritical(f.flag))
   const outside = detail.findings.filter((f) => isOutside(f.flag) && !isCritical(f.flag))
   const normal = detail.findings.filter((f) => f.flag === 'N').length
@@ -238,7 +245,9 @@ export function LabResultView({
           <TriangleAlert size={16} aria-hidden="true" className="mt-0.5 flex-none" />
           <span className="min-w-0">
             {t('labRes.criticalLead', { count: critical.length })}{' '}
-            {critical.map((f) => `${f.name} ${f.raw}${f.unit ? ` ${f.unit}` : ''}`).join(' · ')}
+            {critical
+              .map((f) => `${w.name(f.name, f.nameFr)} ${f.raw}${f.unit ? ` ${f.unit}` : ''}`)
+              .join(' · ')}
           </span>
         </p>
       )}
@@ -280,10 +289,9 @@ export function LabResultView({
               )}
             >
               <span className="min-w-[min(11rem,100%)] flex-[2_1_11rem]">
-                <span className="text-ink block text-[14px] font-medium break-words">{f.name}</span>
-                {f.nameFr && f.nameFr !== f.name && (
-                  <span className="text-ink-3 block text-[12.5px] break-words">{f.nameFr}</span>
-                )}
+                <span className="text-ink block text-[14px] font-medium break-words">
+                  {w.name(f.name, f.nameFr)}
+                </span>
               </span>
               {f.scale === 'NAR' ? (
                 <span className="text-ink min-w-[min(14rem,100%)] flex-[5_1_14rem] text-[14px] break-words whitespace-pre-wrap">
@@ -298,7 +306,7 @@ export function LabResultView({
                         TONE_TEXT[tone],
                       )}
                     >
-                      {f.raw}
+                      {shown(f)}
                     </span>
                     {f.unit && <span className="text-ink-3 font-mono text-[12.5px]">{f.unit}</span>}
                     <FlagChip flag={f.flag} />
@@ -310,7 +318,7 @@ export function LabResultView({
                           <span className="font-mono tabular-nums">{refText(f)}</span>
                           <span className="text-ink-3 block text-[12px]">
                             {sexText(t, f.range.sex)}, {ageSpan(t, f.range)}
-                            {f.range.note ? ` · ${f.range.note}` : ''}
+                            {f.range.note ? ` · ${w(f.range.note)}` : ''}
                           </span>
                         </>
                       ) : (
@@ -318,7 +326,9 @@ export function LabResultView({
                       )
                     ) : (f.normalOptions ?? []).length > 0 ? (
                       <span className="text-ink-3">
-                        {t('labCat.normalIs', { list: (f.normalOptions ?? []).join(', ') })}
+                        {t('labCat.normalIs', {
+                          list: (f.normalOptions ?? []).map((o) => w(o)).join(', '),
+                        })}
                       </span>
                     ) : null}
                   </span>
@@ -354,7 +364,9 @@ export function LabResultView({
               {a.by ? ` · ${a.by}` : ''} — {a.reason}
               <span className="text-ink-3 block">
                 {t('labRes.before')}:{' '}
-                {a.before.map((b) => `${b.name} ${b.raw}${b.unit ? ` ${b.unit}` : ''}`).join(' · ')}
+                {a.before
+                  .map((b) => `${w.name(b.name)} ${w(b.raw)}${b.unit ? ` ${b.unit}` : ''}`)
+                  .join(' · ')}
               </span>
             </li>
           ))}
@@ -378,6 +390,7 @@ export function LabOutsideLine({
   max?: number
   className?: string
 }) {
+  const w = useLabWords()
   // the critical ones first
   const out = [
     ...detail.findings.filter((f) => isCritical(f.flag)),
@@ -390,9 +403,9 @@ export function LabOutsideLine({
     >
       {out.slice(0, max).map((f) => (
         <span key={f.code} className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
-          <span className="text-ink-2 min-w-0 break-words">{f.name}</span>
+          <span className="text-ink-2 min-w-0 break-words">{w.name(f.name, f.nameFr)}</span>
           <span className="text-ink font-semibold whitespace-nowrap tabular-nums">
-            {f.raw}
+            {f.scale === 'ORD' || f.scale === 'NOM' ? w(f.raw) : f.raw}
             {f.unit ? ` ${f.unit}` : ''}
           </span>
           <FlagChip flag={f.flag} />

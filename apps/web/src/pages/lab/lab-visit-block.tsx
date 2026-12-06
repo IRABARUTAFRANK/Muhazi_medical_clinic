@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils'
 import { countByState, partialHits, type VisitBlock } from '@/lib/visit-blocks'
 import { LabOrderRow } from './lab-parts'
 import { STATUS_ORDER, ageOf, minutesSince, sexLetterOf, useLabReport } from './lab-report'
+import { useLabWords } from '@/lib/lab-words'
 
 /** Tests requested in one go are written within the same minute or two. */
 const SAME_MOMENT_MS = 2 * 60_000
@@ -59,6 +60,7 @@ export function LabVisitBlock({
   folded?: boolean
 }) {
   const { t } = useTranslation()
+  const lw = useLabWords()
   const actions = useLabActions()
   const call = useCallPatient()
   const canDesk = useSessionCanDesk()
@@ -126,7 +128,7 @@ export function LabVisitBlock({
     if (
       !(await confirm({
         title: t('confirm.lab.sampleAllTitle', { count: toSample.length, patient: first.patient }),
-        body: toSample.map((o) => o.test).join(' · '),
+        body: toSample.map((o) => lw.test(o.test)).join(' · '),
         confirmLabel: t('confirm.lab.sampleAllYes'),
       }))
     )
@@ -139,7 +141,7 @@ export function LabVisitBlock({
       try {
         await actions.setStatus.mutateAsync({ id: o.id, status: 'collected' })
       } catch (e) {
-        refused.push(`${o.test} (${e instanceof Error ? e.message : String(e)})`)
+        refused.push(`${lw.test(o.test)} (${e instanceof Error ? e.message : String(e)})`)
       }
     }
     setBusy(false)
