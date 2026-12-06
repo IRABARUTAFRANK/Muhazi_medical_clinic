@@ -4549,7 +4549,8 @@
       "results_one": "Igisubizo {{count}}",
       "results_other": "Ibisubizo {{count}}",
       "notSeen": "Bitararebwa: {{count}}"
-    }
+    },
+    "printNone": "Iki gisubizo ntigishobora gucapwa uvuye hano: ntugisoma, cyangwa nta gisubizo kirabona."
   },
   "finance": {
     "desk": "Aho bakira ubwishyu",
@@ -5328,7 +5329,8 @@
         "visitLeaveOwing": "kureka umurwayi akagenda afite amafaranga asigaye",
         "displaySetup": "gutegura televiziyo y’icyumba cyo gutegerereza",
         "reportsFinance": "gusoma raporo z’imari",
-        "ordersUnlisted": "gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki"
+        "ordersUnlisted": "gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki",
+        "labPrintResult": "gucapa igisubizo cy’ikizamini"
       }
     },
     "f": {
@@ -5391,6 +5393,10 @@
       "orders.unlisted": {
         "name": "Gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki",
         "hint": "Ku muntu usaba ibizamini: gusaba ikizamini gisanzwe cyo mu gitabo cy’ibizamini bya laboratwari kitari ku rutonde na rumwe kiliniki yashyizemo kandi kiliniki idafitiye ikizamini. Uwo muntu abibwirwa buri gihe; laboratwari ishyiraho igiciro. Umuyobozi wenyine mbere na mbere; nta na rimwe umwakiranyi, uwakira ubwishyu cyangwa ushinzwe ubutegetsi."
+      },
+      "lab.print_result": {
+        "name": "Gucapa igisubizo cy’ikizamini",
+        "hint": "Gucapa raporo y’igisubizo cy’ikizamini kimwe cyonyine (laboratwari, ekografi): umurwayi, uwagisabye n’impamvu, buri gipimo n’imbibi zacyo zisanzwe, uwagikoze n’uwacyemeje. Ni ku bisubizo uwo muntu asanzwe asoma gusa. Mbere na mbere: laboratwari, ekografi n’abaganga."
       }
     },
     "desks": {

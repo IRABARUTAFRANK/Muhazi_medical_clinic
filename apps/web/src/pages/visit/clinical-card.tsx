@@ -2795,11 +2795,12 @@ export function ClinicalCard({
                   </button>
                   {!shown && lab && <LabSummary detail={lab} />}
                   {/* 0150: the result at reading size, in a panel */}
-                  <span className="ml-auto flex-none">
+                  <span className="ml-auto max-w-full">
                     <WideResult
                       result={{
                         requestId: o.id,
                         test: o.test,
+                        category: o.category,
                         patient: patient?.name ?? null,
                         station: o.station
                           ? t(`register.stations.${o.station}`, { defaultValue: o.station })

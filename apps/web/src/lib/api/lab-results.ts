@@ -291,22 +291,24 @@ export function useLabResultForm(
   })
 }
 
+/** Reads the saved result of a test (also outside a screen: the report of a result, 0244). */
+export const labResultDetailOptions = (id: string) => ({
+  queryKey: detailKey(id),
+  staleTime: 60_000,
+  queryFn: async (): Promise<LabResultDetail | null> => {
+    if (!supabase) return sampleResults.get(id) ?? null
+    const { data, error } = await supabase.rpc('lab_result_detail', { p_request: id })
+    if (error) {
+      if (isMissingFunction(error)) return null
+      throw apiError(error)
+    }
+    return toDetail(data)
+  },
+})
+
 /** The saved result of a test for the screens (null: it was written as text, or none yet). */
 export function useLabResultDetail(id: string | null | undefined, enabled = true) {
-  return useQuery({
-    queryKey: detailKey(id ?? ''),
-    enabled: enabled && !!id,
-    staleTime: 60_000,
-    queryFn: async (): Promise<LabResultDetail | null> => {
-      if (!supabase) return sampleResults.get(id!) ?? null
-      const { data, error } = await supabase.rpc('lab_result_detail', { p_request: id })
-      if (error) {
-        if (isMissingFunction(error)) return null
-        throw apiError(error)
-      }
-      return toDetail(data)
-    },
-  })
+  return useQuery({ ...labResultDetailOptions(id ?? ''), enabled: enabled && !!id })
 }
 
 // ---------------------------------------------------------------- saving

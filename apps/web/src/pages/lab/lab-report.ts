@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { labResultDetailKey } from '@/lib/api/lab-results'
+import { labResultDetailKey, labResultDetailOptions } from '@/lib/api/lab-results'
 import { numText } from '@/lib/lab-catalogue'
 import type { LabResultDetail } from '@/lib/lab-result'
 import type { ReportTest } from '@/lib/medical-report'
@@ -8,7 +8,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '@mmc/shared'
 import type { Tint } from '@/components/dash/kit-style'
-import type { LabOrder, TestStatus } from '@/lib/api/lab'
+import { labReportOrders, type LabOrder, type ReportAsk, type TestStatus } from '@/lib/api/lab'
 import { allergiesForDoc } from '@/lib/api/patients'
 import { registrationText } from '@/lib/api/staff'
 import { openMedicalReport } from '@/lib/medical-report'
@@ -75,6 +75,15 @@ export function useLabReport(desk = false) {
         .pop() ?? o.resultAt
     const allVerified = list.every((x) => x.verified)
     const reasons = [...new Set(list.map((x) => x.reason).filter((x): x is string => !!x))]
+    // 0244: the sample the exam is done on, where the result was typed into the form of its exam
+    const specimens = [
+      ...new Set(
+        list
+          .map((x) => qc.getQueryData<LabResultDetail | null>(labResultDetailKey(x.id))?.specimen)
+          .filter((x): x is string => !!x)
+          .map((x) => w(x)),
+      ),
+    ]
     // who entered (or validated) the result, with title and registration (0084; absent before)
     const person = o.resultByPerson ?? null
     // An order done at another desk (Nursing, Dental…) is that desk's report, signed with the
@@ -184,6 +193,7 @@ export function useLabReport(desk = false) {
         printedBy: printedBy || null,
         lab: {
           reason: reasons.join(' · ') || null,
+          specimen: specimens.join(', ') || null,
           requestedAt: requested,
           reportedAt: reported,
           performedAt: reported,
@@ -204,5 +214,26 @@ export function useLabReport(desk = false) {
       },
       labels,
     )
+  }
+}
+
+/**
+ * 0244 · The result report of tests known by their id, from any screen that shows a result (the
+ * visit, the doctor's results, the wide view): reads what the report prints, the values of each
+ * result, then opens the report. 'none': the person may not print this result, or the test has
+ * no result; 'blocked': the browser refused the window.
+ */
+export function usePrintResults() {
+  const openReport = useLabReport(true)
+  const qc = useQueryClient()
+  return async (asks: ReportAsk[]): Promise<'ok' | 'blocked' | 'none'> => {
+    const rows = await labReportOrders(asks)
+    if (rows.length === 0) return 'none'
+    await Promise.all(
+      rows
+        .filter((r) => r.category === 'lab' && !r.station)
+        .map((r) => qc.ensureQueryData(labResultDetailOptions(r.id)).catch(() => null)),
+    )
+    return openReport(rows) ? 'ok' : 'blocked'
   }
 }

@@ -31,6 +31,7 @@ import { cn } from '@/lib/utils'
 import { useConfirm } from '@/lib/confirm'
 import { deskOfRequest } from '@/lib/api/desks'
 import { useSessionCan, useSessionCanDesk } from '@/components/clinical/session-desks'
+import { printResultSwitchKnown } from '@/lib/api/permissions'
 import { TestFilesPanel } from '@/components/clinical/supporting-files'
 import { useVisitFiles } from '@/lib/api/files'
 import { STATUS_LOOK, ageOf, minutesSince, sexLetterOf, useLabReport } from './lab-report'
@@ -88,6 +89,9 @@ export function LabOrderRow({
   // …and the manager's switch "Request tests and write results" (Who may do what)
   const can = useSessionCan()
   const mayWork = desk || (canDesk(deskOfRequest(null, o.category)) && can('orders.write'))
+  // 0244: the result report is printed by those who hold "Print a test result" (another desk's
+  // own report stays that desk's; a database without the switch: everyone here, as before)
+  const mayPrint = desk || !printResultSwitchKnown() || can('lab.print_result')
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState({
     findings: o.findings ?? '',
@@ -299,13 +303,13 @@ export function LabOrderRow({
               {t('clinical.correctResult')}
             </Button>
           )}
-          {(o.status === 'verified' || o.status === 'resulted') && (
+          {mayPrint && (o.status === 'verified' || o.status === 'resulted') && (
             <Button size="sm" variant="tint-grey" onClick={printSlip} title={t('lab.slipHint')}>
               <Printer size={14} aria-hidden="true" />
               {t('lab.printSlip')}
             </Button>
           )}
-          {together && !grouped && (
+          {mayPrint && together && !grouped && (
             <Button
               size="sm"
               variant="tint-grey"
@@ -432,6 +436,7 @@ export function LabOrderRow({
           <span className="flex min-w-0 flex-1 flex-row-reverse flex-wrap items-start gap-x-2 gap-y-0.5">
             <span className="flex-none">
               <WideResult
+                print={false}
                 result={{
                   requestId: o.id,
                   test: o.test,

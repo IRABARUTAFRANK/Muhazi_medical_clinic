@@ -4540,7 +4540,8 @@
       "results_one": "{{count}} result",
       "results_other": "{{count}} results",
       "notSeen": "Not seen yet: {{count}}"
-    }
+    },
+    "printNone": "This result cannot be printed from here: you do not read it, or it has no result yet."
   },
   "finance": {
     "desk": "Cash desk",
@@ -5319,7 +5320,8 @@
         "visitLeaveOwing": "let a patient go with money due",
         "displaySetup": "set up a waiting-room TV",
         "reportsFinance": "read the finance reports",
-        "ordersUnlisted": "order an exam that is on none of the clinic’s lists"
+        "ordersUnlisted": "order an exam that is on none of the clinic’s lists",
+        "labPrintResult": "print a test result"
       }
     },
     "f": {
@@ -5382,6 +5384,10 @@
       "orders.unlisted": {
         "name": "Order an exam that is on none of the clinic’s lists",
         "hint": "For someone who requests tests: order a standard exam of the Laboratory Test Directory that no list the clinic uploaded has and that the clinic has no test for. The person is told each time; the laboratory sets the price. Only the manager at first; never reception, the cashier or the administrator."
+      },
+      "lab.print_result": {
+        "name": "Print a test result",
+        "hint": "Print the result report of one test alone (laboratory, ultrasound): the patient, who asked and why, each value with its normal values, who did and validated it. Only for results the person already reads. The laboratory, ultrasound and the doctors at first."
       }
     },
     "desks": {

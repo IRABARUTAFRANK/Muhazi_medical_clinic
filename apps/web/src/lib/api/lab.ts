@@ -266,6 +266,62 @@ export function useLabDone(period: DayRange | null) {
   })
 }
 
+/** What the screen that asks for a result's report knows of it (sample mode builds the row from it). */
+export interface ReportAsk {
+  id: string
+  test: string
+  patient?: string | null
+  category?: 'lab' | 'imaging'
+  findings?: string | null
+  impression?: string | null
+  verified?: boolean
+  by?: string | null
+  at?: string | null
+  orderedAt?: string | null
+  reason?: string | null
+}
+
+/**
+ * What the result report prints, for tests known by their id (0244: a result printed from the
+ * visit, the doctor's results, the wide view). The database gives the rows of the results the
+ * person may read and print (lab_report_orders); a test without a result gives none.
+ */
+export async function labReportOrders(asks: ReportAsk[]): Promise<LabOrder[]> {
+  if (!supabase) {
+    const known = [...sampleOrders, ...sampleDone]
+    const model = sampleDone[0]!
+    return asks.flatMap((a): LabOrder[] => {
+      const o = known.find((x) => x.id === a.id)
+      if (o) return o.findings || o.impression ? [o] : []
+      if (!a.findings && !a.impression) return []
+      return [
+        {
+          ...model,
+          id: a.id,
+          test: a.test,
+          patient: a.patient ?? model.patient,
+          category: a.category ?? 'lab',
+          status: a.verified ? 'verified' : 'resulted',
+          reason: a.reason ?? null,
+          orderedAt: a.orderedAt ?? model.orderedAt,
+          findings: a.findings ?? null,
+          impression: a.impression ?? null,
+          verified: !!a.verified,
+          resultAt: a.at ?? model.resultAt,
+          resultBy: a.by ?? model.resultBy,
+          resultByPerson:
+            a.by && model.resultByPerson ? { ...model.resultByPerson, name: a.by } : null,
+        },
+      ]
+    })
+  }
+  const { data, error } = await supabase.rpc('lab_report_orders', {
+    p_requests: asks.map((a) => a.id),
+  })
+  if (error) throw apiError(error)
+  return (data as LabOrder[]) ?? []
+}
+
 /** Orders waiting at a desk other than the lab (Nursing, Dental…), for that desk (migration 0059). */
 export function useDeskOrders(station: string) {
   return useQuery({

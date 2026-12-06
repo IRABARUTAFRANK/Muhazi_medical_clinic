@@ -33,6 +33,9 @@ export const MANAGED_FEATURES = [
   'reports.finance',
   // asking for a standard exam that is on none of the clinic's lists (0239): the manager at first
   'orders.unlisted',
+  // printing the result report of a test (0244): the laboratory, ultrasound, the doctors and the
+  // manager at first
+  'lab.print_result',
 ] as const
 export type Feature = (typeof MANAGED_FEATURES)[number]
 
@@ -55,6 +58,8 @@ export const TREATING_FEATURES: readonly Feature[] = [
   'clinical.write',
   'orders.write',
   'orders.unlisted',
+  // a result is read by those who treat or test (0244)
+  'lab.print_result',
 ]
 export const NON_TREATING_ROLES: readonly string[] = ['receptionist', 'cashier', 'administrator']
 export const neverTreats = (role: string, f: Feature) =>
@@ -96,6 +101,8 @@ const DEFAULTS: Record<Feature, string[]> = {
   'reports.finance': ['manager', 'cashier'],
   // nobody but the manager until they give it (to the doctors, or to one person)
   'orders.unlisted': ['manager'],
+  // the people who read a result at their work; a nurse once the manager gives it
+  'lab.print_result': ['lab_tech', 'sonographer', 'doctor', 'manager'],
 }
 const defaultsFor = (role: string) => MANAGED_FEATURES.filter((f) => DEFAULTS[f].includes(role))
 
@@ -119,6 +126,7 @@ export const FEATURE_KEY: Record<Feature, string> = {
   'display.setup': 'displaySetup',
   'reports.finance': 'reportsFinance',
   'orders.unlisted': 'ordersUnlisted',
+  'lab.print_result': 'labPrintResult',
 }
 
 export interface PermissionException {
@@ -150,7 +158,9 @@ function loadSample() {
     // a switch added since the sample was saved keeps its default (0215)
     const known =
       (j as { known?: string[] }).known ??
-      MANAGED_FEATURES.filter((f) => f !== 'reports.finance' && f !== 'orders.unlisted')
+      MANAGED_FEATURES.filter(
+        (f) => f !== 'reports.finance' && f !== 'orders.unlisted' && f !== 'lab.print_result',
+      )
     for (const [r, list] of Object.entries(j.roles ?? {}))
       sampleRoles[r] = [
         ...list.filter((f) => (MANAGED_FEATURES as readonly string[]).includes(f)),
@@ -193,6 +203,15 @@ const mineKey = (userId: string) => ['permissions', 'mine', userId] as const
 const KNOWS_FINANCE = '@reports.finance'
 /** The mark a database of 0239 or later adds: it knows the switch of the exams on no list. */
 const KNOWS_UNLISTED = '@orders.unlisted'
+/** The mark a database of 0244 or later adds: it knows the switch of the printed test result. */
+const KNOWS_PRINT_RESULT = '@lab.print_result'
+let printResultKnown = true
+/**
+ * Does the database know "Print a test result" (0244)? Without it the laboratory's worklist keeps
+ * its Print button for everyone, as before, and the other screens offer none (they need the
+ * database's lab_report_orders).
+ */
+export const printResultSwitchKnown = () => printResultKnown
 
 async function readMine(user: Who): Promise<Set<Feature>> {
   if (!supabase) return samplePermsOf(user.id, roleOf(user))
@@ -208,6 +227,9 @@ async function readMine(user: Who): Promise<Set<Feature>> {
   if (!list.includes(KNOWS_FINANCE)) mine.add('reports.finance')
   // 0239: likewise, a database without the switch asks nobody for it (ordering as it was)
   if (!list.includes(KNOWS_UNLISTED)) mine.add('orders.unlisted')
+  // 0244: a database without the switch of the printed result (see printResultSwitchKnown)
+  printResultKnown = list.includes(KNOWS_PRINT_RESULT)
+  if (!printResultKnown) mine.delete('lab.print_result')
   return mine
 }
 

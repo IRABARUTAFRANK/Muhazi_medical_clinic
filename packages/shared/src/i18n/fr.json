@@ -4540,7 +4540,8 @@
       "results_one": "{{count}} résultat",
       "results_other": "{{count}} résultats",
       "notSeen": "Pas encore vus : {{count}}"
-    }
+    },
+    "printNone": "Ce résultat ne peut pas être imprimé d’ici : vous ne le lisez pas, ou il n’a pas encore de résultat."
   },
   "finance": {
     "desk": "Caisse",
@@ -5319,7 +5320,8 @@
         "visitLeaveOwing": "laisser partir un patient qui doit de l’argent",
         "displaySetup": "configurer un téléviseur de salle d’attente",
         "reportsFinance": "lire les rapports financiers",
-        "ordersUnlisted": "demander un examen qui n’est sur aucune liste de la clinique"
+        "ordersUnlisted": "demander un examen qui n’est sur aucune liste de la clinique",
+        "labPrintResult": "imprimer un résultat d’examen"
       }
     },
     "f": {
@@ -5382,6 +5384,10 @@
       "orders.unlisted": {
         "name": "Demander un examen qui n’est sur aucune liste de la clinique",
         "hint": "Pour quelqu’un qui demande des examens : demander un examen standard du répertoire des examens de laboratoire qu’aucune liste chargée par la clinique ne contient et que la clinique ne propose pas parmi ses examens. La personne est prévenue à chaque fois ; le laboratoire fixe le prix. Seulement le gérant au départ ; jamais l’accueil, la caisse ni l’administrateur."
+      },
+      "lab.print_result": {
+        "name": "Imprimer un résultat d’examen",
+        "hint": "Imprimer le compte rendu d’un seul examen (laboratoire, échographie) : le patient, qui l’a demandé et pourquoi, chaque valeur avec ses valeurs normales, qui l’a réalisé et validé. Seulement pour les résultats que la personne lit déjà. Au départ : le laboratoire, l’échographie et les médecins."
       }
     },
     "desks": {

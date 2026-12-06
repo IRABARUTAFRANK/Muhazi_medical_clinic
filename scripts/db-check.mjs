@@ -34225,7 +34225,10 @@ await step(
   async () => {
     await asAdmin()
     await db.exec(
-      await readFile(path.join(migrationsDir, '20270316090000_manager_rejects_requests.sql'), 'utf8'),
+      await readFile(
+        path.join(migrationsDir, '20270316090000_manager_rejects_requests.sql'),
+        'utf8',
+      ),
     )
     const inquiry = async (name) =>
       (
@@ -34245,7 +34248,10 @@ await step(
       holds,
       doctor: await hintAs(doc, `select reject_inquiry($1, 'check 241')`, [a]),
       manager: await hintAs(mgr, `select reject_inquiry($1, 'no longer needed')`, [a]),
-      kept: await one(`select status::text as status, cancel_reason from appointment where id = $1`, [a]),
+      kept: await one(
+        `select status::text as status, cancel_reason from appointment where id = $1`,
+        [a],
+      ),
       twice: await hintAs(mgr, `select reject_inquiry($1, 'again')`, [a]),
       reception: await hintAs(staff.receptionist, `select reject_inquiry($1, 'check 241')`, [b]),
     }
@@ -34264,6 +34270,118 @@ await step(
   },
 )
 // @@t241-end
+// @@t244-begin
+// 0244: a test's result printed alone, by those the manager allows
+await step(
+  "0244: what the result report of one test prints — given to the doctor of the visit and to the laboratory once the test has a result; to nobody without the switch; the switch opens no result to a nurse who reads none, and is never reception's",
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270317090000_print_test_result.sql'), 'utf8'),
+    )
+    const svc = (
+      await one(
+        `insert into service (code, name_en, service_group, active) values ('T244', 'Check 244 test', 'lab', true) returning id`,
+      )
+    ).id
+    const doc = t127.doc
+    const lab = staff.lab_tech
+    const mgr = staff.manager
+    const nurse = t127.nurseA
+    const asMgr = async (sql, params = []) => {
+      await as(mgr)
+      try {
+        await db.query(sql, params)
+      } finally {
+        await asAdmin()
+      }
+    }
+    const short = (m) => m.split('|').slice(0, 2).join('|')
+    const mine = async (who) => (await one197(who, `select my_permissions() as p`)).p
+    const rows = async (who) =>
+      await as197b(who, `select lab_report_orders($1::uuid[]) as j`, [[req]])
+    const enc = await t127.ov(doc)
+    const req = (await one197(doc, `select order_test($1, $2, 'fever 244', 3) as id`, [enc, svc]))
+      .id
+    const before = (await rows(doc)).length
+    await as(lab)
+    await db.query(`select record_result($1, 'Negative 244', 'Normal', true, null)`, [req])
+    await asAdmin()
+    const d = await rows(doc)
+    const l = await rows(lab)
+    const perms = [await mine(doc), await mine(lab), await mine(nurse)]
+    const n = await rows(nurse)
+    await asMgr(`select set_staff_permission($1, 'lab.print_result', true)`, [nurse])
+    const nGiven = [(await mine(nurse)).includes('lab.print_result'), (await rows(nurse)).length]
+    await asMgr(`select set_staff_permission($1, 'lab.print_result', null)`, [nurse])
+    const toReception = await msg197b(
+      mgr,
+      `select set_role_permission('receptionist', 'lab.print_result', true)`,
+    )
+    // the switch taken from the doctor: nothing to print; then as their role again
+    await asMgr(`select set_staff_permission($1, 'lab.print_result', false)`, [doc])
+    const off = (await rows(doc)).length
+    await asMgr(`select set_staff_permission($1, 'lab.print_result', null)`, [doc])
+    const back = (await rows(doc)).length
+    await asAdmin()
+    await db.query(`update service set active = false, deleted_at = now() where id = $1`, [svc])
+    const has = (p, f) => p.includes(f)
+    const x = d[0] ?? {}
+    const r = {
+      before,
+      doctor: [
+        d.length,
+        x.id === req,
+        x.test,
+        x.findings,
+        x.impression,
+        x.verified,
+        x.reason,
+        x.station ?? null,
+        !!x.fileNumber,
+        !!x.orderedBy,
+        !!x.resultByPerson,
+      ],
+      lab: l.length,
+      perms: perms.map((p) => [has(p, 'lab.print_result'), has(p, '@lab.print_result')]),
+      nurse: n.length,
+      nGiven,
+      toReception: short(toReception),
+      off,
+      back,
+    }
+    const want = {
+      before: 0,
+      doctor: [
+        1,
+        true,
+        'Check 244 test',
+        'Negative 244',
+        'Normal',
+        true,
+        'fever 244',
+        null,
+        true,
+        true,
+        true,
+      ],
+      lab: 1,
+      perms: [
+        [true, true],
+        [true, true],
+        [false, true],
+      ],
+      nurse: 0,
+      nGiven: [true, 0],
+      toReception: '22023|not_clinical',
+      off: 0,
+      back: 1,
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'no result yet: nothing; then the doctor of the visit and the laboratory get the row (patient, who asked and why, the result, who signed); a nurse: nothing, also once given the switch (she reads no result); reception: refused; the doctor without the switch: nothing'
+  },
+)
+// @@t244-end
 finish()
 
 function finish() {

@@ -15,6 +15,7 @@ import { Pill } from '@/components/dash/kit'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { StaffLink } from '@/components/staff/staff-link'
 import { useSessionCan, useSessionCanDesk } from '@/components/clinical/session-desks'
+import { printResultSwitchKnown } from '@/lib/api/permissions'
 import { useLabActions, type LabOrder } from '@/lib/api/lab'
 import { useCallPatient } from '@/lib/api/display'
 import { deskOfRequest } from '@/lib/api/desks'
@@ -253,23 +254,25 @@ export function LabVisitBlock({
                 {t('common.call')}
               </Button>
             )}
-            {reports.map(([signer, list]) => (
-              <Button
-                key={signer}
-                size="sm"
-                variant="tint-grey"
-                onClick={() => {
-                  setError(null)
-                  if (!openReport(list)) setError(t('report.popupBlocked'))
-                }}
-                title={t('lab.block.printAllHint')}
-              >
-                <Printer size={14} aria-hidden="true" />
-                {signed.size > 1
-                  ? t('lab.block.printAllBy', { name: signer, count: list.length })
-                  : t('lab.block.printAll', { count: list.length })}
-              </Button>
-            ))}
+            {/* 0244: for those who hold "Print a test result" (another desk's own report stays its own) */}
+            {(desk || !printResultSwitchKnown() || can('lab.print_result')) &&
+              reports.map(([signer, list]) => (
+                <Button
+                  key={signer}
+                  size="sm"
+                  variant="tint-grey"
+                  onClick={() => {
+                    setError(null)
+                    if (!openReport(list)) setError(t('report.popupBlocked'))
+                  }}
+                  title={t('lab.block.printAllHint')}
+                >
+                  <Printer size={14} aria-hidden="true" />
+                  {signed.size > 1
+                    ? t('lab.block.printAllBy', { name: signer, count: list.length })
+                    : t('lab.block.printAll', { count: list.length })}
+                </Button>
+              ))}
             <StaffLink
               to="/app/visit"
               search={{ encounter: first.encounterId }}
