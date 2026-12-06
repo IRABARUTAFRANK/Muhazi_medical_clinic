@@ -616,7 +616,7 @@ export function PricesPage({ user }: { user: StaffUser }) {
                       <Layers size={18} aria-hidden="true" />
                     )}
                   </span>
-                  <span className="min-w-[180px] flex-1">
+                  <span className="min-w-[min(180px,100%)] flex-1">
                     <span className={cn('block text-[16px] font-semibold', DEPT_TEXT[tint])}>
                       {c.dept?.name ?? t('prices.dept.none')}
                     </span>
@@ -642,7 +642,13 @@ export function PricesPage({ user }: { user: StaffUser }) {
                       {t('prices.dept.month', { amount: formatRwf(billed.amount) })}
                     </Chip>
                   </span>
-                  <Button size="sm" variant="primary" onClick={() => addTo(c.dept?.id ?? null)}>
+                  {/* at the right end of its line, also when it goes to a line of its own (0243) */}
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    className="sm:ml-auto"
+                    onClick={() => addTo(c.dept?.id ?? null)}
+                  >
                     <Plus size={14} aria-hidden="true" />
                     {t('prices.dept.add')}
                   </Button>
@@ -688,7 +694,9 @@ export function PricesPage({ user }: { user: StaffUser }) {
         <Card>
           <CardBody className="flex-row flex-wrap items-center gap-3">
             <Library size={18} aria-hidden="true" className="text-violet flex-none" />
-            <p className="text-ink-2 m-0 min-w-0 flex-1 text-[14px]">{t('prices.movedToLists')}</p>
+            <p className="text-ink-2 m-0 min-w-[min(14rem,100%)] flex-1 text-[14px]">
+              {t('prices.movedToLists')}
+            </p>
             <Link
               to="/app/price-lists"
               className={buttonVariants({ variant: 'tint-violet', size: 'sm' })}

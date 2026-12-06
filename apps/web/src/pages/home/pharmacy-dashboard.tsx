@@ -167,23 +167,24 @@ export function PharmacyDashboard({ user }: { user: StaffUser }) {
             </span>
             {!isLive && <span className="text-ink-3">{t('dashboard.sampleData')}</span>}
           </div>
-          <PeriodSeg period={period} />
-          <Button
-            variant="tint-grey"
-            size="icon"
-            onClick={() => {
-              // the figures, the hand-over list and the stock together
-              void refetch()
-              void refetchMine()
-              void refetchStock()
-              void refetchTotals()
-            }}
-            loading={isFetching}
-            aria-label={t('dashboard.refresh')}
-            title={t('dashboard.refresh')}
-          >
-            {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
-          </Button>
+          <PeriodSeg period={period}>
+            <Button
+              variant="tint-grey"
+              size="icon"
+              onClick={() => {
+                // the figures, the hand-over list and the stock together
+                void refetch()
+                void refetchMine()
+                void refetchStock()
+                void refetchTotals()
+              }}
+              loading={isFetching}
+              aria-label={t('dashboard.refresh')}
+              title={t('dashboard.refresh')}
+            >
+              {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
+            </Button>
+          </PeriodSeg>
           {can('stock.write') && (
             <StaffLink
               to="/app/stock"

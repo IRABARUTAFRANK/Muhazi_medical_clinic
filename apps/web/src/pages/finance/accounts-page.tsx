@@ -1519,7 +1519,7 @@ function ExpensesTab() {
                 <th className={tableHead}>{t('accounts.expenses.kind')}</th>
                 <th className={cn(tableHead, 'text-right')}>{t('report.cols.amount')}</th>
                 <th className={tableHead}>{t('report.cols.method')}</th>
-                <th className={tableHead}>{t('report.cols.by')}</th>
+                <th className={cn(tableHead, 'min-w-[7.5rem]')}>{t('report.cols.by')}</th>
                 <th className={tableHead}></th>
               </tr>
             </thead>

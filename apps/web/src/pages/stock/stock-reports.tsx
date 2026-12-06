@@ -361,7 +361,7 @@ function Sales({ period }: { period: Period }) {
             <table className="w-full border-collapse text-[14px]">
               <thead className="bg-surface">
                 <tr className="border-border border-b">
-                  <th className={tableHead}>{t('report.cols.by')}</th>
+                  <th className={cn(tableHead, 'min-w-[7.5rem]')}>{t('report.cols.by')}</th>
                   <th className={cn(tableHead, 'text-right')}>{t('stock.sales.cols.lines')}</th>
                   <th className={cn(tableHead, 'text-right')}>{t('stock.sales.units')}</th>
                   <th className={cn(tableHead, 'hidden text-right sm:table-cell')}>
@@ -412,7 +412,7 @@ function Sales({ period }: { period: Period }) {
                   <th className={cn(tableHead, 'hidden md:table-cell')}>
                     {t('stock.sales.cols.who')}
                   </th>
-                  <th className={tableHead}>{t('report.cols.by')}</th>
+                  <th className={cn(tableHead, 'min-w-[7.5rem]')}>{t('report.cols.by')}</th>
                 </tr>
               </thead>
               <tbody>

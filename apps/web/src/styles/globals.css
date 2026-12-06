@@ -191,6 +191,22 @@
   white-space: nowrap;
 }
 
+/* A phone (0243): a row made only of one to three buttons shares its line: each button grows to
+   fill the line it is on, so buttons that end up one under the other have the same width
+   instead of ragged ends. Not the icon-only buttons, not inside a table, and not a longer row
+   (a set of filter choices keeps the widths of its words). `.fill-row` asks the same of a row
+   that also holds a tag or a link: everything in it fills its line. */
+@media (max-width: 479px) {
+  .flex-wrap:not(:has(> :not(.mmc-btn)), :has(> :nth-child(4)), :is(td, th) *)
+    > .mmc-btn:not(.size-9) {
+    flex: 1 1 auto;
+  }
+  /* (a rule of its own: a browser that does not know :has() drops the rule above whole) */
+  .fill-row > * {
+    flex: 1 1 auto;
+  }
+}
+
 @layer components {
   /* Offline banner colours are fixed in the design (same in both themes). */
   .offline-banner {

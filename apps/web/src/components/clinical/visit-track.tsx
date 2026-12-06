@@ -38,7 +38,9 @@ export function VisitTrack({
   const stops = trackOf(j, now, t)
   return (
     <nav aria-label={t('track.title')} className={cn('min-w-0', className)}>
-      <ol className="m-0 flex list-none flex-wrap items-stretch gap-y-2 p-0">
+      {/* a grid (0243): every stop the same width, each row starting at the same edge; two per
+          row on a phone (one on the smallest), as many as fit on a wider screen */}
+      <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(9.5rem,100%),1fr))] gap-y-2 p-0 sm:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))]">
         {stops.map((s, i) => (
           <li
             key={s.key}
@@ -46,19 +48,9 @@ export function VisitTrack({
             style={{ '--i': i } as CSSProperties}
             aria-current={s.state === 'now' ? 'step' : undefined}
           >
-            {/* the line into this stop: it draws itself in up to where the patient is now */}
-            {i > 0 && (
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'mt-[15px] h-0.5 w-5 flex-none sm:w-8',
-                  s.state === 'next' ? 'bg-border' : 'bg-green-dot anim-progress',
-                )}
-              />
-            )}
             <span
               className={cn(
-                'flex max-w-[220px] min-w-0 items-start gap-2 rounded-md border px-2.5 py-1.5 transition-colors duration-120',
+                'flex min-w-0 flex-1 items-start gap-2 rounded-md border px-2.5 py-1.5 transition-colors duration-120',
                 s.state === 'done' && 'border-green/30 bg-green-bg',
                 s.state === 'now' && 'border-primary bg-primary-tint',
                 s.state === 'next' && 'border-border bg-card border-dashed',
@@ -83,18 +75,29 @@ export function VisitTrack({
               <span className="min-w-0">
                 <span
                   className={cn(
-                    'block truncate text-[14px] font-semibold',
+                    'block text-[14px] leading-snug font-semibold [overflow-wrap:anywhere]',
                     s.state === 'next' && 'text-ink-3',
                   )}
-                  title={s.title}
                 >
                   {s.title}
                 </span>
                 {s.detail && (
-                  <span className="text-ink-3 block text-[12px] leading-snug">{s.detail}</span>
+                  <span className="text-ink-3 block text-[12px] leading-snug [overflow-wrap:anywhere]">
+                    {s.detail}
+                  </span>
                 )}
               </span>
             </span>
+            {/* the line on to the next stop: it draws itself in up to where the patient is now */}
+            {i < stops.length - 1 && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'mt-[15px] h-0.5 w-2.5 flex-none sm:w-4',
+                  stops[i + 1]!.state === 'next' ? 'bg-border' : 'bg-green-dot anim-progress',
+                )}
+              />
+            )}
           </li>
         ))}
       </ol>

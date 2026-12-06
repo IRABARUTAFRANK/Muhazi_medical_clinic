@@ -321,7 +321,7 @@ export function AppointmentsPanel({
                     {/* the booked file still lacks what the clinic needs: completed from here */}
                     {open && a.patientId && (a.missing?.length ?? 0) > 0 && (
                       <span className="bg-amber-bg/60 flex basis-full flex-wrap items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px]">
-                        <span className="text-amber min-w-0 flex-1 font-semibold">
+                        <span className="text-amber min-w-[min(12rem,100%)] flex-1 font-semibold">
                           {t('files.lacks', {
                             missing: (a.missing ?? []).map(missingLabel).join(', '),
                           })}

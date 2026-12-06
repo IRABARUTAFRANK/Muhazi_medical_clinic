@@ -528,16 +528,22 @@ export function VitalsForm({
               {rows.map((r) => {
                 const e = saved.get(r.code)
                 return (
-                  <li key={r.code} className="flex min-w-0 flex-col gap-1">
+                  // two rows shared by the whole line (0243): the fields of one line stand at
+                  // the same height whether a name takes one line or two, the notes under them too
+                  <li
+                    key={r.code}
+                    className="row-span-2 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-y-1"
+                  >
                     <Field
                       label={labelOf(r)}
+                      wrapperClassName="justify-end"
                       inputMode={r.kind === 'text' ? 'text' : 'decimal'}
                       placeholder={r.placeholder}
                       maxLength={r.kind === 'text' ? 200 : undefined}
                       value={valueOf(r.code)}
                       onChange={(e) => setTyped((s) => ({ ...s, [r.code]: e.target.value }))}
                     />
-                    <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[12px]">
+                    <span className="flex min-w-0 flex-wrap content-start items-center justify-between gap-x-2 gap-y-0.5 text-[12px]">
                       {/* the saved value and its time keep their own line: in a narrow column the button goes under them */}
                       <span className="text-ink-3 min-w-0 flex-[1_1_9.5rem] leading-snug wrap-break-word">
                         {e

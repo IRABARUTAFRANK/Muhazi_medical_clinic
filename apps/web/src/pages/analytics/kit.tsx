@@ -313,6 +313,9 @@ export function DataTable<T>({
                       // the first column (a name, a medicine) keeps a readable width: on a
                       // phone the table scrolls sideways in its box instead of crushing it
                       c === lead && 'min-w-[10rem]',
+                      // every other column of words (a doctor, a reason) keeps room for two
+                      // words a line: a name is not broken into four lines (0243)
+                      c !== lead && !c.tight && c.align !== 'right' && 'min-w-[7.5rem]',
                       c.align === 'right' && 'text-right',
                       c.wide && 'hidden sm:table-cell',
                     )}

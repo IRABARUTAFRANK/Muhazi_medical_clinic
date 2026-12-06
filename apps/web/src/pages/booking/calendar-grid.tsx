@@ -27,7 +27,8 @@ export function CalendarGrid({ days, rows, todayIndex, selectedId, onPick }: Cal
           {dayNames.short[d.getDay()]}
           <b
             className={cn(
-              'block text-[11px] tabular-nums sm:text-base',
+              // (a 320 px phone: seven columns of 29 px, the date a little smaller to stay inside)
+              'block text-[11px] tabular-nums max-[359px]:text-[10px] max-[359px]:tracking-tighter sm:text-base',
               i === todayIndex ? 'text-primary' : 'text-ink',
             )}
           >

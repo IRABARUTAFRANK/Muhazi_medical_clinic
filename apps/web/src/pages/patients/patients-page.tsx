@@ -103,7 +103,10 @@ export function PatientsPage({ user, initialQuery }: { user: StaffUser; initialQ
               <EmptyNote>{t('patients.none')}</EmptyNote>
             </CardBody>
           )}
-          <div className="max-h-[55vh] overflow-auto overscroll-contain">
+          {/* the list measures its own room (0243): the phone, the last visit and the number of
+              visits are columns only where they fit (a large screen, no file open beside the
+              list); elsewhere the phone and the last visit are said under the name */}
+          <div className="@container max-h-[55vh] overflow-auto overscroll-contain">
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr className="text-ink-3 bg-surface text-left text-[12px] whitespace-nowrap">
@@ -116,13 +119,13 @@ export function PatientsPage({ user, initialQuery }: { user: StaffUser; initialQ
                   <th className="border-border hidden border-b px-2 py-2 font-medium sm:table-cell">
                     {t('patients.cols.ageSex')}
                   </th>
-                  <th className="border-border hidden border-b px-2 py-2 font-medium lg:table-cell">
+                  <th className="border-border hidden border-b px-2 py-2 font-medium @4xl:table-cell">
                     {t('patients.cols.phone')}
                   </th>
-                  <th className="border-border hidden border-b px-2 py-2 font-medium lg:table-cell">
+                  <th className="border-border hidden border-b px-2 py-2 font-medium @4xl:table-cell">
                     {t('patients.cols.lastVisit')}
                   </th>
-                  <th className="border-border hidden border-b px-2 py-2 text-right font-semibold lg:table-cell">
+                  <th className="border-border hidden border-b px-2 py-2 text-right font-semibold @4xl:table-cell">
                     {t('patients.cols.visits')}
                   </th>
                   <th className="border-border hidden border-b px-2 py-2 font-semibold sm:table-cell">
@@ -144,7 +147,8 @@ export function PatientsPage({ user, initialQuery }: { user: StaffUser; initialQ
                     <td className="text-primary hidden px-4 py-2.5 font-semibold tabular-nums sm:table-cell">
                       {r.fileNumber}
                     </td>
-                    <td className="px-3 py-2.5 sm:px-2">
+                    {/* the name keeps room for itself: the marks beside it wrap first (0243) */}
+                    <td className="px-3 py-2.5 sm:w-[44%] sm:min-w-44 sm:px-2 @4xl:w-auto">
                       <span className="block font-semibold">
                         {r.surname} {r.givenNames}
                       </span>
@@ -163,6 +167,17 @@ export function PatientsPage({ user, initialQuery }: { user: StaffUser; initialQ
                           .filter(Boolean)
                           .join(' · ')}
                       </span>
+                      {(r.phone || r.lastVisitAt) && (
+                        <span className="text-ink-3 block text-xs tabular-nums @4xl:hidden">
+                          {[
+                            r.phone,
+                            r.lastVisitAt &&
+                              `${t('patients.cols.lastVisit')}: ${formatDate(new Date(r.lastVisitAt))}`,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      )}
                       {(r.openEncounterId ||
                         r.balanceDue > 0 ||
                         r.hasAllergies ||
@@ -182,13 +197,13 @@ export function PatientsPage({ user, initialQuery }: { user: StaffUser; initialQ
                     <td className="hidden px-2 py-2.5 tabular-nums sm:table-cell">
                       {ageSexOf(r.birthDate, r.sex)}
                     </td>
-                    <td className="hidden px-2 py-2.5 tabular-nums lg:table-cell">
+                    <td className="hidden px-2 py-2.5 tabular-nums @4xl:table-cell">
                       {r.phone ?? '—'}
                     </td>
-                    <td className="hidden px-2 py-2.5 tabular-nums lg:table-cell">
+                    <td className="hidden px-2 py-2.5 tabular-nums @4xl:table-cell">
                       {r.lastVisitAt ? formatDate(new Date(r.lastVisitAt)) : '—'}
                     </td>
-                    <td className="hidden px-2 py-2.5 text-right tabular-nums lg:table-cell">
+                    <td className="hidden px-2 py-2.5 text-right tabular-nums @4xl:table-cell">
                       {r.visits}
                     </td>
                     <td className="hidden px-2 py-2.5 sm:table-cell">

@@ -443,7 +443,7 @@ export function VisitPage({
                   </GlassPill>
                 )}
               </HeroHead>
-              <CardBody className="flex-row flex-wrap items-center gap-2">
+              <CardBody className="fill-row flex-row flex-wrap items-center gap-2">
                 {/* the file opens beside the visit (teal tint: an action); middle-click: the whole page */}
                 <OpenFileLink
                   patientId={header.patientId}

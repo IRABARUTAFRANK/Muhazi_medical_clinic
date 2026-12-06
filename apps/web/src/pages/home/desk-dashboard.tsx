@@ -148,19 +148,20 @@ export function DeskDashboard({ user, role }: { user: StaffUser; role: DeskRole 
             className="border-border bg-surface text-ink-3 hover:bg-hover wide:flex hidden h-9 w-[260px] items-center gap-2 rounded-full border px-3 text-[14px] no-underline"
           >
             <Search size={16} aria-hidden="true" />
-            {t('common.searchPatient')}
+            <span className="min-w-0 truncate">{t('common.searchPatient')}</span>
           </StaffLink>
-          <PeriodSeg period={period} />
-          <Button
-            variant="tint-grey"
-            size="icon"
-            onClick={() => void refetch()}
-            loading={isFetching}
-            aria-label={t('dashboard.refresh')}
-            title={t('dashboard.refresh')}
-          >
-            {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
-          </Button>
+          <PeriodSeg period={period}>
+            <Button
+              variant="tint-grey"
+              size="icon"
+              onClick={() => void refetch()}
+              loading={isFetching}
+              aria-label={t('dashboard.refresh')}
+              title={t('dashboard.refresh')}
+            >
+              {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
+            </Button>
+          </PeriodSeg>
           {nurse && reception && (
             <StaffLink to="/app/register" className={buttonVariants({ size: 'md' })}>
               <UserPlus size={16} aria-hidden="true" />

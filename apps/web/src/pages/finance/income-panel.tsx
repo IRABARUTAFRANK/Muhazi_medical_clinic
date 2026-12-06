@@ -175,10 +175,10 @@ export function IncomePanel({ i, from, to }: { i: number; from: string; to: stri
                 <tr className="border-border border-b">
                   <th className={tableHead}>{t('accounts.income.receivedOn')}</th>
                   <th className={tableHead}>{t('accounts.income.kind')}</th>
-                  <th className={tableHead}>{t('accounts.income.from')}</th>
+                  <th className={cn(tableHead, 'min-w-[10rem]')}>{t('accounts.income.from')}</th>
                   <th className={cn(tableHead, 'text-right')}>{t('report.cols.amount')}</th>
                   <th className={tableHead}>{t('report.cols.method')}</th>
-                  <th className={tableHead}>{t('report.cols.by')}</th>
+                  <th className={cn(tableHead, 'min-w-[7.5rem]')}>{t('report.cols.by')}</th>
                   <th className={tableHead}></th>
                 </tr>
               </thead>

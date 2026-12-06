@@ -170,7 +170,7 @@ function RoleHome({ user, mode }: HomePageProps) {
       <OpenNextButton
         key={a.id}
         user={user}
-        className="[&>button]:h-auto [&>button]:min-h-[max(2.25rem,var(--tap,0px))] [&>button]:w-full [&>button]:flex-wrap [&>button]:px-2 [&>button]:py-1.5 [&>button]:whitespace-normal"
+        className="[&>button]:h-auto [&>button]:min-h-[max(2.25rem,var(--tap,0px))] [&>button]:w-full [&>button]:px-2 [&>button]:py-1.5 [&>button]:whitespace-normal"
       />
     ) : (
       <StaffLink
@@ -213,20 +213,21 @@ function RoleHome({ user, mode }: HomePageProps) {
             </span>
             {!isLive && <span className="text-ink-3">{t('dashboard.sampleData')}</span>}
           </div>
-          <PeriodSeg period={period} />
-          <Button
-            variant="tint-grey"
-            size="icon"
-            onClick={() => {
-              void refetch()
-              void refetchMine()
-            }}
-            loading={isFetching}
-            aria-label={t('dashboard.refresh')}
-            title={t('dashboard.refresh')}
-          >
-            {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
-          </Button>
+          <PeriodSeg period={period}>
+            <Button
+              variant="tint-grey"
+              size="icon"
+              onClick={() => {
+                void refetch()
+                void refetchMine()
+              }}
+              loading={isFetching}
+              aria-label={t('dashboard.refresh')}
+              title={t('dashboard.refresh')}
+            >
+              {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
+            </Button>
+          </PeriodSeg>
           {home.actions.map((a) =>
             takesNext(a.id) ? (
               <OpenNextButton key={a.id} user={user} className="pc:inline-flex hidden" />

@@ -141,20 +141,21 @@ export function LabDashboard({ user }: { user: StaffUser }) {
             </span>
             {!isLive && <span className="text-ink-3">{t('dashboard.sampleData')}</span>}
           </div>
-          <PeriodSeg period={period} />
-          <Button
-            variant="tint-grey"
-            size="icon"
-            onClick={() => {
-              void refetch()
-              void refetchMine()
-            }}
-            loading={isFetching}
-            aria-label={t('dashboard.refresh')}
-            title={t('dashboard.refresh')}
-          >
-            {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
-          </Button>
+          <PeriodSeg period={period}>
+            <Button
+              variant="tint-grey"
+              size="icon"
+              onClick={() => {
+                void refetch()
+                void refetchMine()
+              }}
+              loading={isFetching}
+              aria-label={t('dashboard.refresh')}
+              title={t('dashboard.refresh')}
+            >
+              {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
+            </Button>
+          </PeriodSeg>
           {labDesk && (
             <StaffLink
               to="/app/stock"

@@ -141,13 +141,8 @@ export function BookingAnswer({
               step={slotMinutes ?? 15}
               day={newDay}
             />
-            <Button
-              variant="success"
-              size="sm"
-              className="mb-0.5"
-              disabled={!newAt || busy}
-              onClick={() => void accept(newAt)}
-            >
+            {/* as high as the fields beside it (0243) */}
+            <Button variant="success" disabled={!newAt || busy} onClick={() => void accept(newAt)}>
               <Check size={14} aria-hidden="true" />
               {t('home.acceptAt')}
             </Button>

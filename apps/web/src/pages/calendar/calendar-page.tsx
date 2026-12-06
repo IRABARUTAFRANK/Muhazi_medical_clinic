@@ -428,7 +428,8 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
               placeholder={t('calendar.titlePh')}
               onChange={(e) => setTitle(e.target.value)}
             />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {/* the two fields on one line, also when one label takes two lines (0243) */}
+            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
               <Field
                 label={t('calendar.languages')}
                 value={langs}

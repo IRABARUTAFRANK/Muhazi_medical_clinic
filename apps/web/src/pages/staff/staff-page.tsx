@@ -791,7 +791,9 @@ export function StaffPage({ user }: { user: StaffUser }) {
                               className="col-start-1 row-span-2 row-start-1"
                             />
                             <span className="items-center gap-x-4 gap-y-2 max-sm:contents sm:col-start-2 sm:row-start-1 sm:flex sm:flex-wrap">
-                              <span className="col-start-2 row-start-1 block min-w-[min(180px,100%)] flex-1 font-semibold">
+                              {/* the name has its line (0243): the marks start under it in every row, instead of
+                                  beside it in one row and under it in the next */}
+                              <span className="col-start-2 row-start-1 block min-w-[min(180px,100%)] font-semibold sm:basis-full">
                                 {/* the name opens the employee's file: details and documents */}
                                 <button
                                   type="button"
@@ -952,9 +954,9 @@ export function StaffPage({ user }: { user: StaffUser }) {
           {docsFor && (
             <>
               {/* the employee's file at a glance, above the documents */}
-              <div className="border-border bg-surface mb-3 flex items-start gap-3 rounded-md border p-3">
+              <div className="border-border bg-surface mb-3 flex flex-wrap items-start gap-3 rounded-md border p-3">
                 <Avatar name={docsFor.fullName} size="md" />
-                <span className="min-w-0 flex-1 text-[13px]">
+                <span className="min-w-[min(11rem,100%)] flex-1 text-[13px]">
                   <span className="text-ink block text-[15px] font-semibold">
                     {docsFor.fullName}
                   </span>
@@ -983,7 +985,7 @@ export function StaffPage({ user }: { user: StaffUser }) {
                       : t('staff.neverSignedIn')}
                   </span>
                 </span>
-                <span className="flex flex-col gap-2">
+                <span className="flex flex-wrap gap-2 sm:flex-col">
                   {/* 0125: the whole profile (details, documents, work, access, notes) */}
                   <StaffLink
                     to="/app/staff/profile"

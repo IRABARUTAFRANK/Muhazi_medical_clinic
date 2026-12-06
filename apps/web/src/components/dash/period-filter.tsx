@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isoDate } from '@mmc/shared'
 import { Field } from '@/components/ui/field'
@@ -50,8 +51,17 @@ export function PeriodYear({ period, className }: { period: Period; className?: 
   )
 }
 
-/** The six choices, for a toolbar, with the year beside them (0161). */
-export function PeriodSeg({ period, className }: { period: Period; className?: string }) {
+/** The six choices, for a toolbar, with the year beside them (0161). `children` (a refresh
+ *  button) stay beside the year when the choices take a whole line (0243). */
+export function PeriodSeg({
+  period,
+  className,
+  children,
+}: {
+  period: Period
+  className?: string
+  children?: ReactNode
+}) {
   const { t } = useTranslation()
   return (
     <div className={cn('flex max-w-full flex-wrap items-center gap-2', className)}>
@@ -70,6 +80,7 @@ export function PeriodSeg({ period, className }: { period: Period; className?: s
         ]}
       />
       <PeriodYear period={period} />
+      {children}
     </div>
   )
 }

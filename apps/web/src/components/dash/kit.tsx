@@ -92,18 +92,22 @@ export function Kpi({
           word only (break-words broke "Patients registered" into letters in a thin tile). */}
       {to && (
         <span className="text-ink-2 group-hover:text-primary group-focus-visible:text-primary absolute top-3 right-3 inline-flex items-center gap-0.5 text-[12px]">
-          <span className="hidden 2xl:inline">{t('dashboard.links.details')}</span>
+          {/* the arrow alone (0243): on a large screen the word took the label's room and long
+              labels ran under it */}
+          <span className="sr-only">{t('dashboard.links.details')}</span>
           <ArrowUpRight size={13} aria-hidden="true" />
         </span>
       )}
       <span
         className={cn(
           'flex items-start gap-2 text-[13px] font-medium @max-[11rem]:flex-col @max-[11rem]:gap-1.5',
-          to && 'pr-6 2xl:pr-16 @max-[11rem]:pr-0',
+          to && 'pr-6 @max-[11rem]:pr-0',
         )}
       >
         <IconChip icon={IconC} tint={tint} />
-        <span className="text-ink-2 min-w-0 flex-1 pt-1 [text-wrap:balance] [overflow-wrap:normal] @max-[11rem]:pt-0">
+        {/* room for two lines (0243): the figures of one row of tiles stand on one line, whether
+            a label takes one line or two */}
+        <span className="text-ink-2 box-content min-h-[2.8em] min-w-0 flex-1 pt-1 leading-[1.4] [text-wrap:balance] [overflow-wrap:normal] @max-[11rem]:pt-0">
           {label}
         </span>
       </span>
@@ -111,7 +115,8 @@ export function Kpi({
         className={cn(
           'flex flex-wrap items-baseline gap-1.5 font-semibold tracking-[-0.01em] tabular-nums',
           // a sentence in place of a number ("Not enough data") reads at a text size
-          text && text.length > 6
+          // ("85 / 157" is a figure: it keeps the figure's size and its line)
+          text && text.length > 6 && /[A-Za-z]/.test(text)
             ? 'text-[18px] leading-6'
             : 'text-[28px] leading-8 @max-[11rem]:text-[22px] @max-[11rem]:leading-7 @max-[8.5rem]:text-[19px] @max-[8.5rem]:leading-6',
         )}
@@ -126,7 +131,7 @@ export function Kpi({
           {d ? (
             <span
               className={cn(
-                'inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 rounded border px-2 py-0.5 text-[12px] leading-tight font-medium tabular-nums @max-[11rem]:gap-0.5 @max-[11rem]:px-1.5',
+                'inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 rounded border px-2 py-0.5 text-[12px] leading-tight font-medium tabular-nums @max-[11rem]:gap-0.5 @max-[11rem]:border-0 @max-[11rem]:bg-transparent @max-[11rem]:px-0',
                 tag,
               )}
             >

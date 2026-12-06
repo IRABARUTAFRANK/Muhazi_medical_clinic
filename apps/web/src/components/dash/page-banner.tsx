@@ -57,7 +57,10 @@ export function PageBanner({
       {/* the actions sit on white boxes and buttons: their text is the normal ink, not the
           banner's white (white on white made the date and the day invisible) */}
       {children && (
-        <div className="text-ink relative flex flex-wrap items-center gap-2">{children}</div>
+        // a phone (0243): the actions take the banner's width and fill their lines (.fill-row)
+        <div className="fill-row text-ink relative flex flex-wrap items-center gap-2 max-[479px]:basis-full">
+          {children}
+        </div>
       )}
     </section>
   )

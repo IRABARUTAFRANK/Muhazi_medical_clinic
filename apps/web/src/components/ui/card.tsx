@@ -41,6 +41,9 @@ export function CardHeader({
     <div
       className={cn(
         'border-border text-ink flex min-h-10 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-4 py-2 text-[16px] font-semibold',
+        // the title keeps a width of its own (0243): what follows it (marks, buttons) goes to the
+        // next line before the title is squeezed into a thin column
+        '[&>.flex-1]:basis-[min(11rem,100%)]',
         headerBand(hue),
         className,
       )}
@@ -49,7 +52,7 @@ export function CardHeader({
       {/* icon and title stay together on the left; a trailing element is pushed right (on a
           narrow screen it wraps under the title instead of squeezing it) */}
       {IconC ? (
-        <span className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 [&>.flex-1]:basis-[min(9rem,100%)]">
           <span
             className={cn(
               'inline-flex size-7 flex-none items-center justify-center rounded',

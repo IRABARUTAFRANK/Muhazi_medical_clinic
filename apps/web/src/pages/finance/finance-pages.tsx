@@ -659,7 +659,7 @@ export function PaymentsPage({ user }: { user: StaffUser }) {
               {s.byCashier.map((c) => (
                 <span
                   key={c.name}
-                  className="border-border bg-card inline-flex min-h-10 max-w-full items-center gap-2 rounded-md border py-1 pr-3 pl-1 text-[14px]"
+                  className="border-border bg-card inline-flex min-h-10 max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border py-1 pr-3 pl-1 text-[14px]"
                 >
                   <IconChip icon={UserRound} tint="teal" size="sm" />
                   <b className="min-w-0 break-words">{c.name}</b>

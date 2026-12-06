@@ -183,7 +183,7 @@ export function HistoryPage({ user }: { user: StaffUser }) {
                     <th className={tableHead}>{t('report.cols.when')}</th>
                     <th className={tableHead}>{t('history.fields.type')}</th>
                     <th className={cn(tableHead, 'w-full')}>{t('history.list')}</th>
-                    <th className={tableHead}>{t('report.cols.by')}</th>
+                    <th className={cn(tableHead, 'min-w-[7.5rem]')}>{t('report.cols.by')}</th>
                   </tr>
                 </thead>
                 <tbody>
