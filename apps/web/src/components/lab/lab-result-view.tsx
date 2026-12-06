@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { formatDate, formatTime } from '@mmc/shared'
 import { ageSpan, patientAge, numText, sexText } from '@/lib/lab-catalogue'
 import {
+  colourPads,
   flagTone,
   inkOn,
   isCritical,
@@ -122,26 +123,8 @@ export function ColourScale({
 }) {
   // 0242: the answers are shown in the person's language (what was saved stays as the exam has it)
   const w = useLabWords()
-  const colors = finding.colors
-  if (!colors) return null
-  const pads: { label: string; color: string; on: boolean }[] =
-    'bands' in colors && Array.isArray(colors.bands)
-      ? colors.bands.map((b, i, all) => {
-          const from = i === 0 ? null : all[i - 1]!.upTo
-          const on =
-            finding.value != null &&
-            (b.upTo == null || finding.value <= b.upTo) &&
-            (from == null || finding.value > from)
-          // the pad of the value read carries the value itself
-          return { label: on ? finding.raw : '', color: b.color, on }
-        })
-      : (finding.options ?? Object.keys(colors))
-          .filter((o) => (colors as Record<string, string>)[o])
-          .map((o) => ({
-            label: w(o),
-            color: (colors as Record<string, string>)[o]!,
-            on: o === finding.raw,
-          }))
+  // 0245: the same pads as the printed report draws
+  const pads = colourPads(finding, w)
   if (pads.length === 0) return null
   return (
     <span className={cn('flex min-w-0 flex-wrap items-center gap-1', className)} aria-hidden="true">

@@ -24,7 +24,7 @@ import { formatDuration } from '@/lib/duration'
 import { cn } from '@/lib/utils'
 import { countByState, partialHits, type VisitBlock } from '@/lib/visit-blocks'
 import { LabOrderRow } from './lab-parts'
-import { STATUS_ORDER, ageOf, minutesSince, sexLetterOf, useLabReport } from './lab-report'
+import { STATUS_ORDER, ageOf, minutesSince, sexLetterOf, useLabReportDrawn } from './lab-report'
 import { useLabWords } from '@/lib/lab-words'
 
 /** Tests requested in one go are written within the same minute or two. */
@@ -67,7 +67,7 @@ export function LabVisitBlock({
   const canDesk = useSessionCanDesk()
   const can = useSessionCan()
   const confirm = useConfirm()
-  const openReport = useLabReport(desk)
+  const openReport = useLabReportDrawn(desk)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(!folded)
@@ -263,7 +263,9 @@ export function LabVisitBlock({
                   variant="tint-grey"
                   onClick={() => {
                     setError(null)
-                    if (!openReport(list)) setError(t('report.popupBlocked'))
+                    void openReport(list).then((ok) => {
+                      if (!ok) setError(t('report.popupBlocked'))
+                    })
                   }}
                   title={t('lab.block.printAllHint')}
                 >

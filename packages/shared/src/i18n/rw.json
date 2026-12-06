@@ -5555,7 +5555,8 @@
       "notRecorded": "Ntibyanditswe",
       "notDecided": "Nta cyemezo",
       "background": "Amateka y’uburwayi",
-      "flagAbnormal": "Ntibisanzwe"
+      "flagAbnormal": "Ntibisanzwe",
+      "scale": "Ishusho"
     }
   },
   "access": {

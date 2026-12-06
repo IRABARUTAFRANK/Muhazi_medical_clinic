@@ -5546,7 +5546,8 @@
       "notRecorded": "Non renseigné",
       "notDecided": "Non décidé",
       "background": "Antécédents",
-      "flagAbnormal": "Anormal"
+      "flagAbnormal": "Anormal",
+      "scale": "Échelle"
     }
   },
   "access": {

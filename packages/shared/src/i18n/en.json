@@ -5546,7 +5546,8 @@
       "notRecorded": "Not recorded",
       "notDecided": "Not decided",
       "background": "Background",
-      "flagAbnormal": "Abnormal"
+      "flagAbnormal": "Abnormal",
+      "scale": "Scale"
     }
   },
   "access": {

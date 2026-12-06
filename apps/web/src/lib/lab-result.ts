@@ -288,6 +288,33 @@ export function rangeBar(value: number, r: SavedRange): RangeBar | null {
   return { zones: laid, at: 50 }
 }
 
+/**
+ * The colours of a finding read by colour, as on the chart of the strip: every answer (or every
+ * band of values) with its colour, `on` for the one that was read. `say`: an answer in the
+ * person's language. The screen and the printed report draw the same pads from this (0245).
+ */
+export function colourPads(
+  finding: Pick<SavedFinding, 'colors' | 'options' | 'raw' | 'value'>,
+  say: (answer: string) => string = (x) => x,
+): { label: string; color: string; on: boolean }[] {
+  const colors = finding.colors
+  if (!colors) return []
+  if ('bands' in colors && Array.isArray(colors.bands))
+    return colors.bands.map((b, i, all) => {
+      const from = i === 0 ? null : all[i - 1]!.upTo
+      const on =
+        finding.value != null &&
+        (b.upTo == null || finding.value <= b.upTo) &&
+        (from == null || finding.value > from)
+      // the pad of the value read carries the value itself
+      return { label: on ? finding.raw : '', color: b.color, on }
+    })
+  const byAnswer = colors as Record<string, string>
+  return (finding.options ?? Object.keys(colors))
+    .filter((o) => byAnswer[o])
+    .map((o) => ({ label: say(o), color: byAnswer[o]!, on: o === finding.raw }))
+}
+
 /** Black or white, whichever reads on a colour (for the label of a colour pad). */
 export function inkOn(hex: string): '#111111' | '#ffffff' {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex)

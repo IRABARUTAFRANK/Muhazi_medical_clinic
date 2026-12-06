@@ -1,12 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { labResultDetailKey, labResultDetailOptions } from '@/lib/api/lab-results'
-import { numText } from '@/lib/lab-catalogue'
-import type { LabResultDetail } from '@/lib/lab-result'
-import type { ReportTest } from '@/lib/medical-report'
+import { ageSpan, numText, patientAge, sexText } from '@/lib/lab-catalogue'
+import {
+  colourPads,
+  flagTone,
+  inkOn,
+  isCritical,
+  isOutside,
+  rangeBar,
+  type LabResultDetail,
+} from '@/lib/lab-result'
+import type { ReportExam, ReportTest } from '@/lib/medical-report'
 import { CircleCheck, Clock, FlaskConical, Hourglass, Siren, TestTube } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { formatDate } from '@mmc/shared'
+import { formatDate, formatTime } from '@mmc/shared'
 import type { Tint } from '@/components/dash/kit-style'
 import { labReportOrders, type LabOrder, type ReportAsk, type TestStatus } from '@/lib/api/lab'
 import { allergiesForDoc } from '@/lib/api/patients'
@@ -142,44 +150,68 @@ export function useLabReport(desk = false) {
                     verified: x.verified,
                   },
                 ]
-              const measured = d.findings.filter((f) => f.scale !== 'NAR')
-              const text = d.findings.filter((f) => f.scale === 'NAR')
-              const rows: ReportTest[] = measured.map((f) => ({
-                name: w.name(f.name, f.nameFr),
-                findings: null,
-                impression: null,
-                verified: x.verified,
-                panel: w.test(x.test),
-                value: f.scale === 'ORD' || f.scale === 'NOM' ? w(f.raw) : f.raw,
-                unit: f.unit,
-                range:
-                  f.scale === 'QN'
-                    ? f.range
-                      ? f.range.low != null && f.range.high != null
-                        ? `${numText(f.range.low, f.decimals ?? 0)} – ${numText(f.range.high, f.decimals ?? 0)}`
-                        : f.range.low != null
-                          ? `≥ ${numText(f.range.low, f.decimals ?? 0)}`
-                          : f.range.high != null
-                            ? `≤ ${numText(f.range.high, f.decimals ?? 0)}`
-                            : null
-                      : null
-                    : (f.normalOptions ?? []).map((o) => w(o)).join(', ') || null,
-                flag:
-                  f.flag === 'LL' || f.flag === 'HH'
-                    ? 'CRIT'
-                    : f.flag === 'L' || f.flag === 'H' || f.flag === 'A'
-                      ? f.flag
-                      : null,
-              }))
-              if (text.length || d.comment)
-                rows.push({
-                  name: w.test(x.test),
-                  findings:
-                    text.map((f) => `${w.name(f.name, f.nameFr)}: ${f.raw}`).join('\n') || null,
-                  impression: d.comment,
+              // 0245: every finding in the order of the screen, drawn as the screen draws it: the
+              // value and its mark in their colour, who the normal values are for, the bar with
+              // its marker or the colours read by colour; a finding in words stays in its place
+              return d.findings.map((f): ReportTest => {
+                const base = {
+                  name: w.name(f.name, f.nameFr),
+                  impression: null,
                   verified: x.verified,
-                })
-              return rows
+                  panel: w.test(x.test),
+                  group: x.id,
+                }
+                if (f.scale === 'NAR') return { ...base, findings: f.raw }
+                const pads = colourPads(f, w).map((p) => ({ ...p, ink: inkOn(p.color) }))
+                return {
+                  ...base,
+                  findings: null,
+                  value: f.scale === 'ORD' || f.scale === 'NOM' ? w(f.raw) : f.raw,
+                  unit: f.unit,
+                  range:
+                    f.scale === 'QN'
+                      ? f.range
+                        ? f.range.low != null && f.range.high != null
+                          ? `${numText(f.range.low, f.decimals ?? 0)} – ${numText(f.range.high, f.decimals ?? 0)}`
+                          : f.range.low != null
+                            ? `≥ ${numText(f.range.low, f.decimals ?? 0)}`
+                            : f.range.high != null
+                              ? `≤ ${numText(f.range.high, f.decimals ?? 0)}`
+                              : null
+                        : null
+                      : (f.normalOptions ?? []).map((o) => w(o)).join(', ') || null,
+                  rangeFor:
+                    f.scale === 'QN'
+                      ? f.range
+                        ? `${sexText(t, f.range.sex)}, ${ageSpan(t, f.range)}${f.range.note ? ` · ${w(f.range.note)}` : ''}`
+                        : t('labRes.noRange')
+                      : null,
+                  flag:
+                    f.flag === 'LL' || f.flag === 'HH'
+                      ? 'CRIT'
+                      : f.flag === 'L' || f.flag === 'H' || f.flag === 'A'
+                        ? f.flag
+                        : null,
+                  tone: flagTone(f.flag),
+                  mark:
+                    f.flag === 'INFO'
+                      ? null
+                      : {
+                          word: t(`labRes.flag.${f.flag}`),
+                          signs: [
+                            ...(f.flag === 'L' || f.flag === 'LL' ? (['down'] as const) : []),
+                            ...(f.flag === 'H' || f.flag === 'HH' ? (['up'] as const) : []),
+                            ...(f.flag === 'N' ? (['ok'] as const) : []),
+                            ...(isCritical(f.flag) ? (['alert'] as const) : []),
+                          ],
+                        },
+                  pads: pads.length ? pads : null,
+                  bar:
+                    pads.length === 0 && f.scale === 'QN' && f.value != null && f.range
+                      ? rangeBar(f.value, f.range)
+                      : null,
+                }
+              })
             }),
             treatments: [],
             medicines: [],
@@ -210,6 +242,60 @@ export function useLabReport(desk = false) {
           // a verified result corrected afterwards prints with the "Amended report" banner (the
           // worklist says only that it was corrected, not when the first report was issued)
           amended: list.some((x) => x.corrected === true),
+          // 0245: what the screen says of each exam around its values: how many are critical,
+          // outside normal, normal; who the normal values are for; the critical ones by name;
+          // the comment; each correction with the values before it
+          exams: list.flatMap((x): ReportExam[] => {
+            const d = qc.getQueryData<LabResultDetail | null>(labResultDetailKey(x.id))
+            if (!d || d.findings.length === 0) return []
+            const critical = d.findings.filter((f) => isCritical(f.flag))
+            const outside = d.findings.filter((f) => isOutside(f.flag) && !isCritical(f.flag))
+            const normal = d.findings.filter((f) => f.flag === 'N').length
+            const who = [
+              d.sex ? sexText(t, d.sex) : null,
+              d.ageDays != null ? patientAge(t, d.ageDays) : null,
+            ]
+              .filter(Boolean)
+              .join(', ')
+            const chips: ReportExam['chips'] = []
+            if (critical.length)
+              chips.push({
+                text: t('labRes.sum.critical', { count: critical.length }),
+                tone: 'crit',
+              })
+            if (outside.length)
+              chips.push({ text: t('labRes.sum.outside', { count: outside.length }), tone: 'warn' })
+            if (normal) chips.push({ text: t('labRes.sum.normal', { count: normal }), tone: 'ok' })
+            return [
+              {
+                group: x.id,
+                chips,
+                rangesFor: who ? t('labRes.rangesFor', { who }) : null,
+                critical: critical.length
+                  ? `${t('labRes.criticalLead', { count: critical.length })} ${critical
+                      .map(
+                        (f) => `${w.name(f.name, f.nameFr)} ${f.raw}${f.unit ? ` ${f.unit}` : ''}`,
+                      )
+                      .join(' · ')}`
+                  : null,
+                comment: d.comment ? { label: t('labRes.comment'), text: d.comment } : null,
+                amended: d.amended.map((a) => ({
+                  lead: t('labRes.amended'),
+                  text: `${formatDate(new Date(a.at))} ${formatTime(new Date(a.at))}${a.by ? ` · ${a.by}` : ''} — ${a.reason}`,
+                  before: a.before.length
+                    ? `${t('labRes.before')}: ${a.before
+                        .map((b) => `${w.name(b.name)} ${w(b.raw)}${b.unit ? ` ${b.unit}` : ''}`)
+                        .join(' · ')}`
+                    : null,
+                })),
+              },
+            ]
+          }),
+          legend: [
+            { text: t('labRes.flag.N'), zone: 'N' },
+            { text: `${t('labRes.flag.L')} / ${t('labRes.flag.H')}`, zone: 'L' },
+            { text: `${t('labRes.flag.LL')} / ${t('labRes.flag.HH')}`, zone: 'LL' },
+          ],
         },
       },
       labels,
@@ -224,16 +310,28 @@ export function useLabReport(desk = false) {
  * no result; 'blocked': the browser refused the window.
  */
 export function usePrintResults() {
-  const openReport = useLabReport(true)
-  const qc = useQueryClient()
+  const openReport = useLabReportDrawn(true)
   return async (asks: ReportAsk[]): Promise<'ok' | 'blocked' | 'none'> => {
     const rows = await labReportOrders(asks)
     if (rows.length === 0) return 'none'
+    return (await openReport(rows)) ? 'ok' : 'blocked'
+  }
+}
+
+/**
+ * 0245 · The result report once the values of each result are read, so that it draws them as
+ * the screen does (colours, bars, marks) whether or not the result was opened on this screen.
+ * Gives false when the browser blocked the window.
+ */
+export function useLabReportDrawn(desk = false) {
+  const openReport = useLabReport(desk)
+  const qc = useQueryClient()
+  return async (list: LabOrder[]): Promise<boolean> => {
     await Promise.all(
-      rows
+      list
         .filter((r) => r.category === 'lab' && !r.station)
         .map((r) => qc.ensureQueryData(labResultDetailOptions(r.id)).catch(() => null)),
     )
-    return openReport(rows) ? 'ok' : 'blocked'
+    return openReport(list)
   }
 }

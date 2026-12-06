@@ -840,7 +840,11 @@ html:is(.pw-xs, .pw-s) .tb-meta { max-width: none; align-self: stretch; }
 html:is(.pw-xs, .pw-s) .idg, html:is(.pw-xs, .pw-s) .idg.lab-grid { grid-template-columns: var(--id-label) minmax(0, 1fr); }
 html:is(.pw-xs, .pw-s) .idg .k.c2 { padding-left: 0; }
 /* a 58 mm roll: the labels as wide as the longest, the values take the rest */
-html.pw-xs .idg, html.pw-xs .idg.lab-grid { grid-template-columns: auto minmax(0, 1fr); column-gap: 2mm; }
+html.pw-xs .idg, html.pw-xs .idg.lab-grid { grid-template-columns: fit-content(46%) minmax(0, 1fr); column-gap: 2mm; }
+/* 0245: on a 58 mm roll a long label (rw, fr) wraps and leaves its value room */
+html.pw-xs .tb-meta { grid-template-columns: fit-content(46%) minmax(0, 1fr); }
+html.pw-xs .tb-meta dt { white-space: normal; }
+html.pw-xs .tb-meta dd { overflow-wrap: anywhere; }
 html:is(.pw-xs, .pw-s) .idg .v { overflow-wrap: anywhere; }
 html:is(.pw-xs, .pw-s) .sig { grid-template-columns: minmax(0, 1fr) !important; }
 html:is(.pw-xs, .pw-s) .sig-line { max-width: 100%; flex: 0 1 auto; }

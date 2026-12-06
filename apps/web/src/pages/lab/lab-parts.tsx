@@ -34,7 +34,7 @@ import { useSessionCan, useSessionCanDesk } from '@/components/clinical/session-
 import { printResultSwitchKnown } from '@/lib/api/permissions'
 import { TestFilesPanel } from '@/components/clinical/supporting-files'
 import { useVisitFiles } from '@/lib/api/files'
-import { STATUS_LOOK, ageOf, minutesSince, sexLetterOf, useLabReport } from './lab-report'
+import { STATUS_LOOK, ageOf, minutesSince, sexLetterOf, useLabReportDrawn } from './lab-report'
 import { UnpricedOrder } from './unpriced-order'
 import { LabSaid } from '@/components/lab/lab-said'
 import { useLabWords } from '@/lib/lab-words'
@@ -119,14 +119,17 @@ export function LabOrderRow({
     : null
   // The result report the patient (or the doctor) takes away: of this test only, or of every
   // verified result of the visit signed by the same person, on one report.
-  const openReport = useLabReport(desk)
+  // 0245: once the values of each result are read, so the report draws them as the screen does
+  const openReport = useLabReportDrawn(desk)
   // 0224: the values of a result made from the catalogue (read once the test has a result)
   const { data: labDetail } = useLabResultDetail(
     o.id,
     o.category === 'lab' && !o.station && (o.status === 'verified' || o.status === 'resulted'),
   )
   const printReport = (list: LabOrder[]) => {
-    if (!openReport(list)) setError(t('report.popupBlocked'))
+    void openReport(list).then((ok) => {
+      if (!ok) setError(t('report.popupBlocked'))
+    })
   }
   const printSlip = () => printReport([o])
   // the other verified results of this visit that the same person signed

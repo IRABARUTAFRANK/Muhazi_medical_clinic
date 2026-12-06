@@ -71,6 +71,39 @@ export interface ReportTest {
   flag?: 'H' | 'L' | 'CRIT' | 'A' | null
   /** Who was told of a critical result, and when (ISO). */
   notified?: { name: string; at?: string | null } | null
+  /**
+   * 0245 · A value of an exam typed into its form prints as the screen draws it. `group`: the
+   * exam's order, its rows stand together under `panel` with what `lab.exams` says of the exam.
+   */
+  group?: string | null
+  /** The colour of the value, of its mark and of the marker on the bar. */
+  tone?: ReportTone | null
+  /** The mark as on screen ("Normal", "Low", "Critical high"…), with its small pictures. */
+  mark?: { word: string; signs?: ReportSign[] } | null
+  /** Who the normal values are for ("Men, from 18 years"), or that there are none. */
+  rangeFor?: string | null
+  /** The bar that places a number against its limits: zones in per cent, and where it sits. */
+  bar?: { zones: { zone: 'LL' | 'L' | 'N' | 'H' | 'HH'; width: number }[]; at: number } | null
+  /** The colours of a finding read by colour; `on`: the one that was read, with its label. */
+  pads?: { label: string; color: string; ink: string; on: boolean }[] | null
+}
+
+export type ReportTone = 'ok' | 'warn' | 'crit' | 'plain'
+export type ReportSign = 'up' | 'down' | 'ok' | 'alert'
+
+/** 0245 · What the screen says of a whole exam, above and under its values. Words ready-made. */
+export interface ReportExam {
+  /** The `group` of its rows. */
+  group: string
+  /** "1 critical", "1 outside normal", "3 normal". */
+  chips: { text: string; tone: 'ok' | 'warn' | 'crit' }[]
+  /** "normal values for: Men, 23 years". */
+  rangesFor?: string | null
+  /** "Critical value: Potassium 6.9 mmol/L". */
+  critical?: string | null
+  comment?: { label: string; text: string } | null
+  /** Each correction: "Corrected 03/12/2026 21:07 · Name — reason", and the values before. */
+  amended?: { lead: string; text: string; before?: string | null }[]
 }
 
 export interface ReportMedicine {
@@ -169,6 +202,10 @@ export interface ReportLabInfo {
   amends?: string | null
   /** An amended report whose first issue date is not known: the banner without the date. */
   amended?: boolean
+  /** 0245 · the exams whose values print as on screen (counts, comment, corrections). */
+  exams?: ReportExam[]
+  /** 0245 · what the colours of the bar mean, under the results. */
+  legend?: { text: string; zone: 'N' | 'L' | 'LL' }[]
 }
 
 /** The clinic as `useLetterhead()` gives it (structured fields plus the older joined strings). */
@@ -265,6 +302,7 @@ function medWords(t: TFn) {
     flagHigh: kd('flagHigh', 'High'),
     flagLow: kd('flagLow', 'Low'),
     flagAbnormal: kd('flagAbnormal', 'Abnormal'),
+    scale: kd('scale', 'Scale'),
     validatedBanner: (date: string, name: string) =>
       kd('validatedBanner', 'VALIDATED – {{date}} by {{name}}', { date, name }),
     chipValidated: kd('chipValidated', 'Validated'),
@@ -645,7 +683,14 @@ const hasResult = (x: ReportTest) =>
  */
 function flagHtml(x: ReportTest, c: Ctx, preliminary: boolean): string {
   const parts: string[] = []
-  if (x.flag === 'CRIT') {
+  if (x.mark) {
+    // 0245: the mark of the screen, in its colour ("Normal" in green too)
+    parts.push(markHtml(x.mark.word, x.tone ?? 'plain', x.mark.signs))
+    if (x.flag === 'CRIT' && x.notified)
+      parts.push(
+        `<div class="small">${esc(c.w.notified(x.notified.name, docTime(x.notified.at)))}</div>`,
+      )
+  } else if (x.flag === 'CRIT') {
     parts.push(`<strong class="flag-word">${chipHtml('CRIT', 'alert')}</strong>`)
     if (x.notified)
       parts.push(
@@ -665,16 +710,80 @@ function flagHtml(x: ReportTest, c: Ctx, preliminary: boolean): string {
 /** A status word as a chip, for a table cell. */
 const chipCell = (text: string, tone: ChipTone): CellValue => ({ html: chipHtml(text, tone) })
 
-/** One results row; a text-only result spans the Result, Unit and Reference range columns. */
-function resultRow(x: ReportTest, c: Ctx, opts: { preliminary: boolean; textInCell: boolean }) {
+/** The small pictures of a mark, drawn (a font may lack the arrows and the tick). */
+const SIGN: Record<ReportSign, string> = {
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>',
+  up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+  alert:
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>',
+}
+
+/** 0245 · A mark as the screen draws it: the word on its colour, its pictures before it. */
+function markHtml(word: string, tone: ReportTone, signs: ReportSign[] = []): string {
+  return `<span class="mk ${tone}">${signs.map((s) => SIGN[s]).join('')}${esc(word)}</span>`
+}
+
+/** A colour as the directory keeps it; anything else prints no colour. */
+const cssColour = (x: string) => (/^#[0-9a-f]{3,8}$/i.test(x.trim()) ? x.trim() : 'transparent')
+
+/**
+ * 0245 · The picture of a value, as on screen: the bar with its zones (critical, low, normal,
+ * high, critical) and the marker where the value sits, or the colours of a finding read by
+ * colour with the one that was read drawn larger, ringed, carrying its answer.
+ */
+function pictureHtml(x: ReportTest): string {
+  if (x.pads?.length)
+    return `<span class="pads">${x.pads
+      .map(
+        (p) =>
+          `<span class="pad${p.on ? ' on' : ''}" style="background:${cssColour(p.color)};color:${cssColour(p.ink)}">${p.on ? esc(p.label) : ''}</span>`,
+      )
+      .join('')}</span>`
+  if (x.bar) {
+    const pct = (n: number) => `${Math.max(0, Math.min(100, n)).toFixed(2)}%`
+    return `<span class="rbar"><span class="rz-row">${x.bar.zones
+      .map((z) => `<span class="rz ${z.zone}" style="width:${pct(z.width)}"></span>`)
+      .join(
+        '',
+      )}</span><span class="rdot ${x.tone ?? 'plain'}" style="left:${pct(x.bar.at)}"></span></span>`
+  }
+  return ''
+}
+
+/**
+ * One results row; a text-only result spans the Result, Unit and Reference range columns.
+ * `picture`: the table has the column of the bar and the colours (0245).
+ */
+function resultRow(
+  x: ReportTest,
+  c: Ctx,
+  opts: { preliminary: boolean; textInCell: boolean; picture?: boolean },
+) {
   const flag = flagHtml(x, c, opts.preliminary)
   const flagCell = `<td class="flag">${flag || DASH}</td>`
   const name = `<td>${esc(x.name)}</td>`
   if (x.value != null && x.value !== '') {
     const abnormal = !!x.flag
     const value = typeof x.value === 'number' ? String(x.value) : x.value
-    return `<tr>${name}<td class="num">${abnormal ? `<strong>${esc(value)}</strong>` : esc(value)}</td><td>${unitHtml(x.unit) || DASH}</td><td class="num">${x.range ? esc(x.range) : DASH}</td>${flagCell}</tr>`
+    // 0245: the value in the colour of its mark, the row tinted when it is outside normal
+    const shown = x.tone
+      ? `<strong class="tn-${x.tone}">${esc(value)}</strong>`
+      : abnormal
+        ? `<strong>${esc(value)}</strong>`
+        : esc(value)
+    const tint = x.tone === 'crit' ? ' class="t-crit"' : x.tone === 'warn' ? ' class="t-warn"' : ''
+    const range =
+      (x.range ? esc(x.range) : x.rangeFor ? '' : DASH) +
+      (x.rangeFor ? `<div class="for">${esc(x.rangeFor)}</div>` : '')
+    const pic = opts.picture ? `<td class="pic">${pictureHtml(x)}</td>` : ''
+    return `<tr${tint}>${name}<td class="num">${shown}</td><td>${unitHtml(x.unit) || DASH}</td><td class="num">${range}</td>${flagCell}${pic}</tr>`
   }
+  // 0245: a finding written in words stands in its place among the values of its exam
+  if (x.group)
+    return `<tr>${name}<td colspan="${opts.picture ? 5 : 4}" class="wide">${
+      x.findings?.trim() ? escLines(x.findings.trim()) : DASH
+    }</td></tr>`
   const text = opts.textInCell
     ? [
         x.findings?.trim() ? escLines(x.findings.trim()) : '',
@@ -687,11 +796,15 @@ function resultRow(x: ReportTest, c: Ctx, opts: { preliminary: boolean; textInCe
 }
 
 /** The results table (fixed columns: the same on the medical report, history and lab report). */
-function resultsTable(rows: string[], c: Ctx, withHead = true) {
+function resultsTable(rows: string[], c: Ctx, withHead = true, picture = false) {
   const head = withHead
-    ? `<thead><tr><th>${esc(c.w.test)}</th><th class="num">${esc(c.w.result)}</th><th>${esc(c.w.unit)}</th><th class="num">${esc(c.w.range)}</th><th>${esc(c.w.flag)}</th></tr></thead>`
+    ? `<thead><tr><th>${esc(c.w.test)}</th><th class="num">${esc(c.w.result)}</th><th>${esc(c.w.unit)}</th><th class="num">${esc(c.w.range)}</th><th>${esc(c.w.flag)}</th>${picture ? `<th class="pic">${esc(c.w.scale)}</th>` : ''}</tr></thead>`
     : ''
-  return `<table class="dt fixed results"><colgroup><col style="width:31%"><col style="width:14%"><col style="width:13%"><col style="width:18%"><col style="width:24%"></colgroup>${head}<tbody>${rows.join('')}</tbody></table>`
+  // 0245: a sixth column for the bar and the colours, when a value of the report has one
+  const cols = picture ? [21, 12, 11, 20, 16, 20] : [31, 14, 13, 18, 24]
+  return `<table class="dt fixed results${picture ? ' drawn' : ''}"><colgroup>${cols
+    .map((w) => `<col style="width:${w}%">`)
+    .join('')}</colgroup>${head}<tbody>${rows.join('')}</tbody></table>`
 }
 
 function investigationsPiece(v: ReportVisit, c: Ctx, inVisit: boolean): Piece | null {
@@ -1017,11 +1130,67 @@ table.dt.fixed { table-layout: fixed; }
 .results td.flag .small { font-weight: 400; margin-top: 1pt; }
 .dt.results tbody tr.panel > td { font-size: var(--fs-sub); font-weight: 700; color: var(--accent); background: transparent;
   padding-top: 7pt; border-bottom: 0.75pt solid var(--accent-2); }
+/* 0245 · a result as the screen draws it: the value and its mark in their colour, the row of a
+   value outside normal tinted, the bar with its zones and marker, the colours read by colour */
+.results, .lab-notes { --z-n: #10B981; --z-o: #F9CA79; --z-c: #D88282; }
+.results .tn-ok { color: var(--ok); }
+.results .tn-warn { color: var(--warn); }
+.results .tn-crit { color: var(--alert); }
+.dt.results tbody tr.t-warn > td { background: var(--warn-bg); }
+.dt.results tbody tr.t-crit > td { background: var(--alert-bg); }
+.results .for { font-size: var(--fs-small); font-weight: 400; color: var(--ink-2); line-height: 1.25; margin-top: 0.5pt;
+  white-space: normal; overflow-wrap: break-word; }
+.mk { display: inline-block; box-sizing: border-box; max-width: 100%; padding: 0.5pt 4pt; border: 0.75pt solid var(--line);
+  border-radius: 2.5pt; font-size: var(--fs-small); font-weight: 700; line-height: 1.35; color: var(--ink-2);
+  background: transparent; vertical-align: baseline; overflow-wrap: normal; word-break: normal; }
+.mk svg { display: inline-block; width: 7pt; height: 7pt; margin-right: 1.5pt; vertical-align: -0.9pt; fill: none; stroke: currentColor;
+  stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.dt.results.drawn th.num { white-space: normal; }
+.mk.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok); }
+.mk.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--warn); }
+.mk.crit { color: #FFFFFF; background: var(--alert); border-color: var(--alert); }
+.rbar { position: relative; display: block; min-width: 10mm; height: 11pt; margin: 0 5pt; }
+.rz-row { position: absolute; left: -5pt; right: -5pt; top: 3.5pt; height: 4pt; display: flex; overflow: hidden; border-radius: 2pt; }
+.rz { display: block; height: 100%; }
+.rz.N { background: var(--z-n); }
+.rz.L, .rz.H { background: var(--z-o); }
+.rz.LL, .rz.HH { background: var(--z-c); }
+.rdot { position: absolute; top: 0; width: 11pt; height: 11pt; margin-left: -5.5pt; box-sizing: border-box; border: 2pt solid #FFFFFF;
+  border-radius: 50%; background: var(--ink-2); outline: 0.5pt solid var(--line); }
+.rdot.ok { background: var(--ok); }
+.rdot.warn { background: var(--warn); }
+.rdot.crit { background: var(--alert); }
+.pads { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5pt; }
+.pad { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 9pt; min-height: 9pt;
+  padding: 0 1.5pt; border: 0.5pt solid rgba(17, 20, 24, 0.3); border-radius: 1.5pt; font-size: var(--fs-small); font-weight: 700; line-height: 1.1; }
+.pad.on { min-width: 13pt; min-height: 13pt; padding: 1pt 3pt; margin: 2pt 3pt; outline: 1.25pt solid var(--ink); outline-offset: 1pt; }
+.dt.results tbody tr.exam-sum > td { background: transparent; border-bottom: 0; padding-bottom: 1pt; }
+.exam-sum .sum { display: flex; flex-wrap: wrap; align-items: center; gap: 2pt 4pt; }
+.exam-sum .who { font-size: var(--fs-small); color: var(--ink-2); }
+.exam-sum .crit-line { margin-top: 2.5pt; padding: 2pt 5pt; border-radius: 2pt; font-weight: 700; color: #FFFFFF; background: var(--alert); }
+.dt.results tbody tr.exam-note > td { background: transparent; }
+.exam-note .lbl, .exam-note .before { color: var(--ink-2); }
+.exam-note .before { font-size: var(--fs-small); margin-top: 0.5pt; }
+.dt.results tr.panel, .dt.results tr.exam-sum { break-after: avoid; page-break-after: avoid; }
+.lab-notes .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 1pt 9pt; }
+.legend .lg { display: inline-flex; align-items: center; gap: 3pt; }
+.legend .rz { flex: none; width: 12pt; height: 4pt; border-radius: 2pt; }
+/* a roll or labels print black only: the zones as boxes, the normal one hatched, and only the
+   colour that was read, as a box around its answer */
+html.thermal .mk, html.thermal .mk.crit { color: #000000; background: transparent; border-color: #000000; }
+html.thermal .mk.crit { border-width: 1.5pt; }
+html.thermal .rz { background: transparent; box-shadow: inset 0 0 0 0.75pt #000000; }
+html.thermal .rz.N { background: repeating-linear-gradient(90deg, #000000 0 0.5pt, transparent 0.5pt 1.75pt); }
+html.thermal .rdot { background: #000000; outline-color: #000000; }
+html.thermal .pad:not(.on) { display: none; }
+html.thermal .pad.on { background: transparent !important; color: #000000 !important; outline: 0; border: 1pt solid #000000; margin: 0; }
+html.thermal .exam-sum .crit-line { color: #000000; background: transparent; border: 1.5pt solid #000000; }
 .dt.vitals { width: auto; }
 .dt.vitals td, .dt.vitals th { white-space: nowrap; }
 .dt.vitals td { font-size: var(--fs-body); font-weight: 600; }
 .idg.lab-grid { --id-label: 34mm; grid-template-columns: var(--id-label) minmax(0, 1.5fr) calc(var(--id-label) + 5mm) minmax(0, 1fr); }
 .idg .nw { white-space: nowrap; }
+html.pw-xs .idg .nw { white-space: normal; }
 .idg.req { background: transparent; margin-top: -3pt; }
 .idg.req > .v:nth-child(2) { font-weight: 400; }
 .keep { break-inside: avoid; page-break-inside: avoid; }
@@ -1053,6 +1222,19 @@ html:is(.pw-xs, .pw-s) .dt.results tbody tr > :first-child { font-weight: 600; }
 html:is(.pw-xs, .pw-s) .dt.results td[colspan] { grid-column: span 3; }
 html:is(.pw-xs, .pw-s) .dt.results thead tr { border-bottom: 1pt solid var(--accent); }
 html:is(.pw-xs, .pw-s) .dt.results tr.panel > td { grid-column: 1 / -1; }
+/* 0245: the bar or the colours under the four columns; a finding in words on its own line */
+html:is(.pw-xs, .pw-s) .dt.results tr > td.pic, html:is(.pw-xs, .pw-s) .dt.results tr > td.wide { grid-column: 1 / -1; }
+html:is(.pw-xs, .pw-s) .dt.results tr > td.pic { padding: 1.5pt 0 1pt; }
+html:is(.pw-xs, .pw-s) .dt.results tr > td.pic:empty, html:is(.pw-xs, .pw-s) .dt.results th.pic { display: none; }
+html:is(.pw-xs, .pw-s) .dt.results tbody tr.exam-sum > td, html:is(.pw-xs, .pw-s) .dt.results tbody tr.exam-note > td { font-weight: 400; }
+/* the tint of a value outside normal on the whole row (its cells stand apart on narrow paper) */
+html:is(.pw-xs, .pw-s) .dt.results tbody tr.t-warn { background: var(--warn-bg); }
+html:is(.pw-xs, .pw-s) .dt.results tbody tr.t-crit { background: var(--alert-bg); }
+html:is(.pw-xs, .pw-s) .dt.results tbody tr:is(.t-warn, .t-crit) { padding-left: 2pt; padding-right: 2pt; }
+html:is(.pw-xs, .pw-s) .dt.results tbody tr:is(.t-warn, .t-crit) > td { background: transparent; }
+/* a 58 mm roll: the result and its unit on one line, the normal values and the mark under them */
+html.pw-xs .dt.results tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+html.pw-xs .dt.results td[colspan] { grid-column: 1 / -1; }
 `
 
 export interface MedicalReportContext {
@@ -1469,27 +1651,61 @@ function labReportHtml(d: MedicalReportDoc, l: MedicalReportLabels, ctx: Medical
 
   // measured results in a table, grouped by panel; text results as findings and conclusion
   const pieces: Piece[] = []
-  const measured = tests.filter((x) => x.value != null && x.value !== '')
-  const text = tests.filter((x) => !(x.value != null && x.value !== ''))
+  // 0245: every row of an exam typed into its form stays in the table, a finding in words too
+  const inTable = (x: ReportTest) => (x.value != null && x.value !== '') || !!x.group
+  const measured = tests.filter(inTable)
+  const text = tests.filter((x) => !inTable(x))
+  // the column of the bar and the colours, when a value has one
+  const picture = measured.some((x) => !!x.bar || !!x.pads?.length)
   if (measured.length) {
+    const span = picture ? 6 : 5
     const panels = new Map<string, ReportTest[]>()
     for (const x of measured) {
-      const key = x.panel?.trim() ?? ''
+      const key = x.group ?? x.panel?.trim() ?? ''
       panels.set(key, [...(panels.get(key) ?? []), x])
     }
     const rows: string[] = []
-    for (const [panel, list] of panels) {
-      if (panel) rows.push(`<tr class="panel"><td colspan="5">${esc(panel)}</td></tr>`)
-      for (const x of list) rows.push(resultRow(x, c, { preliminary: false, textInCell: false }))
+    for (const [key, list] of panels) {
+      const panel = list[0]?.panel?.trim() ?? ''
+      if (panel) rows.push(`<tr class="panel"><td colspan="${span}">${esc(panel)}</td></tr>`)
+      // what the screen says first: how many values are critical, outside normal, normal, who
+      // the normal values are for, and the critical ones by name
+      const exam = lab.exams?.find((e) => e.group === key)
+      if (exam && (exam.chips.length || exam.rangesFor || exam.critical))
+        rows.push(
+          `<tr class="exam-sum"><td colspan="${span}" class="wide"><div class="sum">${exam.chips
+            .map((x) => markHtml(x.text, x.tone))
+            .join(
+              '',
+            )}${exam.rangesFor ? `<span class="who">${esc(exam.rangesFor)}</span>` : ''}</div>${
+            exam.critical ? `<div class="crit-line">${esc(exam.critical)}</div>` : ''
+          }</td></tr>`,
+        )
+      for (const x of list)
+        rows.push(resultRow(x, c, { preliminary: false, textInCell: false, picture }))
+      if (exam?.comment)
+        rows.push(
+          `<tr class="exam-note"><td colspan="${span}" class="wide"><span class="lbl">${esc(exam.comment.label)}:</span> ${escLines(exam.comment.text)}</td></tr>`,
+        )
+      for (const a of exam?.amended ?? [])
+        rows.push(
+          `<tr class="exam-note"><td colspan="${span}" class="wide"><strong>${esc(a.lead)}</strong> ${esc(a.text)}${
+            a.before ? `<div class="before">${esc(a.before)}</div>` : ''
+          }</td></tr>`,
+        )
     }
-    // a panel sub-head never stays behind without its row
-    const lastRows =
-      rows.length > 2 && rows[rows.length - 2]!.startsWith('<tr class="panel"') ? 2 : 1
+    // a panel sub-head (and the line of counts under it) never stays behind without its row
+    let lastRows = 1
+    while (
+      lastRows < rows.length - 1 &&
+      /^<tr class="(panel|exam-sum)"/.test(rows[rows.length - 1 - lastRows]!)
+    )
+      lastRows += 1
     pieces.push(
       tablePiece(
         `<h2>${esc(w.results)}</h2>`,
         rows.length,
-        (a, b, h) => resultsTable(rows.slice(a, b), c, h),
+        (a, b, h) => resultsTable(rows.slice(a, b), c, h, picture),
         '',
         lastRows,
       ),
@@ -1511,9 +1727,17 @@ function labReportHtml(d: MedicalReportDoc, l: MedicalReportLabels, ctx: Medical
     )
   }
   // the method and reference-range note belong to the results above them
+  // 0245: a value that says who its normal values are for needs no "adult unless stated"
+  const said = measured.filter((x) => x.value != null && x.value !== '')
   const notes = [
     lab.method?.trim() ? `<p>${esc(w.method)}: ${esc(lab.method.trim())}</p>` : '',
-    measured.length ? `<p>${esc(w.rangesNote)}</p>` : '',
+    // what the colours of the bar mean
+    lab.legend?.length && measured.some((x) => !!x.bar)
+      ? `<p class="legend">${lab.legend
+          .map((x) => `<span class="lg"><span class="rz ${x.zone}"></span>${esc(x.text)}</span>`)
+          .join('')}</p>`
+      : '',
+    said.some((x) => !x.group) ? `<p>${esc(w.rangesNote)}</p>` : '',
   ].join('')
   const last = pieces[pieces.length - 1]
   if (notes && last) {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LabFinding, LabRange } from './lab-catalogue'
 import {
   colorOf,
+  colourPads,
   flagTone,
   inkOn,
   judge,
@@ -232,5 +233,43 @@ describe('a laboratory value judged for the patient (0224)', () => {
     ).toEqual(['ok', 'warn', 'warn', 'warn', 'crit', 'crit', 'plain', 'plain'])
     expect(inkOn('#1f1b1a')).toBe('#ffffff')
     expect(inkOn('#fbf2b3')).toBe('#111111')
+  })
+
+  it('the colours of a finding read by colour: the same pads on screen and on paper (0245)', () => {
+    // one colour per answer: the answer read is the one "on", said in the person's language
+    expect(
+      colourPads(
+        {
+          colors: { Negative: '#7fd4d0', '2+': '#a8a040' },
+          options: ['Negative', 'Trace', '2+'],
+          raw: '2+',
+          value: null,
+        },
+        (x) => (x === 'Negative' ? 'Négatif' : x),
+      ),
+    ).toEqual([
+      { label: 'Négatif', color: '#7fd4d0', on: false },
+      { label: '2+', color: '#a8a040', on: true },
+    ])
+    // bands of values: the band of the value carries the value itself
+    expect(
+      colourPads({
+        colors: {
+          bands: [
+            { upTo: 5, color: '#f2a33a' },
+            { upTo: 7, color: '#b7c24a' },
+            { upTo: null, color: '#2e7f86' },
+          ],
+        },
+        options: null,
+        raw: '6.5',
+        value: 6.5,
+      }).map((p) => [p.label, p.on]),
+    ).toEqual([
+      ['', false],
+      ['6.5', true],
+      ['', false],
+    ])
+    expect(colourPads({ colors: null, options: null, raw: 'x', value: null })).toEqual([])
   })
 })
