@@ -88,10 +88,10 @@ export const findStaffById = (id: string): StaffUser | undefined => STAFF.find((
 export const findStaffByStaffId = (staffId: string): StaffUser | undefined =>
   STAFF.find((u) => u.staffId === normalizeStaffId(staffId))
 
-/** "mmc-s-12" → "MMC-S-0012"; a bare number is accepted too. */
-export const normalizeStaffId = (raw: string): string => {
-  const digits = raw.replace(/\D/g, '')
-  if (!digits) return raw.trim().toUpperCase()
-  return `MMC-S-${digits.slice(-4).padStart(4, '0')}`
-}
+/**
+ * The staff ID as it was typed, without the spaces around it and in capital letters
+ * ("mmc-s-0007 " → "MMC-S-0007"). Nothing else is repaired (0251): "MMC-S-07", "MMC-S-7" or a
+ * bare "7" are not the ID "MMC-S-0007", and do not open the sign-in page.
+ */
+export const normalizeStaffId = (raw: string): string => raw.trim().toUpperCase()
 export const STAFF_ID_RE = /^MMC-S-[0-9]{4}$/

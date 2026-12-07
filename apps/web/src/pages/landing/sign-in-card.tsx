@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { normalizeStaffId } from '@mmc/shared'
+import { normalizeStaffId, STAFF_ID_RE } from '@mmc/shared'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { useSession } from '@/store/session'
@@ -27,7 +27,8 @@ export function SignInCard() {
     setError(null)
     try {
       const id = normalizeStaffId(staffId)
-      const ok = await checkStaffId(id)
+      // the ID exactly as the manager gave it: a shortened one ("MMC-S-07") is not asked about
+      const ok = STAFF_ID_RE.test(id) && (await checkStaffId(id))
       if (!ok) {
         setError(t('landing.signin.notStaff'))
         return
