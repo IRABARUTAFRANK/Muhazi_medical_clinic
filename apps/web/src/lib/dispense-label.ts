@@ -415,8 +415,8 @@ function phoneOf(clinic: DispenseLabelDoc['clinic']): string | null {
 
 // ---------------------------------------------------------------- layout
 
-// 0207: the type sizes follow the label stock chosen in the print window (lib/paper.ts: 7.5 pt
-// text and 10 pt names on 70 × 40 mm, smaller on 40 × 30 mm, larger on 100 × 50 mm)
+// 0207: the type sizes follow the label stock chosen in the print window (lib/paper.ts: 7 pt
+// text and 9.5 pt names on 70 × 40 mm since 0252, smaller on 40 × 30 mm, larger on 100 × 50 mm)
 const CSS = `
 .label { display: flex; flex-direction: column; font-size: var(--fs-body); line-height: 1.2; color: #000000; overflow-wrap: anywhere; }
 .label p { margin: 0; }
@@ -440,7 +440,7 @@ const CSS = `
 .lb-keep { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .label.notes-1 .lb-keep { -webkit-line-clamp: 2; }
 .label.notes-0 .lb-keep { -webkit-line-clamp: 1; }
-.lb-foot { flex: none; padding-top: 0.4mm; border-top: 0.5pt dashed #000000; }
+.lb-foot { flex: none; padding-top: 0.4mm; border-top: 0.5pt dashed #000000; letter-spacing: -0.02em; }
 .lb-foot span { display: inline-block; white-space: nowrap; margin-right: 1.8mm; }
 .lb-foot span:last-child { margin-right: 0; }
 .label.drop-2nd .lb-2nd, .label.drop-alt .lb-alt { display: none; }

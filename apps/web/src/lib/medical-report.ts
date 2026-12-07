@@ -1114,9 +1114,10 @@ const allergiesOf = (text: string | null | undefined) =>
 const MEDICAL_CSS = `
 h4.cap { font-size: var(--fs-sub); font-weight: 700; line-height: 1.2; color: var(--accent); margin: 8pt 0 3pt;
   padding-bottom: 1.5pt; border-bottom: 0.5pt solid var(--hair); break-after: avoid; page-break-after: avoid; }
-/* a visit of the history: a navy-edged band with the date, department and clinician */
-h3.visit-h { font-size: var(--fs-h); font-weight: 700; color: var(--accent-ink); background: var(--tint);
-  border-left: 3pt solid var(--accent); border-radius: 0 2pt 2pt 0; padding: 3pt 6pt; margin: 16pt 0 3pt; }
+/* a visit of the history: a pale grey band with the date, department and clinician */
+h3.visit-h { font-size: var(--fs-h); font-weight: 700; letter-spacing: -0.02em; color: var(--accent-ink); background: var(--tint);
+  border-radius: 3pt; padding: 3pt 7pt; margin: 16pt 0 3pt; }
+html.thermal h3.visit-h { padding-left: 0; padding-right: 0; border-bottom: 1pt solid #000000; border-radius: 0; }
 h3.visit-h.first { margin-top: 10pt; }
 h3.visit-h + h4.cap { margin-top: 5pt; }
 table.dt.fixed { table-layout: fixed; }
@@ -1129,7 +1130,7 @@ table.dt.fixed { table-layout: fixed; }
 .prelim { font-weight: 700; letter-spacing: 0.05em; font-size: var(--fs-small); line-height: 1.2; color: var(--warn); margin-top: 1pt; }
 .results td.flag .small { font-weight: 400; margin-top: 1pt; }
 .dt.results tbody tr.panel > td { font-size: var(--fs-sub); font-weight: 700; color: var(--accent); background: transparent;
-  padding-top: 7pt; border-bottom: 0.75pt solid var(--accent-2); }
+  padding-top: 7pt; border-bottom: 0.75pt solid var(--line); }
 /* 0245 · a result as the screen draws it: the value and its mark in their colour, the row of a
    value outside normal tinted, the bar with its zones and marker, the colours read by colour */
 .results, .lab-notes { --z-n: #10B981; --z-o: #F9CA79; --z-c: #D88282; }
@@ -1200,9 +1201,9 @@ html.pw-xs .idg .nw { white-space: normal; }
 .banner.amended { color: var(--alert); border-color: var(--alert); background: var(--alert-bg); }
 .banner.prelim-banner { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
 .banner.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
-/* imaging and text results: the conclusion stands out on a panel with a teal edge */
-.conclusion { background: var(--panel); border: 0.5pt solid var(--hair); border-left: 3pt solid var(--accent-2);
-  border-radius: 2pt; padding: 3pt 7pt 4pt; margin: 6pt 0 4pt; break-inside: avoid; }
+/* imaging and text results: the conclusion stands out on a pale panel */
+.conclusion { background: var(--panel); border: 0.5pt solid var(--line);
+  border-radius: 3pt; padding: 3pt 7pt 4pt; margin: 6pt 0 4pt; break-inside: avoid; }
 .conclusion h3 { margin-top: 2pt; }
 .conclusion p { font-weight: 600; margin: 0; }
 .copy-to { font-size: var(--fs-small); color: var(--ink-2); margin-top: 6pt; }
@@ -1246,7 +1247,7 @@ export interface MedicalReportContext {
   now?: Date
   /** Default true; false for previews. */
   autoPrint?: boolean
-  /** The Source Sans 3 files (absolute URLs); default: the ones bundled with the website. */
+  /** The DM Sans files (absolute URLs); default: the ones bundled with the website. */
   fonts?: FontUrls
 }
 
@@ -1804,7 +1805,7 @@ function labReportHtml(d: MedicalReportDoc, l: MedicalReportLabels, ctx: Medical
 /**
  * Opens the medical report (one visit or the whole history) or the result report in a new
  * window and sends it to the print dialog. False when the browser blocked the window.
- * `fonts`: the bundled Source Sans 3 files, when the app provides them.
+ * `fonts`: the bundled DM Sans files, when the app provides them.
  */
 export function openMedicalReport(
   d: MedicalReportDoc,

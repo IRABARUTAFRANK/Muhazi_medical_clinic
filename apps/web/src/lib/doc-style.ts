@@ -1,6 +1,6 @@
 import { formatNumber, formatRwf } from '@mmc/shared'
-import sourceSansLatin from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url'
-import sourceSansLatinExt from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-ext-wght-normal.woff2?url'
+import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url'
+import dmSansLatinExt from '@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2?url'
 import {
   CUSTOM_LIMITS,
   FS_SMALL,
@@ -20,7 +20,7 @@ import {
 import { printRuntime } from './print-runtime'
 
 /**
- * The clinic's document design standard (v2), shared by every printed or exported document:
+ * The clinic's document design standard (v3, 0252), shared by every printed or exported document:
  * the medical report and history, the lab result report, the prescription, the payment receipt,
  * the dispensing labels, the PDF management reports, the transfer note and the Excel reports.
  *
@@ -28,13 +28,18 @@ import { printRuntime } from './print-runtime'
  * A builder composes its body from the pieces below and hands it to `documentHtml`, then
  * `openPrintWindow` writes it into a new window, waits for the fonts and images and prints.
  *
- * Type: Source Sans 3 (400, 600, 700), bundled with the website (no Google Fonts, so printing
- * never depends on the internet), with a full system fallback.
- * Colour (v2): near-black text; the clinic's navy and teal in the letterhead band, headings,
- * table headers and key-figure tiles, always as light tints (print-color-adjust: exact) so ink
- * stays low and a black-and-white print turns them into pale greys; red only for ALLERGY / CRIT /
- * AMENDED. Meaning is never carried by colour alone: the word, the weight or the border stays.
- * Thermal paper (receipt rolls, labels) is pure black on white.
+ * Type: DM Sans (400, 600, 700), the font of the screens, bundled with the website (no Google
+ * Fonts, so printing never depends on the internet), with a full system fallback. It sets the
+ * same words about a tenth wider than the font of v2, so the type sizes of lib/paper.ts are a
+ * step smaller and the letters a hair closer: a paper holds what it held. Its figures are not
+ * all of one width: a column of amounts stays aligned on the right, not digit under digit.
+ * Colour (v3): the look of the screens, and little of it. Near-black text; the clinic's navy for
+ * the letterhead rule, the titles and the headings; teal only as the small accent (the end of the
+ * letterhead rule, the line under the title, the edge of a summary); every band, table header,
+ * key-figure tile and total row is a pale neutral grey or white with a hair line. Colour is kept
+ * where it says something: red for ALLERGY / CRIT / AMENDED, green / amber / red for the state
+ * of a bill or of a result. Meaning is never carried by colour alone: the word, the weight or
+ * the border stays. Thermal paper (receipt rolls, labels) is pure black on white.
  * Every sheet carries the footer "clinic · document no." / "Printed … by …" / "Page x of y"
  * in the @page margin boxes, with an end-of-document fallback where they are not supported.
  * 0207: each document says its kind and its usual page; the print window offers every paper of
@@ -444,9 +449,9 @@ export function letterheadFrom(
 
 // ---------------------------------------------------------------- fonts
 
-export const FONT_STACK = '"Source Sans 3", "Segoe UI", Arial, "Liberation Sans", sans-serif'
+export const FONT_STACK = '"DM Sans", "Segoe UI", Arial, "Liberation Sans", sans-serif'
 
-/** The Source Sans 3 woff2 files (variable weight 200–900), as absolute URLs. */
+/** The DM Sans woff2 files (variable weight 100–1000), as absolute URLs. */
 export interface FontUrls {
   latin: string
   latinExt: string
@@ -467,12 +472,12 @@ function absoluteUrl(path: string): string {
 }
 
 /**
- * The Source Sans 3 files bundled with the website (no internet needed to print): Vite copies
- * them into the build and gives their served path. Every document uses them unless the caller
- * passes other `fonts`.
+ * The DM Sans files bundled with the website (no internet needed to print): Vite copies them
+ * into the build and gives their served path. Every document uses them unless the caller passes
+ * other `fonts`.
  */
 export function defaultFonts(): FontUrls {
-  return { latin: absoluteUrl(sourceSansLatin), latinExt: absoluteUrl(sourceSansLatinExt) }
+  return { latin: absoluteUrl(dmSansLatin), latinExt: absoluteUrl(dmSansLatinExt) }
 }
 
 const LATIN_RANGE =
@@ -483,7 +488,7 @@ const LATIN_EXT_RANGE =
 /** The @font-face rules of the document; the system fonts of FONT_STACK stay as the fallback. */
 function fontHead(fonts: FontUrls = defaultFonts()): string {
   const face = (url: string, range: string) =>
-    `@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:200 900;font-display:swap;src:url(${cssString(url)}) format("woff2-variations"),url(${cssString(url)}) format("woff2");unicode-range:${range}}`
+    `@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(${cssString(url)}) format("woff2-variations"),url(${cssString(url)}) format("woff2");unicode-range:${range}}`
   const preload = `<link rel="preload" as="font" type="font/woff2" href="${esc(fonts.latin)}" crossorigin>`
   return `${preload}<style>${face(fonts.latin, LATIN_RANGE)}${face(fonts.latinExt, LATIN_EXT_RANGE)}</style>`
 }
@@ -508,7 +513,7 @@ export interface PrintBaseOptions {
   /** Top-right running text from page 2 on (default: the title). */
   runningTitle?: string
   labels: DocLabels
-  /** Font files; omitted = the Source Sans 3 files bundled with the website (`defaultFonts`). */
+  /** Font files; omitted = the DM Sans files bundled with the website (`defaultFonts`). */
   fonts?: FontUrls
   /** The footer's lines when the document words its own (the prescription: no confidentiality
    *  note on its narrow line); default `footerLines`. */
@@ -534,8 +539,10 @@ const GAP = '  ' // about 12 pt between labelled pairs at 8 pt
 export const SEP = '  ·  '
 
 /** Footer of the page margin boxes: grey text under a hairline. */
-const FOOT_INK = '#4A5563'
-const FOOT_RULE = '#C5CFDA'
+const FOOT_INK = '#405663'
+const FOOT_RULE = '#C9D4DA'
+/** The clinic's navy, for the page count and the running title in the page margins. */
+const MARGIN_NAVY = '#123347'
 
 /**
  * The two footer lines of every page: "clinic name · document no." (plus the confidentiality
@@ -583,7 +590,7 @@ function marginBoxes(o: PrintBaseOptions, small: number | string, narrow = false
   // the same hairline, which reads as one footer rule across the page.
   let css = `@page {
   ${bottomLeft(small, o.footer ?? footerLines(o))}
-  @bottom-right { content: ${pageCounterContent(l.pageOf)}; ${marginBox(small)} font-weight: 600; color: #1B3A75; text-align: right; width: 22%; }`
+  @bottom-right { content: ${pageCounterContent(l.pageOf)}; ${marginBox(small)} font-weight: 600; color: ${MARGIN_NAVY}; text-align: right; width: 22%; }`
   if (o.medical && o.identity && narrow) {
     const id = o.identity
     const strip = [id.name, id.fileNo].filter(Boolean).join(SEP)
@@ -600,7 +607,7 @@ function marginBoxes(o: PrintBaseOptions, small: number | string, narrow = false
       .join(GAP)
     css += `
   @top-left { content: ${cssString(strip)}; ${box} font-weight: 600; vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 0.5pt solid ${FOOT_RULE}; width: 70%; }
-  @top-right { content: ${cssString(o.runningTitle ?? o.title)}; ${box} color: #1B3A75; font-weight: 600; text-align: right; vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 0.5pt solid ${FOOT_RULE}; width: 30%; }`
+  @top-right { content: ${cssString(o.runningTitle ?? o.title)}; ${box} color: ${MARGIN_NAVY}; font-weight: 600; text-align: right; vertical-align: bottom; padding-bottom: 2.5mm; border-bottom: 0.5pt solid ${FOOT_RULE}; width: 30%; }`
   }
   css += '\n}'
   if (o.medical && o.identity)
@@ -609,39 +616,36 @@ function marginBoxes(o: PrintBaseOptions, small: number | string, narrow = false
   return css
 }
 
-/** Light tints that print well in colour and fade to pale greys in black and white. */
+/**
+ * The colours of the screens (styles/tokens.css): the navy and the teal of the clinic's design,
+ * its text greys, and neutral pale greys for every band, panel and row (no coloured washes). The
+ * state colours (alert, ok, warn, info) are the screens' own; all fade to greys in black and white.
+ */
 const PALETTE = {
-  ink: '#111418',
-  ink2: '#4A5563',
-  accent: '#1B3A75',
-  accentInk: '#0B2252',
-  accent2: '#1F6F8B',
-  tint: '#E9F0F7',
-  panel: '#F6F8FB',
-  zebra: '#F7F9FB',
-  hair: '#D6DEE6',
-  line: '#9AA8B8',
-  alert: '#B00020',
-  alertBg: '#FDEDEF',
+  ink: '#17252E',
+  ink2: '#405663',
+  accent: '#123347',
+  accentInk: '#0C293A',
+  accent2: '#147A70',
+  tint: '#EEF2F4',
+  panel: '#F6F8F9',
+  zebra: '#F9FAFB',
+  hair: '#D5DEE3',
+  line: '#9AA9B3',
+  alert: '#B42A37',
+  alertBg: '#FBEAEC',
   ok: '#047857',
-  okBg: '#E7F6EF',
+  okBg: '#DFF3EA',
   warn: '#92400E',
-  warnBg: '#FEF5DC',
-  info: '#1E3A8A',
-  infoBg: '#E9EFFB',
+  warnBg: '#FFF4DD',
+  info: '#25617D',
+  infoBg: '#E8F2F7',
 }
 
-/** The key-figure tiles, cycled like the dashboard tiles: [wash, top border and value ink]. */
+/** The names a key-figure tile may carry. Since 0252 every tile is drawn alike (a pale neutral
+ *  box with a hair line, as the screens' cards): the name stays in the class and colours nothing. */
 export const TILE_TONES = ['teal', 'navy', 'mint', 'amber', 'violet', 'coral'] as const
 export type TileTone = (typeof TILE_TONES)[number]
-const TILES: Record<TileTone, [string, string]> = {
-  teal: ['#EEF6F9', '#1F6F8B'],
-  navy: ['#EEF2FB', '#1E3A8A'],
-  mint: ['#ECF8F2', '#047857'],
-  amber: ['#FEF8E6', '#92400E'],
-  violet: ['#F4F1FE', '#6D28D9'],
-  coral: ['#FDF0F0', '#B91C1C'],
-}
 
 /** The colour tokens; thermal paper (a receipt roll, labels) is pure black on white. */
 function colourTokens(thermal: boolean): string {
@@ -657,19 +661,16 @@ function colourTokens(thermal: boolean): string {
 }
 
 /**
- * The shared CSS of every document (design v2): tokens, typography, branded letterhead with the
- * navy and teal band, title block with its meta box, identity panel, allergy statement, banded
- * section headings, tables with a tinted header, zebra rows and an emphasised total, key-figure
- * tiles, status chips, signature and stamp block, labels, the print options bar, screen preview
+ * The shared CSS of every document (design v3): tokens, typography, letterhead over its navy
+ * rule, title block with its meta box, identity panel, allergy statement, section headings over
+ * a hair line, tables with a pale grey header, faint zebra rows and an emphasised total, plain
+ * key-figure tiles, status chips, signature and stamp block, labels, the print options bar, screen preview
  * and print rules. The paper's part (type sizes, @page and its footer margin boxes) is the
  * <style id="mmc-paper"> of `documentHtml`; `html.thermal` (a roll, labels) turns every colour
  * to black, and the `pw-*` classes (printable width) stack on narrow paper what sits side by
  * side on A4. Builders add only the layout specific to their document.
  */
 export function printBase(): string {
-  const tiles = TILE_TONES.map(
-    (tone) => `.kf .tile.${tone} { --tile-bg: ${TILES[tone][0]}; --tile-ink: ${TILES[tone][1]}; }`,
-  ).join('\n')
   return `
 :root {
   ${colourTokens(false)}
@@ -681,7 +682,7 @@ html.thermal {
 * { box-sizing: border-box; }
 html {
   font: 400 var(--fs-body)/1.38 var(--font); color: var(--ink); background: #ffffff;
-  font-kerning: normal; font-variant-numeric: lining-nums; text-rendering: optimizeLegibility;
+  letter-spacing: -0.01em; font-kerning: normal; font-variant-numeric: lining-nums; text-rendering: optimizeLegibility;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-text-size-adjust: 100%;
 }
 body { margin: 0; background: #ffffff; }
@@ -702,17 +703,17 @@ img { max-width: 100%; }
 .lh img { height: var(--logo); width: auto; display: block; }
 .lh.compact { --logo: 15mm; }
 .lh-main { min-width: 0; overflow-wrap: break-word; }
-.lh-name { font-size: var(--fs-clinic); font-weight: 700; color: var(--accent-ink); letter-spacing: 0.01em; margin-bottom: 2pt; }
+.lh-name { font-size: var(--fs-clinic); font-weight: 700; color: var(--accent-ink); letter-spacing: -0.02em; margin-bottom: 2pt; }
 .lh-line { font-size: var(--fs-small); color: var(--ink-2); }
 .lh-line + .lh-line { margin-top: 0.5pt; }
 .lh-contact { font-size: var(--fs-small); color: var(--ink-2); text-align: right; line-height: 1.45; white-space: nowrap; }
 .lh-contact .lbl, .lh-line .lbl { color: var(--ink); }
 /* the address is a sentence: it wraps at its spaces instead of running under the contacts */
 .lh-line.pairs > span.lh-addr { display: inline; white-space: normal; }
-.lh-band { display: flex; height: 3pt; margin: 0 0 10pt; }
+.lh-band { display: flex; height: 1.5pt; margin: 0 0 10pt; }
 .lh-band > i { display: block; height: 100%; }
-.lh-band > i:first-child { flex: 3 1 0; background: var(--accent); }
-.lh-band > i:last-child { flex: 1 1 0; background: var(--accent-2); margin-left: 1.5pt; }
+.lh-band > i:first-child { flex: 1 1 0; background: var(--accent); }
+.lh-band > i:last-child { flex: 0 0 16mm; background: var(--accent-2); }
 .pairs > span { display: inline-block; white-space: nowrap; margin-right: 10pt; }
 .pairs > span:last-child { margin-right: 0; }
 
@@ -725,14 +726,14 @@ img { max-width: 100%; }
 /* title block: title (teal underline) on the left, the meta box on the right */
 .tb { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; margin: 0 0 10pt; }
 .tb-main { min-width: 0; }
-.tb h1 { font-size: var(--fs-title); font-weight: 700; line-height: 1.15; margin: 0; color: var(--accent-ink); }
-.tb h1::after { content: ""; display: block; width: 16mm; height: 2pt; background: var(--accent-2); margin-top: 4pt; }
+.tb h1 { font-size: var(--fs-title); font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; margin: 0; color: var(--accent-ink); }
+.tb h1::after { content: ""; display: block; width: 16mm; height: 1.5pt; background: var(--accent-2); margin-top: 4pt; }
 .tb-scope { font-size: var(--fs-sub); font-weight: 600; color: var(--ink-2); margin-top: 4pt; }
 .tb-badges { margin-top: 5pt; display: flex; flex-wrap: wrap; gap: 3pt; }
 .tb-badges .chip { font-size: var(--fs-table); padding: 0.5pt 6pt; }
 .tb-meta { flex: none; max-width: 55%; display: grid; grid-template-columns: auto auto; column-gap: 8pt; row-gap: 1.5pt;
   margin: 0; padding: 4pt 7pt; font-size: var(--fs-table); line-height: 1.3; background: var(--panel);
-  border: 0.5pt solid var(--hair); border-left: 2.5pt solid var(--accent); border-radius: 2pt; }
+  border: 0.5pt solid var(--hair); border-radius: 3pt; }
 .tb-meta dt { font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .tb-meta dd { margin: 0; text-align: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
 
@@ -744,7 +745,7 @@ img { max-width: 100%; }
 .idg .k.c2 { padding-left: 5mm; }
 .idg .v { font-size: var(--fs-body); }
 .idg > .v:nth-child(2) { font-weight: 700; }
-.blank { display: inline-block; min-width: 28mm; border-bottom: 0.5pt solid var(--rule); height: 1.1em; vertical-align: bottom; }
+.blank { display: inline-block; min-width: min(28mm, 100%); border-bottom: 0.5pt solid var(--rule); height: 1.1em; vertical-align: bottom; }
 
 /* allergy statement: red border and wash, the word ALLERGY in bold (B&W keeps the word) */
 .allergy-box { border: 1pt solid var(--alert); border-left-width: 4pt; background: var(--alert-bg); border-radius: 2pt;
@@ -753,39 +754,40 @@ img { max-width: 100%; }
 .allergy-line { margin: 0 0 8pt; font-size: var(--fs-table); }
 .allergy-line .lbl { color: var(--ink-2); }
 
-/* headings: a tinted band with a teal edge; sub-headings in navy */
-h2 { font-size: var(--fs-h); font-weight: 700; line-height: 1.2; color: var(--accent-ink); margin: 11pt 0 4pt;
-  padding: 2.5pt 6pt; background: var(--tint); border-left: 3pt solid var(--accent-2); border-radius: 0 2pt 2pt 0;
+/* headings: navy words over a hair line (no band); sub-headings in navy */
+h2 { font-size: var(--fs-h); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--accent-ink);
+  margin: 12pt 0 5pt; padding: 0 0 2.5pt; border-bottom: 0.75pt solid var(--line);
   break-after: avoid; page-break-after: avoid; }
 h3 { font-size: var(--fs-sub); font-weight: 700; line-height: 1.2; color: var(--accent); margin: 7pt 0 3pt; break-after: avoid; page-break-after: avoid; }
 h2 + h3 { margin-top: 4pt; }
 
-/* tables: tinted header, light zebra rows, right-aligned tabular numbers, total row emphasised */
+/* tables: pale grey header, faint zebra rows, right-aligned numbers, total row emphasised */
 table.dt { border-collapse: collapse; width: 100%; font-size: var(--fs-table); line-height: 1.25;
   font-variant-numeric: tabular-nums lining-nums; margin: 2pt 0 7pt; }
 table.dt.fit { width: auto; min-width: 60%; }
 .dt thead { display: table-header-group; }
 .dt th { font-weight: 700; text-align: left; vertical-align: bottom; padding: 3.5pt 5pt; color: var(--accent-ink);
-  background: var(--th-bg); border-bottom: 1pt solid var(--accent); }
+  background: var(--th-bg); border-bottom: 0.75pt solid var(--line); }
 .dt td { vertical-align: top; padding: 3pt 5pt; border-bottom: 0.5pt solid var(--hair); }
 .dt tbody tr:nth-child(even) > td { background: var(--zebra); }
 .dt th.num, .dt td.num { text-align: right; }
+/* a long figure header ("Reference range") may wrap; the figures never do */
+.dt th.num { white-space: normal; }
 .dt tr { break-inside: avoid; page-break-inside: avoid; }
-.dt tbody tr.total > td { background: var(--tint); border-top: 1pt solid var(--accent); border-bottom: 1pt solid var(--accent); font-weight: 600; }
+.dt tbody tr.total > td { background: var(--tint); border-top: 0.75pt solid var(--line); border-bottom: 0.75pt solid var(--line); font-weight: 600; }
 .dt tbody tr.total + tr.total > td { border-top: 0; }
 .dt tbody tr.grand > td { font-weight: 700; color: var(--accent-ink); }
 
 /* run-in paragraphs */
 .runin .lbl { margin-right: 3pt; }
 
-/* key figures: tiles on a light wash, a coloured top edge, like the dashboard tiles */
+/* key figures: every tile alike, a pale neutral box with a hair line, like the screens' cards */
 .kf { display: grid; grid-template-columns: repeat(var(--kf-cols, 4), minmax(0, 1fr)); gap: 3mm; margin: 0 0 10pt; }
-.kf .tile { background: var(--tile-bg); border: 0.5pt solid var(--hair); border-top: 2.5pt solid var(--tile-ink);
-  border-radius: 2.5pt; padding: 4pt 6pt 5pt; break-inside: avoid; }
+.kf .tile { background: var(--panel); border: 0.5pt solid var(--hair); border-radius: 3pt; padding: 5pt 7pt 6pt;
+  break-inside: avoid; }
 .kf .k { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); line-height: 1.2; }
-.kf .v { font-size: calc(var(--fs-h) + 3pt); font-weight: 700; line-height: 1.2; margin-top: 2pt; color: var(--ink);
-  font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-${tiles}
+.kf .v { font-size: calc(var(--fs-h) + 3pt); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; margin-top: 2pt;
+  color: var(--accent-ink); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 
 /* status chips: a bordered pill; the word carries the meaning, the colour only helps */
 .chip { display: inline-block; padding: 0 4.5pt; border: 0.75pt solid currentColor; border-radius: 6pt;
@@ -826,7 +828,7 @@ html.paper-roll .label { width: auto; height: auto; overflow: visible; padding: 
 .printed-fallback { display: none; font-size: var(--fs-small); color: var(--ink-2); margin-top: 14pt; padding-top: 4pt;
   border-top: 0.5pt solid var(--hair); }
 html.no-margin-boxes .printed-fallback, html.paper-roll .printed-fallback, html.paper-nofoot .printed-fallback { display: block; }
-html.thermal .kf .tile { --tile-bg: transparent; --tile-ink: #000000; }
+html.thermal .kf .v { color: #000000; }
 
 /* narrow paper (an A6 sheet, a receipt roll): what sits side by side on A4 goes one under the
    other, and long words or numbers wrap instead of running out of their box */
@@ -854,38 +856,37 @@ html.pw-xs .kf { grid-template-columns: minmax(0, 1fr); }
 html:is(.pw-xs, .pw-s, .pw-m) .kf .v { white-space: normal; overflow-wrap: anywhere; }
 html:is(.pw-xs, .pw-s) .dt th, html:is(.pw-xs, .pw-s) .dt td { padding-left: 2pt; padding-right: 2pt; overflow-wrap: anywhere; }
 html:is(.pw-xs, .pw-s) .dt td.num, html:is(.pw-xs, .pw-s) .dt th.num { white-space: normal; }
-html:is(.pw-xs, .pw-s) h2 { padding-left: 4pt; padding-right: 4pt; }
 
 /* the print options at the top of the window (never printed) */
 [hidden] { display: none !important; }
 .pt { display: none; }
 
 @media screen {
-  html { background: #e6eaf0; }
-  body { background: #e6eaf0; padding: 0 12px 28px; }
-  .pt { display: block; position: sticky; top: 0; z-index: 3; margin: 0 -12px 18px; padding: 10px 12px; background: #0B2252;
+  html { background: #E6ECEF; }
+  body { background: #E6ECEF; padding: 0 12px 28px; }
+  .pt { display: block; position: sticky; top: 0; z-index: 3; margin: 0 -12px 18px; padding: 10px 12px; background: #0C293A;
     font: 400 14px/1.3 var(--font); color: #ffffff; text-align: left; }
   .pt-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; max-width: 1080px; margin: 0 auto; }
   .pt-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
-  .pt-f > label { font-size: 12.5px; font-weight: 600; color: #D5DFEE; }
+  .pt-f > label { font-size: 12.5px; font-weight: 600; color: #CBD8DE; }
   .pt-size { display: flex; flex-wrap: wrap; gap: 10px 14px; min-width: 0; max-width: 100%; }
-  .pt select, .pt input[type="number"] { font: 400 14px/1.2 var(--font); color: #111418; background: #ffffff;
-    border: 1px solid #9AA8B8; border-radius: 6px; min-height: 36px; padding: 4px 8px; max-width: 100%; }
+  .pt select, .pt input[type="number"] { font: 400 14px/1.2 var(--font); color: #17252E; background: #ffffff;
+    border: 1px solid #9AA9B3; border-radius: 6px; min-height: 36px; padding: 4px 8px; max-width: 100%; }
   .pt input[type="number"] { width: 7.5em; }
   .pt-tick { display: flex; align-items: center; gap: 8px; min-height: 36px; max-width: 340px; font-size: 13.5px; cursor: pointer; }
-  .pt-tick input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #1F6F8B; }
+  .pt-tick input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #147A70; }
   .pt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
   .pt-btn { min-height: 36px; padding: 6px 16px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.6);
     background: transparent; color: #ffffff; font: 600 14px/1.2 var(--font); cursor: pointer; }
   .pt-btn:hover { background: rgba(255, 255, 255, 0.12); }
-  .pt-btn.go { background: #ffffff; border-color: #ffffff; color: #0B2252; }
-  .pt-btn.go:hover { background: #E4ECF5; }
-  .pt :focus-visible { outline: 3px solid #7FD3E6; outline-offset: 2px; }
-  .pt-err { max-width: 1080px; margin: 8px auto 0; padding: 6px 10px; border-radius: 6px; background: #FDEDEF; color: #B00020;
+  .pt-btn.go { background: #ffffff; border-color: #ffffff; color: #0C293A; }
+  .pt-btn.go:hover { background: #E9F5F2; }
+  .pt :focus-visible { outline: 3px solid #7FD6C9; outline-offset: 2px; }
+  .pt-err { max-width: 1080px; margin: 8px auto 0; padding: 6px 10px; border-radius: 6px; background: #FBEAEC; color: #B42A37;
     font-weight: 600; }
-  .pt-hint { max-width: 1080px; margin: 8px auto 0; font-size: 12.5px; line-height: 1.35; color: #D5DFEE; }
+  .pt-hint { max-width: 1080px; margin: 8px auto 0; font-size: 12.5px; line-height: 1.35; color: #CBD8DE; }
   .sheet { background: #ffffff; max-width: 100%; margin: 0 auto; border-radius: 2px;
-    box-shadow: 0 1px 3px rgba(11, 34, 82, 0.14), 0 10px 28px rgba(11, 34, 82, 0.10); }
+    box-shadow: 0 1px 3px rgba(12, 41, 58, 0.14), 0 10px 28px rgba(12, 41, 58, 0.10); }
   html.paper-label .sheet { padding: 0; box-shadow: none; background: transparent; }
   /* while the print window measures the tables (lib/print-runtime.ts): the sheet at its paper's width */
   html.fit-measure .sheet { max-width: none; }
@@ -910,7 +911,7 @@ const pair = (label: string, value: string | null | undefined) =>
 
 /**
  * The page-1 letterhead: logo, legal name (deep navy), address and P.O. Box, the licences (TIN,
- * MoH, FDA); phone and e-mail on the right; then the navy and teal band. Missing values are left
+ * MoH, FDA); phone and e-mail on the right; then the thin navy rule with its teal end. Missing values are left
  * out. `compact` (management reports, transfer notes): a smaller logo, the same lines.
  */
 export function letterheadHtml(lh: Letterhead, l: DocLabels, variant: 'full' | 'compact' = 'full') {
@@ -1071,7 +1072,7 @@ const cellHtml = (c: CellValue, col?: Column, empty = DASH): string => {
 }
 
 /**
- * A data table (A10, v2): tinted header row over a navy rule, light zebra rows, right-aligned
+ * A data table (A10, v3): pale grey header row over a thin line, faint zebra rows, right-aligned
  * tabular numbers, totals as the last rows on a tint between two rules. `fit` sizes it to its
  * content (management reports).
  */
@@ -1103,9 +1104,9 @@ export function tableHtml(
 }
 
 /**
- * Key figures of a management report: tiles on a light wash with a coloured top edge, like the
- * dashboard tiles (teal, navy, mint, amber, violet, coral in turn, or the tone given). Up to 4
- * in one row; 5 or 6 in rows of 3.
+ * Key figures of a management report: pale tiles, all drawn alike since 0252 (the tone, given or
+ * taken in turn, stays as a class name and colours nothing). Up to 4 in one row; 5 or 6 in rows
+ * of 3.
  */
 export function keyFiguresHtml(items: { label: string; value: string; tone?: TileTone }[]) {
   const cols = items.length <= 4 ? Math.max(items.length, 1) : 3
@@ -1304,7 +1305,7 @@ export function openPrintWindow(html: string): boolean {
       } else {
         f.title = unescapeHtml(/<title>([^<]*)<\/title>/.exec(head)?.[1] ?? '')
         f.style.cssText =
-          'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;z-index:2147483000;background:#e6eaf0;'
+          'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;z-index:2147483000;background:#E6ECEF;'
       }
       document.body.appendChild(f)
       const d = f.contentDocument
@@ -1364,27 +1365,28 @@ const solid = (argb: string) => ({
 })
 
 /**
- * Excel conventions (v2): Arial 10 black, typed number formats; the clinic name in navy, the
- * title bold, a navy-tinted header row (bold navy, thin borders, a medium navy rule under it),
- * light zebra rows, the total on a teal tint between rules.
+ * Excel conventions (v3): Arial 10 black (the clinic's own typeface is not on every computer),
+ * typed number formats; the clinic name and the title in the design's navy, a pale grey header
+ * row (bold navy, thin borders, a medium navy rule under it), faint zebra rows, the total on the
+ * same pale grey between rules. No coloured washes.
  */
 export const EXCEL = {
   font: { name: 'Arial', size: 10, color: { argb: 'FF000000' } },
-  clinicFont: { name: 'Arial', size: 14, bold: true, color: { argb: 'FF0B2252' } },
-  titleFont: { name: 'Arial', size: 12, bold: true, color: { argb: 'FF1B3A75' } },
-  subFont: { name: 'Arial', size: 9, color: { argb: 'FF4A5563' } },
-  headerFont: { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0B2252' } },
-  totalFont: { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0B2252' } },
+  clinicFont: { name: 'Arial', size: 14, bold: true, color: { argb: 'FF0C293A' } },
+  titleFont: { name: 'Arial', size: 12, bold: true, color: { argb: 'FF123347' } },
+  subFont: { name: 'Arial', size: 9, color: { argb: 'FF405663' } },
+  headerFont: { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0C293A' } },
+  totalFont: { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0C293A' } },
   colors: {
-    navy: 'FF1B3A75',
-    teal: 'FF1F6F8B',
-    hair: 'FFC9D3DE',
+    navy: 'FF123347',
+    teal: 'FF147A70',
+    hair: 'FFD5DEE3',
   },
   fills: {
-    header: solid('FFE4ECF5'),
-    zebra: solid('FFF6F8FB'),
-    total: solid('FFE6F1F5'),
-    band: solid('FF1B3A75'),
+    header: solid('FFEEF2F4'),
+    zebra: solid('FFF9FAFB'),
+    total: solid('FFEEF2F4'),
+    band: solid('FF123347'),
   },
   fmt: {
     money: '#,##0',

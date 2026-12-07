@@ -8,6 +8,7 @@ import {
   keyFiguresHtml,
   letterheadHtml,
   makeDocLabels,
+  printBase,
   tableHtml,
   titleBlockHtml,
   type DocLabels,
@@ -111,12 +112,16 @@ describe('document standard v2', () => {
     expect(html).toContain('<span class="chip ok">Paid</span>')
   })
 
-  it('draws key figures as tinted tiles, in rows of 3 beyond 4 tiles', () => {
+  it('draws key figures as plain tiles, all alike, in rows of 3 beyond 4 tiles', () => {
     const html = keyFiguresHtml(['a', 'b', 'c', 'd', 'e'].map((label) => ({ label, value: '1' })))
     expect(html).toContain('--kf-cols:3')
     expect(html.match(/class="tile /g)).toHaveLength(5)
     expect(html).toContain('class="tile teal"')
     expect(html).toContain('class="tile navy"')
+    // 0252: the name colours nothing, every tile is the same pale box
+    const css = printBase()
+    expect(css).not.toMatch(/\.kf \.tile\.(teal|navy|mint|amber|violet|coral)/)
+    expect(css).not.toContain('--tile-ink')
   })
 
   it('escapes chip text and right-aligns numbers with an emphasised total', () => {
@@ -590,18 +595,18 @@ describe('management report', () => {
     expect(html).toContain('<tr class="total grand">')
   })
 
-  it('styles the Excel sheets: navy band, tinted bold header, frozen, SUM total on a tint', async () => {
+  it('styles the Excel sheets: navy band, pale grey bold header, frozen, SUM total on pale grey', async () => {
     const wb = await buildWorkbook(report())
     const ws = wb.getWorksheet('Collections')!
-    expect(ws.getCell(5, 1).fill).toMatchObject({ fgColor: { argb: 'FF1B3A75' } })
+    expect(ws.getCell(5, 1).fill).toMatchObject({ fgColor: { argb: 'FF123347' } })
     const head = ws.getCell(6, 1)
     expect(head.value).toBe('Method')
     expect(head.font?.bold).toBe(true)
-    expect(head.fill).toMatchObject({ fgColor: { argb: 'FFE4ECF5' } })
+    expect(head.fill).toMatchObject({ fgColor: { argb: 'FFEEF2F4' } })
     expect(ws.views[0]).toMatchObject({ state: 'frozen', ySplit: 6 })
     const total = ws.getCell(9, 2)
     expect(total.value).toMatchObject({ formula: 'SUM(B7:B8)', result: 1000 })
-    expect(total.fill).toMatchObject({ fgColor: { argb: 'FFE6F1F5' } })
+    expect(total.fill).toMatchObject({ fgColor: { argb: 'FFEEF2F4' } })
     expect(ws.headerFooter.oddFooter).toContain('Page &P of &N')
     const summary = wb.getWorksheet('Summary')!
     const texts = summary.getColumn(1).values.map(String)

@@ -392,8 +392,8 @@ function pdfTable(t: ReportTable, total: string): string {
 
 /** Layout specific to management reports, on top of the shared document CSS. */
 const REPORT_CSS = `
-.summary-text { margin: 0 0 6pt; padding: 4pt 7pt; background: var(--panel); border-left: 3pt solid var(--accent-2);
-  border-radius: 0 2pt 2pt 0; }
+.summary-text { margin: 0 0 6pt; padding: 4pt 7pt; background: var(--panel); border: 0.5pt solid var(--hair);
+  border-radius: 3pt; }
 /* how the figures are counted */
 .rp-notes { margin: 12pt 0 0; padding: 5pt 8pt; border: 0.5pt solid var(--hair); border-radius: 2pt; background: var(--panel);
   font-size: var(--fs-small); color: var(--ink-2); break-inside: avoid; page-break-inside: avoid; }
@@ -429,7 +429,7 @@ html.paper-portrait .part-wide > .rs:first-child > h2:first-child { margin-top: 
   html.paper-portrait .sheet:has(> .part) { width: auto; padding: 0; background: transparent; box-shadow: none; }
   html.paper-portrait .part { box-sizing: border-box; width: var(--sheet-w, 210mm); max-width: 100%; margin: 0 auto 10mm;
     padding: var(--sheet-pad, 15mm 18mm); background: #ffffff; border-radius: 2px;
-    box-shadow: 0 1px 3px rgba(11, 34, 82, 0.14), 0 10px 28px rgba(11, 34, 82, 0.10); }
+    box-shadow: 0 1px 3px rgba(12, 41, 58, 0.14), 0 10px 28px rgba(12, 41, 58, 0.10); }
   html.paper-portrait .part-wide { width: min(var(--wide-sheet, 297mm), 100vw - 24px); max-width: none;
     margin-left: auto; margin-right: auto; overflow-x: auto; }
   /* while the print window measures the tables (lib/print-runtime.ts): each part at its paper's width */
@@ -440,7 +440,7 @@ html.paper-portrait .part-wide > .rs:first-child > h2:first-child { margin-top: 
 .sig-wrap, .wide-tail { break-before: avoid; page-break-before: avoid; }
 /* report centre tables: a group's heading across the table, its subtotal, the totals on top */
 .dt tbody tr.grp > td { background: var(--tint); color: var(--accent-ink); font-weight: 700;
-  border-top: 0.75pt solid var(--accent-2); border-bottom: 0.5pt solid var(--hair); padding-top: 4pt; }
+  border-top: 0.75pt solid var(--line); border-bottom: 0.5pt solid var(--hair); padding-top: 4pt; }
 .dt tr.grp { break-after: avoid; page-break-after: avoid; }
 .dt tbody tr.total.sub > td { background: var(--panel); color: var(--ink); font-weight: 700;
   border-top: 0.75pt solid var(--line); border-bottom: 0.75pt solid var(--line); }
@@ -789,18 +789,17 @@ function headerRow(ws: Worksheet, row: number, labels: string[], right: boolean[
 
 /** SUBTOTAL() function numbers: they follow the sheet's filter and skip other SUBTOTAL cells. */
 const SUBTOTAL_FN: Partial<Record<ReportTotalKind, number>> = { avg: 1, count: 3, sum: 9 }
-/** A group's heading row (teal wash, bold teal) and its subtotal row (panel, bold navy). */
+/** A group's heading row (pale grey, bold navy) and its subtotal row (panel, bold navy). */
 const GROUP_FILL = {
   type: 'pattern' as const,
   pattern: 'solid' as const,
-  fgColor: { argb: 'FFEEF6F9' },
+  fgColor: { argb: 'FFEEF2F4' },
 }
 const SUBTOTAL_FILL = {
   type: 'pattern' as const,
   pattern: 'solid' as const,
-  fgColor: { argb: 'FFF2F5F9' },
+  fgColor: { argb: 'FFF6F8F9' },
 }
-const tealRule = { style: 'thin' as const, color: { argb: EXCEL.colors.teal } }
 const thinNavy = { style: 'thin' as const, color: NAVY }
 
 /** The number format of a total: an average keeps one decimal (money stays whole). */
@@ -883,9 +882,9 @@ function writeTable(
       const cell = ws.getCell(at, i + 1)
       if (kind === 'group') {
         if (i === 0) cell.value = excelText(String(r[0] ?? ''))
-        cell.font = { ...EXCEL.font, bold: true, color: { argb: EXCEL.colors.teal } }
+        cell.font = { ...EXCEL.font, bold: true, color: { argb: EXCEL.colors.navy } }
         cell.fill = GROUP_FILL
-        cell.border = { ...cellBox, top: tealRule }
+        cell.border = { ...cellBox, top: thinNavy }
         cell.alignment = { horizontal: 'left', vertical: 'middle' }
         return
       }

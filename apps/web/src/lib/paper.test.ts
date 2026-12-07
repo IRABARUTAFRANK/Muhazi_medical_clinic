@@ -45,13 +45,13 @@ describe('the paper catalogue (0207)', () => {
   // the sizes of the five pages before 0207, as they were written in doc-style.ts (SCALES)
   const BEFORE: Record<PageKind, ReturnType<typeof scaleOf>> = {
     a4: {
-      title: 16,
-      clinic: 15,
-      h: 11,
-      sub: 10,
-      body: 10,
-      table: 9,
-      small: 8,
+      title: 15,
+      clinic: 14,
+      h: 10.5,
+      sub: 9.5,
+      body: 9.5,
+      table: 8.5,
+      small: 7.5,
       logo: '20mm',
       idLabel: '28mm',
       stampW: '40mm',
@@ -61,13 +61,13 @@ describe('the paper catalogue (0207)', () => {
       page: 'size: A4 portrait; margin: 15mm 18mm 20mm;',
     },
     'a4-landscape': {
-      title: 16,
-      clinic: 15,
-      h: 11,
-      sub: 10,
-      body: 10,
-      table: 9,
-      small: 8,
+      title: 15,
+      clinic: 14,
+      h: 10.5,
+      sub: 9.5,
+      body: 9.5,
+      table: 8.5,
+      small: 7.5,
       logo: '14mm',
       idLabel: '28mm',
       stampW: '40mm',
@@ -77,13 +77,13 @@ describe('the paper catalogue (0207)', () => {
       page: 'size: A4 landscape; margin: 15mm 18mm 20mm;',
     },
     a5: {
-      title: 14,
-      clinic: 13,
-      h: 10,
-      sub: 9.5,
-      body: 9.5,
-      table: 9,
-      small: 7.5,
+      title: 13.5,
+      clinic: 12.5,
+      h: 9.5,
+      sub: 9,
+      body: 9,
+      table: 8.5,
+      small: 7,
       logo: '16mm',
       idLabel: '24mm',
       stampW: '35mm',
@@ -93,13 +93,13 @@ describe('the paper catalogue (0207)', () => {
       page: 'size: A5 portrait; margin: 12mm 12mm 16mm;',
     },
     receipt: {
-      title: 11,
-      clinic: 11,
-      h: 9,
-      sub: 9,
-      body: 9,
-      table: 9,
-      small: 8,
+      title: 10.5,
+      clinic: 10.5,
+      h: 8.5,
+      sub: 8.5,
+      body: 8.5,
+      table: 8.5,
+      small: 7.5,
       logo: '14mm',
       idLabel: '22mm',
       stampW: '0',
@@ -109,13 +109,13 @@ describe('the paper catalogue (0207)', () => {
       page: 'size: 80mm 200mm; margin: 3mm 4mm;',
     },
     label: {
-      title: 10,
-      clinic: 7.5,
-      h: 10,
-      sub: 9.5,
-      body: 7.5,
-      table: 7.5,
-      small: 7.5,
+      title: 9.5,
+      clinic: 7,
+      h: 9.5,
+      sub: 9,
+      body: 7,
+      table: 7,
+      small: 7,
       logo: '0',
       idLabel: '0',
       stampW: '0',
@@ -125,7 +125,7 @@ describe('the paper catalogue (0207)', () => {
       page: 'size: 70mm 40mm; margin: 0;',
     },
   }
-  it("keeps today's five pages exactly as they were", () => {
+  it('keeps the five pages as they are (the type a step smaller since 0252: DM Sans is wider)', () => {
     for (const page of Object.keys(BEFORE) as PageKind[])
       expect(scaleOf(page)).toEqual(BEFORE[page])
   })
@@ -150,7 +150,9 @@ describe('the paper catalogue (0207)', () => {
     expect([r58.h, r58.printable]).toEqual([null, 48])
     expect(r58.cls).toEqual(['paper-roll', 'paper-portrait', 'pw-xs', 'thermal'])
     expect(r58.css).not.toContain('FOOT(')
-    expect(lay('receipt', 'roll-112').cls).toContain('pw-m')
+    // 0252: a roll of any width is narrow paper (one thing under the other), the 112 mm one too
+    expect(lay('receipt', 'roll-112').cls).toContain('pw-s')
+    expect(lay('report', 'a5').cls).toContain('pw-m')
     // labels: their own size, no margin, landscape never
     const l40 = lay('label', 'label-40x30', { orientation: 'landscape' })
     expect(l40.scale.page).toBe('size: 40mm 30mm; margin: 0;')
@@ -177,9 +179,9 @@ describe('the paper catalogue (0207)', () => {
   })
 
   it('puts the footer on sheets with margins only, a shorter one on A6', () => {
-    expect(lay('report', 'a4').css).toContain('FOOT(8)')
-    expect(lay('report', 'a5').css).toContain('FOOT(7.5)')
-    expect(lay('report', 'a6').css).toContain('NARROW(7)')
+    expect(lay('report', 'a4').css).toContain('FOOT(7.5)')
+    expect(lay('report', 'a5').css).toContain('FOOT(7)')
+    expect(lay('report', 'a6').css).toContain('NARROW(6.5)')
     const narrow = lay('report', 'a4', { margins: 'narrow' })
     expect(narrow.scale.page).toBe('size: A4 portrait; margin: 8mm 10mm 14mm;')
     const none = lay('report', 'a4', { margins: 'none' })
@@ -227,14 +229,14 @@ describe('the paper catalogue (0207)', () => {
     expect([roll.group, roll.scale.page, roll.scale.body]).toEqual([
       'roll',
       'size: 57mm 200mm; margin: 3mm 5mm;',
-      8,
+      7.5,
     ])
     // a custom sheet: its size in mm, the type of the closest sheet
     const sheet = lay('report', 'custom', { w: 200, h: 300 })
     expect([sheet.group, sheet.scale.page, sheet.scale.body]).toEqual([
       'sheet',
       'size: 200mm 300mm; margin: 15mm 18mm 20mm;',
-      10,
+      9.5,
     ])
     // on the labels, a custom size with a height is label stock
     expect(lay('label', 'custom', { w: 45, h: 35 }).group).toBe('label')

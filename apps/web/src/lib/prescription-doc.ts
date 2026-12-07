@@ -593,13 +593,13 @@ const stringVars = (vars: Record<string, unknown>) =>
 const CSS = `
 /* the medicines: "Rx" mark in the heading, numbered items with the quantity boxed on the right */
 h2.rx-h { display: flex; align-items: baseline; gap: 4pt; }
-.rx-mark { font-weight: 700; font-style: oblique; color: var(--accent-2); font-size: calc(var(--fs-h) + 2pt); line-height: 1; }
+.rx-mark { font-weight: 700; font-style: oblique; color: var(--accent-ink); font-size: calc(var(--fs-h) + 2pt); line-height: 1; }
 ol.rx { list-style: none; margin: 0; padding: 0; }
 ol.rx > li { padding: 4pt 0 4.5pt; border-top: 0.5pt solid var(--hair); break-inside: avoid; page-break-inside: avoid; }
 ol.rx > li.rx-first { border-top: 0; }
 .rx-l1 { display: flex; align-items: baseline; gap: 2mm; line-height: 1.25; }
 .rx-n { flex: none; display: inline-block; width: 4.6mm; height: 4.6mm; line-height: 4.4mm; text-align: center; border-radius: 50%;
-  border: 0.75pt solid var(--accent); background: var(--tint); color: var(--accent-ink); font-size: var(--fs-small); font-weight: 700;
+  border: 0.75pt solid var(--line); background: var(--tint); color: var(--accent-ink); font-size: var(--fs-small); font-weight: 700;
   font-variant-numeric: tabular-nums lining-nums; }
 .rx-name { flex: 1; min-width: 0; font-weight: 700; color: var(--ink); }
 .rx-qty { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; font-size: var(--fs-table);
@@ -643,6 +643,10 @@ html:is(.pw-xs, .pw-s) .rx-sig-row .rx-line.date { max-width: 30mm; }
 html:is(.pw-xs, .pw-s) .rx-sig-main .pairs > span { margin-right: 6pt; }
 html.paper-roll .rx-stamp { flex: 1 0 100%; width: auto; }
 html.paper-roll .rx-stamp-box { height: 18mm; max-width: 45mm; }
+/* 0252: the ruled blank for the prescriber's name never runs wider than the paper; on a 58 mm
+   roll it takes a line of its own under its label */
+html:is(.pw-xs, .pw-s) .rx-line.who, html:is(.pw-xs, .pw-s) .rx-line.reg { max-width: 100%; }
+html.pw-xs .rx-line.who { display: block; width: 100%; }
 html.pw-xs .rx-l1 { flex-wrap: wrap; }
 html.pw-xs .rx-name { overflow-wrap: anywhere; }
 html.pw-xs .rx-qty { margin-left: 6.6mm; }
