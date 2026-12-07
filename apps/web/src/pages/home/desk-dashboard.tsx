@@ -126,7 +126,27 @@ export function DeskDashboard({ user, role }: { user: StaffUser; role: DeskRole 
     <StaffShell user={user} nav={navForUser(user)} activeId="home">
       <main className="pc:p-6 flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
         {/* WHO IS SIGNED IN */}
-        <IdentityBanner user={user} greeting={greeting} />
+        <IdentityBanner
+          user={user}
+          greeting={greeting}
+          action={
+            <>
+              {primary && (
+                <StaffLink
+                  to={nurse ? '/app/vitals' : '/app/register'}
+                  className={buttonVariants({ variant: 'primary', size: 'md' })}
+                >
+                  {nurse ? (
+                    <HeartPulse size={16} aria-hidden="true" />
+                  ) : (
+                    <UserPlus size={16} aria-hidden="true" />
+                  )}
+                  {t(nurse ? 'desk.nurse.takeVitals' : 'dashboard.registerPatient')}
+                </StaffLink>
+              )}
+            </>
+          }
+        />
 
         {/* TOOLBAR */}
         <div className="flex flex-wrap items-center gap-3">
@@ -166,19 +186,6 @@ export function DeskDashboard({ user, role }: { user: StaffUser; role: DeskRole 
             <StaffLink to="/app/register" className={buttonVariants({ size: 'md' })}>
               <UserPlus size={16} aria-hidden="true" />
               {t('dashboard.registerPatient')}
-            </StaffLink>
-          )}
-          {primary && (
-            <StaffLink
-              to={nurse ? '/app/vitals' : '/app/register'}
-              className={buttonVariants({ variant: 'primary', size: 'md' })}
-            >
-              {nurse ? (
-                <HeartPulse size={16} aria-hidden="true" />
-              ) : (
-                <UserPlus size={16} aria-hidden="true" />
-              )}
-              {t(nurse ? 'desk.nurse.takeVitals' : 'dashboard.registerPatient')}
             </StaffLink>
           )}
           <PeriodCustom period={period} className="basis-full" />

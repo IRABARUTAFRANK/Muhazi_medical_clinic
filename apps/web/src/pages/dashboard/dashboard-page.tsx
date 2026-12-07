@@ -204,7 +204,21 @@ export function DashboardPage({ user, view }: DashboardPageProps) {
     <StaffShell user={user} nav={nav} activeId={activeId}>
       <main className="pc:p-6 flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4 print:overflow-visible">
         {/* WHO IS SIGNED IN */}
-        <IdentityBanner user={user} greeting={greeting} />
+        <IdentityBanner
+          user={user}
+          greeting={greeting}
+          action={
+            <>
+              <StaffLink
+                to="/app/register"
+                className={buttonVariants({ variant: 'primary', size: 'md' })}
+              >
+                <UserPlus size={16} aria-hidden="true" />
+                {t('dashboard.registerPatient')}
+              </StaffLink>
+            </>
+          }
+        />
 
         {/* TOOLBAR */}
         <div className="flex flex-wrap items-center gap-3">
@@ -259,13 +273,6 @@ export function DashboardPage({ user, view }: DashboardPageProps) {
             <Printer size={16} aria-hidden="true" />
             {t('dashboard.print')}
           </Button>
-          <StaffLink
-            to="/app/register"
-            className={buttonVariants({ variant: 'primary', size: 'md' })}
-          >
-            <UserPlus size={16} aria-hidden="true" />
-            {t('dashboard.registerPatient')}
-          </StaffLink>
         </div>
         <PeriodCustom
           period={period}

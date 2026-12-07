@@ -235,7 +235,7 @@
     "openNow": "Ouvert · ferme à {{closes}} · attente actuelle environ {{wait}} min",
     "heroTitle1": "Des soins de qualité,",
     "heroTitle2": "une vie en santé.",
-    "heroLead": "Une polyclinique privée à Kiramuruzi, district de Gatsibo, ouverte 24 heures sur 24, sept jours sur sept : consultation, laboratoire, soins dentaires, kinésithérapie, échographie, soins infirmiers et planification familiale.",
+    "heroLead": "Nous sommes une clinique privée à Kiramuruzi, district de Gatsibo, ouverte 24 heures sur 24, sept jours sur sept. Nous offrons la consultation, le laboratoire, les soins dentaires, la kinésithérapie, l’échographie, les soins infirmiers et la planification familiale.",
     "ctaBook": "Trouver un médecin et choisir une heure",
     "ctaCall": "Appeler le {{phone}}",
     "stats": {
@@ -301,7 +301,7 @@
       "whatsapp": "WhatsApp",
       "sms": "SMS",
       "callChannel": "Appel",
-      "emergency": "Pas pour les urgences. Si une personne est en danger, appelez le <b>912</b> (SAMU) ou venez directement à la clinique.",
+      "emergency": "Pas pour les urgences. Si une personne est en danger, appelez le <b>912</b> ou venez directement à la clinique.",
       "sent": "Demande envoyée. La réception confirmera par {{channel}} dans l'heure pendant les horaires d'ouverture.",
       "sending": "Envoi…",
       "sentRef": "Demande {{ref}} envoyée. La réception confirmera par {{channel}} dans l'heure pendant les horaires d'ouverture.",
@@ -352,18 +352,15 @@
     },
     "footer": {
       "rights": "© 2026 Muhazi Medical Clinic · Kiramuruzi, Gatsibo, Rwanda",
-      "version": "Système de la clinique v1.0 · Kinyarwanda · English · Français",
+      "version": "Système de la clinique v1.0",
       "short": "© 2026 Muhazi Medical Clinic · Gatsibo, Rwanda",
-      "about": "Une polyclinique privée à Kiramuruzi, district de Gatsibo, ouverte 24 heures sur 24, sept jours sur sept : consultation, laboratoire, soins dentaires, kinésithérapie, échographie, soins infirmiers, petite chirurgie et planification familiale.",
+      "about": "Nous sommes une clinique privée à Kiramuruzi, district de Gatsibo, ouverte 24 heures sur 24, sept jours sur sept. Nous offrons la consultation, le laboratoire, les soins dentaires, la kinésithérapie, l’échographie, les soins infirmiers, la petite chirurgie et la planification familiale.",
       "services": "Services",
       "patients": "Pour les patients",
       "clinic": "Clinique",
       "hours": "Horaires d'ouverture",
       "contact": "Contact",
-      "emergency": "Urgence ? Appelez le 912 (SAMU) ou venez directement à la clinique.",
-      "privacy": "Confidentialité et protection des données",
-      "law": "Les données des patients sont protégées par la loi 058/2021 relative à la protection des données personnelles et à la vie privée.",
-      "languages": "Nous parlons kinyarwanda, anglais et français.",
+      "emergency": "Urgence ? Appelez le 912 ou venez directement à la clinique.",
       "staffArea": "Espace personnel"
     },
     "badges": {
@@ -739,7 +736,8 @@
     "forgottenHint_other": "{{count}} patients encore dans une file de jours précédents : clôturez leurs visites",
     "revenueAriaDays_one": "Recettes sur {{count}} jour ; dernier jour {{latest}}",
     "revenueAriaDays_other": "Recettes sur {{count}} jours ; dernier jour {{latest}}",
-    "year": "Année"
+    "year": "Année",
+    "welcomeSub": "Voici ce qui demande votre attention à la clinique aujourd’hui."
   },
   "placeholder": {
     "title": "{{screen}}",
@@ -13166,5 +13164,17 @@
     "releaseBody": "L’examen ne sera pas sur la facture, et la facture pourra se fermer. Dites pourquoi : c’est gardé avec votre nom.",
     "releaseYes": "Oui, ne pas le facturer",
     "released": "{{test}} n’est pas facturé."
+  },
+  "account": {
+    "title": "Mon compte",
+    "lead": "Vos choix sur cet ordinateur, votre code PIN et vos documents.",
+    "display": "Affichage",
+    "security": "Sécurité",
+    "papers": "Mon profil et mes documents",
+    "theme": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "lock": "Verrouiller",
+    "open": "Ouvrir"
   }
 }

@@ -84,7 +84,7 @@ export function NotificationBell({ user }: { user: StaffUser }) {
         aria-label={t('notify.open', { count: unread })}
         title={t('notify.title')}
         className={cn(
-          'text-ink-2 border-border bg-card hover:bg-hover hover:text-ink focus-visible:ring-primary/20 relative inline-flex size-10 items-center justify-center rounded-[10px] border transition-colors duration-120 focus-visible:ring-2 focus-visible:outline-none',
+          'text-ink-2 hover:bg-hover hover:text-ink focus-visible:ring-primary/20 relative inline-flex size-10 items-center justify-center rounded-[10px] border-0 bg-transparent transition-colors duration-120 focus-visible:ring-2 focus-visible:outline-none',
           open && 'bg-hover text-ink',
         )}
       >
@@ -94,7 +94,7 @@ export function NotificationBell({ user }: { user: StaffUser }) {
           <Bell size={18} aria-hidden="true" />
         )}
         {unread > 0 && (
-          <span className="bg-red-dot ring-card absolute -top-1 -right-1 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 font-semibold text-white tabular-nums ring-2">
+          <span className="bg-red-dot ring-card absolute top-0 right-0 inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 font-semibold text-white tabular-nums ring-2">
             {unread > 99 ? '99+' : unread}
           </span>
         )}

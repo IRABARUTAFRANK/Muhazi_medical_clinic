@@ -1,12 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { Clock, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react'
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   CATEGORY_IDS,
   CLINIC,
   CLINIC_HOURS,
   CLINIC_PROFILE,
-  LANGS,
   formatPhone,
   hoursRows,
   telHref,
@@ -41,7 +40,7 @@ export function SiteFooter() {
               className="size-12 flex-none rounded-full object-cover ring-2 ring-white/20"
             />
             <span className="min-w-0">
-              <span className="block font-serif text-[19px] leading-tight text-white">
+              <span className="block text-[17px] leading-tight font-bold tracking-[-0.01em] text-white">
                 {profile.name}
               </span>
               <span className="text-white/70">{t('app.tagline')}</span>
@@ -81,19 +80,6 @@ export function SiteFooter() {
               </a>
             </li>
           </ul>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-white/60">
-            {t('landing.footer.languages')}
-            <span className="flex gap-1.5" aria-hidden="true">
-              {LANGS.map((l) => (
-                <span
-                  key={l.code}
-                  className="rounded-md border border-white/20 px-1.5 py-0.5 font-semibold text-white/80"
-                >
-                  {l.label}
-                </span>
-              ))}
-            </span>
-          </div>
         </div>
 
         {/* SERVICES */}
@@ -160,11 +146,6 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <a href="#privacy" className={link}>
-                {t('landing.footer.privacy')}
-              </a>
-            </li>
-            <li>
               <Link to="/" hash="visit" className={link}>
                 {t('landing.footer.contact')}
               </Link>
@@ -208,10 +189,6 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <Wrap className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5 text-xs text-white/60">
           <span>{t('landing.footer.rights')}</span>
-          <span id="privacy" className="inline-flex min-w-0 items-center gap-1.5">
-            <ShieldCheck size={14} className="flex-none text-[#71cabc]" aria-hidden="true" />
-            {t('landing.footer.law')}
-          </span>
           <span className="tabular-nums">{t('landing.footer.version')}</span>
         </Wrap>
       </div>

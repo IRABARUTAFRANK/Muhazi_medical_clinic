@@ -106,8 +106,6 @@
 
   /* Type: DM Sans (bundled, main.tsx), then the system's own */
   --mmc-font: 'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, sans-serif;
-  /* The public website's large headings (the design's serif) */
-  --mmc-font-serif: Georgia, 'Times New Roman', serif;
   --mmc-fs-12: 12px;
   --mmc-fs-14: 14px;
   --mmc-fs-16: 16px;

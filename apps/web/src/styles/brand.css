@@ -1,7 +1,7 @@
 /*
  * Public-site layer (0247): the look of the clinic's Figma design ("Clinic Dashboard Design",
  * HomePage). Deep navy for what holds the page together, teal for what acts, a calm off-white
- * behind, serif display headings (Georgia, `font-serif`) over DM Sans. No gradients, no
+ * behind, DM Sans for every word, the headings too (0248). No gradients, no
  * floating blobs: the page stands still. Scoped to `.theme-public`; the staff app reads the
  * same palette from tokens.css.
  */

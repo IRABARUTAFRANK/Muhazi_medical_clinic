@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import type { NavItem, StaffUser } from '@mmc/shared'
-import { Avatar } from '@/components/ui/avatar'
 import { navCountOf, navLinkLabel, useNavCounts } from '@/lib/api/nav-counts'
 import { groupNav } from '@/lib/nav'
 import { roleLabel } from '@/lib/roles'
@@ -10,9 +9,9 @@ import { CountPill, NavIcon } from './nav-icon'
 interface RailProps {
   nav: NavItem[]
   activeId?: string
-  /** "Thu 15/10/2026 · 12:45" */
-  clock: string
-  /** The signed-in person, shown at the bottom (left out: only the clock). */
+  /** Kept for callers: the sidebar no longer shows the clock (0249). */
+  clock?: string
+  /** The signed-in person, shown at the bottom. */
   user?: StaffUser
 }
 
@@ -25,14 +24,20 @@ interface RailProps {
  * blue-grey; the open page is white on a lighter navy with a 3 px mint line at its left (the
  * colours fade in over 160 ms). No coloured blocks: the groups are told apart by their labels
  * and the space between them; a group with nothing for this person is not drawn. The menu
- * scrolls inside itself when the screen is short; the signed-in person and the clock stay at
- * the bottom under a faint rule. An entry with something in it carries its count at the end of
+ * scrolls inside itself when the screen is short. 0249: the signed-in person stands at the
+ * bottom left under a faint rule, as the design places them: the name and the role only, in as
+ * little room as they need (Frank: nothing else there, no Settings line, no clock, no picture);
+ * a click on them opens the "My account" page (theme, text size, PIN, profile, sign out):
+ * a page, not a pop-up, as Frank asked. An entry
+ * with something in it carries its count at the end of
  * the row (0121): a red pill for what waits for the person (My queue, the worklist…), a
  * translucent one for information (In the clinic, bookings…).
  */
-export function Rail({ nav, activeId, clock, user }: RailProps) {
+export function Rail({ nav, activeId, user }: RailProps) {
   const { t } = useTranslation()
   const groups = groupNav(nav)
+  // "Muhazi" large, "Medical Clinic" small under it, as the design writes the name
+  const [nameTop, ...nameRest] = t('app.clinicName').split(' ')
   const { data: counts } = useNavCounts()
   return (
     <nav
@@ -50,14 +55,10 @@ export function Rail({ nav, activeId, clock, user }: RailProps) {
           className="size-9 flex-none rounded-[10px] bg-white object-cover"
         />
         <span className="flex min-w-0 flex-col leading-[1.2]">
-          {/* the name is never cut: on the 220 px sidebar it takes two lines and the
-              system's line under it waits for the wide sidebar */}
-          <span className="text-[15px] font-bold tracking-[-0.01em] [text-wrap:balance]">
-            {t('app.clinicName')}
-          </span>
-          <span className="text-rail-label hidden truncate text-[12px] 2xl:block">
-            {t('app.shortPlace')}
-          </span>
+          <span className="text-[16px] font-bold tracking-[0.01em]">{nameTop}</span>
+          {nameRest.length > 0 && (
+            <span className="text-rail-label text-[12px]">{nameRest.join(' ')}</span>
+          )}
         </span>
       </StaffLink>
       <div className="rail-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-4">
@@ -92,18 +93,19 @@ export function Rail({ nav, activeId, clock, user }: RailProps) {
           </div>
         ))}
       </div>
-      <div className="border-rail-line flex flex-none flex-col gap-2 border-t px-4 py-3">
-        {user && (
-          <span className="flex min-w-0 items-center gap-2.5">
-            <Avatar name={user.name} size="md" className="border-white/15 bg-white/10 text-white" />
-            <span className="flex min-w-0 flex-col leading-[1.25]">
-              <span className="truncate text-[14px] font-semibold text-white">{user.name}</span>
-              <span className="text-rail-label truncate text-[12px]">{roleLabel(user, t)}</span>
-            </span>
-          </span>
-        )}
-        <span className="text-rail-label text-[12px] tabular-nums">{clock}</span>
-      </div>
+      {user && (
+        <div className="border-rail-line flex-none border-t px-3 py-1.5">
+          <StaffLink
+            to="/app/account"
+            title={t('account.title')}
+            className="rail-item flex flex-col rounded-md px-3 py-1.5 leading-[1.3] no-underline"
+          >
+            {/* the name and the role, nothing else: they wrap by word, never cut */}
+            <span className="text-[14px] font-semibold text-white">{user.name}</span>
+            <span className="text-rail-label text-[12px]">{roleLabel(user, t)}</span>
+          </StaffLink>
+        </div>
+      )}
     </nav>
   )
 }

@@ -28,7 +28,6 @@
 
 @theme inline {
   --font-sans: var(--mmc-font);
-  --font-serif: var(--mmc-font-serif);
 
   --color-primary: var(--mmc-primary);
   --color-primary-hover: var(--mmc-primary-hover);
@@ -376,6 +375,11 @@
   color: #fff;
   background-color: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Dark theme: the sidebar is nearly as dark as the page, so a quiet line marks where it ends */
+:root[data-theme='dim'] [data-shell-body] > nav {
+  box-shadow: inset -1px 0 0 var(--mmc-border);
 }
 
 /* The sidebar (deep navy): its own thin scrollbar, the group labels, the items */

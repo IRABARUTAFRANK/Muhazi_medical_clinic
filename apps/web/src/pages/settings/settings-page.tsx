@@ -286,7 +286,7 @@ export function SettingsPage({ user }: { user: StaffUser }) {
                       className={cn(
                         'hidden text-[12px] leading-snug',
                         !wide && 'pc:block',
-                        on ? 'text-primary/80' : 'text-ink-3',
+                        on ? 'text-primary' : 'text-ink-3',
                       )}
                     >
                       {t(`${sectionKey(sec.id)}.hint`)}

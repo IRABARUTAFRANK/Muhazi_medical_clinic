@@ -37,7 +37,8 @@ export function PrintChoicesHost() {
   )
 }
 
-function PrintChoicesList() {
+/** The list itself: also set on the "My account" page (0249). */
+export function PrintChoicesList() {
   const { t } = useTranslation()
   const words = useMemo(() => makePaperWords(t as unknown as TFn), [t])
   // the choices live in this browser's storage: read again after each change

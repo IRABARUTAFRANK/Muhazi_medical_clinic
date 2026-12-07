@@ -141,7 +141,21 @@ export function CashierDashboard({ user }: { user: StaffUser }) {
   return (
     <StaffShell user={user} nav={navForUser(user)} activeId="home">
       <main className="pc:p-6 flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
-        <IdentityBanner user={user} greeting={greetingFor(user.name, t)} />
+        <IdentityBanner
+          user={user}
+          greeting={greetingFor(user.name, t)}
+          action={
+            <>
+              <StaffLink
+                to="/app/bills"
+                className={buttonVariants({ variant: canTake ? 'primary' : 'default', size: 'md' })}
+              >
+                <Receipt size={16} aria-hidden="true" />
+                {t('finance.openBillsBtn')}
+              </StaffLink>
+            </>
+          }
+        />
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="text-ink-2 flex min-w-[min(240px,100%)] flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -210,13 +224,6 @@ export function CashierDashboard({ user }: { user: StaffUser }) {
           {receipts.data && receipts.data.receipts.length === 0 && (
             <span className="text-ink-3 basis-full text-[13px]">{t('receipts.noneToPrint')}</span>
           )}
-          <StaffLink
-            to="/app/bills"
-            className={buttonVariants({ variant: canTake ? 'primary' : 'default', size: 'md' })}
-          >
-            <Receipt size={16} aria-hidden="true" />
-            {t('finance.openBillsBtn')}
-          </StaffLink>
           <PeriodCustom period={period} className="basis-full" />
         </div>
 

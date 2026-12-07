@@ -1,16 +1,19 @@
 import { useTranslation } from 'react-i18next'
 import type { StaffUser, SyncState } from '@mmc/shared'
 import { LangSwitch } from '@/components/public/lang-switch'
+import { Avatar } from '@/components/ui/avatar'
 import { Logo } from '@/components/public/logo'
 import { GlobalSearch } from './global-search'
 import { NotificationBell } from './notification-bell'
 import { SyncBadge } from './sync-badge'
-import { UserMenu } from './user-menu'
+import { ThemeToggle } from './theme-toggle'
+import { StaffLink } from './staff-link'
 
 interface TopBarProps {
   user: StaffUser
   sync: SyncState
-  onOpenSheet: () => void
+  /** Kept for callers: the person's button opens the "My account" page now (0249). */
+  onOpenSheet?: () => void
   /** The open page's name, after the clinic's in the breadcrumb ("Clinic / Patients / History"). */
   title?: string
   /** The sidebar group the page belongs to, between the clinic and the page. */
@@ -21,10 +24,11 @@ interface TopBarProps {
  * Top bar on every staff screen (0246, the design's): 60 px on a PC (the height of the
  * sidebar's clinic block), white at 94 % with a 14 px blur (.topbar), a 1 px bottom border. On a PC the sidebar
  * carries the logo, so the bar starts with the search field, then (wide screens) "Group / Page", then the
- * search field, sync state, bell, user menu and the language switch. Tablets and phones have
+ * sync state, the bell and the language switch (0249: the person is at the bottom left of
+ * the sidebar, as the design places it). Tablets and phones have
  * no sidebar: the logo comes first, and the search gets a second row.
  */
-export function TopBar({ user, sync, onOpenSheet, title, group }: TopBarProps) {
+export function TopBar({ user, sync, title, group }: TopBarProps) {
   const { t } = useTranslation()
   return (
     <header className="topbar border-border relative z-[6] flex-none border-b">
@@ -58,8 +62,10 @@ export function TopBar({ user, sync, onOpenSheet, title, group }: TopBarProps) {
         </span>
         <span className="ml-auto flex flex-none items-center gap-3">
           <SyncBadge state={sync} />
-          <NotificationBell user={user} />
-          <UserMenu user={user} />
+          <span className="flex flex-none items-center gap-1">
+            <ThemeToggle />
+            <NotificationBell user={user} />
+          </span>
           <span className="hidden flex-none xl:inline-flex">
             <LangSwitch size="sm" />
           </span>
@@ -81,11 +87,22 @@ export function TopBar({ user, sync, onOpenSheet, title, group }: TopBarProps) {
           <span className="hidden md:inline-flex">
             <SyncBadge state={sync} />
           </span>
+          <span className="hidden sm:inline-flex">
+            <ThemeToggle />
+          </span>
           <NotificationBell user={user} />
           <span className="hidden lg:inline-flex">
             <LangSwitch size="sm" />
           </span>
-          <UserMenu user={user} onOpenSheet={onOpenSheet} />
+          {/* the person: opens the "My account" page (0249: a page, not a pop-up) */}
+          <StaffLink
+            to="/app/account"
+            aria-label={t('account.title')}
+            title={user.name}
+            className="hover:bg-hover focus-visible:ring-primary/20 inline-flex size-10 flex-none items-center justify-center rounded-full no-underline focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <Avatar name={user.name} size="sm" />
+          </StaffLink>
         </div>
         <GlobalSearch user={user} />
       </div>

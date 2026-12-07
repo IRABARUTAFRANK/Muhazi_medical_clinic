@@ -196,7 +196,31 @@ function RoleHome({ user, mode }: HomePageProps) {
     >
       <main className="pc:p-6 flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
         {/* WHO IS SIGNED IN */}
-        <IdentityBanner user={user} greeting={greetingFor(user.name, t)} />
+        <IdentityBanner
+          user={user}
+          greeting={greetingFor(user.name, t)}
+          action={
+            <>
+              {home.actions.map((a) =>
+                takesNext(a.id) ? (
+                  <OpenNextButton key={a.id} user={user} className="pc:inline-flex hidden" />
+                ) : (
+                  <StaffLink
+                    key={a.id}
+                    to={a.to}
+                    className={cn(
+                      buttonVariants({ variant: a.primary ? 'primary' : 'default', size: 'md' }),
+                      'pc:inline-flex hidden',
+                    )}
+                  >
+                    <Icon name={a.icon} size={16} />
+                    {t(a.labelKey)}
+                  </StaffLink>
+                ),
+              )}
+            </>
+          }
+        />
 
         {/* TOOLBAR: what this desk is, freshness, quick actions */}
         <div className="flex flex-wrap items-center gap-3">
@@ -228,23 +252,6 @@ function RoleHome({ user, mode }: HomePageProps) {
               {!isFetching && <RefreshCw size={16} aria-hidden="true" />}
             </Button>
           </PeriodSeg>
-          {home.actions.map((a) =>
-            takesNext(a.id) ? (
-              <OpenNextButton key={a.id} user={user} className="pc:inline-flex hidden" />
-            ) : (
-              <StaffLink
-                key={a.id}
-                to={a.to}
-                className={cn(
-                  buttonVariants({ variant: a.primary ? 'primary' : 'default', size: 'md' }),
-                  'pc:inline-flex hidden',
-                )}
-              >
-                <Icon name={a.icon} size={16} />
-                {t(a.labelKey)}
-              </StaffLink>
-            ),
-          )}
           <PeriodCustom period={period} className="basis-full" />
         </div>
 

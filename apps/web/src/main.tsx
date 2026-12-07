@@ -1,4 +1,5 @@
 import '@fontsource-variable/dm-sans'
+import '@fontsource-variable/dm-sans/wght-italic.css'
 import './styles/globals.css'
 import { initI18n } from './i18n'
 import { StrictMode } from 'react'

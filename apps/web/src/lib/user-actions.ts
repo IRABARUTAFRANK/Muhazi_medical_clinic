@@ -6,7 +6,7 @@ import { usePrintChoicesPanel } from '@/store/print-choices'
 import { useSession } from '@/store/session'
 
 /**
- * Actions shared by the PC user dropdown and the tablet "More" sheet. No user switching: every
+ * Actions shared by the "My account" page and the tablet "More" sheet. No user switching: every
  * record is attributed to the signed-in employee, so the next person signs in themselves.
  */
 export function useUserActions() {

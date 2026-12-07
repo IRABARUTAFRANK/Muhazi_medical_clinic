@@ -52,8 +52,8 @@ import { SignInCard } from './sign-in-card'
 
 /*
  * The public homepage (0247), in the look of the clinic's Figma design ("Clinic Dashboard
- * Design", HomePage): a calm off-white page, deep navy text, teal for what acts, serif display
- * headings (Georgia) over DM Sans, generous space and one clear action per section. Every word,
+ * Design", HomePage): a calm off-white page, deep navy text, teal for what acts, DM Sans
+ * for every word (0248: the headings too, as in the staff system), generous space and one clear action per section. Every word,
  * number, hour and phone on it is the clinic's own (Settings → Clinic profile, the service
  * lines, the insurers, the doctors' calendars): nothing of the design's sample text is kept.
  * The sections, in the order of the header's links: hero (the clinic's picture in the arched
@@ -62,7 +62,7 @@ import { SignInCard } from './sign-in-card'
  */
 const kicker = 'eyebrow mb-3 block'
 const h2 =
-  'm-0 font-serif text-[clamp(30px,4vw,44px)] leading-[1.1] font-normal tracking-[-0.03em] [text-wrap:balance] text-[var(--brand-navy)]'
+  'm-0 text-[clamp(28px,3.6vw,40px)] leading-[1.12] font-semibold tracking-[-0.035em] [text-wrap:balance] text-[var(--brand-navy)]'
 const lead = 'm-0 max-w-[640px] text-base leading-relaxed text-ink-3'
 const section = 'scroll-mt-[56px] py-16 pc:py-[88px]'
 
@@ -123,7 +123,7 @@ export function LandingPage() {
           >
             <div className="min-w-0">
               <span className="eyebrow mb-3 block !text-[#71cabc]">{t('landing.signin.sub')}</span>
-              <h2 className="m-0 font-serif text-[clamp(26px,3.2vw,36px)] leading-[1.12] font-normal tracking-[-0.02em]">
+              <h2 className="m-0 text-[clamp(24px,3vw,32px)] leading-[1.15] font-semibold tracking-[-0.03em]">
                 {t('landing.signin.title')}
               </h2>
               <p className="mt-3 mb-0 max-w-[460px] text-[15px] leading-relaxed text-[#a9c1c9]">
@@ -348,7 +348,7 @@ export function LandingPage() {
               data-delay="1"
             >
               <StatusLine status={status} />
-              <h3 className="mt-3 mb-4 font-serif text-[28px] leading-tight font-normal">
+              <h3 className="mt-3 mb-4 text-[24px] leading-tight font-semibold tracking-[-0.02em]">
                 {t('landing.visit.hours')}
               </h3>
               <dl className="m-0 text-[15px] tabular-nums">
@@ -409,7 +409,7 @@ export function LandingPage() {
             />
             <div className="relative min-w-[min(260px,100%)] flex-1">
               <span className="eyebrow mb-2 block !text-[#b5ebe2]">{t('nav.book')}</span>
-              <h2 className="m-0 font-serif text-[clamp(26px,3.4vw,34px)] leading-[1.15] font-normal tracking-[-0.02em]">
+              <h2 className="m-0 text-[clamp(24px,3vw,32px)] leading-[1.15] font-semibold tracking-[-0.03em]">
                 {t('app.tagline')}
               </h2>
               <p className="mt-2 mb-0 max-w-[560px] text-[15px] leading-relaxed text-[#d3efea]">
@@ -436,7 +436,7 @@ export function LandingPage() {
 const outlineButton =
   'inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-[#86b8ae] bg-transparent px-4 py-1.5 text-[14px] leading-tight font-bold text-[#176f67] no-underline transition-colors duration-200 hover:bg-white focus-visible:ring-2 focus-visible:ring-[#158277]/30 focus-visible:outline-none'
 
-/** A section's heading as the design lays it out: the small teal line and the serif title at
+/** A section's heading as the design lays it out: the small teal line and the large title at
  *  the left, the explaining sentence at the right on a wide screen (under the title otherwise). */
 function SectionHead({
   kicker: k,
@@ -483,10 +483,10 @@ function Hero({
             <span aria-hidden="true" className="h-0.5 w-5 flex-none bg-[#43a494]" />
             {t('app.place')}
           </div>
-          <h1 className="m-0 font-serif text-[clamp(42px,5.6vw,72px)] leading-[1.02] font-normal tracking-[-0.045em] text-[#102f3e]">
+          <h1 className="m-0 text-[clamp(38px,5vw,64px)] leading-[1.05] font-bold tracking-[-0.045em] text-[#102f3e]">
             {t('landing.heroTitle1')}
             <br />
-            <em className="font-normal text-[#168277] italic">{t('landing.heroTitle2')}</em>
+            <em className="font-semibold text-[#168277] italic">{t('landing.heroTitle2')}</em>
           </h1>
           <p className="mt-6 mb-7 max-w-[560px] text-[17px] leading-[1.7] text-[#566d77]">
             {t('landing.heroLead')}
@@ -616,11 +616,11 @@ function Fact({ icon: IconComponent, label }: { icon: LucideIcon; label: string 
   )
 }
 
-/** One figure of the strip under the hero: the number in the serif teal, its words beside it. */
+/** One figure of the strip under the hero: the number in bold teal, its words beside it. */
 function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div className="flex min-w-0 items-center gap-3 sm:flex-1 sm:basis-[220px] sm:px-6 sm:[&+*]:border-l sm:[&+*]:border-[#e2eae8] sm:[&:first-child]:pl-0">
-      <strong className="font-serif text-[30px] leading-[1.25] font-normal whitespace-nowrap text-[#157f75] tabular-nums">
+      <strong className="text-[28px] leading-[1.25] font-bold tracking-[-0.03em] whitespace-nowrap text-[#157f75] tabular-nums">
         {value}
       </strong>
       <span className="text-ink-3 min-w-0 text-[13px] leading-snug">{label}</span>
@@ -636,7 +636,7 @@ function CountFigure({ to, label }: { to: number; label: string }) {
 function Step({ n, title, body }: { n: number; title: string; body: string }) {
   return (
     <div className="flex items-start gap-4">
-      <span className="inline-flex size-10 flex-none items-center justify-center rounded-[10px] bg-[#e9f5f2] font-serif text-[19px] text-[#1f7469]">
+      <span className="inline-flex size-10 flex-none items-center justify-center rounded-[10px] bg-[#e9f5f2] text-[17px] font-bold text-[#1f7469]">
         {n}
       </span>
       <span className="min-w-0">

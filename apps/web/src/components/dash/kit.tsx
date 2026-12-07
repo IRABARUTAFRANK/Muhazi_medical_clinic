@@ -3,7 +3,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
-  ArrowUpRight,
+  ChevronRight,
   CircleCheck,
   Info,
   Minus,
@@ -26,7 +26,6 @@ import { cn } from '@/lib/utils'
 import { ShownList } from '@/components/ui/list-tools'
 import { DashLink } from './dash-link'
 import {
-  headerBand,
   tagClass,
   tileClass,
   tintClass,
@@ -69,69 +68,62 @@ export function Kpi({
 }) {
   const { t } = useTranslation()
   const Arrow = d ? (d.up === null ? Minus : d.up ? ArrowUp : ArrowDown) : Minus
-  // the delta tag sits on the tinted tile, so it is white with its colour as text and border
-  const tag = d
-    ? d.good === null
-      ? 'border-border bg-card text-ink-2'
-      : d.good
-        ? 'border-green/30 bg-card text-green'
-        : 'border-red/30 bg-card text-red'
-    : ''
+  // the line under the figure: plain words in the colour of what they say (the design's
+  // "4 remaining today"), no box around them
+  const tag = d ? (d.good === null ? 'text-ink-3' : d.good ? 'text-green' : 'text-red') : ''
   const className = cn(
     card,
-    // a container: a tile narrower than ~210 px (two per row on a phone) puts its icon above the
-    // label so the label keeps the tile's whole width
-    'anim-enter @container relative gap-2 overflow-hidden',
+    // a container: from 224 px the tile is laid out as the design draws it (the icon in its
+    // soft square at the left, the label, the figure and its line in a column beside it, the
+    // arrow at the right); narrower (two per row on a phone), the figure and its line take the
+    // tile's whole width under the icon (first row, with the arrow) and the label (second row)
+    // (on a phone the sides give 6 px back: a long Kinyarwanda word of a label stays whole)
+    'anim-enter @container relative overflow-hidden p-[18px] max-sm:px-3',
     tileClass[tint],
     to && linkCard,
   )
   const style = { '--i': i } as CSSProperties
+  const under = '@[14rem]:col-span-2 @[14rem]:col-start-2 col-span-3'
   const body = (
-    <>
-      {/* The Details mark sits in the corner so the label keeps the whole width and wraps by
-          word only (break-words broke "Patients registered" into letters in a thin tile). */}
-      {to && (
-        <span className="text-ink-2 group-hover:text-primary group-focus-visible:text-primary absolute top-3 right-3 inline-flex items-center gap-0.5 text-[12px]">
-          {/* the arrow alone (0243): on a large screen the word took the label's room and long
-              labels ran under it */}
-          <span className="sr-only">{t('dashboard.links.details')}</span>
-          <ArrowUpRight size={13} aria-hidden="true" />
-        </span>
-      )}
-      <span
-        className={cn(
-          'flex items-start gap-2 text-[13px] font-medium @max-[11rem]:flex-col @max-[11rem]:gap-1.5',
-          to && 'pr-6 @max-[11rem]:pr-0',
-        )}
-      >
-        <IconChip icon={IconC} tint={tint} />
-        {/* room for two lines (0243): the figures of one row of tiles stand on one line, whether
-            a label takes one line or two */}
-        <span className="text-ink-2 box-content min-h-[2.8em] min-w-0 flex-1 pt-1 leading-[1.4] [text-wrap:balance] [overflow-wrap:normal] @max-[11rem]:pt-0">
-          {label}
-        </span>
+    <span className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
+      <span className="col-span-2 @[14rem]:col-span-1 @[14rem]:row-span-3">
+        <IconChip icon={IconC} tint={tint} size="lg" />
       </span>
+      {/* room for two lines (0243): the figures of one row of tiles stand on one line, whether
+          a label takes one line or two */}
+      <span className="text-ink-2 col-span-3 box-content min-h-[2.7em] min-w-0 text-[13px] leading-[1.35] font-medium [text-wrap:balance] [overflow-wrap:normal] @[14rem]:col-span-1 @[14rem]:col-start-2">
+        {label}
+      </span>
+      {to ? (
+        <span className="text-ink-4 group-hover:text-primary group-focus-visible:text-primary col-start-3 row-start-1 inline-flex pt-0.5">
+          <span className="sr-only">{t('dashboard.links.details')}</span>
+          <ChevronRight size={18} aria-hidden="true" />
+        </span>
+      ) : null}
       <span
         className={cn(
-          'flex flex-wrap items-baseline gap-1.5 font-semibold tracking-[-0.01em] tabular-nums',
+          under,
+          'text-ink flex flex-wrap items-baseline gap-x-1.5 font-bold tracking-[-0.03em] tabular-nums',
           // a sentence in place of a number ("Not enough data") reads at a text size
           // ("85 / 157" is a figure: it keeps the figure's size and its line)
           text && text.length > 6 && /[A-Za-z]/.test(text)
             ? 'text-[18px] leading-6'
-            : 'text-[28px] leading-8 @max-[11rem]:text-[22px] @max-[11rem]:leading-7 @max-[8.5rem]:text-[19px] @max-[8.5rem]:leading-6',
+            : 'text-[27px] leading-8 @max-[11rem]:text-[22px] @max-[11rem]:leading-7 @max-[8.5rem]:text-[19px] @max-[8.5rem]:leading-6',
         )}
       >
         {text ?? <CountUp value={value} />}
-        <small className="text-ink-2 text-[13px] leading-snug font-normal">{unit}</small>
+        <small className="text-ink-3 text-[13px] leading-snug font-normal tracking-normal">
+          {unit}
+        </small>
       </span>
       {(d || (spark && spark.length > 1)) && (
         // wraps: a long change line (French, Kinyarwanda) pushes the small chart below it
         // instead of being squeezed beside it
-        <span className="flex flex-wrap items-end justify-between gap-2">
+        <span className={cn(under, 'mt-1 flex flex-wrap items-end justify-between gap-2')}>
           {d ? (
             <span
               className={cn(
-                'inline-flex min-h-6 max-w-full min-w-0 items-center gap-1 rounded border px-2 py-0.5 text-[12px] leading-tight font-medium tabular-nums @max-[11rem]:gap-0.5 @max-[11rem]:border-0 @max-[11rem]:bg-transparent @max-[11rem]:px-0',
+                'inline-flex max-w-full min-w-0 items-center gap-1 text-[12px] leading-tight font-semibold tabular-nums',
                 tag,
               )}
             >
@@ -144,7 +136,7 @@ export function Kpi({
           {spark && spark.length > 1 && <Sparkline values={spark} />}
         </span>
       )}
-    </>
+    </span>
   )
   return to ? (
     <DashLink href={to} className={className} style={style}>
@@ -169,7 +161,7 @@ function DetailsLink({ to, label, title }: { to: string; label?: string; title: 
     <DashLink
       href={to}
       aria-label={label ? undefined : t('dashboard.links.detailsOf', { what: title })}
-      className="text-primary hover:bg-card focus-visible:ring-primary/20 inline-flex h-7 flex-none items-center gap-1 rounded-md px-2 text-[13px] font-medium whitespace-nowrap no-underline outline-none focus-visible:ring-2"
+      className="text-primary hover:text-primary-hover focus-visible:ring-primary/20 inline-flex min-h-7 flex-none items-center gap-1.5 rounded-md text-[13px] font-semibold whitespace-nowrap no-underline outline-none focus-visible:ring-2"
     >
       {label ?? t('dashboard.links.details')}
       <ArrowRight size={14} aria-hidden="true" />
@@ -209,17 +201,21 @@ export function IconChip({
 }: {
   icon: LucideIcon
   tint?: Hue
-  size?: 'sm' | 'md'
+  size?: 'sm' | 'md' | 'lg'
 }) {
   return (
     <span
       className={cn(
-        'inline-flex flex-none items-center justify-center rounded',
-        size === 'sm' ? 'size-7' : 'size-8',
+        'inline-flex flex-none items-center justify-center',
+        size === 'sm'
+          ? 'size-7 rounded'
+          : size === 'lg'
+            ? 'size-10 rounded-[10px]'
+            : 'size-8 rounded',
         tintClass[tint],
       )}
     >
-      <IconC size={size === 'sm' ? 16 : 18} aria-hidden="true" />
+      <IconC size={size === 'sm' ? 16 : size === 'lg' ? 20 : 18} aria-hidden="true" />
     </span>
   )
 }
@@ -254,8 +250,6 @@ export function StationGlyph({
 export function Panel({
   i,
   title,
-  icon,
-  tint = 'teal',
   right,
   to,
   toLabel,
@@ -267,7 +261,7 @@ export function Panel({
   title: string
   /** A stable id: a notice points to the panel with it (lib/notice-target.ts FOCUS_PANEL). */
   id?: string
-  /** Icon chip before the title, so each panel is recognisable at a glance. */
+  /** Kept for callers: the design's panel header carries no icon (0249). */
   icon?: LucideIcon
   tint?: Hue
   right?: ReactNode
@@ -284,25 +278,17 @@ export function Panel({
       className={cn(card, 'anim-enter scroll-mt-4 gap-0 p-0', className)}
       style={{ '--i': i } as CSSProperties}
     >
-      {/* 40 px header band (the hue's tint fading to white): icon and title left, note and link right */}
-      <h3
-        className={cn(
-          'border-border m-0 flex min-h-10 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-4 py-1.5 text-[16px] font-semibold',
-          headerBand(tint),
-        )}
-      >
-        <span className="flex min-w-0 flex-[1_1_180px] items-center gap-2">
-          {icon && <IconChip icon={icon} tint={tint} size="sm" />}
-          <span className="text-ink min-w-0 break-words">{title}</span>
-        </span>
-        {(right || to) && (
-          <span className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-x-2 gap-y-1">
-            {right && <span className="text-ink-2 text-[13px] font-normal">{right}</span>}
-            {to && <DetailsLink to={to} label={toLabel} title={title} />}
-          </span>
-        )}
-      </h3>
-      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">{children}</div>
+      {/* the design's header: the title, one grey line under it, the link at the right */}
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-5 pt-[18px] pb-3">
+        <div className="min-w-0 flex-[1_1_180px]">
+          <h3 className="text-ink m-0 text-[16px] leading-6 font-semibold tracking-[-0.015em] break-words">
+            {title}
+          </h3>
+          {right && <p className="text-ink-3 m-0 mt-0.5 text-[13px] leading-snug">{right}</p>}
+        </div>
+        {to && <DetailsLink to={to} label={toLabel} title={title} />}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 px-5 pb-5">{children}</div>
     </section>
   )
 }

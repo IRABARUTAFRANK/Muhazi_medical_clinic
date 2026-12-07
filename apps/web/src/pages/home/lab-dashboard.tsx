@@ -124,7 +124,22 @@ export function LabDashboard({ user }: { user: StaffUser }) {
   return (
     <StaffShell user={user} nav={navForUser(user)} activeId="home">
       <main className="pc:p-6 flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
-        <IdentityBanner user={user} greeting={greetingFor(user.name, t)} />
+        <IdentityBanner
+          user={user}
+          greeting={greetingFor(user.name, t)}
+          action={
+            <>
+              {/* the worklist's "Done" opens on the same period */}
+              <DashLink
+                href={periodHref('/app/lab', period)}
+                className={buttonVariants({ variant: 'primary', size: 'md' })}
+              >
+                <ClipboardList size={16} aria-hidden="true" />
+                {t('lab.openWorklist')}
+              </DashLink>
+            </>
+          }
+        />
         {switchedOff('orders.write') && <NotAllowedNotice feature="orders.write" compact />}
 
         <div className="flex flex-wrap items-center gap-3">
@@ -165,14 +180,6 @@ export function LabDashboard({ user }: { user: StaffUser }) {
               {t('lab.stock')}
             </StaffLink>
           )}
-          {/* the worklist's "Done" opens on the same period */}
-          <DashLink
-            href={periodHref('/app/lab', period)}
-            className={buttonVariants({ variant: 'primary', size: 'md' })}
-          >
-            <ClipboardList size={16} aria-hidden="true" />
-            {t('lab.openWorklist')}
-          </DashLink>
           <PeriodCustom period={period} className="basis-full" />
         </div>
 

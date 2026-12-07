@@ -150,7 +150,22 @@ export function PharmacyDashboard({ user }: { user: StaffUser }) {
   return (
     <StaffShell user={user} nav={navForUser(user)} activeId="home">
       <main className="pc:p-6 flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
-        <IdentityBanner user={user} greeting={greetingFor(user.name, t)} />
+        <IdentityBanner
+          user={user}
+          greeting={greetingFor(user.name, t)}
+          action={
+            <>
+              <StaffLink
+                to="/app/stock"
+                search={{ tab: 'stock' }}
+                className={buttonVariants({ variant: 'primary', size: 'md' })}
+              >
+                <Warehouse size={16} aria-hidden="true" />
+                {t('pharmacy.openStock')}
+              </StaffLink>
+            </>
+          }
+        />
         {switchedOff('stock.write') && <NotAllowedNotice feature="stock.write" compact />}
 
         <div className="flex flex-wrap items-center gap-3">
@@ -203,14 +218,6 @@ export function PharmacyDashboard({ user }: { user: StaffUser }) {
             {!messageManager.isPending && <MessageSquare size={16} aria-hidden="true" />}
             {t('pharmacy.home.messageManager')}
           </Button>
-          <StaffLink
-            to="/app/stock"
-            search={{ tab: 'stock' }}
-            className={buttonVariants({ variant: 'primary', size: 'md' })}
-          >
-            <Warehouse size={16} aria-hidden="true" />
-            {t('pharmacy.openStock')}
-          </StaffLink>
           <PeriodCustom period={period} className="basis-full" />
         </div>
         {sent && (

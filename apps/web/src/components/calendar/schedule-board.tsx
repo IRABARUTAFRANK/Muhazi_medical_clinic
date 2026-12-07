@@ -162,7 +162,7 @@ export function ScheduleBoard({
                     <span
                       className={cn(
                         'block text-[12px] tabular-nums',
-                        today ? 'text-primary/80' : 'text-ink-3',
+                        today ? 'text-primary' : 'text-ink-3',
                       )}
                     >
                       {formatDayMonth(d)}

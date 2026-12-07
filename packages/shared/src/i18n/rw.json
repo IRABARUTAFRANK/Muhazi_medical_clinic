@@ -295,7 +295,7 @@
       "whatsapp": "WhatsApp",
       "sms": "SMS",
       "callChannel": "Guhamagara",
-      "emergency": "Ntibikoreshwa ku byihutirwa. Niba hari uri mu kaga hamagara <b>912</b> (SAMU) cyangwa uze ku ivuriro ako kanya.",
+      "emergency": "Ntibikoreshwa ku byihutirwa. Niba hari uri mu kaga hamagara <b>912</b> cyangwa uze ku ivuriro ako kanya.",
       "sent": "Ubusabe bwoherejwe. Umwakiranyi azabikwemeza kuri {{channel}} mu isaha imwe mu masaha dufungura.",
       "sending": "Birimo koherezwa…",
       "sentRef": "Ubusabe {{ref}} bwoherejwe. Umwakiranyi azabikwemeza kuri {{channel}} mu isaha imwe mu masaha dufungura.",
@@ -352,13 +352,10 @@
       "contact": "Twandikire",
       "staffArea": "Ku bakozi",
       "rights": "© 2026 Muhazi Medical Clinic · Kiramuruzi, Gatsibo, u Rwanda",
-      "version": "Sisitemu y’ivuriro v1.0 · Ikinyarwanda · English · Français",
+      "version": "Sisitemu y’ivuriro v1.0",
       "short": "© 2026 Muhazi Medical Clinic · Gatsibo, u Rwanda",
-      "about": "Ivuriro ryigenga riri i Kiramuruzi, mu Karere ka Gatsibo, rifungura amasaha 24 ku munsi, iminsi irindwi mu cyumweru: gusuzumwa na muganga, laboratwari, amenyo, ubugororangingo, ekografi, kwita ku barwayi, kubaga byoroheje no kuboneza urubyaro.",
-      "emergency": "Ibyihutirwa? Hamagara 912 (SAMU) cyangwa uze ku ivuriro ako kanya.",
-      "privacy": "Ibanga no kurinda amakuru",
-      "law": "Amakuru y’abarwayi arinzwe n’Itegeko n° 058/2021 rirengera amakuru bwite n’ibanga.",
-      "languages": "Tuvuga Ikinyarwanda, Icyongereza n’Igifaransa."
+      "about": "Turi ivuriro ryigenga riri i Kiramuruzi, mu Karere ka Gatsibo, dukora amasaha 24 ku munsi, iminsi irindwi mu cyumweru. Dutanga izi serivisi: gusuzumwa na muganga, laboratwari, amenyo, ubugororangingo, ekografi, kwita ku barwayi, kubaga byoroheje no kuboneza urubyaro.",
+      "emergency": "Ibyihutirwa? Hamagara 912 cyangwa uze ku ivuriro ako kanya."
     },
     "status": {
       "open": "Turafunguye · dufunga {{closes}}",
@@ -374,7 +371,7 @@
       "insurance": "RSSB RAMA, Mituweli n’ubwishingizi bwigenga"
     },
     "openNow": "Turafunguye ubu · dufunga {{closes}} · utegereza nk’iminota {{wait}}",
-    "heroLead": "Ivuriro ryigenga riri i Kiramuruzi, mu Karere ka Gatsibo, rifungura amasaha 24 ku munsi, iminsi irindwi mu cyumweru: gusuzumwa na muganga, laboratwari, amenyo, ubugororangingo, ekografi, kwita ku barwayi no kuboneza urubyaro.",
+    "heroLead": "Turi ivuriro ryigenga riri i Kiramuruzi, mu Karere ka Gatsibo, dukora amasaha 24 ku munsi, iminsi irindwi mu cyumweru. Dutanga izi serivisi: gusuzumwa na muganga, laboratwari, amenyo, ubugororangingo, ekografi, kwita ku barwayi no kuboneza urubyaro.",
     "stats": {
       "serviceLines": "serivisi",
       "hours": "dufungura buri munsi, ku manywa na nijoro",
@@ -748,7 +745,8 @@
     "forgottenHint_other": "Abarwayi {{count}} baracyari ku murongo kuva iminsi ishize: funga kwivuza kwabo",
     "revenueAriaDays_one": "Amafaranga yinjiye mu munsi {{count}}; umunsi wa nyuma {{latest}}",
     "revenueAriaDays_other": "Amafaranga yinjiye mu minsi {{count}}; umunsi wa nyuma {{latest}}",
-    "year": "Umwaka"
+    "year": "Umwaka",
+    "welcomeSub": "Dore ibyo ukeneye kwitaho ku ivuriro uyu munsi."
   },
   "staff": {
     "title": "Abakozi",
@@ -13175,5 +13173,17 @@
     "releaseBody": "Ikizamini ntikizajya ku nyemezabwishyu, na yo ibashe gufungwa. Vuga impamvu: ibikwa hamwe n’izina ryawe.",
     "releaseYes": "Yego, ntikishyuzwe",
     "released": "{{test}} nticyishyujwe."
+  },
+  "account": {
+    "title": "Konti yanjye",
+    "lead": "Ibyo wahisemo kuri iyi mudasobwa, PIN yawe n’inyandiko zawe.",
+    "display": "Uko bigaragara",
+    "security": "Umutekano",
+    "papers": "Umwirondoro n’inyandiko byanjye",
+    "theme": "Ibara",
+    "light": "Iry’amanywa",
+    "dark": "Iry’ijoro",
+    "lock": "Funga",
+    "open": "Fungura"
   }
 }

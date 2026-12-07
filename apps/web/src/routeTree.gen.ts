@@ -16,6 +16,7 @@ import { Route as DisplayRouteImport } from './routes/display'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppSectionRouteImport } from './routes/app/$section'
+import { Route as AppAccountRouteImport } from './routes/app/account'
 import { Route as AppAnalyticsRouteImport } from './routes/app/analytics'
 import { Route as AppAppointmentsRouteImport } from './routes/app/appointments'
 import { Route as AppBedsRouteImport } from './routes/app/beds'
@@ -84,6 +85,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppSectionRoute = AppSectionRouteImport.update({
   id: '/$section',
   path: '/$section',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountRoute = AppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/display': typeof DisplayRoute
   '/login': typeof LoginRoute
   '/app/$section': typeof AppSectionRoute
+  '/app/account': typeof AppAccountRoute
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/appointments': typeof AppAppointmentsRoute
   '/app/beds': typeof AppBedsRoute
@@ -306,6 +313,7 @@ export interface FileRoutesByTo {
   '/display': typeof DisplayRoute
   '/login': typeof LoginRoute
   '/app/$section': typeof AppSectionRoute
+  '/app/account': typeof AppAccountRoute
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/appointments': typeof AppAppointmentsRoute
   '/app/beds': typeof AppBedsRoute
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/display': typeof DisplayRoute
   '/login': typeof LoginRoute
   '/app/$section': typeof AppSectionRoute
+  '/app/account': typeof AppAccountRoute
   '/app/analytics': typeof AppAnalyticsRoute
   '/app/appointments': typeof AppAppointmentsRoute
   '/app/beds': typeof AppBedsRoute
@@ -395,6 +404,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/login'
     | '/app/$section'
+    | '/app/account'
     | '/app/analytics'
     | '/app/appointments'
     | '/app/beds'
@@ -437,6 +447,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/login'
     | '/app/$section'
+    | '/app/account'
     | '/app/analytics'
     | '/app/appointments'
     | '/app/beds'
@@ -480,6 +491,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/login'
     | '/app/$section'
+    | '/app/account'
     | '/app/analytics'
     | '/app/appointments'
     | '/app/beds'
@@ -574,6 +586,13 @@ declare module '@tanstack/react-router' {
       path: '/$section'
       fullPath: '/app/$section'
       preLoaderRoute: typeof AppSectionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/account': {
+      id: '/app/account'
+      path: '/account'
+      fullPath: '/app/account'
+      preLoaderRoute: typeof AppAccountRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/analytics': {
@@ -819,6 +838,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppSectionRoute: typeof AppSectionRoute
+  AppAccountRoute: typeof AppAccountRoute
   AppAnalyticsRoute: typeof AppAnalyticsRoute
   AppAppointmentsRoute: typeof AppAppointmentsRoute
   AppBedsRoute: typeof AppBedsRoute
@@ -858,6 +878,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppSectionRoute: AppSectionRoute,
+  AppAccountRoute: AppAccountRoute,
   AppAnalyticsRoute: AppAnalyticsRoute,
   AppAppointmentsRoute: AppAppointmentsRoute,
   AppBedsRoute: AppBedsRoute,

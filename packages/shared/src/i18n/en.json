@@ -56,7 +56,7 @@
     "searchPatient": "Search patient (name, ID, phone, file no.)",
     "switchUser": "Switch user",
     "nightUse": "Night use",
-    "toDim": "Switch to dim theme",
+    "toDim": "Switch to dark theme",
     "toLight": "Switch to light theme",
     "more": "More",
     "home": "Home",
@@ -235,7 +235,7 @@
     "openNow": "Open now · closes {{closes}} · current wait about {{wait}} min",
     "heroTitle1": "Quality care,",
     "heroTitle2": "healthy life.",
-    "heroLead": "A private polyclinic in Kiramuruzi, Gatsibo District, open 24 hours a day, seven days a week: consultation, laboratory, dental, physiotherapy, ultrasound, nursing and family-planning services.",
+    "heroLead": "We are a private clinic in Kiramuruzi, Gatsibo District, open 24 hours a day, seven days a week. We offer consultation, laboratory, dental, physiotherapy, ultrasound, nursing and family-planning services.",
     "ctaBook": "Find a doctor & book a time",
     "ctaCall": "Call {{phone}}",
     "stats": {
@@ -301,7 +301,7 @@
       "whatsapp": "WhatsApp",
       "sms": "SMS",
       "callChannel": "Call",
-      "emergency": "Not for emergencies. If someone is in danger call <b>912</b> (SAMU) or come straight to the clinic.",
+      "emergency": "Not for emergencies. If someone is in danger call <b>912</b> or come straight to the clinic.",
       "sent": "Request sent. Reception will confirm by {{channel}} within the hour during opening times.",
       "sending": "Sending…",
       "sentRef": "Request {{ref}} sent. Reception will confirm by {{channel}} within the hour during opening times.",
@@ -352,18 +352,15 @@
     },
     "footer": {
       "rights": "© 2026 Muhazi Medical Clinic · Kiramuruzi, Gatsibo, Rwanda",
-      "version": "Clinic System v1.0 · Kinyarwanda · English · Français",
+      "version": "Clinic System v1.0",
       "short": "© 2026 Muhazi Medical Clinic · Gatsibo, Rwanda",
-      "about": "A private polyclinic in Kiramuruzi, Gatsibo District, open 24 hours a day, seven days a week: consultation, laboratory, dental, physiotherapy, ultrasound, nursing, minor surgery and family planning.",
+      "about": "We are a private clinic in Kiramuruzi, Gatsibo District, open 24 hours a day, seven days a week. We offer consultation, laboratory, dental, physiotherapy, ultrasound, nursing, minor surgery and family planning.",
       "services": "Services",
       "patients": "For patients",
       "clinic": "Clinic",
       "hours": "Opening hours",
       "contact": "Contact",
-      "emergency": "Emergency? Call 912 (SAMU) or come straight to the clinic.",
-      "privacy": "Privacy & data protection",
-      "law": "Patient data is protected under Law 058/2021 on personal data protection and privacy.",
-      "languages": "We speak Kinyarwanda, English and French.",
+      "emergency": "Emergency? Call 912 or come straight to the clinic.",
       "staffArea": "Staff area"
     },
     "badges": {
@@ -739,7 +736,8 @@
     "forgottenHint_other": "{{count}} patients still in a queue from earlier days: please close their visits",
     "revenueAriaDays_one": "Revenue over {{count}} day; latest day {{latest}}",
     "revenueAriaDays_other": "Revenue over {{count}} days; latest day {{latest}}",
-    "year": "Year"
+    "year": "Year",
+    "welcomeSub": "Here is what needs your attention at the clinic today."
   },
   "placeholder": {
     "title": "{{screen}}",
@@ -13166,5 +13164,17 @@
     "releaseBody": "The test will not be on the bill, and the bill can then close. Say why: it is kept with your name.",
     "releaseYes": "Yes, leave it uncharged",
     "released": "{{test}} is left uncharged."
+  },
+  "account": {
+    "title": "My account",
+    "lead": "Your choices on this computer, your PIN and your papers.",
+    "display": "Display",
+    "security": "Security",
+    "papers": "My profile and papers",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "lock": "Lock",
+    "open": "Open"
   }
 }
