@@ -1593,51 +1593,55 @@ const sampleForDesk = (c: VisitClinical, encounterId: string): VisitClinical => 
   }
 }
 
+/** A visit's clinical record as the reader may see it (the query of `useVisitClinical`; also
+ *  read once by the Prescriptions page to show or print a prescription again, 0254). */
+export async function fetchVisitClinical(encounterId: string): Promise<VisitClinical> {
+  if (!supabase) {
+    const c = sampleClinical.get(encounterId) ?? {
+      ...EMPTY_CLINICAL,
+      patient: sampleClinicalPatient(),
+      visit: sampleVisit(encounterId),
+    }
+    return sampleForDesk(
+      {
+        ...c,
+        // 0192: a possible diagnosis saved unticked in step 5: by whom, when
+        diagnoses: c.diagnoses.map((d) => {
+          const n = stageOf(d) === 'differential' ? sampleNotConfirmed.get(d.id) : undefined
+          return n
+            ? { ...d, notConfirmedAt: n.at, notConfirmedBy: n.by, notConfirmedById: n.byId }
+            : d
+        }),
+        // the reason no diagnosis was found and the follow-up booked, as they are now
+        visit: {
+          ...(c.visit ?? sampleVisit(encounterId)),
+          noDiagnosis: sampleNoDx.get(encounterId) ?? null,
+          nextAppointment: sampleNextAppointment.get(encounterId) ?? null,
+        },
+        editLock: sampleEditLock(encounterId),
+        // 0127: the orders to the nurses, as they are now
+        nurseOrders: sampleVisitNurseOrders(encounterId),
+        hasComplaint: !!c.sections?.complaint,
+      },
+      encounterId,
+    )
+  }
+  const { data, error } = await supabase.rpc('visit_clinical', { p_encounter_id: encounterId })
+  if (error) throw apiError(error)
+  const d = (data ?? EMPTY_CLINICAL) as VisitClinical
+  return {
+    ...d,
+    prescriptions: d.prescriptions.map((p) => ({ ...p, quantity: Number(p.quantity) })),
+  }
+}
+
 export function useVisitClinical(encounterId: string) {
   return useQuery({
     queryKey: ['visit', encounterId, 'clinical'],
     // another desk works on the same visit: keep it fresh while open
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
-    queryFn: async (): Promise<VisitClinical> => {
-      if (!supabase) {
-        const c = sampleClinical.get(encounterId) ?? {
-          ...EMPTY_CLINICAL,
-          patient: sampleClinicalPatient(),
-          visit: sampleVisit(encounterId),
-        }
-        return sampleForDesk(
-          {
-            ...c,
-            // 0192: a possible diagnosis saved unticked in step 5: by whom, when
-            diagnoses: c.diagnoses.map((d) => {
-              const n = stageOf(d) === 'differential' ? sampleNotConfirmed.get(d.id) : undefined
-              return n
-                ? { ...d, notConfirmedAt: n.at, notConfirmedBy: n.by, notConfirmedById: n.byId }
-                : d
-            }),
-            // the reason no diagnosis was found and the follow-up booked, as they are now
-            visit: {
-              ...(c.visit ?? sampleVisit(encounterId)),
-              noDiagnosis: sampleNoDx.get(encounterId) ?? null,
-              nextAppointment: sampleNextAppointment.get(encounterId) ?? null,
-            },
-            editLock: sampleEditLock(encounterId),
-            // 0127: the orders to the nurses, as they are now
-            nurseOrders: sampleVisitNurseOrders(encounterId),
-            hasComplaint: !!c.sections?.complaint,
-          },
-          encounterId,
-        )
-      }
-      const { data, error } = await supabase.rpc('visit_clinical', { p_encounter_id: encounterId })
-      if (error) throw apiError(error)
-      const d = (data ?? EMPTY_CLINICAL) as VisitClinical
-      return {
-        ...d,
-        prescriptions: d.prescriptions.map((p) => ({ ...p, quantity: Number(p.quantity) })),
-      }
-    },
+    queryFn: () => fetchVisitClinical(encounterId),
   })
 }
 

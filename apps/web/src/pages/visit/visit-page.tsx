@@ -25,6 +25,7 @@ import { ChargeCoverBadge, ChargeCoverEditor } from './charge-cover'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatRwf, formatTime, type StaffUser } from '@mmc/shared'
 import { LeftButton } from '@/components/clinical/left-button'
+import { TransferBanner, TransferButton } from '@/components/clinical/transfer'
 import { NextPatientPanel } from '@/components/clinical/next-patient-panel'
 import { OpenFileLink } from '@/components/clinical/file-panel'
 import { EmptyNote } from '@/components/clinical/empty-note'
@@ -490,6 +491,28 @@ export function VisitPage({
                   </Chip>
                 )}
                 {!closed && (
+                  <TransferButton
+                    encounterId={encounterId}
+                    patient={{ ...header, doc: clinical?.patient }}
+                    user={user}
+                    prefill={{
+                      diagnosis: primaryDx?.text ?? '',
+                      vitals: vitals
+                        .map(
+                          (v) =>
+                            `${vitalName(v, t)}: ${vitalValue(v)}${v.unit ? ` ${v.unit}` : ''}`,
+                        )
+                        .join(' · '),
+                    }}
+                    due={bill?.balance ?? 0}
+                    onDone={(m) => {
+                      setActionError(null)
+                      setDone(m)
+                      setOfferNext(true)
+                    }}
+                  />
+                )}
+                {!closed && (
                   <LeftButton
                     encounterId={encounterId}
                     name={header.name}
@@ -587,6 +610,16 @@ export function VisitPage({
             )}
             {/* where the patient is in the visit: start → each desk → treatment → payment → left */}
             <VisitTrack encounterId={encounterId} />
+            {/* 0255: a transferred patient: where they went, the note to print again or correct */}
+            <TransferBanner
+              encounterId={encounterId}
+              patient={{ ...header, doc: clinical?.patient }}
+              user={user}
+              onDone={(m) => {
+                setActionError(null)
+                setDone(m)
+              }}
+            />
             {closed && (
               <p className="bg-green-bg text-green border-green/30 m-0 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2.5 text-[14px] font-semibold">
                 <CheckCircle2 size={18} aria-hidden="true" className="flex-none" />
@@ -598,7 +631,8 @@ export function VisitPage({
                       : '',
                   })}
                 </span>
-                {header.leftReason && (
+                {/* a transfer's own line above says where the patient went (0255) */}
+                {header.leftReason && !/^TRF-\d{4}-\d+ · /.test(header.leftReason) && (
                   <span className="text-ink-2 basis-full text-[13px] font-normal">
                     {t('visit.leftWhy', { reason: header.leftReason })}
                   </span>

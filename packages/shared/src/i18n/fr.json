@@ -2822,7 +2822,19 @@
       "offBody": "Le médecin traitant ne verra plus les visites antérieures tout de suite : il demande l’accès, ou les ouvre en urgence avec une raison."
     },
     "wideView": "Vue large",
-    "narrowView": "Vue normale"
+    "narrowView": "Vue normale",
+    "printFonts": {
+      "title": "Police des papiers imprimés",
+      "lead": "Choisissez la police dans laquelle les papiers sont imprimés.",
+      "documents": "Documents (rapports, ordonnances, résultats)",
+      "receipts": "Reçus et étiquettes de médicaments",
+      "usual": "habituelle",
+      "saved": "Enregistré. Les papiers imprimés désormais l’utilisent.",
+      "sample": {
+        "documents": "Rapport médical · Mukamana Alice · 08/12/2026",
+        "receipts": "Consultation 1 × 5 000 RWF · Total 12 500 RWF"
+      }
+    }
   },
   "pin": {
     "changeTitle": "Choisissez votre propre PIN",
@@ -5319,7 +5331,8 @@
         "displaySetup": "configurer un téléviseur de salle d’attente",
         "reportsFinance": "lire les rapports financiers",
         "ordersUnlisted": "demander un examen qui n’est sur aucune liste de la clinique",
-        "labPrintResult": "imprimer un résultat d’examen"
+        "labPrintResult": "imprimer un résultat d’examen",
+        "visitTransfer": "transférer un patient vers un autre établissement"
       }
     },
     "f": {
@@ -5386,6 +5399,10 @@
       "lab.print_result": {
         "name": "Imprimer un résultat d’examen",
         "hint": "Imprimer le compte rendu d’un seul examen (laboratoire, échographie) : le patient, qui l’a demandé et pourquoi, chaque valeur avec ses valeurs normales, qui l’a réalisé et validé. Seulement pour les résultats que la personne lit déjà. Au départ : le laboratoire, l’échographie et les médecins."
+      },
+      "visit.transfer": {
+        "name": "Transférer un patient vers un autre établissement",
+        "hint": "Rédiger la note de transfert d’un patient envoyé à l’hôpital ou dans un autre établissement, l’imprimer pour la signer et clore la visite. Au départ : les médecins ; jamais l’accueil, la caisse ni l’administrateur."
       }
     },
     "desks": {
@@ -5845,10 +5862,10 @@
     "noOrders": "Aucun examen sur cette période.",
     "orderedAt": "demandé {{when}}",
     "rxTitle": "Mes ordonnances",
-    "rxLead": "Les médicaments prescrits et ce qu’a fait la pharmacie : remis, en attente, ou non remis et pourquoi.",
+    "rxLead": "Vos ordonnances, à revoir ou à réimprimer, et les médicaments que vous avez fait donner à la clinique.",
     "notGivenCount_one": "{{count}} non remis",
     "notGivenCount_other": "{{count}} non remis",
-    "rxPanel": "Ordonnances que j’ai écrites",
+    "rxPanel": "Ce que j’ai prescrit",
     "rxTabs": {
       "all": "Toutes",
       "waiting": "À la pharmacie",
@@ -5870,10 +5887,20 @@
       "visitOpen": "visite en cours",
       "visitDone": "visite terminée",
       "givenAt": "Remis le {{when}}",
-      "period": "Vos ordonnances pour ce patient du {{from}} au {{to}}. Choisissez une période plus longue sur la liste pour voir les plus anciennes."
+      "period": "Du {{from}} au {{to}}. Choisissez une période plus longue sur la liste pour voir les plus anciennes.",
+      "hereOf": "Médicaments du {{when}}"
     },
     "loading": "Chargement…",
-    "periodNeedsUpdate": "Le système a besoin de sa dernière mise à jour pour afficher les listes de plus de 90 jours. En attendant, seuls les 90 derniers jours sont affichés."
+    "periodNeedsUpdate": "Le système a besoin de sa dernière mise à jour pour afficher les listes de plus de 90 jours. En attendant, seuls les 90 derniers jours sont affichés.",
+    "rxKinds": {
+      "rx": "Ordonnances",
+      "here": "Médicaments donnés à la clinique"
+    },
+    "rxDocs": {
+      "view": "Voir l’ordonnance",
+      "print": "Imprimer"
+    },
+    "noHere": "Aucun médicament donné à la clinique sur cette période."
   },
   "receipt": {
     "title": "Reçu de paiement",
@@ -9038,7 +9065,17 @@
     "29024acc": "Cet examen est déjà sur la facture.",
     "1361fea1": "Donnez le prix de l’examen : un nombre supérieur à zéro.",
     "126545f5": "Un examen de cette visite n’a pas encore de prix : le laboratoire le fixe, ou la facture est fermée sans cet examen.",
-    "160c530f": "Cet examen n’est sur aucune liste de la clinique : le gérant doit vous autoriser à le demander (Paramètres → Qui peut faire quoi)."
+    "160c530f": "Cet examen n’est sur aucune liste de la clinique : le gérant doit vous autoriser à le demander (Paramètres → Qui peut faire quoi).",
+    "843de767": "Choisissez une police de la liste pour les documents et pour les reçus.",
+    "28127511": "Dites ce que devient la facture : payée avant de partir, ou ce qui est dû reste au dossier.",
+    "73b1d840": "Vous ne pouvez pas transférer un patient. Le gestionnaire donne « Transférer un patient vers un autre établissement » dans les Paramètres.",
+    "25b7d2eb": "Seule la personne qui a écrit la note de transfert, ou le gestionnaire, la corrige.",
+    "d4d59d4a": "Une partie de la note de transfert est trop longue (2 000 caractères au plus).",
+    "e72d03fd": "Un choix de la note de transfert n’est pas dans sa liste.",
+    "69eaa008": "Écrivez l’établissement où va le patient.",
+    "b7f7a27c": "Cette visite a déjà une note de transfert.",
+    "3652f508": "Écrivez pourquoi le patient est transféré.",
+    "466d090c": "La note de transfert est incomplète."
   },
   "panel": {
     "close": "Fermer",
@@ -10636,7 +10673,8 @@
       "count": {
         "patients": "Patients",
         "visits": "Visites",
-        "files": "Dossiers"
+        "files": "Dossiers",
+        "transfers": "Transferts"
       },
       "f": {
         "department": "Département",
@@ -10756,6 +10794,34 @@
         "private": "Les diagnostics et les champs privés n’apparaissent qu’à ceux qui ont le droit de les voir ; chaque visite passée lue est inscrite au journal des accès.",
         "money": "Montants (RWF) : facturé = toute la facture ; payé = paiements moins remboursements ; solde = ce que le patient doit encore.",
         "registrations": "Dossiers créés sur la période ; les informations manquantes suivent les réglages du dossier patient (Paramètres › Dossier patient)."
+      },
+      "transfers": {
+        "title": "Transferts vers d’autres établissements",
+        "description": "Une ligne par patient envoyé dans un autre établissement sur la période : où, pourquoi, comment, qui a décidé et ce qui était dû."
+      },
+      "tr": {
+        "number": "Note n°",
+        "at": "Date et heure",
+        "patient": "Patient",
+        "facility": "Transféré vers",
+        "department": "Service là-bas",
+        "urgency": "Degré d’urgence",
+        "reason": "Motif",
+        "transport": "Transport",
+        "escort": "Accompagné par",
+        "bill": "La facture",
+        "due": "Dû au transfert",
+        "by": "Transféré par",
+        "pay": "Payé avant de partir",
+        "owe": "Parti en devant",
+        "figAll": "Transferts",
+        "figEmergency": "Urgences vitales",
+        "figOwe": "Partis en devant",
+        "figDue": "Dû au transfert",
+        "gFacility": "Par établissement",
+        "gUrgency": "Par degré d’urgence",
+        "gBy": "Par personne qui a transféré",
+        "note": "Une ligne par note de transfert écrite sur la période. Le motif n’apparaît qu’à ceux qui lisent le dossier clinique."
       }
     }
   },
@@ -13176,5 +13242,104 @@
     "dark": "Sombre",
     "lock": "Verrouiller",
     "open": "Ouvrir"
+  },
+  "patientTransfer": {
+    "button": "Transférer vers un autre établissement",
+    "hint": "Rédige la note de transfert, clôt la visite et imprime le papier à signer.",
+    "title": "Transfert de {{name}}",
+    "correctTitle": "Corriger la note de transfert",
+    "facility": "Établissement où va le patient",
+    "facilityPh": "ex. Hôpital provincial de Rwamagana",
+    "department": "Service là-bas",
+    "urgency": "Degré d’urgence",
+    "urgencies": {
+      "emergency": "Urgence vitale",
+      "urgent": "Urgent",
+      "routine": "Non urgent"
+    },
+    "reason": "Pourquoi le patient est transféré",
+    "reasonPh": "Ce que la clinique ne peut pas faire ici : un spécialiste, un appareil, une opération…",
+    "diagnosis": "Diagnostic",
+    "findings": "Ce qui a été trouvé",
+    "vitals": "Signes vitaux",
+    "tests": "Examens faits et leurs résultats",
+    "treatment": "Traitement donné ici",
+    "condition": "État au départ",
+    "conditions": {
+      "stable": "Stable",
+      "watch": "À surveiller",
+      "critical": "Critique"
+    },
+    "transport": "Comment part le patient",
+    "transports": {
+      "ambulance": "Ambulance",
+      "own": "Ses propres moyens",
+      "other": "Autre"
+    },
+    "escort": "Accompagné par",
+    "contact": "Personne contactée là-bas",
+    "notSaid": "Non précisé",
+    "billTitle": "La facture",
+    "dueNow": "Dû maintenant : {{amount}}",
+    "nothingDue": "Rien n’est dû maintenant.",
+    "bills": {
+      "pay": "Paie à la caisse avant de partir",
+      "owe": "Part maintenant ; ce qui est dû reste au dossier"
+    },
+    "save": "Transférer et imprimer la note",
+    "saveCorrect": "Enregistrer la correction",
+    "confirm": "Transférer {{name}} vers {{facility}} ?",
+    "confirmBody": {
+      "pay": "La visite est terminée et le patient passe à la caisse. Un transfert ne s’annule pas.",
+      "owe": "La visite se clôt maintenant et le patient quitte toutes les files. Un transfert ne s’annule pas."
+    },
+    "confirmYes": "Oui, transférer",
+    "done": "{{name}} est transféré vers {{facility}} · {{number}}.",
+    "corrected": "La note de transfert est corrigée.",
+    "banner": "Transféré vers {{facility}}",
+    "bannerLine": "{{number}} · {{when}} · {{who}}",
+    "bannerBill": {
+      "pay": "Paie avant de partir",
+      "owe": "Parti en devant {{amount}}",
+      "oweNothing": "Parti sans rien devoir"
+    },
+    "print": "Imprimer la note de transfert",
+    "correct": "Corriger",
+    "correctedLine": "Corrigée le {{when}} par {{who}}",
+    "err": {
+      "no_transfer": "Vous ne pouvez pas transférer un patient. Le gestionnaire donne « Transférer un patient vers un autre établissement » dans les Paramètres.",
+      "transfer_facility": "Écrivez l’établissement où va le patient.",
+      "transfer_reason": "Écrivez pourquoi le patient est transféré.",
+      "already_transferred": "Cette visite a déjà une note de transfert.",
+      "not_author": "Seule la personne qui a écrit la note, ou le gestionnaire, la corrige.",
+      "complaint_needed": "Notez d’abord le motif de consultation (étape 1), ou choisissez « Part maintenant »."
+    },
+    "doc": {
+      "title": "Note de transfert du patient",
+      "number": "Note n°",
+      "visit": "Visite",
+      "toTitle": "Où va le patient",
+      "facility": "Transféré vers",
+      "department": "Service",
+      "contact": "Personne contactée",
+      "leftAt": "Date et heure",
+      "transport": "Transport",
+      "escort": "Accompagné par",
+      "reasonTitle": "Motif du transfert",
+      "diagnosis": "Diagnostic",
+      "findings": "Constatations",
+      "vitals": "Signes vitaux",
+      "tests": "Examens et résultats",
+      "treatment": "Traitement donné",
+      "condition": "État au départ",
+      "by": "Transféré par",
+      "backTitle": "Réponse de l’établissement d’accueil",
+      "backLead": "À remplir et à renvoyer à la clinique avec le patient.",
+      "backReceivedBy": "Reçu par",
+      "backDate": "Date",
+      "backFindings": "Constatations et ce qui a été fait",
+      "backSignature": "Signature",
+      "backStamp": "Cachet"
+    }
   }
 }

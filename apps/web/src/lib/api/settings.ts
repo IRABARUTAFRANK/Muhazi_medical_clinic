@@ -6,6 +6,12 @@ import {
   type ClinicHours,
   type ClinicProfile,
 } from '@mmc/shared'
+import {
+  DEFAULT_PRINT_FONTS,
+  readPrintFonts,
+  setPrintFonts,
+  type PrintFontChoice,
+} from '@/lib/print-fonts'
 import { supabase } from '@/lib/supabase'
 import { apiError } from './errors'
 
@@ -102,7 +108,12 @@ export interface StaffSettings {
   /** 0127: a doctor working on the patient's open visit sees the earlier visits in step 1
    *  (setting records.history_for_treating_doctor; default on). */
   historyForTreatingDoctor: boolean
+  /** 0253: the typeface of the documents, and the one of the receipts and medicine labels
+   *  (setting print.fonts; the defaults while nothing was chosen or before 0253). */
+  printFonts: PrintFontChoice
 }
+
+let samplePrintFonts: PrintFontChoice = { ...DEFAULT_PRINT_FONTS }
 
 /** Settings every signed-in staff member needs (no settings.read required). */
 export function useStaffSettings() {
@@ -110,7 +121,8 @@ export function useStaffSettings() {
     queryKey: STAFF_KEY,
     staleTime: 5 * 60_000,
     queryFn: async (): Promise<StaffSettings> => {
-      if (!supabase)
+      if (!supabase) {
+        setPrintFonts(samplePrintFonts)
         return {
           sessionHours: sampleHours,
           triageFirst: sampleTriageFirst,
@@ -118,7 +130,9 @@ export function useStaffSettings() {
           insuranceActive: sampleInsurance,
           colleagueAccept: sampleColleagueAccept,
           historyForTreatingDoctor: sampleHistoryForTreating,
+          printFonts: { ...samplePrintFonts },
         }
+      }
       const { data, error } = await supabase.rpc('staff_settings')
       if (error) throw apiError(error)
       const d = data as {
@@ -128,9 +142,14 @@ export function useStaffSettings() {
         insurance_active?: boolean
         colleague_accept?: boolean
         history_for_treating_doctor?: boolean
+        print_fonts?: unknown
       } | null
       const h = Number(d?.session_hours)
+      // every printed paper from now on wears the clinic's typefaces (lib/doc-style.ts)
+      const printFonts = readPrintFonts(d?.print_fonts)
+      setPrintFonts(printFonts)
       return {
+        printFonts,
         sessionHours: Number.isFinite(h) && h >= 1 && h <= 12 ? h : DEFAULT_SESSION_HOURS,
         triageFirst: d?.triage_first === true,
         insuranceEnabled: d?.insurance_enabled === true,
@@ -253,6 +272,28 @@ export function useSaveSessionSetting() {
       if (error) throw apiError(error)
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: STAFF_KEY }),
+  })
+}
+
+/** Manager: the typeface of the documents and the one of the receipts and labels (0253). */
+export function useSavePrintFonts() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (fonts: PrintFontChoice) => {
+      if (!supabase) {
+        samplePrintFonts = { ...fonts }
+        return
+      }
+      const { error } = await supabase.rpc('save_setting', {
+        p_key: 'print.fonts',
+        p_value: fonts,
+      })
+      if (error) throw apiError(error)
+    },
+    onSuccess: (_d, fonts) => {
+      setPrintFonts(fonts)
+      void qc.invalidateQueries({ queryKey: STAFF_KEY })
+    },
   })
 }
 

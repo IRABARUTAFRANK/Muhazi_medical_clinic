@@ -1,6 +1,8 @@
 import { formatNumber, formatRwf } from '@mmc/shared'
 import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url'
 import dmSansLatinExt from '@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2?url'
+import sourceSansLatin from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url'
+import sourceSansLatinExt from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-ext-wght-normal.woff2?url'
 import {
   CUSTOM_LIMITS,
   FS_SMALL,
@@ -16,7 +18,9 @@ import {
   type PaperCfg,
   type PaperGroup,
   type PaperWords,
+  type TypeSizes,
 } from './paper'
+import { currentPrintFonts, type PrintFont } from './print-fonts'
 import { printRuntime } from './print-runtime'
 
 /**
@@ -449,9 +453,58 @@ export function letterheadFrom(
 
 // ---------------------------------------------------------------- fonts
 
-export const FONT_STACK = '"DM Sans", "Segoe UI", Arial, "Liberation Sans", sans-serif'
+// The typefaces a printed paper may wear, and the clinic's choice: lib/print-fonts.ts (0253).
+// Here: what each one needs to be drawn. `sizes`: the type sizes it takes (lib/paper.ts);
+// `track`: its letter spacing (DM Sans is set a hair tighter).
+interface FontDef {
+  /** The CSS family name. */
+  family: string
+  stack: string
+  /** The weight range of its bundled variable file; null for a font of the computer. */
+  weights: string | null
+  sizes: TypeSizes
+  track: string
+}
+const FONT_DEFS: Record<PrintFont, FontDef> = {
+  'dm-sans': {
+    family: 'DM Sans',
+    stack: '"DM Sans", "Segoe UI", Arial, "Liberation Sans", sans-serif',
+    weights: '100 1000',
+    sizes: 'compact',
+    track: '-0.01em',
+  },
+  'source-sans': {
+    family: 'Source Sans 3',
+    stack: '"Source Sans 3", "Segoe UI", Arial, "Liberation Sans", sans-serif',
+    weights: '200 900',
+    sizes: 'classic',
+    track: '0em',
+  },
+  arial: {
+    family: 'Arial',
+    stack: 'Arial, "Liberation Sans", "Helvetica Neue", Helvetica, sans-serif',
+    weights: null,
+    sizes: 'compact',
+    track: '0em',
+  },
+  times: {
+    family: 'Times New Roman',
+    stack: '"Times New Roman", "Liberation Serif", Times, serif',
+    weights: null,
+    sizes: 'classic',
+    track: '0em',
+  },
+}
+/** The typeface of a page: a receipt or a label takes the receipts' one. */
+export function printFontOf(page: PageKind): PrintFont {
+  const c = currentPrintFonts()
+  return page === 'receipt' || page === 'label' ? c.receipts : c.documents
+}
 
-/** The DM Sans woff2 files (variable weight 100–1000), as absolute URLs. */
+/** The DM Sans stack: the look of the screens (the default of the documents). */
+export const FONT_STACK = FONT_DEFS['dm-sans'].stack
+
+/** The woff2 files of a bundled typeface (variable weight), as absolute URLs. */
 export interface FontUrls {
   latin: string
   latinExt: string
@@ -476,8 +529,10 @@ function absoluteUrl(path: string): string {
  * into the build and gives their served path. Every document uses them unless the caller passes
  * other `fonts`.
  */
-export function defaultFonts(): FontUrls {
-  return { latin: absoluteUrl(dmSansLatin), latinExt: absoluteUrl(dmSansLatinExt) }
+export function defaultFonts(font: PrintFont = 'dm-sans'): FontUrls {
+  return font === 'source-sans'
+    ? { latin: absoluteUrl(sourceSansLatin), latinExt: absoluteUrl(sourceSansLatinExt) }
+    : { latin: absoluteUrl(dmSansLatin), latinExt: absoluteUrl(dmSansLatinExt) }
 }
 
 const LATIN_RANGE =
@@ -485,12 +540,27 @@ const LATIN_RANGE =
 const LATIN_EXT_RANGE =
   'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'
 
-/** The @font-face rules of the document; the system fonts of FONT_STACK stay as the fallback. */
-function fontHead(fonts: FontUrls = defaultFonts()): string {
+/** The @font-face rules of a typeface ('' for a font of the computer). */
+function fontFaces(font: PrintFont, fonts: FontUrls = defaultFonts(font)): string {
+  const def = FONT_DEFS[font]
+  if (!def.weights) return ''
   const face = (url: string, range: string) =>
-    `@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url(${cssString(url)}) format("woff2-variations"),url(${cssString(url)}) format("woff2");unicode-range:${range}}`
+    `@font-face{font-family:"${def.family}";font-style:normal;font-weight:${def.weights};font-display:swap;src:url(${cssString(url)}) format("woff2-variations"),url(${cssString(url)}) format("woff2");unicode-range:${range}}`
+  return face(fonts.latin, LATIN_RANGE) + face(fonts.latinExt, LATIN_EXT_RANGE)
+}
+
+/** The fonts of the document (nothing for a font of the computer); the system fonts of its
+ *  stack stay as the fallback. */
+function fontHead(font: PrintFont, given?: FontUrls): string {
+  if (!FONT_DEFS[font].weights) return ''
+  const fonts = given ?? defaultFonts(font)
   const preload = `<link rel="preload" as="font" type="font/woff2" href="${esc(fonts.latin)}" crossorigin>`
-  return `${preload}<style>${face(fonts.latin, LATIN_RANGE)}${face(fonts.latinExt, LATIN_EXT_RANGE)}</style>`
+  return `${preload}<style>${fontFaces(font, fonts)}</style>`
+}
+
+/** A sample in a typeface on a screen (Settings): its @font-face rules and its font stack. */
+export function printFontSample(font: PrintFont): { css: string; stack: string } {
+  return { css: fontFaces(font), stack: FONT_DEFS[font].stack }
 }
 
 // ---------------------------------------------------------------- base CSS
@@ -513,7 +583,9 @@ export interface PrintBaseOptions {
   /** Top-right running text from page 2 on (default: the title). */
   runningTitle?: string
   labels: DocLabels
-  /** Font files; omitted = the DM Sans files bundled with the website (`defaultFonts`). */
+  /** The typeface; omitted = the clinic's choice for this page (`printFontOf`). */
+  font?: PrintFont
+  /** Its font files; omitted = the files bundled with the website (`defaultFonts`). */
   fonts?: FontUrls
   /** The footer's lines when the document words its own (the prescription: no confidentiality
    *  note on its narrow line); default `footerLines`. */
@@ -564,11 +636,11 @@ export function footerLines(o: {
 }
 
 /** A margin box's look at a type size (points, or the `FS_SMALL` placeholder). */
-const marginBox = (small: number | string) =>
-  `font: 400 ${small}pt/1.35 ${FONT_STACK}; color: ${FOOT_INK}; white-space: pre; vertical-align: top; padding-top: 2.5mm; border-top: 0.5pt solid ${FOOT_RULE};`
+const marginBox = (small: number | string, stack = FONT_STACK) =>
+  `font: 400 ${small}pt/1.35 ${stack}; color: ${FOOT_INK}; white-space: pre; vertical-align: top; padding-top: 2.5mm; border-top: 0.5pt solid ${FOOT_RULE};`
 
-const bottomLeft = (small: number | string, lines: string[]) =>
-  `@bottom-left { content: ${lines.map(cssString).join(' "\\A" ')}; ${marginBox(small)} width: 78%; }`
+const bottomLeft = (small: number | string, lines: string[], stack = FONT_STACK) =>
+  `@bottom-left { content: ${lines.map(cssString).join(' "\\A" ')}; ${marginBox(small, stack)} width: 78%; }`
 
 /** The bottom-left margin box (the footer lines) of a page, inside an `@page { … }` rule. */
 export function bottomLeftCss(page: PageKind, lines: string[]): string {
@@ -584,13 +656,14 @@ export function bottomLeftCss(page: PageKind, lines: string[]): string {
 function marginBoxes(o: PrintBaseOptions, small: number | string, narrow = false): string {
   if (isThermalPage(o.page)) return ''
   const l = o.labels
-  const box = `font: 400 ${small}pt/1.35 ${FONT_STACK}; color: ${FOOT_INK}; white-space: pre;`
+  const stack = FONT_DEFS[o.font ?? printFontOf(o.page)].stack
+  const box = `font: 400 ${small}pt/1.35 ${stack}; color: ${FOOT_INK}; white-space: pre;`
   // Two lines on the left, the page count on the right: three boxes on one line overlap on
   // A4/A5 (Chrome centres the middle box whatever the width of the left one). Both boxes carry
   // the same hairline, which reads as one footer rule across the page.
   let css = `@page {
-  ${bottomLeft(small, o.footer ?? footerLines(o))}
-  @bottom-right { content: ${pageCounterContent(l.pageOf)}; ${marginBox(small)} font-weight: 600; color: ${MARGIN_NAVY}; text-align: right; width: 22%; }`
+  ${bottomLeft(small, o.footer ?? footerLines(o), stack)}
+  @bottom-right { content: ${pageCounterContent(l.pageOf)}; ${marginBox(small, stack)} font-weight: 600; color: ${MARGIN_NAVY}; text-align: right; width: 22%; }`
   if (o.medical && o.identity && narrow) {
     const id = o.identity
     const strip = [id.name, id.fileNo].filter(Boolean).join(SEP)
@@ -670,11 +743,13 @@ function colourTokens(thermal: boolean): string {
  * to black, and the `pw-*` classes (printable width) stack on narrow paper what sits side by
  * side on A4. Builders add only the layout specific to their document.
  */
-export function printBase(): string {
+export function printBase(font: PrintFont = 'dm-sans'): string {
+  const def = FONT_DEFS[font]
   return `
 :root {
   ${colourTokens(false)}
-  --font: ${FONT_STACK};
+  --font: ${def.stack};
+  --track: ${def.track};
 }
 html.thermal {
   ${colourTokens(true)}
@@ -682,7 +757,7 @@ html.thermal {
 * { box-sizing: border-box; }
 html {
   font: 400 var(--fs-body)/1.38 var(--font); color: var(--ink); background: #ffffff;
-  letter-spacing: -0.01em; font-kerning: normal; font-variant-numeric: lining-nums; text-rendering: optimizeLegibility;
+  letter-spacing: var(--track); font-kerning: normal; font-variant-numeric: lining-nums; text-rendering: optimizeLegibility;
   -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-text-size-adjust: 100%;
 }
 body { margin: 0; background: #ffffff; }
@@ -703,7 +778,7 @@ img { max-width: 100%; }
 .lh img { height: var(--logo); width: auto; display: block; }
 .lh.compact { --logo: 15mm; }
 .lh-main { min-width: 0; overflow-wrap: break-word; }
-.lh-name { font-size: var(--fs-clinic); font-weight: 700; color: var(--accent-ink); letter-spacing: -0.02em; margin-bottom: 2pt; }
+.lh-name { font-size: var(--fs-clinic); font-weight: 700; color: var(--accent-ink); letter-spacing: calc(var(--track) * 2); margin-bottom: 2pt; }
 .lh-line { font-size: var(--fs-small); color: var(--ink-2); }
 .lh-line + .lh-line { margin-top: 0.5pt; }
 .lh-contact { font-size: var(--fs-small); color: var(--ink-2); text-align: right; line-height: 1.45; white-space: nowrap; }
@@ -726,7 +801,7 @@ img { max-width: 100%; }
 /* title block: title (teal underline) on the left, the meta box on the right */
 .tb { display: flex; justify-content: space-between; align-items: flex-start; gap: 8mm; margin: 0 0 10pt; }
 .tb-main { min-width: 0; }
-.tb h1 { font-size: var(--fs-title); font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; margin: 0; color: var(--accent-ink); }
+.tb h1 { font-size: var(--fs-title); font-weight: 700; line-height: 1.15; letter-spacing: calc(var(--track) * 3); margin: 0; color: var(--accent-ink); }
 .tb h1::after { content: ""; display: block; width: 16mm; height: 1.5pt; background: var(--accent-2); margin-top: 4pt; }
 .tb-scope { font-size: var(--fs-sub); font-weight: 600; color: var(--ink-2); margin-top: 4pt; }
 .tb-badges { margin-top: 5pt; display: flex; flex-wrap: wrap; gap: 3pt; }
@@ -755,7 +830,7 @@ img { max-width: 100%; }
 .allergy-line .lbl { color: var(--ink-2); }
 
 /* headings: navy words over a hair line (no band); sub-headings in navy */
-h2 { font-size: var(--fs-h); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; color: var(--accent-ink);
+h2 { font-size: var(--fs-h); font-weight: 700; line-height: 1.2; letter-spacing: calc(var(--track) * 2); color: var(--accent-ink);
   margin: 12pt 0 5pt; padding: 0 0 2.5pt; border-bottom: 0.75pt solid var(--line);
   break-after: avoid; page-break-after: avoid; }
 h3 { font-size: var(--fs-sub); font-weight: 700; line-height: 1.2; color: var(--accent); margin: 7pt 0 3pt; break-after: avoid; page-break-after: avoid; }
@@ -786,7 +861,7 @@ table.dt.fit { width: auto; min-width: 60%; }
 .kf .tile { background: var(--panel); border: 0.5pt solid var(--hair); border-radius: 3pt; padding: 5pt 7pt 6pt;
   break-inside: avoid; }
 .kf .k { font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); line-height: 1.2; }
-.kf .v { font-size: calc(var(--fs-h) + 3pt); font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; margin-top: 2pt;
+.kf .v { font-size: calc(var(--fs-h) + 3pt); font-weight: 700; line-height: 1.2; letter-spacing: calc(var(--track) * 3); margin-top: 2pt;
   color: var(--accent-ink); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 
 /* status chips: a bordered pill; the word carries the meaning, the colour only helps */
@@ -1250,13 +1325,18 @@ export function documentHtml(o: {
   const l = b.labels
   const kind = o.kind ?? kindOfPage(b.page)
   const sheetDoc = !isThermalPage(b.page)
+  // the typeface: the clinic's choice for this page (0253), with the type sizes it takes
+  const font = b.font ?? printFontOf(b.page)
+  const def = FONT_DEFS[font]
   // the footer of a sheet, its type size filled by the paper in use
   const cfg = paperCfg(
     kind,
     b.page,
     sheetDoc ? marginBoxes(b, FS_SMALL) : null,
     sheetDoc ? marginBoxes(b, FS_SMALL, true) : null,
+    def.sizes,
   )
+  cfg.fontFamily = def.family
   const first = paperLayout(cfg, cfg.def)
   if (!first.ok) throw new Error(`paper ${kind}`)
   const auto = o.autoPrint !== false
@@ -1269,7 +1349,7 @@ export function documentHtml(o: {
     height: cfg.groups.includes('roll') ? l.paper.errHeightRoll : l.paper.errHeight,
   }
   const script = `(${String(printRuntime)})(${scriptJson(cfg)}, ${String(paperLayout)}, ${auto}, ${scriptJson(errors)});`
-  return `<!doctype html><html lang="${esc(o.lang ?? 'en')}" class="${first.cls.join(' ')}" data-print-kind="${kind}"${auto ? ' data-auto-print="1"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(windowTitle)}</title>${fontHead(b.fonts)}<style>${printBase()}${o.css ?? ''}</style><style id="mmc-paper">${first.css}</style></head><body class="page-${b.page}">${printOptionsHtml(cfg, l)}<main class="sheet">${o.body}${fallback}</main><script>${script}</script></body></html>`
+  return `<!doctype html><html lang="${esc(o.lang ?? 'en')}" class="${first.cls.join(' ')}" data-print-kind="${kind}"${auto ? ' data-auto-print="1"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(windowTitle)}</title>${fontHead(font, b.fonts)}<style>${printBase(font)}${o.css ?? ''}</style><style id="mmc-paper">${first.css}</style></head><body class="page-${b.page}">${printOptionsHtml(cfg, l)}<main class="sheet">${o.body}${fallback}</main><script>${script}</script></body></html>`
 }
 
 const unescapeHtml = (s: string) =>

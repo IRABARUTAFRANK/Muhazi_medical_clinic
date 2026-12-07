@@ -34382,6 +34382,278 @@ await step(
   },
 )
 // @@t244-end
+// @@t253-begin
+// 0253: the typeface of the printed papers, kept in the settings
+await step(
+  '0253: the typeface of the printed papers — nothing chosen at first; the manager chooses one for the documents and one for the receipts, every signed-in person reads them; an unknown typeface or a missing one is refused; a nurse cannot change it',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270318090000_print_fonts.sql'), 'utf8'),
+    )
+    const read = async (who) => (await one197(who, `select staff_settings() as j`)).j.print_fonts
+    const save = async (who, v) => {
+      await as(who)
+      try {
+        await db.query(`select save_setting('print.fonts', $1::jsonb)`, [JSON.stringify(v)])
+        return 'ok'
+      } catch (e) {
+        return String(e.code)
+      } finally {
+        await asAdmin()
+      }
+    }
+    await db.query(`delete from setting where key = 'print.fonts'`)
+    const before = await read(staff.nurse)
+    const saved = await save(staff.manager, { documents: 'times', receipts: 'source-sans' })
+    const after = await read(staff.nurse)
+    const r = {
+      before,
+      saved,
+      after,
+      unknown: await save(staff.manager, { documents: 'comic', receipts: 'arial' }),
+      missing: await save(staff.manager, { documents: 'arial' }),
+      text: await save(staff.manager, 'arial'),
+      nurse: await save(staff.nurse, { documents: 'arial', receipts: 'arial' }),
+      kept: await read(staff.manager),
+      // the other figures of staff_settings are still there
+      hours: (await one197(staff.nurse, `select staff_settings() as j`)).j.session_hours,
+    }
+    await db.query(`delete from setting where key = 'print.fonts'`)
+    const want = {
+      before: null,
+      saved: 'ok',
+      after: { receipts: 'source-sans', documents: 'times' },
+      unknown: '22023',
+      missing: '22023',
+      text: '22023',
+      nurse: '42501',
+      kept: { receipts: 'source-sans', documents: 'times' },
+      hours: 5,
+    }
+    const norm = (x) =>
+      JSON.stringify(x, (k, v) =>
+        v && typeof v === 'object' && !Array.isArray(v)
+          ? Object.fromEntries(Object.entries(v).sort())
+          : v,
+      )
+    if (norm(r) !== norm(want)) throw new Error(JSON.stringify(r))
+    return 'null at first; "times" for documents and "source-sans" for receipts saved by the manager and read by a nurse; an unknown name, a missing one and plain text refused; a nurse refused'
+  },
+)
+// @@t253-end
+// @@t255-begin
+// 0255: transfer of a patient to another facility
+await step(
+  '0255: transfer to another facility — a nurse and reception are refused; the facility and the reason are needed; "leaves now": the visit is closed with the note\'s number as why, what is owed kept, "Referred elsewhere" written; "pays first": the visit is finished and waits at the cashier, never two notes; without the main complaint nothing is kept; who reads the words, who corrects, the register',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270319090000_patient_transfer.sql'), 'utf8'),
+    )
+    const doc = t127.doc
+    const doc2 = t127.doc2
+    const nurse = t127.nurseA
+    const mgr = staff.manager
+    const short = (m) => m.split('|').slice(0, 2).join('|')
+    const note = (o = {}) =>
+      JSON.stringify({
+        facility: 'Kiziguro District Hospital',
+        department: 'Surgery',
+        urgency: 'urgent',
+        reason: 'Needs an operation the clinic cannot do',
+        diagnosis: 'Acute appendicitis',
+        condition: 'stable',
+        transport: 'ambulance',
+        ...o,
+      })
+    const charge = async (enc) => {
+      await asAdmin()
+      await db.query(
+        `select add_charge_internal($1, 'laboratory', (select id from service where code = 'LAB-MRDT'), null, 1, 1500, 'check 255')`,
+        [enc],
+      )
+    }
+    const visit = async (enc) =>
+      await one(
+        `select status, left_reason, no_diagnosis_kind, no_diagnosis_note, clinical_done_at is not null as done,
+                (select count(*)::int from queue_entry q where q.encounter_id = e.id and q.finished_at is null) as waiting,
+                (select string_agg(q.station::text, ',') from queue_entry q where q.encounter_id = e.id and q.finished_at is null) as at,
+                (select count(*)::int from patient_transfer t where t.encounter_id = e.id) as notes
+         from encounter e where id = $1`,
+        [enc],
+      )
+    const mine = async (who) => (await one197(who, `select my_permissions() as p`)).p
+    // 1 · leaves now, with money due
+    const v1 = await t127.ov(doc)
+    await charge(v1)
+    const byNurse = await msg197b(nurse, `select transfer_patient($1, $2::jsonb, 'owe')`, [
+      v1,
+      note(),
+    ])
+    const noFacility = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'owe')`, [
+      v1,
+      note({ facility: ' ' }),
+    ])
+    const noReason = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'owe')`, [
+      v1,
+      note({ reason: '' }),
+    ])
+    const noBill = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'later')`, [
+      v1,
+      note(),
+    ])
+    const badChoice = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'owe')`, [
+      v1,
+      note({ transport: 'helicopter' }),
+    ])
+    const t1 = (
+      await one197(doc, `select transfer_patient($1, $2::jsonb, 'owe') as j`, [v1, note()])
+    ).j
+    const a1 = await visit(v1)
+    const again1 = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'owe')`, [v1, note()])
+    // 2 · pays first: the usual finish
+    const v2 = await t127.ov(doc)
+    await charge(v2)
+    await as(doc)
+    await db.query(`select save_visit_section($1, 'complaint', 'Belly pain since yesterday')`, [v2])
+    await asAdmin()
+    const t2 = (
+      await one197(doc, `select transfer_patient($1, $2::jsonb, 'pay') as j`, [
+        v2,
+        note({ urgency: null }),
+      ])
+    ).j
+    const a2 = await visit(v2)
+    const again2 = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'pay')`, [v2, note()])
+    // 3 · pays first without the main complaint: refused, nothing kept
+    const v3 = await t127.ov(doc)
+    const noComplaint = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'pay')`, [
+      v3,
+      note(),
+    ])
+    const a3 = await visit(v3)
+    // reading
+    const asDoc = (await one197(doc, `select visit_transfer($1) as j`, [v1])).j
+    const asReception = (await one197(staff.receptionist, `select visit_transfer($1) as j`, [v1])).j
+    const none = (await one197(doc, `select visit_transfer($1) as j`, [v3])).j
+    // correcting
+    const byOther = await msg197b(doc2, `select update_transfer($1, $2::jsonb)`, [
+      t1.id,
+      note({ facility: 'Gahini Hospital' }),
+    ])
+    const fixed = (
+      await one197(doc, `select update_transfer($1, $2::jsonb) as j`, [
+        t1.id,
+        note({ facility: 'Gahini District Hospital' }),
+      ])
+    ).j
+    const byMgr = await msg197b(mgr, `select update_transfer($1, $2::jsonb)`, [t1.id, note()])
+    // the register
+    const day = (await one(`select (now() at time zone 'Africa/Kigali')::date::text as d`)).d
+    const list = (await one197(mgr, `select transfers_list($1::date, $1::date) as j`, [day])).j
+    const listNurse = (await one197(nurse, `select transfers_list($1::date, $1::date) as j`, [day]))
+      .j
+    const toReception = await msg197b(
+      mgr,
+      `select set_role_permission('receptionist', 'visit.transfer', true)`,
+    )
+    const has = (p, x) => p.includes(x)
+    const p = [await mine(doc), await mine(nurse)]
+    // tidy: the two visits still open are closed for the steps that follow
+    await asAdmin()
+    await db.query(
+      `update encounter set status = 'closed', closed_at = now() where id = any ($1::uuid[]) and status = 'open'`,
+      [[v2, v3]],
+    )
+    await db.query(
+      `update queue_entry set finished_at = now() where encounter_id = any ($1::uuid[]) and finished_at is null`,
+      [[v2, v3]],
+    )
+    const r = {
+      byNurse: short(byNurse),
+      noFacility: short(noFacility),
+      noReason: short(noReason),
+      noBill: short(noBill),
+      badChoice: short(badChoice),
+      t1: [
+        /^TRF-\d{4}-\d{6}$/.test(t1.number),
+        t1.bill,
+        Number(t1.due) > 0,
+        t1.urgency,
+        t1.full,
+        t1.by?.name,
+      ],
+      a1: [
+        a1.status,
+        a1.left_reason === `${t1.number} · Kiziguro District Hospital`,
+        a1.no_diagnosis_kind,
+        a1.no_diagnosis_note,
+        a1.done,
+        a1.waiting,
+        a1.notes,
+      ],
+      again1: short(again1),
+      t2: [t2.number !== t1.number, t2.bill, t2.urgency],
+      a2: [a2.status, a2.left_reason, a2.no_diagnosis_kind, a2.done, a2.at, a2.notes],
+      again2: short(again2),
+      noComplaint: short(noComplaint),
+      a3: [a3.status, a3.no_diagnosis_kind, a3.done, a3.notes],
+      asDoc: [asDoc.full, asDoc.reason, asDoc.diagnosis, !!asDoc.patientDoc],
+      asReception: [
+        asReception.full,
+        asReception.facility,
+        asReception.reason ?? null,
+        asReception.diagnosis ?? null,
+      ],
+      none,
+      byOther: short(byOther),
+      fixed: [fixed.facility, !!fixed.correctedAt, fixed.correctedBy],
+      byMgr: short(byMgr),
+      list: [
+        list.length >= 2,
+        list[0].number === t2.number,
+        list[0].canRead,
+        typeof list[0].reason,
+        list[0].diagnosis ?? null,
+      ],
+      listNurse: listNurse.length,
+      toReception: short(toReception),
+      perms: p.map((x) => [has(x, 'visit.transfer'), has(x, '@visit.transfer')]),
+    }
+    const want = {
+      byNurse: '42501|no_transfer',
+      noFacility: '22023|transfer_facility',
+      noReason: '22023|transfer_reason',
+      noBill: '22023|',
+      badChoice: '22023|',
+      t1: [true, 'owe', true, 'urgent', true, 'Dr. Steps 127'],
+      a1: ['closed', true, 'referred', 'Kiziguro District Hospital', true, 0, 1],
+      again1: 'P0002|',
+      t2: [true, 'pay', 'routine'],
+      a2: ['open', null, 'referred', true, 'cashier', 1],
+      again2: '23505|already_transferred',
+      noComplaint: '23514|complaint_needed',
+      a3: ['open', null, false, 0],
+      asDoc: [true, 'Needs an operation the clinic cannot do', 'Acute appendicitis', true],
+      asReception: [false, 'Kiziguro District Hospital', null, null],
+      none: null,
+      byOther: '42501|not_author',
+      fixed: ['Gahini District Hospital', true, 'Dr. Steps 127'],
+      byMgr: 'ok',
+      list: [true, true, true, 'string', null],
+      listNurse: 0,
+      toReception: '22023|not_clinical',
+      perms: [
+        [true, true],
+        [false, true],
+      ],
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'a nurse: refused; no facility, no reason, an unknown choice: refused; "leaves now": TRF number, visit closed with the number as why, the debt kept, "Referred elsewhere" written, off every queue; "pays first": finished and waiting at the cashier; a second note refused; without the complaint nothing kept; the doctor reads the words, reception only where the patient went; corrected by its writer or the manager, not by another doctor; the register for the manager, empty for a nurse; never a switch of reception'
+  },
+)
+// @@t255-end
 finish()
 
 function finish() {

@@ -1510,7 +1510,19 @@
       "offBody": "Muganga umuvura ntazongera guhita abona inshuro umurwayi yaje kwivuza mbere: azasaba kuzireba, cyangwa azifungure mu buryo bwihutirwa atanze impamvu."
     },
     "wideView": "Igaragara rigari",
-    "narrowView": "Igaragara risanzwe"
+    "narrowView": "Igaragara risanzwe",
+    "printFonts": {
+      "title": "Imyandikire y’impapuro zicapwa",
+      "lead": "Hitamo imyandikire impapuro zicapwamo.",
+      "documents": "Inyandiko (raporo, impapuro z’imiti, ibisubizo)",
+      "receipts": "Inyemezabwishyu n’udupapuro two ku miti",
+      "usual": "isanzwe",
+      "saved": "Byabitswe. Impapuro zicapwa guhera ubu ni yo zikoresha.",
+      "sample": {
+        "documents": "Raporo y’ubuvuzi · Mukamana Alice · 08/12/2026",
+        "receipts": "Kwisuzumisha 1 × 5,000 RWF · Igiteranyo 12,500 RWF"
+      }
+    }
   },
   "pin": {
     "changeTitle": "Hitamo PIN yawe bwite",
@@ -5328,7 +5340,8 @@
         "displaySetup": "gutegura televiziyo y’icyumba cyo gutegerereza",
         "reportsFinance": "gusoma raporo z’imari",
         "ordersUnlisted": "gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki",
-        "labPrintResult": "gucapa igisubizo cy’ikizamini"
+        "labPrintResult": "gucapa igisubizo cy’ikizamini",
+        "visitTransfer": "kohereza umurwayi ahandi"
       }
     },
     "f": {
@@ -5395,6 +5408,10 @@
       "lab.print_result": {
         "name": "Gucapa igisubizo cy’ikizamini",
         "hint": "Gucapa raporo y’igisubizo cy’ikizamini kimwe cyonyine (laboratwari, ekografi): umurwayi, uwagisabye n’impamvu, buri gipimo n’imbibi zacyo zisanzwe, uwagikoze n’uwacyemeje. Ni ku bisubizo uwo muntu asanzwe asoma gusa. Mbere na mbere: laboratwari, ekografi n’abaganga."
+      },
+      "visit.transfer": {
+        "name": "Kohereza umurwayi ahandi",
+        "hint": "Kwandika urupapuro rwo kohereza umurwayi ku bitaro cyangwa ku rindi vuriro, kurucapa ngo rusinywe, no gufunga kwivuza. Mbere na mbere: abaganga; nta na rimwe umwakiranyi, uwakira ubwishyu cyangwa ushinzwe ubutegetsi."
       }
     },
     "desks": {
@@ -5854,7 +5871,7 @@
     "noOrders": "Nta kizamini muri iki gihe.",
     "orderedAt": "cyasabwe {{when}}",
     "rxTitle": "Imiti nanditse",
-    "rxLead": "Imiti wanditse n’icyo farumasi yakoze: yatanzwe, irategerejwe, cyangwa ntiyatanzwe n’impamvu.",
+    "rxLead": "Impapuro z’imiti wanditse, zo kureba cyangwa kongera gucapa, n’imiti wategetse ko itangirwa ku ivuriro.",
     "notGivenCount_one": "{{count}} ntiwatanzwe",
     "notGivenCount_other": "{{count}} ntiyatanzwe",
     "rxPanel": "Imiti nanditse",
@@ -5879,10 +5896,20 @@
       "visitOpen": "kwivuza birakomeje",
       "visitDone": "kwivuza byarangiye",
       "givenAt": "Yatanzwe {{when}}",
-      "period": "Imiti wandikiye uyu murwayi kuva {{from}} kugeza {{to}}. Hitamo igihe kirekire ku rutonde kugira ngo ubone iya kera."
+      "period": "Kuva {{from}} kugeza {{to}}. Hitamo igihe kirekire ku rutonde kugira ngo ubone ibya kera.",
+      "hereOf": "Imiti yo ku wa {{when}}"
     },
     "loading": "Birimo gutegurwa…",
-    "periodNeedsUpdate": "Sisitemu ikeneye ivugurura riheruka kugira ngo yerekane urutonde rurengeje iminsi 90. Kugeza icyo gihe, hagaragara iminsi 90 ya nyuma gusa."
+    "periodNeedsUpdate": "Sisitemu ikeneye ivugurura riheruka kugira ngo yerekane urutonde rurengeje iminsi 90. Kugeza icyo gihe, hagaragara iminsi 90 ya nyuma gusa.",
+    "rxKinds": {
+      "rx": "Impapuro z’imiti",
+      "here": "Imiti yatangiwe ku ivuriro"
+    },
+    "rxDocs": {
+      "view": "Reba urupapuro rw’imiti",
+      "print": "Capa"
+    },
+    "noHere": "Nta muti watangiwe ku ivuriro muri iki gihe."
   },
   "receipt": {
     "title": "Inyemezabwishyu",
@@ -9047,7 +9074,17 @@
     "29024acc": "Iki kizamini kimaze kujya ku nyemezabwishyu.",
     "1361fea1": "Tanga igiciro cy’ikizamini: umubare uruta zeru.",
     "126545f5": "Hari ikizamini cy’uku kwivuza kitaragira igiciro: laboratwari iragishyiraho, cyangwa inyemezabwishyu igafungwa icyo kizamini kitarimo.",
-    "160c530f": "Iki kizamini ntikiri ku rutonde na rumwe rwa kiliniki: umuyobozi agomba kukwemerera kugisaba (Igenamiterere → Ninde ukora iki)."
+    "160c530f": "Iki kizamini ntikiri ku rutonde na rumwe rwa kiliniki: umuyobozi agomba kukwemerera kugisaba (Igenamiterere → Ninde ukora iki).",
+    "843de767": "Hitamo imyandikire iri ku rutonde ku nyandiko no ku nyemezabwishyu.",
+    "28127511": "Vuga uko fagitire igenda: yishyurwa mbere yo kugenda, cyangwa ibisigaye biguma muri dosiye.",
+    "73b1d840": "Ntiwemerewe kohereza umurwayi ahandi. Umuyobozi atanga “Kohereza umurwayi ahandi” mu Igenamiterere.",
+    "25b7d2eb": "Uwanditse urupapuro rwo kohereza umurwayi, cyangwa umuyobozi, ni we wenyine urukosora.",
+    "d4d59d4a": "Igice cy’urupapuro rwo kohereza umurwayi ni kirekire cyane (inyuguti 2.000 ntarengwa).",
+    "e72d03fd": "Hari icyahiswemo ku rupapuro rwo kohereza umurwayi kitari ku rutonde rwacyo.",
+    "69eaa008": "Andika ivuriro cyangwa ibitaro umurwayi yoherejwemo.",
+    "b7f7a27c": "Uku kwivuza gusanzwe gufite urupapuro rwo kohereza umurwayi.",
+    "3652f508": "Andika impamvu umurwayi yoherejwe ahandi.",
+    "466d090c": "Urupapuro rwo kohereza umurwayi ntirwuzuye."
   },
   "panel": {
     "close": "Funga",
@@ -10645,7 +10682,8 @@
       "count": {
         "patients": "Abarwayi",
         "visits": "Abivuje",
-        "files": "Dosiye"
+        "files": "Dosiye",
+        "transfers": "Aboherejwe ahandi"
       },
       "f": {
         "department": "Ishami",
@@ -10765,6 +10803,34 @@
         "private": "Indwara zagaragaye n’amakuru y’ibanga bigaragara gusa ku bemerewe kubibona; buri kwivuza kwa kera gusomwe kwandikwa ku rutonde rw’abarebye.",
         "money": "Amafaranga (RWF): ayanditswe kuri fagitire = fagitire yose; ayishyuwe = ubwishyu hakuwemo ayasubijwe; asigaye = ayo umurwayi akibereyemo.",
         "registrations": "Dosiye zakozwe muri iki gihe; amakuru abura akurikiza igenamiterere rya dosiye y’umurwayi (Igenamiterere › Dosiye y’umurwayi)."
+      },
+      "transfers": {
+        "title": "Abarwayi boherejwe ahandi",
+        "description": "Umurongo umwe kuri buri murwayi woherejwe ahandi muri icyo gihe: aho yoherejwe, impamvu, uko yagiye, uwabyemeje n’ibyari bisigaye kwishyurwa."
+      },
+      "tr": {
+        "number": "Nimero y’urupapuro",
+        "at": "Itariki n’isaha",
+        "patient": "Umurwayi",
+        "facility": "Yoherejwe kuri",
+        "department": "Serivisi yaho",
+        "urgency": "Uko byihutirwa",
+        "reason": "Impamvu",
+        "transport": "Uko yagiye",
+        "escort": "Aherekejwe na",
+        "bill": "Fagitire",
+        "due": "Ibyari bisigaye kwishyurwa",
+        "by": "Yoherejwe na",
+        "pay": "Yishyuye mbere yo kugenda",
+        "owe": "Yagiye asigaje",
+        "figAll": "Aboherejwe ahandi",
+        "figEmergency": "Ibyihutirwa cyane",
+        "figOwe": "Abagiye basigaje",
+        "figDue": "Ibyari bisigaye kwishyurwa",
+        "gFacility": "Hakurikijwe aho boherejwe",
+        "gUrgency": "Hakurikijwe uko byihutirwa",
+        "gBy": "Hakurikijwe uwabohereje",
+        "note": "Umurongo umwe kuri buri rupapuro rwo kohereza umurwayi rwanditswe muri icyo gihe. Impamvu igaragarira gusa abasoma inyandiko z’ubuvuzi."
       }
     }
   },
@@ -13185,5 +13251,104 @@
     "dark": "Iry’ijoro",
     "lock": "Funga",
     "open": "Fungura"
+  },
+  "patientTransfer": {
+    "button": "Kohereza umurwayi ahandi",
+    "hint": "Byandika urupapuro rwo kumwohereza, bigafunga kwivuza, bigacapa urupapuro rwo gusinyaho.",
+    "title": "Kohereza {{name}} ahandi",
+    "correctTitle": "Gukosora urupapuro rwo kohereza umurwayi",
+    "facility": "Ivuriro cyangwa ibitaro yoherejwemo",
+    "facilityPh": "urugero: Ibitaro by’Intara bya Rwamagana",
+    "department": "Serivisi yaho",
+    "urgency": "Uko byihutirwa",
+    "urgencies": {
+      "emergency": "Byihutirwa cyane",
+      "urgent": "Byihutirwa",
+      "routine": "Ntibyihutirwa"
+    },
+    "reason": "Impamvu umurwayi yoherejwe ahandi",
+    "reasonPh": "Icyo ivuriro ridashobora gukora hano: umuganga w’inzobere, igikoresho, kubagwa…",
+    "diagnosis": "Indwara yagaragaye",
+    "findings": "Ibyagaragaye",
+    "vitals": "Ibipimo by’ibanze",
+    "tests": "Ibizamini byakozwe n’ibisubizo byabyo",
+    "treatment": "Ubuvuzi yahawe hano",
+    "condition": "Uko ameze agiye",
+    "conditions": {
+      "stable": "Ameze neza",
+      "watch": "Akeneye gukurikiranwa",
+      "critical": "Ararembye"
+    },
+    "transport": "Uko agenda",
+    "transports": {
+      "ambulance": "Imbangukiragutabara",
+      "own": "Uburyo bwe bwite",
+      "other": "Ubundi buryo"
+    },
+    "escort": "Aherekejwe na",
+    "contact": "Uwo twavuganye aho agiye",
+    "notSaid": "Ntibyavuzwe",
+    "billTitle": "Fagitire",
+    "dueNow": "Asigaye kwishyurwa ubu: {{amount}}",
+    "nothingDue": "Nta kintu gisigaye kwishyurwa ubu.",
+    "bills": {
+      "pay": "Yishyura ku wakira ubwishyu mbere yo kugenda",
+      "owe": "Agenda ubu; ibisigaye kwishyurwa biguma muri dosiye"
+    },
+    "save": "Mwohereze kandi ucape urupapuro",
+    "saveCorrect": "Bika ibyakosowe",
+    "confirm": "Kohereza {{name}} kuri {{facility}}?",
+    "confirmBody": {
+      "pay": "Kwivuza kurarangiye, umurwayi ajya ku wakira ubwishyu. Kohereza umurwayi ahandi ntibisubirwaho.",
+      "owe": "Kwivuza kurafunzwe ubu, umurwayi ava ku mirongo yose. Kohereza umurwayi ahandi ntibisubirwaho."
+    },
+    "confirmYes": "Yego, mwohereze",
+    "done": "{{name}} yoherejwe kuri {{facility}} · {{number}}.",
+    "corrected": "Urupapuro rwo kohereza umurwayi rwakosowe.",
+    "banner": "Yoherejwe kuri {{facility}}",
+    "bannerLine": "{{number}} · {{when}} · {{who}}",
+    "bannerBill": {
+      "pay": "Yishyura mbere yo kugenda",
+      "owe": "Yagiye asigaje {{amount}}",
+      "oweNothing": "Yagiye nta cyo asigaje"
+    },
+    "print": "Capa urupapuro rwo kumwohereza",
+    "correct": "Kosora",
+    "correctedLine": "Rwakosowe ku wa {{when}} na {{who}}",
+    "err": {
+      "no_transfer": "Ntiwemerewe kohereza umurwayi ahandi. Umuyobozi atanga “Kohereza umurwayi ahandi” mu Igenamiterere.",
+      "transfer_facility": "Andika ivuriro cyangwa ibitaro umurwayi yoherejwemo.",
+      "transfer_reason": "Andika impamvu umurwayi yoherejwe ahandi.",
+      "already_transferred": "Uku kwivuza gusanzwe gufite urupapuro rwo kohereza umurwayi.",
+      "not_author": "Uwanditse urupapuro, cyangwa umuyobozi, ni we wenyine urukosora.",
+      "complaint_needed": "Banza wandike icyamuzanye (intambwe ya 1), cyangwa uhitemo “Agenda ubu”."
+    },
+    "doc": {
+      "title": "Urupapuro rwo kohereza umurwayi ahandi",
+      "number": "Nimero y’urupapuro",
+      "visit": "Kwivuza",
+      "toTitle": "Aho umurwayi yoherejwe",
+      "facility": "Yoherejwe kuri",
+      "department": "Serivisi",
+      "contact": "Uwo twavuganye",
+      "leftAt": "Itariki n’isaha",
+      "transport": "Uko agenda",
+      "escort": "Aherekejwe na",
+      "reasonTitle": "Impamvu yoherejwe",
+      "diagnosis": "Indwara yagaragaye",
+      "findings": "Ibyagaragaye",
+      "vitals": "Ibipimo by’ibanze",
+      "tests": "Ibizamini n’ibisubizo",
+      "treatment": "Ubuvuzi yahawe",
+      "condition": "Uko ameze agiye",
+      "by": "Yoherejwe na",
+      "backTitle": "Igisubizo cy’aho yakiriwe",
+      "backLead": "Byuzuzwa bigasubizwa ku ivuriro hamwe n’umurwayi.",
+      "backReceivedBy": "Yakiriwe na",
+      "backDate": "Itariki",
+      "backFindings": "Ibyagaragaye n’ibyakozwe",
+      "backSignature": "Umukono",
+      "backStamp": "Kashe"
+    }
   }
 }

@@ -2,17 +2,19 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { CalendarPage } from '@/pages/calendar/calendar-page'
 import { useSession } from '@/store/session'
 
-/** A doctor's own calendar; the manager keeps any doctor's. */
+/** The own calendar of who can be booked (doctor, sonographer, nurse, midwife); the manager
+ *  keeps anyone's. */
 export const Route = createFileRoute('/app/calendar')({
   // ?user= opens that doctor's calendar (the manager, from the calendars board)
   validateSearch: (search: Record<string, unknown>): { user?: string } => ({
     user: typeof search.user === 'string' ? search.user : undefined,
   }),
-  beforeLoad: () => {
+  // for whoever the menu offers "Calendar" to (0255: a nurse or a midwife was sent back to Home
+  // by a list of roles kept here, though her menu showed the page and the database took her hours)
+  beforeLoad: async () => {
     const user = useSession.getState().user
-    // doctors, sonographers (their own calendar) and the manager (everyone's)
-    const ok = user && (['doctor', 'manager'].includes(user.role) || user.dbRole === 'sonographer')
-    if (!ok) throw redirect({ to: '/app' })
+    if (!user || !(await (await import('@/lib/nav')).menuAllows(user, '/app/calendar')))
+      throw redirect({ to: '/app' })
   },
   component: Page,
 })

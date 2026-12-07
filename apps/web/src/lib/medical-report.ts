@@ -1115,7 +1115,7 @@ const MEDICAL_CSS = `
 h4.cap { font-size: var(--fs-sub); font-weight: 700; line-height: 1.2; color: var(--accent); margin: 8pt 0 3pt;
   padding-bottom: 1.5pt; border-bottom: 0.5pt solid var(--hair); break-after: avoid; page-break-after: avoid; }
 /* a visit of the history: a pale grey band with the date, department and clinician */
-h3.visit-h { font-size: var(--fs-h); font-weight: 700; letter-spacing: -0.02em; color: var(--accent-ink); background: var(--tint);
+h3.visit-h { font-size: var(--fs-h); font-weight: 700; letter-spacing: calc(var(--track) * 2); color: var(--accent-ink); background: var(--tint);
   border-radius: 3pt; padding: 3pt 7pt; margin: 16pt 0 3pt; }
 html.thermal h3.visit-h { padding-left: 0; padding-right: 0; border-bottom: 1pt solid #000000; border-radius: 0; }
 h3.visit-h.first { margin-top: 10pt; }

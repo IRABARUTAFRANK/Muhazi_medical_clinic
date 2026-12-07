@@ -42,6 +42,7 @@ import { FlowCard } from './flow-card'
 import { InsuranceCard } from './insurance-card'
 import { PatientFieldsCard } from './patient-fields-card'
 import { PermissionsCard } from './permissions-card'
+import { PrintFontsCard } from './print-fonts-card'
 import { SessionCard } from './session-card'
 import { VitalsCard } from './vitals-card'
 
@@ -337,6 +338,8 @@ export function SettingsPage({ user }: { user: StaffUser }) {
             )}
             {/* the clinic works with insurers (0115) */}
             {section === 'clinic' && <InsuranceCard />}
+            {/* the typeface of the printed papers (0253) */}
+            {section === 'clinic' && <PrintFontsCard />}
 
             {section === 'hours' && draft && (
               <form onSubmit={submit} className="flex flex-col gap-4">

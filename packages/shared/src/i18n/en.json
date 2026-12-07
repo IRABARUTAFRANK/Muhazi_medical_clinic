@@ -2822,7 +2822,19 @@
       "offBody": "The treating doctor will no longer see the earlier visits at once: they ask for access, or open them as an emergency with a reason."
     },
     "wideView": "Wide view",
-    "narrowView": "Normal view"
+    "narrowView": "Normal view",
+    "printFonts": {
+      "title": "Typeface of printed papers",
+      "lead": "Choose the typeface the papers are printed in.",
+      "documents": "Documents (reports, prescriptions, results)",
+      "receipts": "Receipts and medicine labels",
+      "usual": "usual",
+      "saved": "Saved. Papers printed from now on use it.",
+      "sample": {
+        "documents": "Medical report · Mukamana Alice · 08/12/2026",
+        "receipts": "Consultation 1 × 5,000 RWF · Total 12,500 RWF"
+      }
+    }
   },
   "pin": {
     "changeTitle": "Choose your own PIN",
@@ -5319,7 +5331,8 @@
         "displaySetup": "set up a waiting-room TV",
         "reportsFinance": "read the finance reports",
         "ordersUnlisted": "order an exam that is on none of the clinic’s lists",
-        "labPrintResult": "print a test result"
+        "labPrintResult": "print a test result",
+        "visitTransfer": "transfer a patient to another facility"
       }
     },
     "f": {
@@ -5386,6 +5399,10 @@
       "lab.print_result": {
         "name": "Print a test result",
         "hint": "Print the result report of one test alone (laboratory, ultrasound): the patient, who asked and why, each value with its normal values, who did and validated it. Only for results the person already reads. The laboratory, ultrasound and the doctors at first."
+      },
+      "visit.transfer": {
+        "name": "Transfer a patient to another facility",
+        "hint": "Write the transfer note of a patient sent to a hospital or another facility, print it to sign, and close the visit. The doctors at first; never reception, the cashier or the administrator."
       }
     },
     "desks": {
@@ -5845,10 +5862,10 @@
     "noOrders": "No test in this period.",
     "orderedAt": "requested {{when}}",
     "rxTitle": "My prescriptions",
-    "rxLead": "The medicines you prescribed and what the pharmacy did: handed over, waiting, or not given and why.",
+    "rxLead": "Your prescriptions, to view or print again, and the medicines you had given at the clinic.",
     "notGivenCount_one": "{{count}} not given",
     "notGivenCount_other": "{{count}} not given",
-    "rxPanel": "Prescriptions I wrote",
+    "rxPanel": "What I prescribed",
     "rxTabs": {
       "all": "All",
       "waiting": "At the pharmacy",
@@ -5870,10 +5887,20 @@
       "visitOpen": "visit still open",
       "visitDone": "visit finished",
       "givenAt": "Handed over {{when}}",
-      "period": "Your prescriptions for this patient from {{from}} to {{to}}. Choose a longer period on the list to see older ones."
+      "period": "From {{from}} to {{to}}. Choose a longer period on the list to see older ones.",
+      "hereOf": "Medicines of {{when}}"
     },
     "loading": "Loading…",
-    "periodNeedsUpdate": "This system needs its latest update to show lists older than 90 days. Until then, only the last 90 days are shown."
+    "periodNeedsUpdate": "This system needs its latest update to show lists older than 90 days. Until then, only the last 90 days are shown.",
+    "rxKinds": {
+      "rx": "Prescriptions",
+      "here": "Medicines given at the clinic"
+    },
+    "rxDocs": {
+      "view": "View the prescription",
+      "print": "Print"
+    },
+    "noHere": "No medicine given at the clinic in this period."
   },
   "receipt": {
     "title": "Payment receipt",
@@ -9038,7 +9065,17 @@
     "29024acc": "This test is already on the bill.",
     "1361fea1": "Give the price of the test: a number above zero.",
     "126545f5": "A test of this visit has no price yet: the laboratory sets it, or the bill is closed without that test.",
-    "160c530f": "This exam is on none of the clinic’s lists: the manager must allow you to order it (Settings → Who may do what)."
+    "160c530f": "This exam is on none of the clinic’s lists: the manager must allow you to order it (Settings → Who may do what).",
+    "843de767": "Choose a typeface from the list for the documents and for the receipts.",
+    "28127511": "Say how the bill goes: paid before leaving, or what is owed stays on the file.",
+    "73b1d840": "You may not transfer a patient. The manager gives “Transfer a patient to another facility” in Settings.",
+    "25b7d2eb": "Only the person who wrote the transfer note, or the manager, corrects it.",
+    "d4d59d4a": "A part of the transfer note is too long (2,000 characters at most).",
+    "e72d03fd": "A choice on the transfer note is not on its list.",
+    "69eaa008": "Write the facility the patient goes to.",
+    "b7f7a27c": "This visit already has a transfer note.",
+    "3652f508": "Write why the patient is transferred.",
+    "466d090c": "The transfer note is incomplete."
   },
   "panel": {
     "close": "Close",
@@ -10636,7 +10673,8 @@
       "count": {
         "patients": "Patients",
         "visits": "Visits",
-        "files": "Files"
+        "files": "Files",
+        "transfers": "Transfers"
       },
       "f": {
         "department": "Department",
@@ -10756,6 +10794,34 @@
         "private": "Diagnoses and private fields appear only to those who may see them; each past visit read is written in the access log.",
         "money": "Money (RWF): billed = the whole bill; paid = payments less refunds; balance = what the patient still owes.",
         "registrations": "Files created in the period; the missing details follow the patient file settings (Settings › Patient file)."
+      },
+      "transfers": {
+        "title": "Transfers to other facilities",
+        "description": "One row per patient sent to another facility in the period: where, why, how, who decided and what was owed."
+      },
+      "tr": {
+        "number": "Note no.",
+        "at": "Date and time",
+        "patient": "Patient",
+        "facility": "Transferred to",
+        "department": "Department there",
+        "urgency": "How urgent",
+        "reason": "Reason",
+        "transport": "Transport",
+        "escort": "Accompanied by",
+        "bill": "The bill",
+        "due": "Owed at the transfer",
+        "by": "Transferred by",
+        "pay": "Paid before leaving",
+        "owe": "Left owing",
+        "figAll": "Transfers",
+        "figEmergency": "Emergencies",
+        "figOwe": "Left owing",
+        "figDue": "Owed at the transfer",
+        "gFacility": "By facility",
+        "gUrgency": "By urgency",
+        "gBy": "By who transferred",
+        "note": "One row per transfer note written in the period. The reason shows only to those who read the clinical record."
       }
     }
   },
@@ -13176,5 +13242,104 @@
     "dark": "Dark",
     "lock": "Lock",
     "open": "Open"
+  },
+  "patientTransfer": {
+    "button": "Transfer to another facility",
+    "hint": "Writes the transfer note, closes the visit and prints the paper to sign.",
+    "title": "Transfer of {{name}}",
+    "correctTitle": "Correct the transfer note",
+    "facility": "Facility the patient goes to",
+    "facilityPh": "e.g. Rwamagana Provincial Hospital",
+    "department": "Department there",
+    "urgency": "How urgent",
+    "urgencies": {
+      "emergency": "Emergency",
+      "urgent": "Urgent",
+      "routine": "Not urgent"
+    },
+    "reason": "Why the patient is transferred",
+    "reasonPh": "What the clinic cannot do here: a specialist, equipment, an operation…",
+    "diagnosis": "Diagnosis",
+    "findings": "What was found",
+    "vitals": "Vital signs",
+    "tests": "Tests done and their results",
+    "treatment": "Treatment given here",
+    "condition": "Condition on leaving",
+    "conditions": {
+      "stable": "Stable",
+      "watch": "Needs watching",
+      "critical": "Critical"
+    },
+    "transport": "How the patient goes",
+    "transports": {
+      "ambulance": "Ambulance",
+      "own": "Own means",
+      "other": "Other"
+    },
+    "escort": "Accompanied by",
+    "contact": "Person contacted there",
+    "notSaid": "Not said",
+    "billTitle": "The bill",
+    "dueNow": "Owed now: {{amount}}",
+    "nothingDue": "Nothing is owed now.",
+    "bills": {
+      "pay": "Pays at the cashier before leaving",
+      "owe": "Leaves now; what is owed stays on the file"
+    },
+    "save": "Transfer and print the note",
+    "saveCorrect": "Save the correction",
+    "confirm": "Transfer {{name}} to {{facility}}?",
+    "confirmBody": {
+      "pay": "The visit is finished and the patient goes to the cashier. A transfer cannot be undone.",
+      "owe": "The visit closes now and the patient leaves every queue. A transfer cannot be undone."
+    },
+    "confirmYes": "Yes, transfer",
+    "done": "{{name}} is transferred to {{facility}} · {{number}}.",
+    "corrected": "The transfer note is corrected.",
+    "banner": "Transferred to {{facility}}",
+    "bannerLine": "{{number}} · {{when}} · {{who}}",
+    "bannerBill": {
+      "pay": "Pays before leaving",
+      "owe": "Left owing {{amount}}",
+      "oweNothing": "Left with nothing owed"
+    },
+    "print": "Print the transfer note",
+    "correct": "Correct",
+    "correctedLine": "Corrected on {{when}} by {{who}}",
+    "err": {
+      "no_transfer": "You may not transfer a patient. The manager gives “Transfer a patient to another facility” in Settings.",
+      "transfer_facility": "Write the facility the patient goes to.",
+      "transfer_reason": "Write why the patient is transferred.",
+      "already_transferred": "This visit already has a transfer note.",
+      "not_author": "Only the person who wrote the note, or the manager, corrects it.",
+      "complaint_needed": "Write the chief complaint (step 1) first, or choose “Leaves now”."
+    },
+    "doc": {
+      "title": "Patient transfer note",
+      "number": "Note no.",
+      "visit": "Visit",
+      "toTitle": "Where the patient goes",
+      "facility": "Transferred to",
+      "department": "Department",
+      "contact": "Person contacted",
+      "leftAt": "Date and time",
+      "transport": "Transport",
+      "escort": "Accompanied by",
+      "reasonTitle": "Reason for the transfer",
+      "diagnosis": "Diagnosis",
+      "findings": "Findings",
+      "vitals": "Vital signs",
+      "tests": "Tests and results",
+      "treatment": "Treatment given",
+      "condition": "Condition on leaving",
+      "by": "Transferred by",
+      "backTitle": "Answer of the receiving facility",
+      "backLead": "To fill in and send back to the clinic with the patient.",
+      "backReceivedBy": "Received by",
+      "backDate": "Date",
+      "backFindings": "Findings and what was done",
+      "backSignature": "Signature",
+      "backStamp": "Stamp"
+    }
   }
 }

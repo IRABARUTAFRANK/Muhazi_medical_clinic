@@ -440,7 +440,7 @@ const CSS = `
 .lb-keep { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .label.notes-1 .lb-keep { -webkit-line-clamp: 2; }
 .label.notes-0 .lb-keep { -webkit-line-clamp: 1; }
-.lb-foot { flex: none; padding-top: 0.4mm; border-top: 0.5pt dashed #000000; letter-spacing: -0.02em; }
+.lb-foot { flex: none; padding-top: 0.4mm; border-top: 0.5pt dashed #000000; letter-spacing: calc(var(--track) * 2); }
 .lb-foot span { display: inline-block; white-space: nowrap; margin-right: 1.8mm; }
 .lb-foot span:last-child { margin-right: 0; }
 .label.drop-2nd .lb-2nd, .label.drop-alt .lb-alt { display: none; }

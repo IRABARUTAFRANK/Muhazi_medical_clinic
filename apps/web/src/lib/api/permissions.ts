@@ -36,6 +36,9 @@ export const MANAGED_FEATURES = [
   // printing the result report of a test (0244): the laboratory, ultrasound, the doctors and the
   // manager at first
   'lab.print_result',
+  // sending a patient to another facility with a transfer note (0255): the doctors and the manager
+  // at first
+  'visit.transfer',
 ] as const
 export type Feature = (typeof MANAGED_FEATURES)[number]
 
@@ -60,6 +63,8 @@ export const TREATING_FEATURES: readonly Feature[] = [
   'orders.unlisted',
   // a result is read by those who treat or test (0244)
   'lab.print_result',
+  // a transfer is a clinical decision (0255)
+  'visit.transfer',
 ]
 export const NON_TREATING_ROLES: readonly string[] = ['receptionist', 'cashier', 'administrator']
 export const neverTreats = (role: string, f: Feature) =>
@@ -103,6 +108,8 @@ const DEFAULTS: Record<Feature, string[]> = {
   'orders.unlisted': ['manager'],
   // the people who read a result at their work; a nurse once the manager gives it
   'lab.print_result': ['lab_tech', 'sonographer', 'doctor', 'manager'],
+  // the doctors decide a transfer; a nurse or a midwife once the manager gives it
+  'visit.transfer': ['doctor', 'manager'],
 }
 const defaultsFor = (role: string) => MANAGED_FEATURES.filter((f) => DEFAULTS[f].includes(role))
 
@@ -127,6 +134,7 @@ export const FEATURE_KEY: Record<Feature, string> = {
   'reports.finance': 'reportsFinance',
   'orders.unlisted': 'ordersUnlisted',
   'lab.print_result': 'labPrintResult',
+  'visit.transfer': 'visitTransfer',
 }
 
 export interface PermissionException {
@@ -159,7 +167,11 @@ function loadSample() {
     const known =
       (j as { known?: string[] }).known ??
       MANAGED_FEATURES.filter(
-        (f) => f !== 'reports.finance' && f !== 'orders.unlisted' && f !== 'lab.print_result',
+        (f) =>
+          f !== 'reports.finance' &&
+          f !== 'orders.unlisted' &&
+          f !== 'lab.print_result' &&
+          f !== 'visit.transfer',
       )
     for (const [r, list] of Object.entries(j.roles ?? {}))
       sampleRoles[r] = [
@@ -212,6 +224,11 @@ let printResultKnown = true
  * database's lab_report_orders).
  */
 export const printResultSwitchKnown = () => printResultKnown
+/** The mark a database of 0255 or later adds: it knows the transfer to another facility. */
+const KNOWS_TRANSFER = '@visit.transfer'
+let transferKnown = true
+/** Does the database know the transfer of a patient (0255)? Without it the screens offer none. */
+export const transferSwitchKnown = () => transferKnown
 
 async function readMine(user: Who): Promise<Set<Feature>> {
   if (!supabase) return samplePermsOf(user.id, roleOf(user))
@@ -230,6 +247,9 @@ async function readMine(user: Who): Promise<Set<Feature>> {
   // 0244: a database without the switch of the printed result (see printResultSwitchKnown)
   printResultKnown = list.includes(KNOWS_PRINT_RESULT)
   if (!printResultKnown) mine.delete('lab.print_result')
+  // 0255: a database without the transfer (see transferSwitchKnown)
+  transferKnown = list.includes(KNOWS_TRANSFER)
+  if (!transferKnown) mine.delete('visit.transfer')
   return mine
 }
 

@@ -11,6 +11,8 @@ import {
   type VisitedPatientRow,
   type VisitReportRow,
 } from '@/lib/api/reports-patients'
+import { transferSwitchKnown } from '@/lib/api/permissions'
+import { fetchTransfers, type Transfer } from '@/lib/api/transfers'
 import { docDate } from '@/lib/doc-style'
 import { careHead, roleOf } from '../access'
 import type {
@@ -784,5 +786,125 @@ const registrations: ReportDef<RegistrationLine> = {
   notes: ['reports.pat.notes.registrations'],
 }
 
+// ---------------------------------------------------------------- transfers to other facilities
+
+/**
+ * 0255 · The register of the patients sent to another facility: one row per transfer note. For
+ * the manager and who holds "Transfer a patient to another facility"; the database checks again
+ * and gives the reason only to who reads the clinical record.
+ */
+const urgencyWord = (s: string) => t(`patientTransfer.urgencies.${s}`)
+const transfers: ReportDef<Transfer> = {
+  id: 'patients.transfers',
+  group: 'patients',
+  title: 'reports.pat.transfers.title',
+  description: 'reports.pat.transfers.description',
+  code: 'TRF',
+  countLabel: 'reports.pat.count.transfers',
+  allowed: (ctx) => transferSwitchKnown() && (ctx.isManager || ctx.can('visit.transfer')),
+  filters: [F.period],
+  columns: [
+    {
+      key: 'number',
+      label: 'reports.pat.tr.number',
+      default: true,
+      total: 'count',
+      nowrap: true,
+      value: (r) => r.number,
+    },
+    { key: 'at', label: 'reports.pat.tr.at', kind: 'datetime', default: true, value: (r) => r.at },
+    { key: 'patient', label: 'reports.pat.tr.patient', default: true, value: (r) => r.patient },
+    {
+      key: 'fileNo',
+      label: 'reports.pat.c.fileNo',
+      default: true,
+      nowrap: true,
+      value: (r) => r.fileNumber,
+    },
+    { key: 'facility', label: 'reports.pat.tr.facility', default: true, value: (r) => r.facility },
+    { key: 'department', label: 'reports.pat.tr.department', value: (r) => r.department },
+    {
+      key: 'urgency',
+      label: 'reports.pat.tr.urgency',
+      default: true,
+      value: (r) => urgencyWord(r.urgency),
+    },
+    {
+      key: 'reason',
+      label: 'reports.pat.tr.reason',
+      default: true,
+      sensitive: true,
+      value: (r) => r.reason ?? null,
+    },
+    {
+      key: 'transport',
+      label: 'reports.pat.tr.transport',
+      value: (r) => (r.transport ? t(`patientTransfer.transports.${r.transport}`) : null),
+    },
+    { key: 'escort', label: 'reports.pat.tr.escort', value: (r) => r.escort },
+    {
+      key: 'bill',
+      label: 'reports.pat.tr.bill',
+      default: true,
+      value: (r) => t(r.bill === 'pay' ? 'reports.pat.tr.pay' : 'reports.pat.tr.owe'),
+    },
+    {
+      key: 'due',
+      label: 'reports.pat.tr.due',
+      kind: 'money',
+      default: true,
+      total: 'sum',
+      value: (r) => r.due,
+    },
+    { key: 'by', label: 'reports.pat.tr.by', default: true, value: (r) => r.by?.name ?? null },
+  ],
+  load: async (f) => fetchTransfers(f.period.from, f.period.to),
+  figures: (rows) => {
+    const owing = rows.filter((r) => r.bill === 'owe' && r.due > 0)
+    return [
+      { label: 'reports.pat.tr.figAll', value: rows.length },
+      {
+        label: 'reports.pat.tr.figEmergency',
+        value: rows.filter((r) => r.urgency === 'emergency').length,
+      },
+      { label: 'reports.pat.tr.figOwe', value: owing.length },
+      {
+        label: 'reports.pat.tr.figDue',
+        value: owing.reduce((s, r) => s + r.due, 0),
+        unit: 'RWF',
+      },
+    ]
+  },
+  groups: [
+    {
+      key: 'facility',
+      label: 'reports.pat.tr.gFacility',
+      heading: 'reports.pat.tr.facility',
+      value: (r) => r.facility,
+    },
+    {
+      key: 'urgency',
+      label: 'reports.pat.tr.gUrgency',
+      heading: 'reports.pat.tr.urgency',
+      value: (r) => urgencyWord(r.urgency),
+    },
+    {
+      key: 'by',
+      label: 'reports.pat.tr.gBy',
+      heading: 'reports.pat.tr.by',
+      value: (r) => r.by?.name ?? '',
+    },
+    {
+      key: 'day',
+      label: 'reports.pat.g.day',
+      heading: 'reports.pat.c.day',
+      value: (r) => docDate(r.at),
+      order: (r) => r.at.slice(0, 10),
+    },
+  ],
+  defaultSort: { key: 'at', dir: 'desc' },
+  notes: ['reports.pat.tr.note'],
+}
+
 /** The patients reports, in the order the side list shows them. */
-export const PATIENTS_REPORTS: AnyReportDef[] = [visited, visits, registrations]
+export const PATIENTS_REPORTS: AnyReportDef[] = [visited, visits, registrations, transfers]

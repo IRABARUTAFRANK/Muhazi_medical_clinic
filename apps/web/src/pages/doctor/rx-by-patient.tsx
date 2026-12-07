@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Ban, ChevronRight, CircleCheck, Hourglass, Pill as PillIcon, Store } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { formatDate, formatTime } from '@mmc/shared'
+import { formatDate, formatTime, type StaffUser } from '@mmc/shared'
 import { Pill } from '@/components/dash/kit'
 import { avatarTint, card, initials } from '@/components/dash/kit-style'
 import { OpenFileLink } from '@/components/clinical/file-panel'
@@ -10,13 +10,18 @@ import { SidePanel } from '@/components/ui/side-panel'
 import type { RxState } from '@/lib/api/doctor'
 import { statesOf, type RxPatientGroup, type RxVisitGroup } from '@/lib/rx-groups'
 import { cn } from '@/lib/utils'
+import { RxDocActions } from './rx-doc-actions'
 import { VisitLink } from './visit-link'
 
 /*
  * 0209: "My prescriptions" one row per patient (name, file number, how many prescriptions and
  * medicines, where they stand); the row opens the patient's prescriptions beside the list, each
  * visit's medicines together, newest first.
+ * 0254: two kinds, never mixed. 'rx' = the prescriptions (medicines bought outside): each one a
+ * paper with its medicines numbered, to view or print again. 'here' = the medicines given at the
+ * clinic, each with where it stands.
  */
+export type RxKind = 'rx' | 'here'
 
 const RX_ICON = {
   waiting: Hourglass,
@@ -48,10 +53,12 @@ function StatePill({ state, count }: { state: RxState; count?: number }) {
 /** One patient in the list: the row opens their prescriptions. */
 export function RxPatientRow({
   group,
+  kind,
   index,
   onOpen,
 }: {
   group: RxPatientGroup
+  kind: RxKind
   index: number
   onOpen: () => void
 }) {
@@ -78,41 +85,50 @@ export function RxPatientRow({
         <span className="text-ink-3 text-[13px] break-words">
           {[
             group.fileNumber,
-            t('doctorLists.rxByPatient.rx', { count: group.visits.length }),
+            kind === 'rx' && t('doctorLists.rxByPatient.rx', { count: group.visits.length }),
             t('doctorLists.rxByPatient.meds', { count: group.medicines }),
             t('doctorLists.rxByPatient.last', { when: when(group.last) }),
           ]
             .filter(Boolean)
             .join(' · ')}
         </span>
-        <span className="flex flex-wrap gap-1.5">
-          {statesOf(group).map((s) => (
-            <StatePill key={s.state} state={s.state} count={s.count} />
-          ))}
-        </span>
+        {kind === 'here' && (
+          <span className="flex flex-wrap gap-1.5">
+            {statesOf(group).map((s) => (
+              <StatePill key={s.state} state={s.state} count={s.count} />
+            ))}
+          </span>
+        )}
       </span>
       <ChevronRight size={18} aria-hidden="true" className="text-ink-3 mt-2 flex-none" />
     </button>
   )
 }
 
-/** One visit's medicines: one prescription. */
+/** One visit's medicines: one prescription (a paper), or what was given at the clinic. */
 function VisitRx({
   visit,
-  patientId,
+  kind,
+  patient,
+  user,
   onLeave,
 }: {
   visit: RxVisitGroup
-  patientId: string
+  kind: RxKind
+  patient: { id: string; name: string; fileNumber: string }
+  user: StaffUser
   onLeave: () => void
 }) {
   const { t } = useTranslation()
+  const patientId = patient.id
   return (
     <section className={cn(card, 'flex flex-col gap-3')}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <span className="flex min-w-0 flex-col">
           <h3 className="text-ink m-0 text-[15px] font-semibold break-words">
-            {t('doctorLists.rxByPatient.rxOf', { when: when(visit.at) })}
+            {t(kind === 'rx' ? 'doctorLists.rxByPatient.rxOf' : 'doctorLists.rxByPatient.hereOf', {
+              when: when(visit.at),
+            })}
           </h3>
           <span className="text-ink-3 text-[13px]">
             {[
@@ -131,17 +147,29 @@ function VisitRx({
         </span>
       </div>
       <ol className="m-0 flex list-none flex-col p-0">
-        {visit.lines.map((r) => (
+        {visit.lines.map((r, i) => (
           <li
             key={r.id}
             className="border-grid flex flex-col gap-1 border-t py-2.5 first:border-t-0 first:pt-0 last:pb-0"
           >
-            <span className="flex flex-wrap items-center gap-2">
-              <StatePill state={r.state} />
-              <span className="text-ink min-w-0 text-[14px] font-semibold break-words">
-                {r.item} × {r.quantity}
+            {kind === 'rx' ? (
+              // a prescription numbers its medicines, as the paper does; no state to show
+              <span
+                className={cn(
+                  'text-ink min-w-0 text-[14px] font-semibold break-words',
+                  r.cancelled && 'text-ink-3 line-through',
+                )}
+              >
+                {i + 1}. {r.item} × {r.quantity}
               </span>
-            </span>
+            ) : (
+              <span className="flex flex-wrap items-center gap-2">
+                <StatePill state={r.state} />
+                <span className="text-ink min-w-0 text-[14px] font-semibold break-words">
+                  {r.item} × {r.quantity}
+                </span>
+              </span>
+            )}
             {(r.dose || r.frequency || r.days || r.instructions) && (
               <span className="text-ink-2 text-[13px] break-words">
                 {[
@@ -159,14 +187,23 @@ function VisitRx({
                 {t('doctorLists.rxByPatient.givenAt', { when: when(r.givenAt) })}
               </span>
             )}
-            {r.notGivenReason && (
+            {r.cancelled && r.cancelReason ? (
               <span className="text-red text-[13px] font-semibold break-words">
-                {t('clinical.notGivenWhy', { reason: r.notGivenReason })}
+                {t('clinical.cancelledWhy', { reason: r.cancelReason })}
               </span>
+            ) : (
+              r.notGivenReason && (
+                <span className="text-red text-[13px] font-semibold break-words">
+                  {t('clinical.notGivenWhy', { reason: r.notGivenReason })}
+                </span>
+              )
             )}
           </li>
         ))}
       </ol>
+      {kind === 'rx' && visit.lines.some((r) => !r.cancelled) && (
+        <RxDocActions visit={visit} patient={patient} user={user} />
+      )}
     </section>
   )
 }
@@ -174,11 +211,15 @@ function VisitRx({
 /** The patient's prescriptions of the period beside the list. */
 export function RxPatientPanel({
   group,
+  kind,
+  user,
   from,
   to,
   onClose,
 }: {
   group: RxPatientGroup | null
+  kind: RxKind
+  user: StaffUser
   from: string
   to: string
   onClose: () => void
@@ -198,14 +239,18 @@ export function RxPatientPanel({
         <div className="flex flex-col gap-4">
           <p className="text-ink-2 m-0 text-[14px] font-medium">
             {[
-              t('doctorLists.rxByPatient.rx', { count: group.visits.length }),
+              t(`doctorLists.rxKinds.${kind}`),
+              kind === 'rx' && t('doctorLists.rxByPatient.rx', { count: group.visits.length }),
               t('doctorLists.rxByPatient.meds', { count: group.medicines }),
-            ].join(' · ')}
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            {statesOf(group).map((s) => (
-              <StatePill key={s.state} state={s.state} count={s.count} />
-            ))}
+            {kind === 'here' &&
+              statesOf(group).map((s) => (
+                <StatePill key={s.state} state={s.state} count={s.count} />
+              ))}
             {group.patientId && (
               <span onClickCapture={onClose} className="ml-auto">
                 <OpenFileLink
@@ -218,7 +263,14 @@ export function RxPatientPanel({
             )}
           </div>
           {group.visits.map((v) => (
-            <VisitRx key={v.encounterId} visit={v} patientId={group.patientId} onLeave={onClose} />
+            <VisitRx
+              key={v.encounterId}
+              visit={v}
+              kind={kind}
+              patient={{ id: group.patientId, name: group.patient, fileNumber: group.fileNumber }}
+              user={user}
+              onLeave={onClose}
+            />
           ))}
           <p className="text-ink-3 m-0 text-[13px]">
             {t('doctorLists.rxByPatient.period', {

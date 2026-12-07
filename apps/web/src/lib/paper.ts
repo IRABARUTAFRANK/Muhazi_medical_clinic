@@ -356,7 +356,37 @@ export interface PaperCfg {
   footer: string | null
   /** The same for a narrow sheet (A6): a shorter running identity at the top. */
   footerNarrow: string | null
+  /** The typeface's CSS family name, for the print window to wait for (absent: DM Sans). */
+  fontFamily?: string
 }
+
+/**
+ * The type sizes of a narrower typeface (0253): Source Sans 3 and Times New Roman set about a
+ * tenth narrower than DM Sans, so they keep the sizes every paper had before 0252 (title, clinic,
+ * heading, sub-heading, body, table, small). The receipts and medicine labels print with them.
+ */
+const CLASSIC_SIZES: Record<TierId, readonly number[]> = {
+  a4: [16, 15, 11, 10, 10, 9, 8],
+  a5: [14, 13, 10, 9.5, 9.5, 9, 7.5],
+  a6: [12, 11, 9, 8.5, 8.5, 8, 7],
+  r112: [12, 12, 10, 10, 10, 10, 9],
+  r80: [11, 11, 9, 9, 9, 9, 8],
+  r76: [10.5, 10.5, 8.5, 8.5, 8.5, 8.5, 7.5],
+  r58: [10, 10, 8, 8, 8, 8, 7],
+  lS: [8, 6, 8, 7.5, 6, 6, 6],
+  lM: [10, 7.5, 10, 9.5, 7.5, 7.5, 7.5],
+  lL: [12, 9, 12, 11, 9, 9, 9],
+  lXL: [14, 10, 14, 13, 10, 10, 10],
+}
+export const TIERS_CLASSIC = Object.fromEntries(
+  (Object.keys(TIERS) as TierId[]).map((id) => {
+    const [title, clinic, h, sub, body, table, small] = CLASSIC_SIZES[id] as number[]
+    return [id, { ...TIERS[id], title, clinic, h, sub, body, table, small }]
+  }),
+) as Record<TierId, Tier>
+
+/** Which type sizes a typeface takes: 'compact' (DM Sans, Arial: wide letters) or 'classic'. */
+export type TypeSizes = 'compact' | 'classic'
 
 /** The type size placeholder of `PaperCfg.footer`. */
 export const FS_SMALL = '__FS_SMALL__'
@@ -419,6 +449,7 @@ export function paperCfg(
   page: PageKind,
   footer: string | null = null,
   footerNarrow: string | null = footer,
+  sizes: TypeSizes = 'compact',
 ): PaperCfg {
   return {
     kind,
@@ -426,7 +457,7 @@ export function paperCfg(
     papers: papersFor(kind),
     catalog: PAPERS.slice(),
     groups: groupsFor(kind),
-    tiers: TIERS,
+    tiers: sizes === 'classic' ? TIERS_CLASSIC : TIERS,
     limits: CUSTOM_LIMITS,
     footer,
     footerNarrow,

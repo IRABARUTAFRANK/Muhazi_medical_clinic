@@ -91,7 +91,8 @@ import { TestFilesChip } from '@/components/clinical/supporting-files'
 import { registrationText, useEmployees, useMyCredentials } from '@/lib/api/staff'
 import { stationFor, type Station } from '@/lib/api/visits'
 import { useMyDepartments } from '@/lib/api/staff'
-import { buildPrescriptionHtml, type RxDoc, type RxDocMedicine } from '@/lib/prescription-doc'
+import { buildPrescriptionHtml } from '@/lib/prescription-doc'
+import { primaryDxOf, rxDocOfVisit } from '@/lib/rx-of-visit'
 import { BlankRxForm } from '@/components/clinical/blank-rx'
 import { isDoctorUser, professionLabel, roleLabel } from '@/lib/roles'
 import { ForDoctorsNote } from '@/components/clinical/record-privacy'
@@ -618,11 +619,8 @@ export function ClinicalCard({
   const routeWords = (r: Prescription) => (r.route ? routeLabel(t, r.route) : null)
   const frequencyWords = (r: Prescription) =>
     r.frequency ? t(`clinical.frequencies.${r.frequency}`, { defaultValue: r.frequency }) : null
-  const primaryDx = () => {
-    // 0127: the definitive diagnoses (step 5), never a possible one
-    const list = data ? standing(data.diagnoses).filter((d) => stageOf(d) === 'definitive') : []
-    return list.find((d) => d.type === 'primary') ?? list[0]
-  }
+  // 0127: the definitive diagnoses (step 5), never a possible one
+  const primaryDx = () => primaryDxOf(data)
 
   const printReport = () => {
     if (!data || !patient) return
@@ -730,56 +728,20 @@ export function ClinicalCard({
       let lines = data.prescriptions
       if (rx && rx.lineIds.some((id) => !lines.some((r) => r.id === id)))
         lines = (await refetch()).data?.prescriptions ?? lines
-      const covered = lines.filter((r) => !r.cancelledAt && (!rx || rx.lineIds.includes(r.id)))
-      const toDoc = (r: Prescription): RxDocMedicine => ({
-        name: r.item,
-        quantity: r.quantity,
-        // codes: the prescription writes them out in plain words
-        dose: r.dose,
-        route: r.route,
-        frequency: r.frequency,
-        days: r.days,
-        instructions: r.instructions,
-      })
-      // never a medicine given at the clinic pharmacy or here, not even greyed
-      const forPharmacy = covered.filter((r) => r.supply === 'outside')
-      const dx = primaryDx()
-      const p = data.patient
-      // the clinician who wrote it, not whoever prints it
-      const writer = rx?.prescriber ?? forPharmacy.find((r) => r.prescriber)?.prescriber ?? null
-      const by = forPharmacy[0]?.by
-      const prescriber = writer
-        ? docPerson(writer)
-        : by && by !== user.name
-          ? { name: by, title: t('staff.roles.doctor') }
-          : me
-      const doc: RxDoc = {
-        // before 0084 the document makes RX-{file no.}-{date and time} of this one
-        number:
-          rx?.number ??
-          `${patient.fileNumber}-${(forPharmacy[0]?.at ?? new Date().toISOString()).slice(0, 10).replace(/-/g, '')}`,
-        date: rx ? new Date(rx.issuedAt) : new Date(),
+      // never a medicine given at the clinic pharmacy or here, not even greyed; the clinician
+      // who wrote it, not whoever prints it (lib/rx-of-visit.ts, shared with the Prescriptions page)
+      const doc = rxDocOfVisit({
+        data,
+        lines,
+        rx,
+        patient,
         clinic: letterhead,
-        patient: {
-          name: patient.name,
-          fileNumber: patient.fileNumber,
-          ageSex: patient.ageSex,
-          birthDate: p?.birthDate ?? null,
-          sex: p?.sex ?? null,
-          weight: p?.weightKg ?? patient.weight ?? null,
-          phone: p?.phone ?? null,
-          insurer: p?.insurer ?? null,
-          memberNo: p?.memberNo ?? null,
-        },
-        // 0130: no ICD-10 code (the visit no longer asks for one)
-        diagnosis: dx ? { text: dx.text, provisional: dx.provisional } : null,
-        medicines: forPharmacy.map(toDoc),
-        givenHere: [],
-        outside: true,
-        prescriber,
-        showRegistration: ask.showRegistration,
+        me,
+        docPerson,
+        doctorTitle: t('staff.roles.doctor'),
         printedBy: user.name,
-      }
+        showRegistration: ask.showRegistration,
+      })
       w.document.open()
       w.document.write(buildPrescriptionHtml(doc))
       w.document.close()

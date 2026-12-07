@@ -52,7 +52,7 @@ import { cn } from '@/lib/utils'
 import { STATUS_ORDER } from '../lab/lab-report'
 import { OpenNextButton } from '../home/open-next'
 import { MyQueuePanel } from '../home/role-panels'
-import { RxPatientPanel, RxPatientRow } from './rx-by-patient'
+import { RxPatientPanel, RxPatientRow, type RxKind } from './rx-by-patient'
 import { VisitLink } from './visit-link'
 import { LabSaid } from '@/components/lab/lab-said'
 import { useLabWords } from '@/lib/lab-words'
@@ -483,17 +483,27 @@ export function ResultsPage({ user }: { user: StaffUser }) {
 
 /* ---------------------------------------------------------------- prescriptions */
 
-/** Every prescription I wrote and what became of it at the pharmacy. */
+/**
+ * What I prescribed, two kinds apart (0254, Frank: a prescription is a paper to view and print
+ * again, not a line like the medicines given here): the prescriptions (medicines the patient buys
+ * outside) and the medicines I had given at the clinic with what became of each.
+ */
+const HERE_TABS = ['all', 'waiting', 'given', 'not_given', 'room'] as const
 export function PrescriptionsPage({ user }: { user: StaffUser }) {
   const { t } = useTranslation()
   // the same period filter as the dashboards (the last 7 days by default)
   const period = useLastWeekPeriod()
+  const [kind, setKind] = useState<RxKind>('rx')
   const [tab, setTab] = useState<RxState | 'all'>('all')
   const [query, setQuery] = useState('')
   const { data: got, isLoading } = useMyPrescriptions({ from: period.from, to: period.to })
   const data = got?.rows ?? []
   // 0209: one row per patient; the row opens their prescriptions (one per visit) beside the list
-  const groups = groupByPatient(data)
+  const byKind: Record<RxKind, ReturnType<typeof groupByPatient>> = {
+    rx: groupByPatient(data.filter((r) => r.supply === 'outside')),
+    here: groupByPatient(data.filter((r) => r.supply !== 'outside')),
+  }
+  const groups = byKind[kind]
   const [openId, setOpenId] = useState<string | null>(null)
   const opened = groups.find((g) => g.patientId === openId) ?? null
   const has = (g: (typeof groups)[number], k: RxState | 'all') => k === 'all' || g.states[k] > 0
@@ -502,11 +512,11 @@ export function PrescriptionsPage({ user }: { user: StaffUser }) {
   const notGiven = data.filter((r) => r.state === 'not_given').length
   const shown = groups.filter(
     (g) =>
-      has(g, tab) &&
+      (kind === 'rx' || has(g, tab)) &&
       (matches(query, g.patient, g.fileNumber) ||
         g.visits.some((v) => v.lines.some((r) => matches(query, r.item)))),
   )
-  const paged = usePaged(shown, 15, `${tab}|${query}|${period.from}|${period.to}`)
+  const paged = usePaged(shown, 15, `${kind}|${tab}|${query}|${period.from}|${period.to}`)
   return (
     <StaffShell user={user} nav={navForUser(user)} activeId="prescriptions">
       <main className="pc:p-6 flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4">
@@ -529,20 +539,34 @@ export function PrescriptionsPage({ user }: { user: StaffUser }) {
           <PeriodFilter period={period} />
           {got?.cut && <PeriodCutNote />}
           <Tabs
-            value={tab}
-            onChange={setTab}
-            tabs={(['all', 'waiting', 'given', 'not_given', 'room', 'outside'] as const).map(
-              (k) => ({
+            value={kind}
+            onChange={(k) => {
+              setKind(k)
+              setOpenId(null)
+            }}
+            tabs={(['rx', 'here'] as const).map((k) => ({
+              id: k,
+              label: t(`doctorLists.rxKinds.${k}`),
+              count: byKind[k].length,
+            }))}
+          />
+          {kind === 'here' && (
+            <Tabs
+              value={tab}
+              onChange={setTab}
+              tabs={HERE_TABS.map((k) => ({
                 id: k,
                 label: t(`doctorLists.rxTabs.${k}`),
                 count: count(k),
-              }),
-            )}
-          />
+              }))}
+            />
+          )}
           <ListBar query={query} onQuery={setQuery} placeholderKey="doctorLists.rxSearch" />
           {paged.total === 0 ? (
             <Empty icon={PillIcon}>
-              {isLoading ? t('doctorLists.loading') : t('doctorLists.noRx')}
+              {isLoading
+                ? t('doctorLists.loading')
+                : t(kind === 'rx' ? 'doctorLists.noRx' : 'doctorLists.noHere')}
             </Empty>
           ) : (
             <div className="flex flex-col">
@@ -550,6 +574,7 @@ export function PrescriptionsPage({ user }: { user: StaffUser }) {
                 <RxPatientRow
                   key={g.patientId || g.fileNumber}
                   group={g}
+                  kind={kind}
                   index={i}
                   onOpen={() => setOpenId(g.patientId)}
                 />
@@ -560,6 +585,8 @@ export function PrescriptionsPage({ user }: { user: StaffUser }) {
         </Panel>
         <RxPatientPanel
           group={opened}
+          kind={kind}
+          user={user}
           from={period.from}
           to={period.to}
           onClose={() => setOpenId(null)}

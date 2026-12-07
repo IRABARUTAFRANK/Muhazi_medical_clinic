@@ -335,7 +335,9 @@ export function printRuntime(
       const f = doc.fonts
       const want = f
         ? Promise.all(
-            ['400', '600', '700'].map((w) => f.load(w + ' 10pt "DM Sans"').catch(() => null)),
+            ['400', '600', '700'].map((w) =>
+              f.load(w + ' 10pt "' + (cfg.fontFamily || 'DM Sans') + '"').catch(() => null),
+            ),
           )
         : Promise.resolve()
       return want.then(() => (f ? f.ready : null))

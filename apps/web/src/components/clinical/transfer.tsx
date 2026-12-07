@@ -1,0 +1,533 @@
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { Ambulance, Pencil, Printer } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { formatDate, formatRwf, formatTime, type StaffUser } from '@mmc/shared'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Field, labelClass } from '@/components/ui/field'
+import { Flash } from '@/components/ui/flash'
+import { Select } from '@/components/ui/select'
+import { SidePanel } from '@/components/ui/side-panel'
+import { ApiError } from '@/lib/api/errors'
+import type { DocPatient } from '@/lib/api/patients'
+import { transferSwitchKnown, useCan } from '@/lib/api/permissions'
+import {
+  TRANSFER_CONDITIONS,
+  TRANSFER_TRANSPORTS,
+  TRANSFER_URGENCIES,
+  detailsOf,
+  useTransferActions,
+  useVisitTransfer,
+  type Transfer,
+  type TransferBill,
+  type TransferCondition,
+  type TransferDetails,
+  type TransferTransport,
+  type TransferUrgency,
+} from '@/lib/api/transfers'
+import { useConfirm } from '@/lib/confirm'
+import { useLetterhead } from '@/lib/report-parts'
+import { openPrintWindow } from '@/lib/doc-style'
+import { buildTransferHtml } from '@/lib/transfer-doc'
+import { useUnpricedGuard } from '@/lib/unpriced-guard'
+import type { Sex } from '@/lib/api/visits'
+import { cn } from '@/lib/utils'
+
+/*
+ * 0255 · Transfer of a patient to another facility (Frank, 2026-12-08: "a document to give, sign
+ * and write the transfer, so that it is an official operation, and we record it in our system
+ * and mark the patient as left and his bill followed up or finished").
+ *
+ * - TransferButton: on the visit, beside "Patient has left", for who holds "Transfer a patient to
+ *   another facility" (the doctors and the manager at first). It opens the note as a form.
+ * - Saving records the note (TRF-…), closes the visit as the bill choice says and opens the paper
+ *   to print and sign.
+ * - TransferBanner: on a transferred visit, where the patient went, with "Print the transfer
+ *   note" and "Correct" (its writer or the manager). A transfer is never undone.
+ */
+
+export interface TransferPatient {
+  patientId: string
+  name: string
+  fileNumber: string
+  ageSex: string
+  birthDate?: string | null
+  sex?: Sex
+  /** What the visit knows for its papers (allergies, phone, insurer), when the reader has it. */
+  doc?: Partial<DocPatient> | null
+}
+
+const EMPTY: TransferDetails = {
+  facility: '',
+  department: '',
+  urgency: 'urgent',
+  reason: '',
+  diagnosis: '',
+  findings: '',
+  vitals: '',
+  tests: '',
+  treatment: '',
+  condition: '',
+  transport: '',
+  escort: '',
+  contact: '',
+}
+
+const URGENCY_TONE = { emergency: 'red', urgent: 'orange', routine: 'grey' } as const
+
+/** Opens the transfer note to print, as every paper of the system opens (false: blocked). */
+function useTransferPaper(user: StaffUser, patient: TransferPatient) {
+  const letterhead = useLetterhead()
+  return (x: Transfer): boolean => {
+    // the sample clinic and an older note carry no patient details: the visit's own
+    const transfer: Transfer = x.patientDoc
+      ? x
+      : {
+          ...x,
+          patientDoc: patient.doc ?? { birthDate: patient.birthDate ?? null, sex: patient.sex },
+        }
+    return openPrintWindow(
+      buildTransferHtml(
+        { transfer, clinic: letterhead, ageSex: patient.ageSex, printedBy: user.name },
+        {},
+        { autoPrint: true },
+      ),
+    )
+  }
+}
+
+function Area({
+  label,
+  value,
+  onChange,
+  rows = 2,
+  required,
+  placeholder,
+}: {
+  label: ReactNode
+  value: string
+  onChange: (v: string) => void
+  rows?: number
+  required?: boolean
+  placeholder?: string
+}) {
+  return (
+    <label className={cn(labelClass, 'min-w-0 sm:col-span-2')}>
+      {label}
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={rows}
+        required={required}
+        maxLength={2000}
+        placeholder={placeholder}
+        className="border-border bg-card text-ink focus:border-primary focus:ring-primary/20 rounded-md border px-3 py-2 text-[14px] font-normal outline-none focus:ring-2"
+      />
+    </label>
+  )
+}
+
+function TransferPanel({
+  encounterId,
+  patient,
+  user,
+  current,
+  prefill,
+  due,
+  onClose,
+  onDone,
+}: {
+  encounterId: string
+  patient: TransferPatient
+  user: StaffUser
+  /** The saved note, to correct it; none: a new transfer. */
+  current?: Transfer
+  prefill?: Partial<TransferDetails>
+  /** What the patient owes now (RWF). */
+  due?: number
+  onClose: () => void
+  onDone?: (message: string) => void
+}) {
+  const { t, i18n } = useTranslation()
+  const formId = useId()
+  const confirm = useConfirm()
+  const unpricedGuard = useUnpricedGuard(encounterId)
+  const { transfer, correct } = useTransferActions(encounterId)
+  const paper = useTransferPaper(user, patient)
+  const [d, setD] = useState<TransferDetails>(() =>
+    current ? detailsOf(current) : { ...EMPTY, ...prefill },
+  )
+  const [bill, setBill] = useState<TransferBill>('pay')
+  const [error, setError] = useState<string | null>(null)
+  const set = <K extends keyof TransferDetails>(k: K, v: TransferDetails[K]) =>
+    setD((old) => ({ ...old, [k]: v }))
+  const busy = transfer.isPending || correct.isPending
+
+  const say = (e: unknown) => {
+    const hint = e instanceof ApiError ? e.hint : null
+    if (hint && i18n.exists(`patientTransfer.err.${hint}`)) return t(`patientTransfer.err.${hint}`)
+    return e instanceof Error ? e.message : String(e)
+  }
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (busy) return
+    setError(null)
+    if (d.facility.trim().length < 2) return setError(t('patientTransfer.err.transfer_facility'))
+    if (d.reason.trim().length < 3) return setError(t('patientTransfer.err.transfer_reason'))
+    if (current) {
+      try {
+        await correct.mutateAsync({ id: current.id, details: d })
+        onDone?.(t('patientTransfer.corrected'))
+        onClose()
+      } catch (e2) {
+        setError(say(e2))
+      }
+      return
+    }
+    // 0235: asked first while a test of the visit has no price
+    if (!(await unpricedGuard(bill === 'pay' ? 'finish' : 'left'))) return
+    if (
+      !(await confirm({
+        title: t('patientTransfer.confirm', { name: patient.name, facility: d.facility.trim() }),
+        body: t(`patientTransfer.confirmBody.${bill}`),
+        confirmLabel: t('patientTransfer.confirmYes'),
+        tone: 'danger',
+      }))
+    )
+      return
+    try {
+      const x = await transfer.mutateAsync({
+        details: d,
+        bill,
+        sample: {
+          patientId: patient.patientId,
+          patient: patient.name,
+          fileNumber: patient.fileNumber,
+          due: due ?? 0,
+        },
+      })
+      // the paper to sign; it prints again from the visit's line
+      paper(x)
+      onDone?.(
+        t('patientTransfer.done', { name: patient.name, facility: x.facility, number: x.number }),
+      )
+      onClose()
+    } catch (e2) {
+      setError(say(e2))
+    }
+  }
+
+  return (
+    <SidePanel
+      open
+      onClose={onClose}
+      hue="teal"
+      icon={Ambulance}
+      title={
+        current
+          ? t('patientTransfer.correctTitle')
+          : t('patientTransfer.title', { name: patient.name })
+      }
+      subtitle={current ? current.number : `${patient.fileNumber} · ${patient.ageSex}`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={busy}>
+            {t('staff.form.cancel')}
+          </Button>
+          <Button type="submit" form={formId} variant="primary" loading={busy}>
+            {current ? null : <Printer size={16} aria-hidden="true" />}
+            {t(current ? 'patientTransfer.saveCorrect' : 'patientTransfer.save')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        onSubmit={(e) => void submit(e)}
+        className="grid min-w-0 gap-3 sm:grid-cols-2"
+      >
+        <Field
+          label={t('patientTransfer.facility')}
+          value={d.facility}
+          onChange={(e) => set('facility', e.target.value)}
+          placeholder={t('patientTransfer.facilityPh')}
+          maxLength={200}
+          required
+          autoFocus
+          wrapperClassName="min-w-0 sm:col-span-2"
+        />
+        <Field
+          label={t('patientTransfer.department')}
+          value={d.department}
+          onChange={(e) => set('department', e.target.value)}
+          maxLength={200}
+          wrapperClassName="min-w-0"
+        />
+        <Select
+          label={t('patientTransfer.urgency')}
+          value={d.urgency}
+          onChange={(e) => set('urgency', e.target.value as TransferUrgency)}
+          wrapperClassName="min-w-0"
+        >
+          {TRANSFER_URGENCIES.map((u) => (
+            <option key={u} value={u}>
+              {t(`patientTransfer.urgencies.${u}`)}
+            </option>
+          ))}
+        </Select>
+        <Area
+          label={t('patientTransfer.reason')}
+          value={d.reason}
+          onChange={(v) => set('reason', v)}
+          placeholder={t('patientTransfer.reasonPh')}
+          required
+        />
+        <Area
+          label={t('patientTransfer.diagnosis')}
+          value={d.diagnosis}
+          onChange={(v) => set('diagnosis', v)}
+        />
+        <Area
+          label={t('patientTransfer.findings')}
+          value={d.findings}
+          onChange={(v) => set('findings', v)}
+          rows={3}
+        />
+        <Area
+          label={t('patientTransfer.vitals')}
+          value={d.vitals}
+          onChange={(v) => set('vitals', v)}
+        />
+        <Area
+          label={t('patientTransfer.tests')}
+          value={d.tests}
+          onChange={(v) => set('tests', v)}
+          rows={3}
+        />
+        <Area
+          label={t('patientTransfer.treatment')}
+          value={d.treatment}
+          onChange={(v) => set('treatment', v)}
+          rows={3}
+        />
+        <Select
+          label={t('patientTransfer.condition')}
+          value={d.condition}
+          onChange={(e) => set('condition', e.target.value as TransferCondition | '')}
+          wrapperClassName="min-w-0"
+        >
+          <option value="">{t('patientTransfer.notSaid')}</option>
+          {TRANSFER_CONDITIONS.map((c) => (
+            <option key={c} value={c}>
+              {t(`patientTransfer.conditions.${c}`)}
+            </option>
+          ))}
+        </Select>
+        <Select
+          label={t('patientTransfer.transport')}
+          value={d.transport}
+          onChange={(e) => set('transport', e.target.value as TransferTransport | '')}
+          wrapperClassName="min-w-0"
+        >
+          <option value="">{t('patientTransfer.notSaid')}</option>
+          {TRANSFER_TRANSPORTS.map((c) => (
+            <option key={c} value={c}>
+              {t(`patientTransfer.transports.${c}`)}
+            </option>
+          ))}
+        </Select>
+        <Field
+          label={t('patientTransfer.escort')}
+          value={d.escort}
+          onChange={(e) => set('escort', e.target.value)}
+          maxLength={200}
+          wrapperClassName="min-w-0"
+        />
+        <Field
+          label={t('patientTransfer.contact')}
+          value={d.contact}
+          onChange={(e) => set('contact', e.target.value)}
+          maxLength={200}
+          wrapperClassName="min-w-0"
+        />
+        {!current && (
+          <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0 sm:col-span-2">
+            <legend className="text-ink-2 mb-1 p-0 text-[13px] font-medium">
+              {t('patientTransfer.billTitle')}
+              {' · '}
+              <span className="text-ink font-semibold">
+                {(due ?? 0) > 0
+                  ? t('patientTransfer.dueNow', { amount: formatRwf(due ?? 0) })
+                  : t('patientTransfer.nothingDue')}
+              </span>
+            </legend>
+            {(['pay', 'owe'] as const).map((b) => (
+              <label
+                key={b}
+                className={cn(
+                  'border-border text-ink flex min-w-0 cursor-pointer items-start gap-2 rounded-md border px-3 py-2 text-[14px]',
+                  bill === b && 'border-primary bg-primary-tint',
+                )}
+              >
+                <input
+                  type="radio"
+                  name={`${formId}-bill`}
+                  className="accent-primary mt-0.5 flex-none"
+                  checked={bill === b}
+                  onChange={() => setBill(b)}
+                />
+                <span className="min-w-0">{t(`patientTransfer.bills.${b}`)}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        {error && (
+          <Flash tone="error" className="sm:col-span-2" onClose={() => setError(null)}>
+            {error}
+          </Flash>
+        )}
+      </form>
+    </SidePanel>
+  )
+}
+
+/** "Transfer to another facility", beside "Patient has left" on an open visit. */
+export function TransferButton({
+  encounterId,
+  patient,
+  user,
+  prefill,
+  due,
+  onDone,
+}: {
+  encounterId: string
+  patient: TransferPatient
+  user: StaffUser
+  /** What the visit already knows (diagnosis, vital signs), to start the note. */
+  prefill?: Partial<TransferDetails>
+  due?: number
+  onDone?: (message: string) => void
+}) {
+  const { t } = useTranslation()
+  const can = useCan(user)
+  const known = transferSwitchKnown()
+  const { data: existing } = useVisitTransfer(encounterId, known)
+  const [open, setOpen] = useState(false)
+  // one note per visit: once written, the visit's line shows it
+  if (!known || !can('visit.transfer') || existing) return null
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => setOpen(true)}
+        title={`${t('patientTransfer.button')} · ${t('patientTransfer.hint')}`}
+      >
+        <Ambulance size={14} aria-hidden="true" />
+        {t('patientTransfer.button')}
+      </Button>
+      {open && (
+        <TransferPanel
+          encounterId={encounterId}
+          patient={patient}
+          user={user}
+          prefill={prefill}
+          due={due}
+          onClose={() => setOpen(false)}
+          onDone={onDone}
+        />
+      )}
+    </>
+  )
+}
+
+/** Where a transferred patient went, with the note to print again or to correct. */
+export function TransferBanner({
+  encounterId,
+  patient,
+  user,
+  onDone,
+}: {
+  encounterId: string
+  patient: TransferPatient
+  user: StaffUser
+  onDone?: (message: string) => void
+}) {
+  const { t } = useTranslation()
+  const { data: x } = useVisitTransfer(encounterId, transferSwitchKnown())
+  const paper = useTransferPaper(user, patient)
+  const [correcting, setCorrecting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  if (!x) return null
+  // the note's words are for who reads the record; the others learn where the patient went
+  const mayCorrect = x.full && (user.role === 'manager' || x.by?.id === user.id)
+  const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}`
+  const print = () => {
+    setError(paper(x) ? null : t('report.popupBlocked'))
+  }
+  return (
+    <div className="border-border bg-card flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-3 py-2.5">
+      <Ambulance size={18} aria-hidden="true" className="text-primary flex-none" />
+      <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
+        <p className="text-ink m-0 flex flex-wrap items-center gap-2 text-[14px] font-semibold [overflow-wrap:anywhere]">
+          <span className="min-w-0">
+            {t('patientTransfer.banner', { facility: x.facility })}
+            {x.department ? ` · ${x.department}` : ''}
+          </span>
+          <Badge tone={URGENCY_TONE[x.urgency] ?? 'grey'}>
+            {t(`patientTransfer.urgencies.${x.urgency}`)}
+          </Badge>
+        </p>
+        <p className="text-ink-2 m-0 text-[13px] [overflow-wrap:anywhere]">
+          {t('patientTransfer.bannerLine', {
+            number: x.number,
+            when: when(x.at),
+            who: x.by?.name ?? '',
+          })}
+          {' · '}
+          {x.bill === 'pay'
+            ? t('patientTransfer.bannerBill.pay')
+            : x.due > 0
+              ? t('patientTransfer.bannerBill.owe', { amount: formatRwf(x.due) })
+              : t('patientTransfer.bannerBill.oweNothing')}
+        </p>
+        {x.correctedAt && (
+          <p className="text-ink-3 m-0 text-xs [overflow-wrap:anywhere]">
+            {t('patientTransfer.correctedLine', {
+              when: when(x.correctedAt),
+              who: x.correctedBy ?? '',
+            })}
+          </p>
+        )}
+      </div>
+      {x.full && (
+        <Button size="sm" variant="tint-grey" onClick={print}>
+          <Printer size={14} aria-hidden="true" />
+          {t('patientTransfer.print')}
+        </Button>
+      )}
+      {mayCorrect && (
+        <Button size="sm" variant="tint-teal" onClick={() => setCorrecting(true)}>
+          <Pencil size={14} aria-hidden="true" />
+          {t('patientTransfer.correct')}
+        </Button>
+      )}
+      {error && (
+        <span role="alert" className="text-red basis-full text-xs font-semibold">
+          {error}
+        </span>
+      )}
+      {correcting && (
+        <TransferPanel
+          encounterId={encounterId}
+          patient={patient}
+          user={user}
+          current={x}
+          onClose={() => setCorrecting(false)}
+          onDone={onDone}
+        />
+      )}
+    </div>
+  )
+}
