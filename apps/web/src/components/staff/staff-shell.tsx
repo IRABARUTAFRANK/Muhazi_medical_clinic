@@ -31,7 +31,8 @@ interface StaffShellProps {
   children: ReactNode
 }
 
-/** Frame of every staff screen: top bar, offline banner, rail (PC) or bottom bar (tablet), the
+/** Frame of every staff screen: the sidebar at the left over the whole height (PC), beside it
+ *  the top bar, the offline banner and the page; the bottom bar on a tablet or phone; the
  *  warning before the sign-out for inactivity and the screen locked by the person. */
 export function StaffShell({
   user,
@@ -77,19 +78,23 @@ export function StaffShell({
     >
       {/* while locked, nothing behind the lock screen can be reached (keyboard or reader) */}
       <div className="contents" inert={locked} aria-hidden={locked || undefined}>
-        <TopBar
-          user={user}
-          sync={sync}
-          onOpenSheet={() => setSheet(true)}
-          title={activeItem ? t(activeItem.labelKey) : undefined}
-          group={activeItem && activeGroup ? t(activeGroup.labelKey) : undefined}
-        />
-        {sync.status === 'offline' && <OfflineBanner />}
+        {/* 0246 (the design's frame): the navy sidebar runs the whole height of the screen;
+            the top bar, the offline line and the page share the column beside it */}
         <div data-shell-body className="flex min-h-0 flex-1">
           <Rail nav={nav} activeId={activeId} clock={clock} user={user} />
-          {/* Workspace: a flat neutral surface behind the page (the class is kept for print). */}
-          <div className="workspace bg-surface flex min-h-0 min-w-0 flex-1 flex-col">
-            {children}
+          <div data-shell-main className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <TopBar
+              user={user}
+              sync={sync}
+              onOpenSheet={() => setSheet(true)}
+              title={activeItem ? t(activeItem.labelKey) : undefined}
+              group={activeItem && activeGroup ? t(activeGroup.labelKey) : undefined}
+            />
+            {sync.status === 'offline' && <OfflineBanner />}
+            {/* Workspace: the flat canvas behind the page (the class is kept for print). */}
+            <div className="workspace bg-surface flex min-h-0 min-w-0 flex-1 flex-col">
+              {children}
+            </div>
           </div>
         </div>
         {/* The patient file as a side panel (?file=<id> on any staff route), mounted once. */}

@@ -25,7 +25,7 @@ const smooth = (): ScrollIntoViewOptions => ({
 })
 
 const menuLinkClass =
-  'flex min-h-12 items-center rounded-xl px-3 text-base font-medium text-ink no-underline transition-colors hover:bg-primary-tint hover:text-primary'
+  'flex min-h-12 items-center rounded-lg px-3 text-base font-medium text-ink no-underline transition-colors hover:bg-primary-tint hover:text-primary'
 
 interface SiteNavProps {
   current: 'landing' | 'booking'
@@ -41,8 +41,9 @@ interface NavLink {
 /**
  * Public header.
  *  · Identity tier (white): large logo and name, phone, open status, language, staff sign-in.
- *  · Link strip (navy): the sections, a gliding underline on the section in view (scroll spy)
- *    that follows the pointer on hover, and "Find a doctor".
+ *  · Link strip (white, a line under it; 0247, the design's header): the sections in a muted
+ *    navy, a gliding teal underline on the section in view (scroll spy) that follows the pointer
+ *    on hover, and "Find a doctor" as the outlined teal button.
  *  · On scroll (PC) the identity tier folds away and a small logo slides into the strip, so the
  *    header shrinks to one line; a thin bar shows how far down the page the visitor is.
  *  · Section links scroll smoothly. Below `lg` the strip becomes a menu sheet.
@@ -192,7 +193,7 @@ export function SiteNav({ current }: SiteNavProps) {
         {/* Identity tier: folds away on scroll (PC); stays compact on phones. */}
         <div
           className={cn(
-            'grid border-b border-[#e3eaf3] bg-white/95 backdrop-blur-md transition-[grid-template-rows,opacity] duration-300 ease-out',
+            'grid border-b border-[#e3ebe9] bg-white/95 backdrop-blur-md transition-[grid-template-rows,opacity] duration-300 ease-out',
             scrolled
               ? 'lg:grid-rows-[0fr] lg:border-b-0 lg:opacity-0'
               : 'grid-rows-[1fr] opacity-100',
@@ -213,14 +214,14 @@ export function SiteNav({ current }: SiteNavProps) {
                   src="/logo.jpg"
                   alt=""
                   className={cn(
-                    'flex-none rounded-full object-cover shadow-[0_6px_18px_rgba(11,34,82,.18)] ring-2 ring-white transition-all duration-300 group-hover:scale-[1.04] group-hover:rotate-[-4deg]',
+                    'flex-none rounded-full object-cover shadow-[0_6px_18px_rgba(18,51,71,.14)] ring-2 ring-white transition-all duration-300 group-hover:scale-[1.04] group-hover:rotate-[-4deg]',
                     scrolled ? 'size-11' : 'size-[52px] sm:size-[68px]',
                   )}
                 />
                 <span className="flex min-w-0 flex-col leading-[1.1]">
                   <span
                     className={cn(
-                      'font-extrabold tracking-[-0.02em] text-[#0b2252] transition-all duration-300',
+                      'font-bold tracking-[-0.02em] text-[#123347] transition-all duration-300',
                       scrolled ? 'text-[18px]' : 'text-[19px] sm:text-[28px]',
                     )}
                   >
@@ -237,16 +238,16 @@ export function SiteNav({ current }: SiteNavProps) {
               <div className="ml-auto flex flex-none items-center gap-2 sm:gap-3">
                 <a
                   href={telHref(profile.phone)}
-                  className="group wide:inline-flex hidden items-center gap-2.5 rounded-xl px-2 py-1.5 text-left no-underline transition-colors hover:bg-[#f1f6fb]"
+                  className="group wide:inline-flex hidden items-center gap-2.5 rounded-xl px-2 py-1.5 text-left no-underline transition-colors hover:bg-[#f1f7f5]"
                 >
-                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-[#e8f6ec] text-[#1e7b34] transition-transform group-hover:scale-110 group-hover:rotate-12">
+                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-[#e9f5f2] text-[#1f7469] transition-transform group-hover:scale-110 group-hover:rotate-12">
                     <Phone size={18} aria-hidden="true" />
                   </span>
                   <span className="flex flex-col leading-tight">
                     <span className="text-ink-3 text-[11px] font-semibold tracking-[.06em] uppercase">
                       {t('landing.visit.callUs')}
                     </span>
-                    <span className="text-[15px] font-bold text-[#0b2252] tabular-nums">
+                    <span className="text-[15px] font-bold text-[#123347] tabular-nums">
                       {formatPhone(profile.phone)}
                     </span>
                   </span>
@@ -255,20 +256,20 @@ export function SiteNav({ current }: SiteNavProps) {
                   <span
                     className={cn(
                       'hidden items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-semibold xl:inline-flex',
-                      status.open ? 'bg-[#e8f6ec] text-[#1e7b34]' : 'bg-[#f1f3f6] text-[#4b5a78]',
+                      status.open ? 'bg-[#e9f5f2] text-[#1f7469]' : 'bg-[#eef2f3] text-[#4c626c]',
                     )}
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
                         'size-2 rounded-full',
-                        status.open ? 'pulse-ring bg-[#37a935] text-[#37a935]' : 'bg-[#8a95a8]',
+                        status.open ? 'pulse-ring bg-[#2fa37f] text-[#2fa37f]' : 'bg-[#8a9aa3]',
                       )}
                     />
                     {status.open ? t('landing.visit.openNow') : t('dashboard.clinicClosed')}
                   </span>
                 )}
-                <span aria-hidden="true" className="hidden h-8 w-px bg-[#e3eaf3] xl:block" />
+                <span aria-hidden="true" className="hidden h-8 w-px bg-[#e3ebe9] xl:block" />
                 <div className="hidden sm:block">
                   <LangSwitch />
                 </div>
@@ -307,7 +308,7 @@ export function SiteNav({ current }: SiteNavProps) {
         </div>
 
         {/* Link strip */}
-        <div className="relative hidden bg-[linear-gradient(90deg,#0b2252,#13306b_60%,#145a3a)] lg:block">
+        <div className="relative hidden border-b border-[#e3ebe9] bg-white/95 backdrop-blur-md lg:block">
           <Wrap ref={strip} className="flex min-h-[54px] items-center gap-2">
             {/* Mini identity, slides in when the identity tier folds away */}
             <Link
@@ -316,7 +317,7 @@ export function SiteNav({ current }: SiteNavProps) {
               aria-label={t('app.clinicName')}
               tabIndex={scrolled ? 0 : -1}
               className={cn(
-                'flex items-center gap-2.5 overflow-hidden text-white no-underline transition-[max-width,opacity,transform,margin] duration-300 ease-out',
+                'flex items-center gap-2.5 overflow-hidden text-[#123347] no-underline transition-[max-width,opacity,transform,margin] duration-300 ease-out',
                 scrolled
                   ? 'mr-3 max-w-[260px] flex-none translate-x-0 opacity-100'
                   : 'pointer-events-none mr-0 max-w-0 -translate-x-3 opacity-0',
@@ -325,11 +326,11 @@ export function SiteNav({ current }: SiteNavProps) {
               <img
                 src="/logo.jpg"
                 alt=""
-                className="size-8 flex-none rounded-full ring-2 ring-white/70"
+                className="size-8 flex-none rounded-full ring-2 ring-[#e3ebe9]"
               />
               <span
                 className={cn(
-                  'text-[15px] font-extrabold whitespace-nowrap',
+                  'text-[15px] font-bold whitespace-nowrap',
                   stripLevel >= 1 && 'hidden',
                 )}
               >
@@ -352,7 +353,7 @@ export function SiteNav({ current }: SiteNavProps) {
                 aria-label={t('common.staffSignIn')}
                 title={t('common.staffSignIn')}
                 className={cn(
-                  'inline-flex size-9 items-center justify-center rounded-full text-white/85 transition-all duration-300 hover:bg-white/10 hover:text-white',
+                  'inline-flex size-9 items-center justify-center rounded-lg text-[#576d77] transition-all duration-300 hover:bg-[#e9f5f2] hover:text-[#157f75]',
                   scrolled ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0',
                 )}
               >
@@ -361,7 +362,7 @@ export function SiteNav({ current }: SiteNavProps) {
               <Link
                 to="/book"
                 className={cn(
-                  'group inline-flex min-h-9 items-center gap-2 rounded-full bg-[#37a935] font-bold whitespace-nowrap text-white no-underline shadow-[0_6px_16px_rgba(55,169,53,.35)] transition-[transform,background-color,box-shadow] hover:bg-[#2f9a2e] hover:shadow-[0_10px_22px_rgba(55,169,53,.45)]',
+                  'group inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#157f75] bg-white font-bold whitespace-nowrap text-[#157f75] no-underline transition-colors duration-200 hover:bg-[#157f75] hover:text-white',
                   stripLevel >= 2 ? 'px-3 text-[13px]' : 'px-4 text-[14px]',
                 )}
               >
@@ -379,7 +380,7 @@ export function SiteNav({ current }: SiteNavProps) {
           {/* Reading progress */}
           <span
             aria-hidden="true"
-            className="absolute bottom-0 left-0 h-[3px] origin-left bg-[linear-gradient(90deg,#7bd36a,#39a9df)] transition-transform duration-150"
+            className="absolute -bottom-px left-0 h-0.5 origin-left bg-[#158277] transition-transform duration-150"
             style={{ width: '100%', transform: `scaleX(${progress})` }}
           />
         </div>
@@ -510,7 +511,7 @@ function StripLinks({
             level >= 2 ? 'px-2 text-[13px]' : 'px-3 text-[14px]',
             // one line; two only when even the smaller size cannot hold the words
             level >= 3 ? 'leading-tight' : 'whitespace-nowrap',
-            l.key === target ? 'text-white' : 'text-white/72 hover:text-white',
+            l.key === target ? 'text-[#157f75]' : 'text-[#4c626c] hover:text-[#157f75]',
           )}
         >
           {t(l.key)}
@@ -519,7 +520,7 @@ function StripLinks({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute bottom-2 h-[3px] rounded-full bg-[#7bd36a] shadow-[0_0_12px_rgba(123,211,106,.7)] transition-[left,width,opacity] duration-300 ease-out',
+          'pointer-events-none absolute bottom-2 h-0.5 rounded-full bg-[#158277] transition-[left,width,opacity] duration-300 ease-out',
           bar ? 'opacity-100' : 'opacity-0',
         )}
         style={bar ? { left: bar.left, width: bar.width } : { left: 0, width: 0 }}

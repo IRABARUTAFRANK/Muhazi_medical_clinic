@@ -51,8 +51,9 @@ export function NavIcon({
   )
 }
 
-/** The count beside the label in the PC sidebar: a pill at the end of the row (today's), and
- *  a small dashed grey one for what is still open from an earlier day (0122). */
+/** The count beside the label in the PC sidebar (deep navy): a pill at the end of the row
+ *  (today's; red when it waits for the person, translucent white for information), and a small
+ *  dashed one for what is still open from an earlier day (0122). */
 export function CountPill({ count }: { count: NavCount }) {
   const { t } = useTranslation()
   return (
@@ -61,7 +62,7 @@ export function CountPill({ count }: { count: NavCount }) {
         <span
           aria-hidden="true"
           title={t('daily.earlierShort', { count: count.earlier })}
-          className="text-ink-3 border-ink-3/60 inline-flex min-w-5 items-center justify-center rounded-full border border-dashed px-1 text-[11px] leading-4 font-semibold tabular-nums"
+          className="rail-pill-earlier inline-flex min-w-5 items-center justify-center rounded-full px-1 text-[11px] leading-4 font-semibold tabular-nums"
         >
           +{countText(count.earlier)}
         </span>
@@ -71,7 +72,7 @@ export function CountPill({ count }: { count: NavCount }) {
           aria-hidden="true"
           className={cn(
             'inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[12px] leading-5 font-semibold tabular-nums',
-            count.urgent ? 'bg-red-dot text-white' : 'bg-card text-ink-2 ring-border ring-1',
+            count.urgent ? 'bg-red-dot text-white' : 'rail-pill',
           )}
         >
           {countText(count.n)}

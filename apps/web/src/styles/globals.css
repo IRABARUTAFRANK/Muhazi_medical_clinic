@@ -27,7 +27,8 @@
 @custom-variant coarse (@media (pointer: coarse));
 
 @theme inline {
-  --font-sans: 'Inter Variable', var(--mmc-font);
+  --font-sans: var(--mmc-font);
+  --font-serif: var(--mmc-font-serif);
 
   --color-primary: var(--mmc-primary);
   --color-primary-hover: var(--mmc-primary-hover);
@@ -86,6 +87,17 @@
   --shadow-card-hover: var(--mmc-shadow-card-hover);
   --shadow-panel: var(--mmc-shadow-panel);
   --radius-lg2: var(--mmc-radius-lg);
+  /* The corners of the design (0246): tags 6 px, buttons and fields 9 px, boxes 12 px,
+     cards 14 px (rounded-lg2). */
+  --radius-sm: 6px;
+  --radius-md: var(--mmc-radius);
+  --radius-lg: 12px;
+
+  --color-rail-ink: var(--mmc-rail-ink);
+  --color-rail-label: var(--mmc-rail-label);
+  --color-rail-active: var(--mmc-rail-active);
+  --color-rail-bar: var(--mmc-rail-bar);
+  --color-rail-line: var(--mmc-rail-line);
 }
 
 @layer base {
@@ -217,18 +229,20 @@
 }
 
 /*
- * Staff console look, on top of brand.css (which keeps the public website's motion and
- * textures). Unlayered so it wins over the same selectors there. The surfaces:
- *   .workspace   the page behind the cards: a soft three-stop gradient with a 22 px dot grid
- *                that drifts slowly (30 s, still under reduced motion)
- *   .topbar      white at 92 % with an 8 px blur, so the workspace shows through
- *   .band-<hue>  a panel or card header: a light gradient from the hue's tint to white
- *   .hero-<hue>  a strong band in the hue (identity band, page banners, side-panel and dialog
- *                headers): hue → deep hue at 135°, white text, a faint dot grid; .hero-clinic is
- *                the clinic's navy → teal
- *   .wash-<hue>  a KPI tile: the hue's tint washing into white at 150°
+ * Staff console look (0246: the clinic's Figma design, "Clinic Dashboard Design"), on top of
+ * brand.css. Unlayered so it wins over the same selectors there. Deep navy carries the
+ * structure (the sidebar, the strong bands), teal the actions, and the page is a calm, flat,
+ * warm off-white: no gradients, no drifting background. The surfaces:
+ *   .workspace   the page behind the cards: the flat canvas
+ *   .topbar      white at 94 % with a 14 px blur
+ *   .band-<hue>  a panel or card header: the card's white (the hue stays in its icon chip)
+ *   .hero-<hue>  a strong band (a person's identity band, side-panel and dialog headers, the
+ *                sign-in card): flat deep navy, white text, a 3 px line in the hue at its left;
+ *                a danger (.hero-coral) is a deep red
+ *   .wash-<hue>  a soft box inside a card: the hue's tint, flat
  *   .lift        a card that is a link: rises 1 px with a deeper shadow on hover (120 ms)
- *   .rail-<group> the sidebar group blocks, each on its group's tint
+ *   .rail-*      the dark navy sidebar: plain group labels, items in a soft blue-grey, the open
+ *                page in white on a lighter navy with a 3 px mint line at its left
  * Hues: teal (the clinic), mint, amber, coral, violet (laboratory), navy (clinical blue), rose,
  * grey (settings, notifications).
  *
@@ -245,36 +259,19 @@
  *   .draw-line       an SVG path (pathLength="1") draws itself; .fade-in-late follows it
  *   .press           0.98 scale while a button is pressed
  */
-@keyframes mmc-ambient {
-  from {
-    background-position:
-      0% 0%,
-      0 0;
-  }
-  to {
-    background-position:
-      100% 100%,
-      0 0;
-  }
-}
 .workspace,
 :root[data-theme='dim'] .workspace {
   background-color: var(--mmc-ws-1);
-  background-image:
-    linear-gradient(160deg, var(--mmc-ws-1) 0%, var(--mmc-ws-2) 45%, var(--mmc-ws-3) 100%),
-    radial-gradient(var(--mmc-ws-dot) 1px, transparent 1.2px);
-  background-size:
-    220% 220%,
-    22px 22px;
-  background-position:
-    0% 0%,
-    0 0;
-  animation: mmc-ambient 30s ease-in-out infinite alternate;
+  background-image: none;
 }
 .topbar {
-  background-color: color-mix(in srgb, var(--mmc-card) 92%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background-color: color-mix(in srgb, var(--mmc-card) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+/* Headings of the console: the design's tight tracking (the public pages set their own). */
+[data-shell] :is(h1, h2) {
+  letter-spacing: -0.02em;
 }
 .card-lift,
 .lift {
@@ -289,47 +286,19 @@
   box-shadow: var(--mmc-shadow-card-hover);
 }
 
-/* Light header bands: the hue's tint fading to the card's white (dim: to the dim card) */
+/* Header bands of cards and panels: the card's own white. The hue names are kept (the pages
+   pass them); the colour of a subject now lives in its icon chip and its tags. */
 .band {
   background-color: var(--mmc-card);
-  background-image: linear-gradient(
-    90deg,
-    var(--band-from, var(--mmc-primary-tint)) 0%,
-    var(--mmc-card) 100%
-  );
-}
-.band-teal {
-  --band-from: var(--mmc-primary-tint);
-}
-.band-mint {
-  --band-from: var(--mmc-green-bg);
-}
-.band-amber {
-  --band-from: var(--mmc-amber-bg);
-}
-.band-coral {
-  --band-from: var(--mmc-red-bg);
-}
-.band-violet {
-  --band-from: var(--mmc-violet-bg);
-}
-.band-navy {
-  --band-from: var(--mmc-blue-bg);
-}
-.band-rose {
-  --band-from: var(--mmc-rose-bg);
-}
-.band-grey {
-  --band-from: var(--mmc-hover);
 }
 
-/* KPI washes: the tint at the top-left corner washing into white by 70 % */
+/* A soft box inside a card (a form that opens in place, a note): the hue's tint, flat and at
+   half strength. The figure tiles of the dashboards are white cards (tileClass, kit-style). */
 .wash {
-  background-color: var(--mmc-card);
-  background-image: linear-gradient(
-    150deg,
-    var(--wash-from, var(--mmc-primary-tint)) 0%,
-    var(--mmc-card) 70%
+  background-color: color-mix(
+    in srgb,
+    var(--wash-from, var(--mmc-primary-tint)) 55%,
+    var(--mmc-card)
   );
 }
 .wash-teal {
@@ -357,134 +326,97 @@
   --wash-from: var(--mmc-hover);
 }
 
-/* Hero bands: the hue to its deep end at 135°, white text, a faint white dot grid over it */
+/* Strong bands: flat deep navy with white text and a 3 px line in the subject's hue at the left
+   edge (drawn as a background, so the band may carry a shadow of its own). */
 .hero {
   color: #fff;
-  background-color: var(--hero-to, var(--mmc-hero-teal));
-  background-image:
-    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.2px),
-    linear-gradient(
-      135deg,
-      var(--hero-from, var(--mmc-hero-navy)) 0%,
-      var(--hero-to, var(--mmc-hero-teal)) 100%
-    );
-  background-size:
-    22px 22px,
-    100% 100%;
+  background-color: var(--hero-bg, var(--mmc-hero-navy));
+  background-image: linear-gradient(
+    90deg,
+    var(--hero-line, var(--mmc-rail-bar)) 0 3px,
+    transparent 3px
+  );
 }
-.hero-clinic {
-  --hero-from: var(--mmc-hero-navy);
-  --hero-to: var(--mmc-hero-teal);
-}
+.hero-clinic,
 .hero-teal {
-  --hero-from: #1f6f8b;
-  --hero-to: var(--mmc-deep-teal);
+  --hero-line: var(--mmc-rail-bar);
 }
 .hero-mint {
-  /* the mint dot (#10b981) under white text was 2.5:1: the hero starts deeper, so the white/20
-     glass chips and white/85 leads read too (3.5:1 and more) */
-  --hero-from: #04805b;
-  --hero-to: var(--mmc-deep-mint);
+  --hero-line: #6fd3a8;
 }
 .hero-amber {
-  --hero-from: var(--mmc-hue-amber);
-  --hero-to: var(--mmc-deep-amber);
+  --hero-line: #f0b657;
 }
+/* a danger keeps its red: the question of a dialog that deletes or cancels */
 .hero-coral {
-  --hero-from: #dc2626;
-  --hero-to: var(--mmc-deep-coral);
+  --hero-bg: #8f2430;
+  --hero-line: #f3a0a6;
 }
 .hero-violet {
-  --hero-from: #7c3aed;
-  --hero-to: var(--mmc-deep-violet);
+  --hero-line: #b9a3df;
 }
 .hero-navy {
-  --hero-from: #2563eb;
-  --hero-to: var(--mmc-deep-navy);
+  --hero-line: #7fb6d3;
 }
 .hero-rose {
-  --hero-from: #db2777;
-  --hero-to: var(--mmc-deep-rose);
+  --hero-line: #eda0c4;
 }
 .hero-grey {
-  --hero-from: var(--mmc-hue-grey);
-  --hero-to: var(--mmc-deep-grey);
+  --hero-line: #9db1ba;
 }
 
-/* The small tag of a page banner's meta row (BannerChip): white glass on a hero band, a grey tag
-   anywhere else, so it never ends up white on a white page */
+/* The small tag of a page header's meta row (BannerChip): a quiet tag on the page, white glass
+   on a strong band */
 .banner-chip {
   color: var(--mmc-text-2);
-  background-color: var(--mmc-hover);
+  background-color: var(--mmc-card);
   border-color: var(--mmc-border);
 }
 .hero .banner-chip {
   color: #fff;
-  background-color: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.25);
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
-/* Sidebar group blocks: each group on its own light tint, its label and active item in the hue */
-.rail-work {
-  --rail-bg: var(--mmc-primary-tint);
-  --rail-ink: var(--mmc-primary);
-  --rail-bar: var(--mmc-primary);
-}
-.rail-patients {
-  --rail-bg: var(--mmc-blue-bg);
-  --rail-ink: var(--mmc-navy-ink);
-  --rail-bar: var(--mmc-blue-dot);
-}
-.rail-finance {
-  --rail-bg: var(--mmc-green-bg);
-  --rail-ink: var(--mmc-green);
-  --rail-bar: var(--mmc-green-dot);
-}
-.rail-stock {
-  --rail-bg: var(--mmc-amber-bg);
-  --rail-ink: var(--mmc-amber);
-  --rail-bar: var(--mmc-yellow-dot);
-}
-.rail-manage {
-  --rail-bg: var(--mmc-violet-bg);
-  --rail-ink: var(--mmc-violet);
-  --rail-bar: var(--mmc-violet-dot);
-}
-.rail-inbox {
-  --rail-bg: var(--mmc-rose-bg);
-  --rail-ink: var(--mmc-rose);
-  --rail-bar: var(--mmc-rose-dot);
-}
-.rail-group {
-  background-color: var(--rail-bg, var(--mmc-hover));
-  border-radius: var(--mmc-radius-lg);
+/* The sidebar (deep navy): its own thin scrollbar, the group labels, the items */
+.rail-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 .rail-label {
-  color: var(--rail-ink, var(--mmc-text-3));
+  color: var(--mmc-rail-label);
 }
 .rail-item {
-  color: var(--mmc-text-2);
+  color: var(--mmc-rail-ink);
   transition:
     color 0.16s ease,
     background-color 0.16s ease,
     box-shadow 0.16s ease;
 }
 .rail-item:hover {
-  color: var(--mmc-text);
-  background-color: color-mix(in srgb, var(--mmc-card) 55%, transparent);
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.055);
 }
 .rail-item[aria-current='page'] {
-  color: var(--rail-ink, var(--mmc-primary));
-  background-color: var(--mmc-card);
-  box-shadow:
-    inset 3px 0 0 var(--rail-bar, var(--mmc-primary)),
-    0 1px 3px rgba(11, 34, 82, 0.08);
+  color: #fff;
+  background-color: var(--mmc-rail-active);
+  box-shadow: inset 3px 0 0 var(--mmc-rail-bar);
+}
+.rail-item:focus-visible {
+  outline: 2px solid var(--mmc-rail-bar);
+  outline-offset: -2px;
+}
+/* a count for information on the navy: translucent white; what is left from an earlier day:
+   a dashed outline */
+.rail-pill {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+.rail-pill-earlier {
+  color: var(--mmc-rail-ink);
+  border: 1px dashed rgba(255, 255, 255, 0.4);
 }
 @media (prefers-reduced-motion: reduce) {
-  .workspace,
-  :root[data-theme='dim'] .workspace {
-    animation: none;
-  }
   .card-lift:hover,
   .lift:hover {
     transform: none;

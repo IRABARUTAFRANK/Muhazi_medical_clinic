@@ -1,105 +1,113 @@
 /* Muhazi Medical Clinic System — design tokens
    Source of truth for the UI. Import once at the app root.
-   The staff app is a dense console with the richness of the first design on top: a soft
-   gradient workspace with a faint dot grid, white cards with 10 px corners and a soft shadow,
-   light tint washes and gradient bands in the subject's hue, the navy→teal hero of the clinic.
-   Controls keep 6 px corners. Every token name stays; the public website has its own look in
-   brand.css. */
+   0246 · The look of the clinic's Figma design ("Clinic Dashboard Design", DESIGN_GUIDE.md):
+   DM Sans everywhere, deep navy for structure (the sidebar, strong bands), teal for the primary
+   action and what is about health, a calm blue-grey canvas behind white cards with 14 px
+   corners, a hair line and a very soft shadow, muted neutrals for supporting text. No gradient
+   washes, no coloured menu groups. Controls have 9 px corners. Every token name stays, so the
+   pages follow without being rewritten. */
 
 :root {
   /* The page paints its own colours in both themes: browsers must not force-darken it. */
   color-scheme: only light;
-  /* Brand / primary — buttons, links, focus rings, the active nav item; never a wash */
-  --mmc-primary: #1f6f8b;
-  --mmc-primary-hover: #185b72;
-  --mmc-primary-tint: #e6f1f5;
+  /* Brand / primary — buttons, links, focus rings, the active item. The design's teal (#158277),
+     a touch deeper so its text also reads at 4.5:1 on its own tint. */
+  --mmc-primary: #147a70;
+  --mmc-primary-hover: #0f665e;
+  --mmc-primary-tint: #e9f5f2;
   --mmc-on-primary: #ffffff;
 
   /* Surfaces & text (light theme) */
-  --mmc-bg: #fbfbfc;
+  --mmc-bg: #f4f7f8; /* the canvas */
   --mmc-card: #ffffff;
-  --mmc-border: #e5e7eb;
-  --mmc-grid: #eceef1; /* row dividers, a shade lighter than the border */
-  --mmc-hover: #f4f5f7;
-  --mmc-text: #1f2328;
-  --mmc-text-2: #4b5563; /* secondary text, sidebar items */
-  --mmc-text-3: #6b7280; /* captions, table headers: 4.8:1 on white */
-  /* muted: placeholders, disabled, decorative icons only; still 3:1 on white, the page and the
-     grey hover / disabled fill (3.2:1), so a placeholder never fades into its box */
-  --mmc-text-4: #838a96;
+  --mmc-border: #e2e9ec; /* the design's line */
+  --mmc-grid: #eef1f3; /* row dividers, a shade lighter than the border */
+  --mmc-hover: #ecf1f3; /* seen on a white card and on the canvas */
+  --mmc-text: #17252e;
+  --mmc-text-2: #405663; /* secondary text */
+  --mmc-text-3: #5f707a; /* captions, table headers: 4.8:1 on the canvas */
+  /* muted: placeholders, disabled, decorative icons only; still 3:1 on white and the canvas */
+  --mmc-text-4: #7f8d96;
 
-  /* Semantic — the health palette, flat. ALWAYS paired with an icon, dot or word, never colour
-     alone. Each hue is a light tint (-bg) with a 1 px border in the same hue for tags, tiles and
-     bands, a dot for the solid colour, and a darker text colour that reads at 4.5:1 on its tint.
-     red = coral (critical, due, refused), yellow = amber (waiting, attention), green = mint
-     (healthy, done, paid), blue = clinical blue (links, information), violet = lavender
-     (laboratory, results), rose (maternity, family planning). */
-  --mmc-red: #b91c1c;
-  --mmc-red-bg: #fee2e2;
-  --mmc-red-dot: #ef4444; /* triage red, critical, sync failed */
+  /* Semantic — the health palette, soft. ALWAYS paired with an icon, dot or word, never colour
+     alone. Each hue is a light tint (-bg) for tags, tiles and bands, a dot for the solid colour,
+     and a darker text colour that reads at 4.5:1 on its tint.
+     red (critical, due, refused), yellow = amber (waiting, attention), green (healthy, done,
+     paid), blue = the design's steel blue (information), violet = lilac (laboratory, results),
+     rose (maternity, family planning). */
+  --mmc-red: #b42a37;
+  --mmc-red-bg: #fbeaec;
+  --mmc-red-dot: #d6454e; /* triage red, critical, sync failed */
   --mmc-yellow: #92400e;
-  --mmc-yellow-bg: #fef3c7;
-  --mmc-yellow-dot: #f59e0b; /* triage yellow, abnormal, needs attention */
+  --mmc-yellow-bg: #fff4dd;
+  --mmc-yellow-dot: #e9a23b; /* triage yellow, abnormal, needs attention */
   --mmc-green: #047857;
-  --mmc-green-bg: #d1fae5;
-  --mmc-green-dot: #10b981; /* triage green, normal, synced, arrived */
-  --mmc-blue: #1d4ed8;
-  --mmc-blue-bg: #dbeafe;
-  --mmc-blue-dot: #2563eb; /* syncing, due, in progress */
+  --mmc-green-bg: #dff3ea;
+  --mmc-green-dot: #2fa37f; /* triage green, normal, synced, arrived */
+  --mmc-blue: #25617d;
+  --mmc-blue-bg: #e8f2f7;
+  --mmc-blue-dot: #327a9b; /* syncing, due, in progress */
   --mmc-orange: #9a3412;
-  --mmc-orange-bg: #ffedd5;
-  --mmc-orange-dot: #f97316; /* offline, provisional */
-  --mmc-rose: #be185d;
-  --mmc-rose-bg: #fce7f3;
-  --mmc-rose-dot: #ec4899; /* maternity, family planning */
+  --mmc-orange-bg: #fdeede;
+  --mmc-orange-dot: #f08a3c; /* offline, provisional */
+  --mmc-rose: #a8366a;
+  --mmc-rose-bg: #fbe9f1;
+  --mmc-rose-dot: #d9609a; /* maternity, family planning */
 
   /* Charts — one colour per subject, everywhere */
-  --mmc-c-money: #1f6f8b;
-  --mmc-c-visits: #059669;
-  --mmc-c-time: #5b6e85;
+  --mmc-c-money: #147a70;
+  --mmc-c-visits: #327a9b;
+  --mmc-c-time: #71808b;
 
   /* Dashboard accents: solid light tints for tiles and chips (never gradients).
-     Navy now reads as the clinical blue; violet as the lavender; amber as the amber above. */
-  --mmc-navy: #1e40af;
-  --mmc-navy-2: #1d4ed8;
-  --mmc-navy-ink: #1e3a8a; /* blue text on the blue tint */
-  --mmc-violet: #6d28d9;
-  --mmc-violet-bg: #ede9fe;
-  --mmc-violet-dot: #8b5cf6;
+     Navy is the design's deep navy; violet its lilac; amber the amber above. */
+  --mmc-navy: #123347;
+  --mmc-navy-2: #17495a;
+  --mmc-navy-ink: #123347; /* navy text on the blue tint */
+  --mmc-violet: #5f4a86;
+  --mmc-violet-bg: #ece6f5;
+  --mmc-violet-dot: #8a6fb3;
   --mmc-amber: #92400e;
-  --mmc-amber-bg: #fef3c7;
-  /* Cards: a 1 px border at 8 % navy plus a soft shadow; link cards lift 1 px on hover */
-  --mmc-shadow-card: 0 6px 18px rgba(11, 34, 82, 0.06);
-  --mmc-shadow-card-hover: 0 10px 24px rgba(11, 34, 82, 0.1);
-  --mmc-shadow-panel: 0 20px 60px rgba(11, 34, 82, 0.22); /* side panels and dialogs */
-  --mmc-card-border: rgba(11, 34, 82, 0.08);
-  --mmc-radius-lg: 10px; /* cards, tiles, panels; controls keep --mmc-radius */
+  --mmc-amber-bg: #fff4dd;
+  /* Cards: the hair line plus a very soft shadow; link cards lift 1 px on hover */
+  --mmc-shadow-card: 0 3px 12px rgba(26, 55, 70, 0.035);
+  --mmc-shadow-card-hover: 0 8px 22px rgba(26, 55, 70, 0.09);
+  --mmc-shadow-panel: 0 20px 60px rgba(12, 41, 58, 0.24); /* side panels and dialogs */
+  --mmc-card-border: #e2e9ec;
+  --mmc-radius-lg: 14px; /* cards, tiles, panels; controls keep --mmc-radius */
 
-  /* The workspace: a soft three-stop gradient with a 22 px dot grid that drifts slowly */
-  --mmc-ws-1: #f3f8fb;
-  --mmc-ws-2: #eef7f2;
-  --mmc-ws-3: #f4f2fb;
-  --mmc-ws-dot: rgba(11, 34, 82, 0.05);
-  /* The sidebar: its own light surface; the clinic block on the navy→teal hero */
-  --mmc-rail: #f7f9fc;
-  --mmc-hero-navy: #0b2252;
-  --mmc-hero-teal: #1f6f8b;
-  /* Deep end of each hue's hero gradient (page banners, panel headers): white text on both ends */
-  --mmc-deep-teal: #134a5e;
-  --mmc-deep-mint: #065f46;
-  --mmc-deep-amber: #92400e;
-  --mmc-deep-coral: #991b1b;
-  --mmc-deep-violet: #5b21b6;
-  --mmc-deep-navy: #1e3a8a;
-  --mmc-deep-rose: #9d174d;
-  --mmc-deep-grey: #334155;
-  /* Each hero starts dark enough that white text, white/85 leads and the white/20 glass chips
-     read at 3:1 or more on its lightest corner */
-  --mmc-hue-amber: #b45309;
-  --mmc-hue-grey: #64748b;
+  /* The workspace: the flat canvas (the three stops and the dot grid of the old look are one
+     colour now; the names stay for the pages that read them) */
+  --mmc-ws-1: #f4f7f8;
+  --mmc-ws-2: #f4f7f8;
+  --mmc-ws-3: #f4f7f8;
+  --mmc-ws-dot: transparent;
+  /* The sidebar: the design's deep navy; its words in the light blue-greys below */
+  --mmc-rail: #0c293a;
+  --mmc-rail-ink: #b3c6cd; /* an item: 8:1 on the navy */
+  --mmc-rail-label: #86a3af; /* a group's label: 5.6:1 */
+  --mmc-rail-active: #17495a; /* the open page's row */
+  --mmc-rail-bar: #51c7b6; /* its bar at the left */
+  --mmc-rail-line: rgba(255, 255, 255, 0.08);
+  --mmc-hero-navy: #0c293a;
+  --mmc-hero-teal: #123347;
+  /* The strong bands (side-panel and dialog headers) are all the deep navy now: the names of the
+     old hues stay for the callers */
+  --mmc-deep-teal: #0c293a;
+  --mmc-deep-mint: #0c293a;
+  --mmc-deep-amber: #0c293a;
+  --mmc-deep-coral: #0c293a;
+  --mmc-deep-violet: #0c293a;
+  --mmc-deep-navy: #0c293a;
+  --mmc-deep-rose: #0c293a;
+  --mmc-deep-grey: #0c293a;
+  --mmc-hue-amber: #123347;
+  --mmc-hue-grey: #123347;
 
-  /* Type */
-  --mmc-font: Inter, 'Segoe UI', system-ui, sans-serif;
+  /* Type: DM Sans (bundled, main.tsx), then the system's own */
+  --mmc-font: 'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, sans-serif;
+  /* The public website's large headings (the design's serif) */
+  --mmc-font-serif: Georgia, 'Times New Roman', serif;
   --mmc-fs-12: 12px;
   --mmc-fs-14: 14px;
   --mmc-fs-16: 16px;
@@ -114,59 +122,61 @@
   --mmc-sp-4: 16px;
   --mmc-sp-6: 24px;
   --mmc-sp-8: 32px;
-  --mmc-radius: 6px;
+  --mmc-radius: 9px;
   --mmc-touch: 44px;
-  --mmc-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); /* menus, sheets and dialogs only */
+  --mmc-shadow: 0 6px 20px rgba(12, 41, 58, 0.1); /* menus, sheets and dialogs only */
 }
 
 /* Dim theme for night use: add data-theme="dim" on <html> */
 :root[data-theme='dim'] {
   color-scheme: dark;
-  --mmc-bg: #0f1115;
-  --mmc-card: #15181d;
-  --mmc-border: #262a31;
-  --mmc-grid: #20242a;
-  --mmc-hover: #1c2026;
-  --mmc-text: #e6e8eb;
-  --mmc-text-2: #b3bac3;
-  --mmc-text-3: #9aa3ad;
-  --mmc-text-4: #7a8290; /* 4.2:1 on the dim hover fill, 4.6:1 on the dim card */
-  --mmc-primary: #5cb3d0;
-  --mmc-primary-hover: #7cc4dc;
-  --mmc-primary-tint: #16303a;
-  --mmc-on-primary: #0b1b22;
+  --mmc-bg: #0b1a22;
+  --mmc-card: #10242f;
+  --mmc-border: #213a47;
+  --mmc-grid: #1a313d;
+  --mmc-hover: #173240;
+  --mmc-text: #e3ecef;
+  --mmc-text-2: #b4c4cb;
+  --mmc-text-3: #94a7b0;
+  --mmc-text-4: #738791;
+  --mmc-primary: #4fc3b3;
+  --mmc-primary-hover: #74d4c6;
+  --mmc-primary-tint: #12383a;
+  --mmc-on-primary: #06231f;
   --mmc-red: #fca5a5;
-  --mmc-red-bg: #2c1a19;
+  --mmc-red-bg: #33191d;
   --mmc-yellow: #fcd34d;
-  --mmc-yellow-bg: #2c2613;
+  --mmc-yellow-bg: #2f2814;
   --mmc-green: #6ee7b7;
-  --mmc-green-bg: #13271f;
-  --mmc-blue: #93c5fd;
-  --mmc-blue-bg: #172338;
+  --mmc-green-bg: #12302a;
+  --mmc-blue: #9dcbe0;
+  --mmc-blue-bg: #153243;
   --mmc-orange: #fdba74;
-  --mmc-orange-bg: #2e2014;
+  --mmc-orange-bg: #33241a;
   --mmc-rose: #f9a8d4;
-  --mmc-rose-bg: #2e1a26;
-  --mmc-c-money: #5cb3d0;
-  --mmc-c-visits: #6ee7b7;
+  --mmc-rose-bg: #331c2a;
+  --mmc-c-money: #4fc3b3;
+  --mmc-c-visits: #7db8d3;
   --mmc-c-time: #9db0c6;
-  --mmc-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --mmc-navy: #93c5fd;
-  --mmc-navy-2: #bfdbfe;
-  --mmc-navy-ink: #bfdbfe;
-  --mmc-violet: #c4b5fd;
-  --mmc-violet-bg: #231f3a;
+  --mmc-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --mmc-navy: #9dcbe0;
+  --mmc-navy-2: #c3e0ec;
+  --mmc-navy-ink: #c3e0ec;
+  --mmc-violet: #c9b8ea;
+  --mmc-violet-bg: #272040;
   --mmc-amber: #fcd34d;
-  --mmc-amber-bg: #2c2613;
-  --mmc-shadow-card: 0 6px 18px rgba(0, 0, 0, 0.35);
-  --mmc-shadow-card-hover: 0 10px 24px rgba(0, 0, 0, 0.5);
+  --mmc-amber-bg: #2f2814;
+  --mmc-shadow-card: 0 3px 12px rgba(0, 0, 0, 0.3);
+  --mmc-shadow-card-hover: 0 8px 22px rgba(0, 0, 0, 0.45);
   --mmc-shadow-panel: 0 20px 60px rgba(0, 0, 0, 0.6);
-  --mmc-card-border: rgba(255, 255, 255, 0.08);
-  --mmc-ws-1: #0f1725;
-  --mmc-ws-2: #0f1d1a;
-  --mmc-ws-3: #141229;
-  --mmc-ws-dot: rgba(255, 255, 255, 0.045);
-  --mmc-rail: #0f1420;
+  --mmc-card-border: #213a47;
+  --mmc-ws-1: #0b1a22;
+  --mmc-ws-2: #0b1a22;
+  --mmc-ws-3: #0b1a22;
+  --mmc-rail: #081620;
+  --mmc-rail-active: #143644;
+  --mmc-hero-navy: #081620;
+  --mmc-hero-teal: #0f2a37;
 }
 
 /* Tabular numbers for money, vitals, times */

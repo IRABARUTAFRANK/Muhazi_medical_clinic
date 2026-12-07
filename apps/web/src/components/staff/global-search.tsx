@@ -420,7 +420,7 @@ export function GlobalSearch({ user, className }: { user: StaffUser; className?:
       }}
       className={cn('relative', className)}
     >
-      <div className="border-border bg-surface text-ink-3 focus-within:border-primary focus-within:ring-primary/20 flex h-9 items-center gap-2 rounded-full border px-3 text-[14px] transition-[border-color,box-shadow] duration-120 focus-within:ring-2">
+      <div className="border-border bg-surface text-ink-3 focus-within:border-primary focus-within:ring-primary/20 focus-within:bg-card flex h-10 items-center gap-2.5 rounded-[10px] border px-3.5 text-[14px] transition-[border-color,box-shadow,background-color] duration-120 focus-within:ring-2">
         {waiting ? (
           <Loader2 size={16} aria-hidden="true" className="animate-spin" />
         ) : (

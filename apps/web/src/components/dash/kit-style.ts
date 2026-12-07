@@ -29,10 +29,10 @@ import { formatNumber, type Role } from '@mmc/shared'
  * The tints are the health palette of tokens.css: teal (the clinic), mint (healthy, done, paid),
  * amber (waiting), coral (critical, due), violet (laboratory), navy (the clinical blue:
  * information), rose (maternity, family planning).
- * The console structure with the first design's richness: white cards with 10 px corners, a 1 px
- * border at 8 % navy and a soft shadow; 16 px semibold titles; tiles on a tint wash with a
- * 1 px border in the hue; header bands as a light gradient in the hue; coloured icon chips and
- * tags. The six "tints" are the subjects the dashboards pass.
+ * The look of the clinic's Figma design (0246): white cards with 14 px corners, a quiet 1 px
+ * line and a faint shadow on a flat off-white page; 16 px semibold titles; white figure tiles;
+ * white header bands; the subject's hue only in its icon chip and its tags. The six "tints" are
+ * the subjects the dashboards pass.
  */
 export const sectionTitle = 'text-[16px] font-semibold text-ink'
 export const card =
@@ -79,16 +79,18 @@ export const tagClass: Record<Hue, string> = {
   navy: 'border-navy/30 bg-blue-bg text-navy-ink',
   rose: 'border-rose/30 bg-rose-bg text-rose',
 }
-/** A tile in the tint: the first design's wash (the tint at the corner fading into white by
- *  70 %, .wash-* in globals.css) with a 1 px border in the hue at 30 %. */
+/** A figure tile (0246, the design's metric card): a white card with the quiet line border of
+ *  every card; the subject's hue lives in the tile's icon chip. Coral alone keeps a tint and a
+ *  red border: it marks what is urgent (an emergency, a long wait). */
+const plainTile = 'border-card-border bg-card'
 export const tileClass: Record<Hue, string> = {
-  teal: 'border-primary/30 wash wash-teal',
-  mint: 'border-green/30 wash wash-mint',
-  amber: 'border-amber/30 wash wash-amber',
+  teal: plainTile,
+  mint: plainTile,
+  amber: plainTile,
   coral: 'border-red/30 wash wash-coral',
-  violet: 'border-violet/30 wash wash-violet',
-  navy: 'border-navy/30 wash wash-navy',
-  rose: 'border-rose/30 wash wash-rose',
+  violet: plainTile,
+  navy: plainTile,
+  rose: plainTile,
 }
 /** The same tint as a solid light background (a selected row, a soft callout), no wash. */
 export const solidTint: Record<Hue, string> = {
@@ -145,14 +147,15 @@ export const tintWash: Record<Hue, string> = {
 export type BandHue = Hue | 'grey' | 'lavender' | 'blue'
 const bandHue = (hue: BandHue) => (hue === 'lavender' ? 'violet' : hue === 'blue' ? 'navy' : hue)
 /**
- * Header band of a panel, card or dialog: a light gradient from the hue's tint to white
- * (classes .band-* in globals.css, dim-aware) under the icon chip and the 16 px title.
- * Side panels, dialogs and page banners use the strong `heroBand`.
+ * Header band of a panel, card or dialog: the card's white (class .band in globals.css) under
+ * the icon chip in the hue and the 16 px title. Side panels and dialogs use the strong
+ * `heroBand`.
  */
 export const headerBand = (hue: BandHue = 'teal') => `band band-${bandHue(hue)}`
 /**
- * Strong band in the hue (`linear-gradient(135deg, hue, hue-deep)`, white text, a faint dot
- * grid): the identity band, page banners, side-panel and dialog headers (.hero-* in globals.css).
+ * Strong band: flat deep navy with white text and a 3 px line in the hue at its left (a danger
+ * is deep red): a person's identity band, side-panel and dialog headers (.hero-* in
+ * globals.css).
  */
 export const heroBand = (hue: BandHue = 'teal') => `hero hero-${bandHue(hue)}`
 

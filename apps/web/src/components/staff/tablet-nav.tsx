@@ -67,10 +67,10 @@ export function TabletNav({ nav, activeId, onMore }: TabletNavProps) {
           >
             <NavIcon id={n.id} name={n.icon} size={20} count={count} />
             {/* a two-word label (My prescriptions) wraps onto a second line, a long name (Laboratory
-                Test Directory) onto a third and, in Kinyarwanda, a fourth: the bar is in
+                Test Directory) onto a third and, in Kinyarwanda, a fourth or a fifth: the bar is in
                 the page's flow, so it grows with it; a word longer than the tab (a very narrow
                 phone) breaks at a syllable, with a hyphen (softBreaks) */}
-            <span className="line-clamp-4 max-w-full text-center leading-[1.15] [text-wrap:balance] wrap-break-word hyphens-auto">
+            <span className="line-clamp-5 max-w-full text-center leading-[1.15] tracking-[-0.01em] [text-wrap:balance] wrap-break-word hyphens-auto">
               {softBreaks(t(n.labelKey), i18n.language)}
             </span>
           </StaffLink>

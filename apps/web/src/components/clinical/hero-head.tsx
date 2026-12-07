@@ -5,9 +5,8 @@ import { heroBand, type BandHue } from '@/components/dash/kit-style'
 
 /*
  * The identity band of a person's screens (the visit page, the patient file, the sign-in card):
- * the hero of the first design on the console structure. A strong gradient in the hue with a
- * faint dot grid (heroBand of kit-style), white text, a large icon at 10 % on the right, the
- * tags as glass pills. Actions never sit on the band: they go on the white row under it.
+ * flat deep navy with a 3 px line in the hue at its left (0246; heroBand of kit-style), white
+ * text, a large icon at 10 % on the right, the tags as glass pills. Actions never sit on the band: they go on the white row under it.
  */
 export function HeroHead({
   icon: IconC,
@@ -17,7 +16,7 @@ export function HeroHead({
 }: {
   /** The large watermark icon on the right (the role or subject of the band). */
   icon: LucideIcon
-  /** A subject's hue; left out, the clinic's navy → teal identity gradient. */
+  /** A subject's hue (the line at the band's left); left out, the clinic's mint line. */
   hue?: BandHue
   className?: string
   children: ReactNode

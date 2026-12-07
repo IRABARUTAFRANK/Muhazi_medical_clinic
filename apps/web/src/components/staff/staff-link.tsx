@@ -17,7 +17,9 @@ interface StaffLinkProps {
 
 /** Typed router link for staff navigation targets stored as plain strings in sample data. */
 export function StaffLink({ to, search, ...rest }: StaffLinkProps) {
-  if (to === '/app') return <Link to="/app" {...rest} />
+  // exact: the router marks a link as the open page (aria-current) for every address under it,
+  // and every staff page is under /app: Home would look open on all of them
+  if (to === '/app') return <Link to="/app" activeOptions={{ exact: true }} {...rest} />
   if (to === '/app/dashboard') return <Link to="/app/dashboard" {...rest} />
   if (to === '/app/visit' && search && 'encounter' in search)
     return <Link to="/app/visit" search={search} {...rest} />
@@ -36,5 +38,5 @@ export function StaffLink({ to, search, ...rest }: StaffLinkProps) {
     return <Link to="/app/stock" search={(tab ? { tab } : {}) as { tab?: 'stock' }} {...rest} />
   }
   const section = to.replace(/^\/app\//, '')
-  return <Link to="/app/$section" params={{ section }} {...rest} />
+  return <Link to="/app/$section" params={{ section }} activeOptions={{ exact: true }} {...rest} />
 }

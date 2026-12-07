@@ -66,7 +66,7 @@ const FOCUSABLE =
  * corners and a deep soft shadow, a 1 px left border plus a 3 px coloured edge in the subject's
  * hue, over a dim overlay. It slides in over 220 ms, closes on Escape, on the overlay and on
  * the × button, moves the focus inside (and back where it was on close), keeps Tab inside and
- * locks the page's scroll behind it. The header (56 px) is the hue's hero band (gradient, white
+ * locks the page's scroll behind it. The header (56 px) is the hue's strong band (flat deep navy, white
  * text): a 32 px white-glass icon chip, the title at 18 px semibold, a 13 px subtitle, and on
  * the right "Open full page" when a route exists, then ×. The body scrolls; the footer appears
  * only when a form needs Save / Cancel.

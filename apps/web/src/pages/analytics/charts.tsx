@@ -12,8 +12,8 @@ import { niceScale } from './format'
 
 /** The series colours: --an-1 … --an-4 and --an-other, light and dim theme. */
 export const SERIES_CSS = `
-.mmc-analytics{--an-1:#1a7aa3;--an-2:#d0661a;--an-3:#7a5ce0;--an-4:#2f8f5b;--an-other:#8794a3;--an-line:var(--mmc-text)}
-:root[data-theme='dim'] .mmc-analytics{--an-1:#2f95c0;--an-2:#d47535;--an-3:#8f78ec;--an-4:#3fa66d;--an-other:#6b7a8c}
+.mmc-analytics{--an-1:#158277;--an-2:#d0661a;--an-3:#7462b8;--an-4:#327a9b;--an-other:#8794a3;--an-line:var(--mmc-text)}
+:root[data-theme='dim'] .mmc-analytics{--an-1:#4fc3b3;--an-2:#d47535;--an-3:#9d8ae0;--an-4:#5aa4c4;--an-other:#6b7a8c}
 `
 export const SERIES = ['var(--an-1)', 'var(--an-2)', 'var(--an-3)', 'var(--an-4)'] as const
 export const OTHER = 'var(--an-other)'

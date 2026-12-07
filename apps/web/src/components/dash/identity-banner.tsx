@@ -9,15 +9,15 @@ import { useDayNames } from '@/lib/hooks'
 import { roleLabel } from '@/lib/roles'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
-import { heroBand, lookFor, stripeClass } from './kit-style'
+import { lookFor, stripeClass, tagClass, tintClass } from './kit-style'
 
 /*
- * Identity header, the first thing under the top bar on every dashboard: who is signed in
- * (name, 24 px white), as what (role tag with its icon), where (department, position, station)
- * and the staff ID, so a shared screen never leaves doubt about whose session it is. The first
- * design's hero: the clinic's navy → teal gradient with a faint dot grid and the role's icon
- * large and faint at the right; the tags are white glass pills; the date and the clinic's
- * open state sit at the right, the open state as a pill with a breathing dot.
+ * Identity header, the first thing under the top bar on every dashboard (0246, the design's
+ * "welcome row", set straight on the page): the day and the date as a small teal line, the
+ * greeting as the page's large heading, then who is signed in (the full name), as what (role
+ * tag with its icon), where (department, position, station) and the staff ID, so a shared
+ * screen never leaves doubt about whose session it is. The clinic's open state sits at the
+ * right as a tag with a breathing dot.
  */
 
 type Position = 'head' | 'assistant' | 'member'
@@ -69,28 +69,17 @@ export function IdentityBanner({ user, greeting }: { user: StaffUser; greeting: 
   return (
     <section
       aria-label={t('identity.aria', { name: user.name })}
-      className={cn(
-        'anim-enter shadow-card rounded-lg2 relative flex flex-none flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden py-4 pr-4 pl-4',
-        heroBand('teal'),
-        'hero-clinic',
-      )}
+      className="anim-enter relative flex flex-none flex-wrap items-center gap-x-4 gap-y-3 py-1"
     >
-      {/* the role's icon, large and faint, at the right edge of the hero */}
-      <RoleIcon
-        size={140}
-        strokeWidth={1.5}
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-6 right-4 text-white/10"
-      />
       <span className="relative flex-none">
         <Avatar
           name={user.name}
           size="xl"
-          className="border-white/30 bg-white/15 text-white backdrop-blur-[2px]"
+          className={cn('border-transparent', tintClass[look.tint])}
         />
         <span
           className={cn(
-            'absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full text-white ring-2 ring-white/60',
+            'ring-surface absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full text-white ring-2',
             stripeClass[look.tint],
           )}
         >
@@ -99,11 +88,21 @@ export function IdentityBanner({ user, greeting }: { user: StaffUser; greeting: 
       </span>
 
       <div className="relative min-w-[180px] flex-1">
-        <h1 className="m-0 text-[24px] leading-8 font-semibold break-words text-white">
-          {user.name}
+        <p className="text-primary m-0 flex items-center gap-1.5 text-[12px] leading-5 font-bold tracking-[0.08em] uppercase">
+          <CalendarDays size={13} aria-hidden="true" />
+          {dayNames.long[now.getDay()]} {formatDate(now)}
+        </p>
+        <h1 className="text-ink m-0 text-[24px] leading-8 font-semibold tracking-[-0.03em] break-words sm:text-[28px] sm:leading-9">
+          {greeting}
         </h1>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex min-h-6 max-w-full items-center gap-1 rounded border border-white/30 bg-white/25 px-2 py-[3px] text-[12px] leading-[1.25] font-semibold text-white">
+          <span className="text-ink mr-1 text-[14px] font-semibold break-words">{user.name}</span>
+          <span
+            className={cn(
+              'inline-flex min-h-6 max-w-full items-center gap-1 rounded-sm border px-2 py-[3px] text-[12px] leading-[1.25] font-semibold',
+              tagClass[look.tint],
+            )}
+          >
             <RoleIcon size={12} aria-hidden="true" />
             {roleLabel(user, t, specialty)}
           </span>
@@ -134,42 +133,35 @@ export function IdentityBanner({ user, greeting }: { user: StaffUser; greeting: 
         </div>
       </div>
 
-      <div className="relative flex flex-row flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-white/85 sm:flex-col sm:items-end sm:gap-y-1">
-        <span>{greeting}</span>
-        <span className="inline-flex items-center gap-1.5">
-          <CalendarDays size={14} aria-hidden="true" className="text-white/70" />
-          {dayNames.long[now.getDay()]} {formatDate(now)}
-        </span>
-        {status && (
+      {status && (
+        <span
+          className={cn(
+            'inline-flex min-h-7 items-center gap-1.5 rounded-full border px-3 py-0.5 text-[12px] leading-tight font-semibold',
+            status.open
+              ? 'border-green/25 bg-green-bg text-green'
+              : 'border-red/25 bg-red-bg text-red',
+          )}
+        >
           <span
+            // open: the dot breathes (the clinic is live)
             className={cn(
-              'inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 text-[12px] leading-none font-semibold',
-              status.open
-                ? 'border-green-dot/40 bg-green-dot/25 text-white'
-                : 'border-red-dot/40 bg-red-dot/30 text-white',
+              'size-1.5 rounded-full',
+              status.open ? 'bg-green-dot text-green-dot anim-pulse-dot' : 'bg-red-dot',
             )}
-          >
-            <span
-              // open: the dot breathes (the clinic is live)
-              className={cn(
-                'size-1.5 rounded-full',
-                status.open ? 'bg-green-dot text-green-dot anim-pulse-dot' : 'bg-red-dot',
-              )}
-              aria-hidden="true"
-            />
-            {t(status.open ? 'dashboard.clinicOpen' : 'dashboard.clinicClosed')}
-          </span>
-        )}
-      </div>
+            aria-hidden="true"
+          />
+          {t(status.open ? 'dashboard.clinicOpen' : 'dashboard.clinicClosed')}
+        </span>
+      )}
     </section>
   )
 }
 
-/** White glass pill on the hero: department, position, station, staff ID. */
+/** Quiet white tag on the page: department, position, station, staff ID. */
 function Chip({ icon: IconC, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    <span className="inline-flex h-6 items-center gap-1 rounded border border-white/25 bg-white/20 px-2 text-[12px] leading-none font-medium text-white">
-      <IconC size={12} aria-hidden="true" className="text-white/80" />
+    <span className="border-border bg-card text-ink-2 inline-flex min-h-6 items-center gap-1 rounded-sm border px-2 py-0.5 text-[12px] leading-tight font-medium">
+      <IconC size={12} aria-hidden="true" className="text-ink-3" />
       {children}
     </span>
   )

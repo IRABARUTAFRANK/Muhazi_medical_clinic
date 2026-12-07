@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import type { StaffUser, SyncState } from '@mmc/shared'
 import { LangSwitch } from '@/components/public/lang-switch'
 import { Logo } from '@/components/public/logo'
-import { cn } from '@/lib/utils'
 import { GlobalSearch } from './global-search'
 import { NotificationBell } from './notification-bell'
 import { SyncBadge } from './sync-badge'
@@ -19,60 +18,51 @@ interface TopBarProps {
 }
 
 /**
- * Top bar on every staff screen: 48 px, white at 92 % with an 8 px blur so the workspace's
- * gradient shows through (.topbar), a 1 px bottom border. On a PC the sidebar
- * carries the logo, so the bar starts with the breadcrumb ("Clinic / Group / Page"), then the
- * search pill, sync state, bell, user menu and the language switch. Tablets and phones have
+ * Top bar on every staff screen (0246, the design's): 60 px on a PC (the height of the
+ * sidebar's clinic block), white at 94 % with a 14 px blur (.topbar), a 1 px bottom border. On a PC the sidebar
+ * carries the logo, so the bar starts with the search field, then (wide screens) "Group / Page", then the
+ * search field, sync state, bell, user menu and the language switch. Tablets and phones have
  * no sidebar: the logo comes first, and the search gets a second row.
  */
 export function TopBar({ user, sync, onOpenSheet, title, group }: TopBarProps) {
   const { t } = useTranslation()
   return (
     <header className="topbar border-border relative z-[6] flex-none border-b">
-      {/* PC: one 48 px row */}
-      <div className="pc:flex hidden h-12 items-center gap-3 px-4">
-        {/* the breadcrumb takes the free space, so nothing is cut while there is room */}
-        <span className="text-ink-3 flex min-w-0 flex-1 items-center gap-1.5 text-[14px]">
-          {/* the clinic's name is in the sidebar's header right beside it: it shows on a wide
-              screen only (1600 px) and is the first to be shortened; the group keeps its words up
-              to 40 % of the line; the page's name (long in French and Kinyarwanda) takes a
-              second line before anything of it is cut */}
-          <span className="wide:inline hidden min-w-0 shrink-[100] truncate">
-            {t('app.clinicName')}
-          </span>
+      {/* PC: one 60 px row */}
+      <div className="pc:flex hidden h-15 items-center gap-3 px-5 xl:px-6">
+        {/* the search comes first, as in the design, and gives its room back when the row is
+            short */}
+        <GlobalSearch user={user} className="max-w-[440px] min-w-[180px] flex-[0_1_440px]" />
+        {/* where the person is ("Group / Page"): on a wide screen only (1600 px). The sidebar
+            marks the open page and the page carries its own large title, so a laptop keeps the
+            row for the search and the person */}
+        <span className="text-ink-3 wide:flex hidden min-w-0 flex-1 items-center gap-1.5 text-[14px]">
           {group && group !== title && (
             <>
-              <span className="text-ink-4 wide:inline hidden" aria-hidden="true">
+              <span className="max-w-[40%] flex-none truncate">{group}</span>
+              <span className="text-ink-4" aria-hidden="true">
                 /
               </span>
-              <span className="max-w-[40%] flex-none truncate">{group}</span>
             </>
           )}
           {title && (
-            <>
-              <span
-                className={cn('text-ink-4', !(group && group !== title) && 'wide:inline hidden')}
-                aria-hidden="true"
-              >
-                /
-              </span>
-              {/* a long page name (Répertoire des examens de laboratoire) takes a second line
-                  of the 48 px row instead of being cut */}
-              <span
-                className="text-ink line-clamp-2 min-w-0 leading-[1.15] font-medium [text-wrap:balance]"
-                title={title}
-              >
-                {title}
-              </span>
-            </>
+            // a long page name (Répertoire des examens de laboratoire) takes a second line of
+            // the row instead of being cut
+            <span
+              className="text-ink line-clamp-2 min-w-0 leading-[1.15] font-medium [text-wrap:balance]"
+              title={title}
+            >
+              {title}
+            </span>
           )}
         </span>
-        <GlobalSearch user={user} className="w-[min(320px,20vw)] min-w-[180px] flex-none" />
-        <SyncBadge state={sync} />
-        <NotificationBell user={user} />
-        <UserMenu user={user} />
-        <span className="hidden xl:inline-flex">
-          <LangSwitch size="sm" />
+        <span className="ml-auto flex flex-none items-center gap-3">
+          <SyncBadge state={sync} />
+          <NotificationBell user={user} />
+          <UserMenu user={user} />
+          <span className="hidden flex-none xl:inline-flex">
+            <LangSwitch size="sm" />
+          </span>
         </span>
       </div>
       {/* Tablet and phone: two rows. Phones keep only the logo, bell and person on the first

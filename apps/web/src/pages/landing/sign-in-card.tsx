@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { ArrowRight, IdCard } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { normalizeStaffId } from '@mmc/shared'
 import { Button } from '@/components/ui/button'
@@ -10,7 +10,8 @@ import { useSession } from '@/store/session'
 /**
  * Step 1 of the staff sign-in, on the public landing page: the employee types the staff ID the
  * manager gave them. Only a known, active ID opens the login page (username + PIN, then the
- * e-mailed code). Nothing about the employee is shown here.
+ * e-mailed code). Nothing about the employee is shown here. The white form sits in the navy
+ * "Staff sign in" panel of the homepage (0247), which carries its title and its note.
  */
 export function SignInCard() {
   const { t } = useTranslation()
@@ -44,17 +45,8 @@ export function SignInCard() {
       id="signin"
       onSubmit={onSubmit}
       aria-label={t('landing.signin.title')}
-      className="text-ink flex min-w-0 scroll-mt-24 flex-col gap-3.5 rounded-2xl border border-white/60 bg-white p-6 shadow-[0_24px_64px_rgba(11,34,82,.35)]"
+      className="text-ink flex min-w-0 scroll-mt-44 flex-col gap-3.5 rounded-xl bg-white p-5 sm:p-6"
     >
-      <div className="flex items-center gap-3">
-        <span className="icon-gradient inline-flex size-11 flex-none items-center justify-center rounded-xl text-white">
-          <IdCard size={22} strokeWidth={2} aria-hidden="true" />
-        </span>
-        <span className="min-w-0">
-          <span className="block text-lg font-bold">{t('landing.signin.title')}</span>
-          <span className="text-ink-3 text-[13px]">{t('landing.signin.sub')}</span>
-        </span>
-      </div>
       <Field
         label={t('landing.signin.staffId')}
         value={staffId}
@@ -77,7 +69,6 @@ export function SignInCard() {
         {busy ? t('landing.signin.checking') : t('landing.signin.continue')}
         <ArrowRight size={18} aria-hidden="true" />
       </Button>
-      <p className="text-ink-3 m-0 text-center text-xs">{t('landing.signin.note')}</p>
     </form>
   )
 }

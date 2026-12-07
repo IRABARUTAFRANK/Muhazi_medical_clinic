@@ -15,10 +15,10 @@ import { useCountUp } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /*
- * Dashboard kit: KPI tiles on a tint wash with a coloured icon chip, white panels with a soft
- * shadow and a 40 px gradient header band in their hue, 16 px section titles, coloured tags and
- * 40 px list rows. Every dashboard (manager, head of station, front desk, nursing) is built from
- * these so they share one look: 10 px corners, soft shadows, light washes and bands. Motion is
+ * Dashboard kit (0246, the look of the clinic's Figma design): white figure tiles with a
+ * coloured icon chip, white panels with a faint shadow and a white header band, 16 px section
+ * titles, coloured tags and 40 px list rows. Every dashboard (manager, head of station, front
+ * desk, nursing) is built from these so they share one look: 14 px corners, quiet lines. Motion is
  * small and purposeful: tiles and panels enter staggered (anim-enter with --i), a figure counts
  * up once, a sparkline draws itself; a tile that is a link lifts 1 px on hover.
  */

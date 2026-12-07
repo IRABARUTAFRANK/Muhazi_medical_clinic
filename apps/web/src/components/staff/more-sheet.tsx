@@ -120,17 +120,18 @@ export function MoreSheet({ user, nav = [], activeId, sync, onClose }: MoreSheet
           {sync && <SyncBadge state={sync} />}
         </div>
         {groups.length > 0 && <div className="border-border my-2 border-t" />}
-        {/* the same group blocks as the PC sidebar: each on its tint, the active tile white */}
+        {/* the same groups as the PC sidebar, on the white sheet: a plain label, then the
+            group's entries as tiles; the open page's tile in the teal tint */}
         {groups.map((g) => (
           <div
             key={g.id}
             role="group"
             aria-labelledby={`sheet-group-${g.id}`}
-            className={cn('rail-group mb-2.5 p-2', `rail-${g.id}`)}
+            className="mb-3 px-1"
           >
             <div
               id={`sheet-group-${g.id}`}
-              className="rail-label mb-1.5 px-1 text-[11px] font-semibold tracking-[0.06em] uppercase"
+              className="text-ink-3 mb-1.5 px-1 text-[11px] font-bold tracking-[0.12em] uppercase"
             >
               {t(g.labelKey)}
             </div>
@@ -143,8 +144,10 @@ export function MoreSheet({ user, nav = [], activeId, sync, onClose }: MoreSheet
                   aria-current={n.id === activeId ? 'page' : undefined}
                   aria-label={navLinkLabel(t, t(n.labelKey), navCountOf(n, counts))}
                   className={cn(
-                    'rail-item flex min-h-16 flex-col items-center justify-center gap-1 rounded-md px-1 text-center text-[12px] font-medium no-underline',
-                    n.id === activeId && 'shadow-card',
+                    'border-border flex min-h-16 flex-col items-center justify-center gap-1 rounded-md border px-1 text-center text-[12px] font-medium no-underline transition-colors duration-120',
+                    n.id === activeId
+                      ? 'border-primary/30 bg-primary-tint text-primary'
+                      : 'bg-card text-ink-2 hover:bg-hover hover:text-ink',
                   )}
                 >
                   <NavIcon id={n.id} name={n.icon} size={20} count={navCountOf(n, counts)} />

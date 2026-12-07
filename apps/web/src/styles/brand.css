@@ -1,148 +1,66 @@
 /*
- * Public-site brand layer, derived from the clinic logo:
- * royal blue lettering, bright green hills, sky-blue lake, a sun of gold.
- * Scoped to `.theme-public` so the staff app keeps the calmer design tokens.
+ * Public-site layer (0247): the look of the clinic's Figma design ("Clinic Dashboard Design",
+ * HomePage). Deep navy for what holds the page together, teal for what acts, a calm off-white
+ * behind, serif display headings (Georgia, `font-serif`) over DM Sans. No gradients, no
+ * floating blobs: the page stands still. Scoped to `.theme-public`; the staff app reads the
+ * same palette from tokens.css.
  */
 :root {
-  --brand-blue: #1d4fae;
-  --brand-blue-deep: #133a86;
-  --brand-blue-bright: #2f6fe0;
-  --brand-navy: #0f2f6e;
-  --brand-navy-deep: #0b2252;
-  --brand-green: #37a935;
-  --brand-green-deep: #2a8a2a;
-  --brand-green-light: #7bd36a;
-  --brand-sky: #39a9df;
+  --brand-blue: #158277;
+  --brand-blue-deep: #0f6c63;
+  --brand-blue-bright: #1b9488;
+  --brand-navy: #123347;
+  --brand-navy-deep: #0c293a;
+  --brand-green: #158277;
+  --brand-green-deep: #147a70;
+  --brand-green-light: #71cabc;
+  --brand-sky: #51c7b6;
   --brand-gold: #f6c544;
 }
 
-/* Public pages: primary becomes the logo blue, everything else keeps the tokens. */
+/* Public pages always wear the light palette of the design, whatever theme a member of staff
+   chose on this device. */
 .theme-public {
-  --mmc-primary: var(--brand-blue);
-  --mmc-primary-hover: #17428f;
-  --mmc-primary-tint: #e7eefb;
-  --mmc-blue: var(--brand-blue);
-  --mmc-blue-bg: #e7eefb;
-  --mmc-blue-dot: var(--brand-blue);
+  --mmc-primary: #147a70;
+  --mmc-primary-hover: #0f665e;
+  --mmc-primary-tint: #e9f5f2;
+  --mmc-on-primary: #ffffff;
 }
 
 /* ---------- surfaces ---------- */
-.hero-gradient {
-  background:
-    radial-gradient(1100px 560px at 88% -12%, rgba(57, 169, 223, 0.6), transparent 62%),
-    radial-gradient(900px 520px at -8% 112%, rgba(55, 169, 53, 0.65), transparent 60%),
-    linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-blue) 52%, #1f7a3f 100%);
-}
-.dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 85%);
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 85%);
-}
-.blob {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(64px);
-  opacity: 0.55;
-  pointer-events: none;
-  will-change: transform;
-}
-.glass {
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-.soft-gradient {
-  background: linear-gradient(180deg, #f5f9ff 0%, #f2fbf3 100%);
-}
-.doctors-gradient {
-  background: linear-gradient(180deg, #eef5ff 0%, #ffffff 55%, #f3fbf4 100%);
-}
-.band-gradient {
-  background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-blue) 60%, #1f6f3f 100%);
-}
 .footer-gradient {
-  background: linear-gradient(180deg, var(--brand-navy) 0%, var(--brand-navy-deep) 100%);
+  background: var(--brand-navy-deep);
 }
 .brand-bar {
-  background: linear-gradient(
-    90deg,
-    var(--brand-green) 0%,
-    var(--brand-sky) 50%,
-    var(--brand-blue) 100%
-  );
+  background: var(--brand-green);
 }
+/* an icon's tile: the soft teal square of the design (it was a blue-to-green gradient) */
 .icon-gradient {
-  background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-green) 100%);
-  box-shadow: 0 8px 20px rgba(29, 79, 174, 0.22);
-}
-.step-gradient {
-  background: linear-gradient(135deg, var(--brand-blue-bright) 0%, var(--brand-green) 100%);
+  background: #e9f5f2;
+  color: #258174;
 }
 .card-glow {
-  border: 1px solid var(--mmc-border);
+  border: 1px solid #e0e9e6;
+  box-shadow: 0 10px 35px rgba(26, 66, 68, 0.04);
   transition:
-    transform 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease;
 }
 /* hover never moves an element: moved away from the pointer it loses the hover, drops back under
    it and shakes */
 .card-glow:hover {
-  border-color: rgba(29, 79, 174, 0.35);
-  box-shadow: 0 18px 44px rgba(19, 58, 134, 0.14);
-}
-
-/* ---------- buttons on the hero ---------- */
-.btn-brand-green {
-  background: linear-gradient(135deg, var(--brand-green) 0%, var(--brand-green-deep) 100%);
-  border-color: transparent;
-  color: #fff;
-  box-shadow: 0 12px 28px rgba(55, 169, 53, 0.35);
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
-}
-.btn-brand-green:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 16px 34px rgba(55, 169, 53, 0.42);
-  color: #fff;
-}
-.btn-glass {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.4);
-  color: #fff;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-.btn-glass:hover {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff;
+  border-color: #c5ddd7;
+  box-shadow: 0 16px 40px rgba(26, 66, 68, 0.09);
 }
 
 /* ---------- text ---------- */
-.text-shine {
-  background: linear-gradient(
-    90deg,
-    var(--brand-green-light) 0%,
-    #d7f7cf 25%,
-    var(--brand-green-light) 50%,
-    #9fd9f2 75%,
-    var(--brand-green-light) 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: mmc-shimmer 7s linear infinite;
-}
+/* the small teal line above a section's title */
 .eyebrow {
   color: var(--brand-green-deep);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
   text-transform: uppercase;
 }
 
@@ -256,34 +174,10 @@
   transition-delay: 0.24s;
 }
 
-/* ---------------------------------------------------------------- staff workspace (Figma: Manager Dashboard v2)
-   The rail and the top bar form one navy frame; the workspace is a calm, flat sky blue with a
-   faint dot texture so white cards read as cards. No gradient, no moving colour. */
-.topbar-gradient {
-  background: linear-gradient(90deg, var(--mmc-navy) 0%, var(--mmc-navy-2) 55%, #15567a 100%);
-}
-.workspace {
-  background-color: #e4f1fb; /* sky blue, 1.0 : 1.08 against white cards */
-  background-image: radial-gradient(rgba(31, 111, 139, 0.1) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-:root[data-theme='dim'] .workspace {
-  background-color: #0e1f33;
-  background-image: radial-gradient(rgba(92, 179, 208, 0.12) 1px, transparent 1px);
-}
 /* A page scrolls inside its <main> column: the cards in it keep their full height. Without this
    a card with overflow-hidden may shrink to a thin strip when the page is long. */
 .workspace main.overflow-auto > * {
   flex-shrink: 0;
-}
-.glass-dark {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-.glass-dark:hover {
-  background: rgba(255, 255, 255, 0.16);
 }
 
 /* ---------------------------------------------------------------- motion system (staff area)
@@ -404,30 +298,12 @@
   }
 }
 
-/* Marquee (insurers) */
-.marquee {
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-track {
-  display: flex;
-  gap: 12px;
-  width: max-content;
-  animation: mmc-marquee 32s linear infinite;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .anim-float,
   .anim-float-slow,
   .anim-drift,
   .anim-drift-2,
-  .anim-rise,
-  .text-shine,
-  .marquee-track {
+  .anim-rise {
     animation: none;
   }
   .pulse-ring::after {
@@ -438,8 +314,7 @@
     transform: none;
     transition: none;
   }
-  .card-glow:hover,
-  .btn-brand-green:hover {
+  .card-glow:hover {
     transform: none;
   }
 }
@@ -457,101 +332,18 @@
     zoom: 1 !important;
     display: block !important;
   }
-  [data-shell] > div > header,
+  [data-shell] header.topbar,
   [data-shell] nav,
   [data-shell] [aria-label][class*='pc:hidden'] {
     display: none !important;
   }
   [data-shell] .workspace,
   [data-shell] .workspace > main,
+  [data-shell-main],
   [data-shell-body] {
     display: block !important;
     overflow: visible !important;
     min-height: 0 !important;
-  }
-}
-
-/* ---------------------------------------------------------------- home hero with photo
-   assets/home page image.jpg (web copies: /hero.jpg, /hero-small.jpg). The photo is light,
-   so a navy tint from the left carries the white text; the instruments stay visible on the
-   right. Slow Ken Burns zoom and one soft sheen sweep; both stop under reduced motion. */
-.hero-photo {
-  background: #0b2252;
-  isolation: isolate;
-}
-.hero-photo-img {
-  position: absolute;
-  inset: 0;
-  z-index: -3;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 70% 45%;
-  transform-origin: 72% 55%;
-  animation: hero-zoom 26s ease-in-out infinite alternate;
-}
-.hero-photo-tint {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background:
-    linear-gradient(
-      100deg,
-      rgba(11, 34, 82, 0.96) 0%,
-      rgba(11, 34, 82, 0.9) 34%,
-      rgba(19, 48, 107, 0.62) 58%,
-      rgba(19, 48, 107, 0.18) 82%,
-      rgba(19, 48, 107, 0.05) 100%
-    ),
-    linear-gradient(0deg, rgba(11, 34, 82, 0.55) 0%, transparent 35%),
-    radial-gradient(700px 420px at 0% 100%, rgba(55, 169, 53, 0.35), transparent 70%);
-}
-.hero-photo-sheen {
-  position: absolute;
-  inset: -20% -40%;
-  z-index: -1;
-  background: linear-gradient(
-    110deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.1) 50%,
-    transparent 60%
-  );
-  animation: hero-sheen 9s ease-in-out 1.2s infinite;
-  pointer-events: none;
-}
-@keyframes hero-zoom {
-  from {
-    transform: scale(1.02) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
-  }
-}
-@keyframes hero-sheen {
-  0% {
-    transform: translateX(-60%);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  45%,
-  100% {
-    transform: translateX(60%);
-    opacity: 0;
-  }
-}
-@media (max-width: 760px) {
-  .hero-photo-tint {
-    background:
-      linear-gradient(180deg, rgba(11, 34, 82, 0.72) 0%, rgba(11, 34, 82, 0.92) 55%),
-      radial-gradient(500px 300px at 0% 100%, rgba(55, 169, 53, 0.35), transparent 70%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-photo-img,
-  .hero-photo-sheen {
-    animation: none;
   }
 }
 

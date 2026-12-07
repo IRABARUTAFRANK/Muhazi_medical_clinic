@@ -4,13 +4,14 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /**
- * Buttons of the console: 36 px high (sm 32, lg 40), 6 px corners, a 1 px border, 14 px medium
+ * Buttons of the console: 36 px high (sm 32, lg 40), 9 px corners, a 1 px border, 14 px medium
  * text. The owner asked that everything that acts stands out from the white, so controls (and
  * only controls) carry colour:
- * - the solid variants are a subtle vertical gradient in their hue with a 1 px darker border:
- *   `primary` teal (create, register, save), `success` mint (pay, confirm, done, hand over),
- *   `danger-solid` coral (delete, void), `warning` amber with dark text (hold, return),
- *   `info` clinical blue (details, information); hover is 4 % lighter, press scales to 0.98;
+ * - the solid variants are flat in their hue (0246, the design's: no gradient), semibold:
+ *   `primary` the design's teal with a soft teal shadow (create, register, save), `success`
+ *   green (pay, confirm, done, hand over), `danger-solid` red (delete, void), `warning` amber
+ *   with dark text (hold, return), `info` clinical blue (details, information); hover is a
+ *   shade deeper, press scales to 0.98;
  * - the tinted variants are the secondary buttons: a light tint of the hue, coloured text and a
  *   1 px border in the hue. `default` is the teal tint; `tint-mint` (hand over), `tint-coral`
  *   (decline, cancel — `danger` is its old name), `tint-amber` (warn), `tint-grey` (print,
@@ -43,17 +44,16 @@ export const buttonVariants = cva(
         'tint-violet': 'border-violet/30 bg-violet-bg text-violet hover:brightness-[0.96]',
         'tint-rose': 'border-rose/30 bg-rose-bg text-rose hover:brightness-[0.96]',
         danger: 'border-red/30 bg-red-bg text-red hover:brightness-[0.96]',
-        // solid gradients: white (or dark, on amber) text, darker border, 4 % lighter on hover
+        // solid and flat: white (or dark, on amber) text; the same in the light and the night
+        // theme (white reads at 4.6:1 and more on each)
         primary:
-          'border-[#185b72] bg-[linear-gradient(180deg,#2a7f9c_0%,#1f6f8b_100%)] text-white hover:brightness-[1.04]',
-        // a deeper mint than the dot: white reads at 3.9–5.5:1 (it was 2.5:1 on #10b981)
+          'border-[#158277] bg-[#158277] font-semibold text-white shadow-[0_6px_16px_rgba(21,130,119,0.18)] hover:border-[#0f6c63] hover:bg-[#0f6c63]',
         success:
-          'border-[#065f46] bg-[linear-gradient(180deg,#0d9466_0%,#047857_100%)] text-white hover:brightness-[1.04]',
+          'border-[#047857] bg-[#047857] font-semibold text-white hover:border-[#03644a] hover:bg-[#03644a]',
         'danger-solid':
-          'border-[#dc2626] bg-[linear-gradient(180deg,#f05252_0%,#ef4444_100%)] text-white hover:brightness-[1.04]',
-        warning:
-          'border-[#d97706] bg-[linear-gradient(180deg,#fbbf24_0%,#f59e0b_100%)] text-[#452c00] hover:brightness-[1.04]',
-        info: 'border-[#1d4ed8] bg-[linear-gradient(180deg,#3b82f6_0%,#2563eb_100%)] text-white hover:brightness-[1.04]',
+          'border-[#c2333f] bg-[#c2333f] font-semibold text-white hover:border-[#a82a35] hover:bg-[#a82a35]',
+        warning: 'border-[#e9a23b] bg-[#f3b453] font-semibold text-[#452c00] hover:bg-[#eeaa41]',
+        info: 'border-[#25617d] bg-[#25617d] font-semibold text-white hover:border-[#1d4f66] hover:bg-[#1d4f66]',
         ghost: 'border-transparent bg-transparent text-ink hover:bg-hover',
       },
       size: {

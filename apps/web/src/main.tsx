@@ -1,4 +1,4 @@
-import '@fontsource-variable/inter'
+import '@fontsource-variable/dm-sans'
 import './styles/globals.css'
 import { initI18n } from './i18n'
 import { StrictMode } from 'react'

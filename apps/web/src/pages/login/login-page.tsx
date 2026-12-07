@@ -231,7 +231,7 @@ export function LoginPage({ staffId }: { staffId: string }) {
       <div
         className={cn(card, 'anim-enter shadow-sheet w-full max-w-[440px] gap-4 overflow-hidden')}
       >
-        {/* the card's title on the clinic's gradient band: the first design's hero, small */}
+        {/* the card's title on the clinic's deep navy band */}
         <div
           className={cn(
             heroBand('teal'),
