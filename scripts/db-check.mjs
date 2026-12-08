@@ -35059,6 +35059,314 @@ await step(
   },
 )
 // @@t257-end
+// @@t258-begin
+// 0258 + 0259: the Ministry's transfer forms
+await step(
+  "0258 + 0259: the Ministry's transfer forms — the note to another facility keeps the kind \"follow-up\", the times, the caregiver (or the file's next of kin), a disability, the unit; a time that is not a time is refused; the receiving facility's answer typed in by who may transfer, never empty, kept when the note is corrected, in the register; inside the clinic: a form written by who treats, only towards a service that treats, the patient sent on with it; received by itself when the colleague takes the patient, or said by who works there, never by the sender; corrected by its writer; the register",
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270322090000_transfer_forms.sql'), 'utf8'),
+    )
+    const doc = t127.doc
+    const doc2 = t127.doc2
+    const nurse = t127.nurseA
+    const nurseB = t127.nurseB
+    const mgr = staff.manager
+    const short = (m) => m.split('|').slice(0, 2).join('|')
+    const note = (o = {}) =>
+      JSON.stringify({
+        facility: 'Kiziguro District Hospital',
+        department: 'Surgery',
+        urgency: 'follow_up',
+        reason: 'Needs an operation the clinic cannot do',
+        diagnosis: 'Acute appendicitis',
+        contact: 'Dr. On Call',
+        contactPhone: '0788000111',
+        calledAt: '09:15',
+        ambulanceAt: '09:20',
+        departedAt: '09:50',
+        caregiver: 'Mother 258',
+        caregiverPhone: '0788000222',
+        disability: 'Hard of hearing',
+        ...o,
+      })
+    const fb = (o = {}) =>
+      JSON.stringify({
+        seenOn: '2027-01-02',
+        dischargedOn: '2027-01-05',
+        diagnosis: 'Appendicitis, operated',
+        treatment: 'Appendicectomy',
+        outcome: 'cured',
+        recommendations: 'Stitches out on day 10',
+        referBackTo: 'Muhazi Medical Clinic',
+        contact: 'Dr. Steps',
+        provider: 'Dr. Surgeon 258',
+        qualification: 'Surgeon',
+        ...o,
+      })
+    // ---- to another facility
+    const v1 = await t127.ov(doc)
+    const badTime = await msg197b(doc, `select transfer_patient($1, $2::jsonb, 'owe')`, [
+      v1,
+      note({ calledAt: '25:10' }),
+    ])
+    const t1 = (
+      await one197(doc, `select transfer_patient($1, $2::jsonb, 'owe') as j`, [v1, note()])
+    ).j
+    await asAdmin()
+    await db.query(
+      `update patient set emergency_name = 'Kin 258', emergency_phone = '0788000333', sector = 'Kiramuruzi' where id = $1`,
+      [t127.pid],
+    )
+    const v2 = await t127.ov(doc)
+    const t2 = (
+      await one197(doc, `select transfer_patient($1, $2::jsonb, 'owe') as j`, [
+        v2,
+        note({ caregiver: '', caregiverPhone: '', urgency: 'emergency' }),
+      ])
+    ).j
+    const fbNurse = await msg197b(nurse, `select record_transfer_feedback($1, $2::jsonb)`, [
+      t1.id,
+      fb(),
+    ])
+    const fbEmpty = await msg197b(doc, `select record_transfer_feedback($1, $2::jsonb)`, [
+      t1.id,
+      JSON.stringify({ seenOn: '2027-01-02' }),
+    ])
+    const fbBad = await msg197b(doc, `select record_transfer_feedback($1, $2::jsonb)`, [
+      t1.id,
+      fb({ outcome: 'lost' }),
+    ])
+    const f1 = (
+      await one197(doc2, `select record_transfer_feedback($1, $2::jsonb) as j`, [t1.id, fb()])
+    ).j
+    const fixed = (
+      await one197(doc, `select update_transfer($1, $2::jsonb) as j`, [
+        t1.id,
+        note({ calledAt: '10:00' }),
+      ])
+    ).j
+    const asReception = (await one197(staff.receptionist, `select visit_transfer($1) as j`, [v1])).j
+    const day = (await one(`select (now() at time zone 'Africa/Kigali')::date::text as d`)).d
+    const list = (await one197(mgr, `select transfers_list($1::date, $1::date) as j`, [day])).j
+    const row = list.find((x) => x.id === t1.id)
+    // ---- inside the clinic
+    const v3 = await t127.ov(doc)
+    const det = (o = {}) =>
+      JSON.stringify({
+        reason: 'Needs a drip and watching for some hours',
+        condition: 'Weak, fever 39.2',
+        disability: '',
+        diagnosis: 'Severe malaria',
+        treatments: 'Artesunate IV, first dose given 10:00',
+        ...o,
+      })
+    const inside = `select transfer_inside($1, 'consultation', $2::station, $3::jsonb, $4, false, $5) as j`
+    const byReception = await msg197b(staff.receptionist, inside, [
+      v3,
+      'nursing',
+      det(),
+      nurse,
+      'nursing',
+    ])
+    const noReason = await msg197b(doc, inside, [
+      v3,
+      'nursing',
+      det({ reason: ' ' }),
+      nurse,
+      'nursing',
+    ])
+    const toLab = await msg197b(doc, inside, [v3, 'laboratory', det(), null, 'laboratory'])
+    const i1 = (await one197(doc, inside, [v3, 'nursing', det(), nurse, 'nursing'])).j
+    const q1 = await one(
+      `select (select count(*)::int from queue_entry where encounter_id = $1 and station = 'consultation' and finished_at is null) as left_open,
+              (select assigned_to from queue_entry where encounter_id = $1 and station = 'nursing' and finished_at is null) as sent_to,
+              (select referral_note from queue_entry where encounter_id = $1 and station = 'nursing' and finished_at is null) as why`,
+      [v3],
+    )
+    const seenByNurse = (await one197(nurse, `select visit_internal_transfers($1) as j`, [v3])).j
+    const bySender = await msg197b(doc, `select receive_internal_transfer($1)`, [i1.id])
+    const byOtherNurse = await msg197b(nurseB, `select receive_internal_transfer($1)`, [i1.id])
+    // the colleague takes the patient at the desk: received by itself
+    const qid = (
+      await one(
+        `select id from queue_entry where encounter_id = $1 and station = 'nursing' and finished_at is null`,
+        [v3],
+      )
+    ).id
+    await one197(nurse, `select take_patient($1) as j`, [qid])
+    const taken = (await one197(doc, `select visit_internal_transfers($1) as j`, [v3])).j
+    const again = await msg197b(nurse, `select receive_internal_transfer($1)`, [i1.id])
+    // back to the doctor with a second form: the doctor says "received" (already at that desk? no: a new entry)
+    const i2 = (
+      await one197(
+        nurse,
+        `select transfer_inside($1, 'nursing', 'consultation', $2::jsonb, null, false, 'consultation') as j`,
+        [v3, det({ reason: 'Drip finished, to see again' })],
+      )
+    ).j
+    const said = (await one197(doc, `select receive_internal_transfer($1) as j`, [i2.id])).j
+    const byOther = await msg197b(doc2, `select update_internal_transfer($1, $2::jsonb)`, [
+      i1.id,
+      det(),
+    ])
+    const corrected = (
+      await one197(doc, `select update_internal_transfer($1, $2::jsonb) as j`, [
+        i1.id,
+        det({ diagnosis: 'Severe malaria, confirmed' }),
+      ])
+    ).j
+    const forReception = (
+      await one197(staff.receptionist, `select visit_internal_transfers($1) as j`, [v3])
+    ).j
+    const reg = (
+      await one197(mgr, `select internal_transfers_list($1::date, $1::date) as j`, [day])
+    ).j
+    const regReception = (
+      await one197(staff.receptionist, `select internal_transfers_list($1::date, $1::date) as j`, [
+        day,
+      ])
+    ).j
+    const marks = (await one197(doc, `select my_permissions() as p`)).p
+    // tidy: the visit still open is closed for the steps that follow
+    await asAdmin()
+    await db.query(
+      `update encounter set status = 'closed', closed_at = now() where id = $1 and status = 'open'`,
+      [v3],
+    )
+    await db.query(
+      `update queue_entry set finished_at = now() where encounter_id = $1 and finished_at is null`,
+      [v3],
+    )
+    await db.query(
+      `update patient set emergency_name = null, emergency_phone = null, sector = null where id = $1`,
+      [t127.pid],
+    )
+    const r = {
+      badTime: short(badTime),
+      t1: [
+        t1.urgency,
+        t1.calledAt,
+        t1.ambulanceAt,
+        t1.departedAt,
+        t1.contactPhone,
+        t1.caregiver,
+        t1.caregiverPhone,
+        t1.disability,
+        t1.fromUnit,
+        t1.answered,
+        t1.feedback,
+        !!t1.arrivedAt,
+      ],
+      t2: [t2.urgency, t2.caregiver, t2.caregiverPhone, t2.address?.sector],
+      fbNurse: short(fbNurse),
+      fbEmpty: short(fbEmpty),
+      fbBad: short(fbBad),
+      f1: [
+        f1.answered,
+        f1.feedback?.outcome,
+        f1.feedback?.seenOn,
+        f1.feedback?.provider,
+        f1.feedback?.recordedBy,
+      ],
+      fixed: [fixed.calledAt, fixed.feedback?.outcome, !!fixed.correctedAt],
+      asReception: [asReception.full, asReception.answered, asReception.feedback ?? null],
+      row: [row?.answered, row?.outcome],
+      byReception: short(byReception),
+      noReason: short(noReason),
+      toLab: short(toLab),
+      i1: [
+        /^ITF-\d{4}-\d{6}$/.test(i1.number),
+        i1.fromStation,
+        i1.toStation,
+        i1.toService,
+        i1.toUser,
+        i1.fromUnit,
+        i1.receivedAt,
+        i1.mayReceive,
+        i1.full,
+        i1.diagnosis,
+      ],
+      q1: [q1.left_open, q1.sent_to === nurse, q1.why],
+      seenByNurse: [seenByNurse.length, seenByNurse[0]?.mayReceive, seenByNurse[0]?.full],
+      bySender: short(bySender),
+      byOtherNurse: short(byOtherNurse),
+      taken: [taken[0]?.receivedBy?.name, !!taken[0]?.receivedAt, taken[0]?.mayReceive],
+      again: short(again),
+      i2: [i2.number !== i1.number, i2.toStation, i2.toUser],
+      said: [said.receivedBy?.name, !!said.receivedAt],
+      byOther: short(byOther),
+      corrected: [corrected.diagnosis, !!corrected.correctedAt],
+      forReception: [
+        forReception.length,
+        forReception[0]?.full,
+        forReception[0]?.reason,
+        forReception[0]?.diagnosis ?? null,
+      ],
+      reg: [reg.length >= 2, reg[0]?.number === i2.number, reg[0]?.canRead],
+      regReception: regReception.length,
+      marks: marks.includes('@transfer.forms') && marks.includes('@visit.transfer'),
+    }
+    const want = {
+      badTime: '22023|transfer_time',
+      t1: [
+        'follow_up',
+        '09:15',
+        '09:20',
+        '09:50',
+        '0788000111',
+        'Mother 258',
+        '0788000222',
+        'Hard of hearing',
+        'Consultation 127',
+        false,
+        null,
+        true,
+      ],
+      t2: ['emergency', 'Kin 258', '0788000333', 'Kiramuruzi'],
+      fbNurse: '42501|no_transfer',
+      fbEmpty: '22023|feedback_empty',
+      fbBad: '22023|',
+      f1: [true, 'cured', '2027-01-02', 'Dr. Surgeon 258', 'Dr. Elsewhere 127'],
+      fixed: ['10:00', 'cured', true],
+      asReception: [false, true, null],
+      row: [true, 'cured'],
+      byReception: '42501|no_inside_transfer',
+      noReason: '22023|inside_reason',
+      toLab: '22023|inside_where',
+      i1: [
+        true,
+        'consultation',
+        'nursing',
+        'nursing',
+        'Nurse A 127',
+        'Consultation 127',
+        null,
+        false,
+        true,
+        'Severe malaria',
+      ],
+      q1: [0, true, 'Needs a drip and watching for some hours'],
+      seenByNurse: [1, true, true],
+      bySender: '42501|inside_not_receiver',
+      byOtherNurse: '42501|inside_not_receiver',
+      taken: ['Nurse A 127', true, false],
+      again: '23505|inside_received',
+      i2: [true, 'consultation', null],
+      said: ['Dr. Steps 127', true],
+      byOther: '42501|not_author',
+      corrected: ['Severe malaria, confirmed', true],
+      forReception: [2, false, 'Needs a drip and watching for some hours', null],
+      reg: [true, true, true],
+      regReception: 0,
+      marks: true,
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'a time that is not a time: refused; the note keeps "follow-up", the three times, the telephone, the caregiver, the disability and the unit; without a caregiver the file\'s next of kin is read; the answer: a nurse refused, empty refused, an unknown outcome refused, typed in by another doctor who may transfer, kept through a correction, hidden from reception, in the register; inside the clinic: reception refused, no reason refused, the laboratory refused; ITF number, the patient sent on to the nurse with the reason; the sender and another nurse cannot receive; received by itself when the nurse takes the patient; a second form back to the consultation received by the doctor\'s word; corrected by its writer only; reception sees who sent where and why, not the diagnosis; the register for the manager, empty for reception'
+  },
+)
+// @@t258-end
 finish()
 
 function finish() {

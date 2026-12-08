@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next'
 import { formatDate, formatRwf, formatTime, type StaffUser } from '@mmc/shared'
 import { LeftButton } from '@/components/clinical/left-button'
 import { TransferBanner, TransferButton } from '@/components/clinical/transfer'
+import { InsideTransfersList } from '@/components/clinical/inside-transfer'
 import { NextPatientPanel } from '@/components/clinical/next-patient-panel'
 import { OpenFileLink } from '@/components/clinical/file-panel'
 import { EmptyNote } from '@/components/clinical/empty-note'
@@ -63,7 +64,7 @@ import { useVisitRouting } from '@/lib/api/referrals'
 import { ClinicalCard } from './clinical-card'
 import { WhereNextCard } from './where-next-card'
 import { VisitTrack } from '@/components/clinical/visit-track'
-import { useCan, useSwitchedOff } from '@/lib/api/permissions'
+import { transferFormsKnown, useCan, useSwitchedOff } from '@/lib/api/permissions'
 import { isDoctorUser } from '@/lib/roles'
 import { NotAllowedNotice } from '@/components/clinical/perm-gate'
 import { STATION_DESKS, TREATING_DESKS, useCanDesk, useMyDesks } from '@/lib/api/desks'
@@ -631,6 +632,17 @@ export function VisitPage({
                 setDone(m)
               }}
             />
+            {/* 0259: the patient passed from one service to another with the internal transfer form */}
+            <InsideTransfersList
+              encounterId={encounterId}
+              patient={{ ...header, doc: clinical?.patient }}
+              user={user}
+              closed={closed}
+              onDone={(m) => {
+                setActionError(null)
+                setDone(m)
+              }}
+            />
             {closed && (
               <p className="bg-green-bg text-green border-green/30 m-0 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2.5 text-[14px] font-semibold">
                 <CheckCircle2 size={18} aria-hidden="true" className="flex-none" />
@@ -1095,6 +1107,19 @@ export function VisitPage({
                     myStation={myStation}
                     isReception={isReception}
                     closed={closed || locked}
+                    insideForm={
+                      !isReception && transferFormsKnown() && can('clinical.write')
+                        ? {
+                            patient: header,
+                            prefill: {
+                              diagnosis: primaryDx?.text ?? '',
+                              treatments: (clinical?.prescriptions ?? [])
+                                .map((p) => [p.item, p.dose, p.frequency].filter(Boolean).join(' '))
+                                .join('\n'),
+                            },
+                          }
+                        : undefined
+                    }
                     onBook={mayBook ? () => setBooking(true) : undefined}
                     onDone={(m) => {
                       setActionError(null)

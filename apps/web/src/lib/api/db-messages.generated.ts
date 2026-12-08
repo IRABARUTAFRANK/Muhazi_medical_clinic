@@ -7,6 +7,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^another range of this finding already covers these ages for the same sex: change it, or tell them apart with a note$/, 'dbErrors.bcc3117a', 0], // save_lab_range
   [/^for HIV, choose the ICD-10 code \(B20 to B24\): it keeps the diagnosis hidden from people who may not see HIV results$/, 'dbErrors.0cd005ad', 0], // condition_code_rules
   [/^this patient is with (.+?): record the measurements without choosing where they go next; the nurse there sends them on$/, 'dbErrors.ed0c022b', 1], // record_vitals_to
+  [/^write what the receiving facility answered: the final diagnosis, the treatment, the outcome or what it recommends$/, 'dbErrors.6e046cfd', 0], // transfer_feedback_details
   [/^money is still due \((.+?) RWF\): take the payment first, or someone allowed may let the patient go with a debt$/, 'dbErrors.da828030', 1], // end_visit
   [/^only a clinician who treated the patient in this visit \(or the manager\) may edit it after it is finished$/, 'dbErrors.f96f1e67', 0], // request_visit_edit
   [/^a test of this visit has no price yet: the laboratory sets it, or the bill is closed without that test$/, 'dbErrors.126545f5', 0], // post_invoice
@@ -21,22 +22,27 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^only a person who may type a price on the bill \(or the manager\) changes the price of a part$/, 'dbErrors.d7a16825', 0], // create_order_planned
   [/^only the doctor who asked for the test, or who took the patient over, marks the result seen$/, 'dbErrors.ca6fef80', 0], // mark_result_reviewed
   [/^not allowed: bookings are made by the people who treat patients, reception and the manager$/, 'dbErrors.e80bc03d', 0], // book_follow_up
+  [/^not allowed: the patient is received by who works in the service they were transferred to$/, 'dbErrors.d7bd8bfe', 0], // receive_internal_transfer
   [/^this medicine is no longer waiting at the pharmacy \(handed over, not given or cancelled\)$/, 'dbErrors.d8d1076f', 0], // cancel_prescription
   [/^Bed stay is built in: bed nights are billed under it \(change its name or price instead\)$/, 'dbErrors.6c3bb7c1', 0], // delete_service
   [/^this exam is on none of the lists of the clinic: the manager must allow you to order it$/, 'dbErrors.160c530f', 0], // exam_test, service_request_standard_guard
   [/^the doctor who wrote it stops a repeated order: record each time as given or not given$/, 'dbErrors.1968e799', 0], // stop_nurse_order
   [/^this was already given on this visit in the last 12 hours: say why you record it again$/, 'dbErrors.d6cb69e2', 0], // record_for_task
+  [/^not allowed: an internal transfer form is corrected by who wrote it or by the manager$/, 'dbErrors.393c57b4', 0], // update_internal_transfer
   [/^a tax is on the profit, on the turnover, a fixed amount, withheld at source or other$/, 'dbErrors.b3230e3a', 0], // set_tax
-  [/^not allowed: transferring a patient to another facility is not switched on for you$/, 'dbErrors.73b1d840', 0], // transfer_patient
+  [/^not allowed: transferring a patient to another facility is not switched on for you$/, 'dbErrors.73b1d840', 0], // record_transfer_feedback, transfer_patient
   [/^say what one piece holds as a number and a unit \(mcg, mg, g, IU, MIU, mmol or mEq\)$/, 'dbErrors.1b6eed67', 0], // set_item_dose
   [/^the value of (.+?) is outside what is possible: check the unit and the decimal point$/, 'dbErrors.f39f043c', 1], // record_lab_result
   [/^this patient is with (.+?): they must send the patient to you, or ask for your help$/, 'dbErrors.bdcba673', 1], // assert_may_work_on
   [/^only an unpaid sale is cancelled \(a payment is cancelled at the cashier first\)$/, 'dbErrors.60627a75', 0], // cancel_counter_sale
   [/^say the content of one piece as a number and a unit \(ml, l, g, drops or puffs\)$/, 'dbErrors.4ec7cee1', 0], // set_item_dose
+  [/^an internal transfer form goes with a patient sent to a service that treats$/, 'dbErrors.1492f48c', 0], // transfer_inside
   [/^not allowed: a transfer note is corrected by who wrote it or by the manager$/, 'dbErrors.25b7d2eb', 0], // update_transfer
+  [/^not allowed: an internal transfer form is written by who treats the patient$/, 'dbErrors.89f6fc6a', 0], // transfer_inside
   [/^this category still has (.+?) treatment\(s\): move them to another category first$/, 'dbErrors.67568016', 1], // delete_category
   [/^this medicine is bought at an outside pharmacy: the clinic does not give it$/, 'dbErrors.9ca9150e', 0], // dispense_prescription
   [/^a medicine on a posted bill is taken back by the pharmacist or the manager$/, 'dbErrors.012c5edf', 0], // return_medicine
+  [/^a part of the internal transfer form is too long \(2000 characters at most\)$/, 'dbErrors.3f87bf49', 0], // inside_transfer_details
   [/^giving by the ml needs the content of one piece in ml \(for example 100 ml\)$/, 'dbErrors.1cb482b0', 0], // set_item_dose
   [/^this visit has a primary diagnosis: remove it before saying none was found$/, 'dbErrors.9a40bea3', 0], // set_no_diagnosis
   [/^not allowed: a booking is changed by its doctor, reception or the manager$/, 'dbErrors.99bcd654', 0], // change_booking
@@ -72,6 +78,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the clinic's share is undone with its salary, on the Salaries tab$/, 'dbErrors.d66fc3fb', 0], // void_expense
   [/^this is ordered, not added: use Orders so that (.+?) gets the patient$/, 'dbErrors.db962d48', 1], // add_charge
   [/^verified report (.+?) is immutable; issue a corrected report instead$/, 'dbErrors.af4e6ca0', 1], // guard_verified_report
+  [/^a time on the transfer note is not written as hours and minutes$/, 'dbErrors.869b86ef', 0], // transfer_details
   [/^the amount the percentage is calculated on must be zero or more$/, 'dbErrors.5987f22e', 0], // pay_tax
   [/^this medicine was already given or cancelled: it stays as it is$/, 'dbErrors.6b5fd4a1', 0], // rx_set_supply
   [/^a medicine sold only by the whole box is given in whole pieces$/, 'dbErrors.b83ea2ac', 0], // set_item_dose
@@ -99,6 +106,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^a counter sale is paid in cash, mobile money, card or bank$/, 'dbErrors.4122e994', 0], // take_counter_payment
   [/^a medicine given on another day is put back by the manager$/, 'dbErrors.686cc9cc', 0], // undo_given_here
   [/^a medicine is deleted with the Delete button \(the manager\)$/, 'dbErrors.723bf2d6', 0], // guard_item
+  [/^a part of the answer is too long \(2000 characters at most\)$/, 'dbErrors.2d9f459d', 0], // transfer_feedback_details
   [/^each line needs a medicine and a whole quantity above zero$/, 'dbErrors.190d862f', 0], // note_lines, request_refill
   [/^given in parts: whole only, halves, quarters or by measure$/, 'dbErrors.165d7aca', 0], // set_item_dose
   [/^not allowed: only the manager adds an employee's documents$/, 'dbErrors.e622f10e', 0], // add_staff_document
@@ -125,6 +133,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the transfer note holds a choice that is not on its list$/, 'dbErrors.e72d03fd', 0], // transfer_details
   [/^this order is repeated: record each time on its own line$/, 'dbErrors.5d5934c7', 0], // give_nurse_order, skip_nurse_dose
   [/^a deduction is a percentage or a fixed amount, not both$/, 'dbErrors.4c28c532', 0], // set_deduction
+  [/^say why the patient is transferred to the other service$/, 'dbErrors.cc97b295', 0], // inside_transfer_details
   [/^the breathing rate must be between 4 and 100 per minute$/, 'dbErrors.da39329e', 0], // record_vitals_to
   [/^an order given on another day is undone by the manager$/, 'dbErrors.38396af5', 0], // undo_order_doses
   [/^invoice (.+?) is posted and immutable; issue a credit note$/, 'dbErrors.e246a4c8', 1], // guard_posted_invoice
@@ -162,6 +171,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^nothing was withheld for this agency in that month$/, 'dbErrors.abffa9c2', 0], // pay_remittance
   [/^say first which exam of the catalogue this test is$/, 'dbErrors.b08e0add', 0], // record_lab_result
   [/^that time has just been taken; please pick another$/, 'dbErrors.918d2b07', 0], // create_appointment_inquiry
+  [/^the answer of the receiving facility is incomplete$/, 'dbErrors.bf6b7444', 0], // transfer_feedback_details
   [/^the booking slot must be between 5 and 240 minutes$/, 'dbErrors.e61b8bcc', 0], // save_calendar
   [/^the measurement time is before the patient arrived$/, 'dbErrors.ac3f5d11', 0], // record_vitals_to
   [/^the new version cannot start before the one in use$/, 'dbErrors.d66cec14', 0], // import_tariff
@@ -173,11 +183,13 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^only the manager sees the bookings of a colleague$/, 'dbErrors.80d3e9fe', 0], // my_bookings
   [/^register the patient first, then mark the arrival$/, 'dbErrors.a1aef429', 0], // appointment_arrived
   [/^say whether it is a medical act or a drug to give$/, 'dbErrors.eb87057f', 0], // create_order_here, create_order_planned, record_for_task
+  [/^the answer holds a choice that is not on its list$/, 'dbErrors.f43ba69e', 0], // transfer_feedback_details
   [/^the arm circumference must be between 5 and 60 cm$/, 'dbErrors.936ac589', 0], // record_vitals_to
   [/^the discount on this treatment may not exceed %(.+?)$/, 'dbErrors.029b1747', 1], // add_charge_internal
   [/^the percentage must be above -100 and at most 900$/, 'dbErrors.f76784b2', 0], // adjust_prices
   [/^this bed is occupied; discharge the patient first$/, 'dbErrors.fce95d12', 0], // remove_bed
   [/^this medicine was not handed over by the pharmacy$/, 'dbErrors.7261c335', 0], // return_medicine
+  [/^choose the service the patient is transferred to$/, 'dbErrors.6cb1989c', 0], // transfer_inside
   [/^only the manager chooses the main pharmacy store$/, 'dbErrors.b079ee64', 0], // set_main_pharmacy
   [/^only the manager creates and changes room stores$/, 'dbErrors.6914039e', 0], // save_location, save_room_store
   [/^say which facility the patient is transferred to$/, 'dbErrors.69eaa008', 0], // transfer_details
@@ -238,6 +250,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the pay day is a day of the month \(1 to 31\)$/, 'dbErrors.e3582f52', 0], // set_salary, set_tax
   [/^the practitioner does not work at that time$/, 'dbErrors.bfdfdfe1', 0], // create_appointment_inquiry
   [/^this call was already answered or cancelled$/, 'dbErrors.bb89a226', 0], // answer_call
+  [/^this internal transfer was already received$/, 'dbErrors.688fca0c', 0], // receive_internal_transfer
   [/^this medicine is given in whole pieces only$/, 'dbErrors.587aefb2', 0], // create_order_planned
   [/^this screen key is not known or was revoked$/, 'dbErrors.342cdbff', 0], // display_board
   [/^a price list with this name already exists$/, 'dbErrors.84665656', 0], // import_tariff, save_tariff_book
@@ -270,6 +283,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^send it to a nurse, or to all the nurses$/, 'dbErrors.d8c88bcd', 0], // create_order_here, create_order_planned, create_task_for
   [/^that colleague is not an active employee$/, 'dbErrors.c8abd0fd', 0], // refer_patient
   [/^the height must be between 20 and 250 cm$/, 'dbErrors.f2b8b050', 0], // record_vitals_to
+  [/^the internal transfer form is incomplete$/, 'dbErrors.085615cc', 0], // inside_transfer_details
   [/^charge not found or bill already posted$/, 'dbErrors.ffcee653', 0], // void_charge
   [/^flow\.triage_first must be true or false$/, 'dbErrors.d4fd33e8', 0], // save_setting
   [/^give the expiry date written on the box$/, 'dbErrors.a4a537bf', 0], // receive_batch
@@ -353,6 +367,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this diagnosis is already confirmed$/, 'dbErrors.21358efa', 0], // confirm_differential, save_definitive_diagnoses
   [/^this kind is recorded by the system$/, 'dbErrors.82c896d5', 0], // add_expense
   [/^trust_days must be between 0 and 90$/, 'dbErrors.51a74868', 0], // save_setting
+  [/^a date of the answer is not a date$/, 'dbErrors.d4f161dc', 0], // transfer_feedback_details
   [/^a tax paid is undone on its period$/, 'dbErrors.c3bd06f4', 0], // void_expense
   [/^choose the medicine from the stock$/, 'dbErrors.bb06dc38', 0], // create_order_here, create_order_planned, record_for_task
   [/^medicine not found or switched off$/, 'dbErrors.0c09872c', 0], // create_counter_sale
@@ -390,6 +405,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^visit not found or already closed$/, 'dbErrors.34898e71', 0], // add_clinical_note, add_visit_diagnosis, ask_help, …
   [/^choose at the clinic or sent out$/, 'dbErrors.c8656445', 0], // set_lab_exam
   [/^employee not found or not active$/, 'dbErrors.39e6f675', 0], // assign_store_holder
+  [/^internal transfer form not found$/, 'dbErrors.b58f5107', 0], // receive_internal_transfer, update_internal_transfer
   [/^say how often the salary is paid$/, 'dbErrors.f33646bc', 0], // set_salary
   [/^say the date the tax counts from$/, 'dbErrors.a9585e5d', 0], // set_tax
   [/^say why the diagnosis is changed$/, 'dbErrors.6859a267', 0], // update_condition
@@ -535,7 +551,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this note was already (.+?)$/, 'dbErrors.7a52aafe', 1], // cancel_transfer, confirm_receipt
   [/^this rate was not found$/, 'dbErrors.ea18a49f', 0], // remove_deduction_rate
   [/^this sale was cancelled$/, 'dbErrors.93a0ade5', 0], // take_counter_payment
-  [/^transfer note not found$/, 'dbErrors.824ffb2b', 0], // cancel_transfer, confirm_receipt, transfer_note, …
+  [/^transfer note not found$/, 'dbErrors.824ffb2b', 0], // cancel_transfer, confirm_receipt, record_transfer_feedback, …
   [/^unknown patient field (.+?)$/, 'dbErrors.df1edfcb', 1], // save_patient_builtins
   [/^cash cannot be deleted$/, 'dbErrors.2f6d57a9', 0], // delete_payer
   [/^cash is not an insurer$/, 'dbErrors.6e01eb87', 0], // upsert_payer

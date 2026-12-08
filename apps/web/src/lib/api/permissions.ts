@@ -229,6 +229,13 @@ const KNOWS_TRANSFER = '@visit.transfer'
 let transferKnown = true
 /** Does the database know the transfer of a patient (0255)? Without it the screens offer none. */
 export const transferSwitchKnown = () => transferKnown
+const KNOWS_TRANSFER_FORMS = '@transfer.forms'
+let transferFormsKnownNow = true
+/**
+ * Does the database know the Ministry's transfer forms (0258 + 0259: the new parts of the note,
+ * the receiving facility's answer, the internal transfer)? Without it the screens offer none.
+ */
+export const transferFormsKnown = () => transferFormsKnownNow
 
 async function readMine(user: Who): Promise<Set<Feature>> {
   if (!supabase) return samplePermsOf(user.id, roleOf(user))
@@ -250,6 +257,8 @@ async function readMine(user: Who): Promise<Set<Feature>> {
   // 0255: a database without the transfer (see transferSwitchKnown)
   transferKnown = list.includes(KNOWS_TRANSFER)
   if (!transferKnown) mine.delete('visit.transfer')
+  // 0258 + 0259: a database without the Ministry's transfer forms (see transferFormsKnown)
+  transferFormsKnownNow = list.includes(KNOWS_TRANSFER_FORMS)
   return mine
 }
 

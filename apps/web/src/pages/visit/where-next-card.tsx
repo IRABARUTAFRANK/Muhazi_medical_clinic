@@ -1,11 +1,18 @@
 import { useState } from 'react'
 import { ArrowRightLeft, CalendarPlus, CornerDownLeft, Send, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import {
+  EMPTY_INSIDE,
+  InsideTransferFields,
+  TREATING_SERVICES,
+} from '@/components/clinical/inside-transfer'
 import { WhoPicker } from '@/components/clinical/send-patient-card'
 import { SECTION_ICON } from '@/components/clinical/service-icons'
 import { Button } from '@/components/ui/button'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { useBillingActions } from '@/lib/api/billing'
+import { ApiError } from '@/lib/api/errors'
+import { useInsideTransferActions, type InsideDetails } from '@/lib/api/inside-transfers'
 import { useRefer, useVisitRouting } from '@/lib/api/referrals'
 import {
   SECTIONS,
@@ -25,6 +32,10 @@ import { useConfirm } from '@/lib/confirm'
  * patient, doctor or nurse alike (their department or calendar says where they work, not their
  * role); or one person of it, seeing who works now and how many patients each already has.
  * With the reason and, if wanted, "send the patient back to me afterwards".
+ *
+ * 0259 · Towards a service that treats, who treats the patient may tick "Write an internal
+ * transfer form": the Ministry's form (why, the condition before the transfer, a disability, the
+ * diagnosis, the treatments going on) is kept with its number and the patient is sent on as usual.
  */
 export function WhereNextCard({
   encounterId,
@@ -32,10 +43,19 @@ export function WhereNextCard({
   isReception,
   closed = false,
   patientName,
+  insideForm,
   onBook,
   onDone,
   onError,
 }: {
+  /**
+   * 0259: given when the person may write an internal transfer form (who treats, on a database
+   * that knows it): what the visit already knows, to start the form.
+   */
+  insideForm?: {
+    prefill: Partial<InsideDetails>
+    patient: { patientId: string; name: string; fileNumber: string }
+  }
   /** 0125: open "Book a follow-up" (the patient's next appointment), when the person may book. */
   onBook?: () => void
   encounterId: string
@@ -48,16 +68,19 @@ export function WhereNextCard({
   onDone: (message: string) => void
   onError: (message: string | null) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const actions = useBillingActions(encounterId)
   const refer = useRefer(encounterId)
+  const inside = useInsideTransferActions(encounterId)
+  const [withForm, setWithForm] = useState(false)
+  const [details, setDetails] = useState<InsideDetails>(EMPTY_INSIDE)
   const { data: routing = [] } = useVisitRouting(encounterId)
   const [section, setSection] = useState<SectionId | null>(null)
   const [person, setPerson] = useState('') // '' = anyone in the section
   const [note, setNote] = useState('')
   const [comeBack, setComeBack] = useState(false)
   const { data: staff, isLoading } = useServiceStaff(section)
-  const sending = actions.finishStation.isPending || refer.isPending
+  const sending = actions.finishStation.isPending || refer.isPending || inside.write.isPending
   const deskName = (s: Station) => t(`register.stations.${s}`)
   const describe = (e: unknown) => (e instanceof Error ? e.message : String(e))
   // The referral that brought the patient to this desk, if any.
@@ -116,6 +139,54 @@ export function WhereNextCard({
   if (closed) return null
   const chosen = staff?.staff.find((p) => p.id === person)
   const name = section ? sectionName(section, t) : ''
+  // 0259: the form goes with a patient passed to a service that treats
+  const formOffered = !!insideForm && !!section && TREATING_SERVICES.includes(section)
+  const formOn = formOffered && withForm
+
+  const doTransfer = async () => {
+    if (!section || section === 'triage' || !insideForm) return
+    onError(null)
+    if (details.reason.trim().length < 3) return onError(t('insideTransfer.err.inside_reason'))
+    const to = chosen ? `${chosen.name} (${name})` : name
+    if (
+      !(await confirm({
+        title: t('confirm.visit.refer', { name: patient, to }),
+        body: t(
+          !isReception && comeBack ? 'confirm.visit.referBackBody' : 'confirm.visit.referBody',
+        ),
+        confirmLabel: t('confirm.visit.sendYes'),
+      }))
+    )
+      return
+    try {
+      const x = await inside.write.mutateAsync({
+        from: myStation,
+        to: SERVICE_DESK[section],
+        toUser: person || null,
+        service: section,
+        comeBack: !isReception && comeBack,
+        details,
+        sample: {
+          ...insideForm.patient,
+          patient: insideForm.patient.name,
+          toUserName: chosen?.name,
+        },
+      })
+      setSection(null)
+      setPerson('')
+      setNote('')
+      setWithForm(false)
+      setDetails(EMPTY_INSIDE)
+      onDone(t('insideTransfer.done', { name: patient, to, number: x.number }))
+    } catch (e) {
+      const hint = e instanceof ApiError ? e.hint : null
+      onError(
+        hint && i18n.exists(`insideTransfer.err.${hint}`)
+          ? t(`insideTransfer.err.${hint}`)
+          : describe(e),
+      )
+    }
+  }
 
   return (
     <Card className="anim-enter">
@@ -216,15 +287,46 @@ export function WhereNextCard({
               onChange={setPerson}
               empty={t('sendPatient.nobody', { service: name })}
             />
-            <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-              {t('refer.why')}
-              <textarea
-                rows={2}
-                className="border-border bg-card focus:border-primary rounded-md border px-2.5 py-2 text-[14px] font-normal outline-none"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-            </label>
+            {formOffered && (
+              <label className="flex items-start gap-2 text-[14px]">
+                <input
+                  type="checkbox"
+                  className="accent-primary mt-0.5 size-4 flex-none"
+                  checked={withForm}
+                  onChange={(e) => {
+                    setWithForm(e.target.checked)
+                    // the form starts with what the visit knows and the reason already typed
+                    if (e.target.checked)
+                      setDetails((old) => ({
+                        ...EMPTY_INSIDE,
+                        ...insideForm?.prefill,
+                        ...(old.reason || old.condition ? old : {}),
+                        reason: old.reason || note,
+                      }))
+                    else setNote(details.reason)
+                  }}
+                />
+                <span className="min-w-0">
+                  <span className="block font-semibold">{t('insideTransfer.tick')}</span>
+                  <span className="text-ink-3 block text-[13px]">
+                    {t('insideTransfer.tickHint')}
+                  </span>
+                </span>
+              </label>
+            )}
+            {formOn ? (
+              <InsideTransferFields value={details} onChange={setDetails} />
+            ) : (
+              <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+                {t('refer.why')}
+                <textarea
+                  rows={2}
+                  className="border-border bg-card focus:border-primary rounded-md border px-2.5 py-2 text-[14px] font-normal outline-none"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </label>
+            )}
             {!isReception && (
               <label className="flex items-start gap-2 text-[14px]">
                 <input
@@ -244,26 +346,28 @@ export function WhereNextCard({
               disabled={sending}
               className="self-start"
               onClick={() =>
-                void doRefer({
-                  to: section === 'triage' ? 'triage' : SERVICE_DESK[section],
-                  toUser: person || null,
-                  service: section === 'triage' ? null : section,
-                  note,
-                  comeBack: !isReception && comeBack,
-                  message: t('refer.done', { to: chosen ? `${chosen.name} (${name})` : name }),
-                  ask: {
-                    title: t('confirm.visit.refer', {
-                      name: patient,
-                      to: chosen ? `${chosen.name} (${name})` : name,
-                    }),
-                    body: t(
-                      !isReception && comeBack
-                        ? 'confirm.visit.referBackBody'
-                        : 'confirm.visit.referBody',
-                    ),
-                    yes: t('confirm.visit.sendYes'),
-                  },
-                })
+                formOn
+                  ? void doTransfer()
+                  : void doRefer({
+                      to: section === 'triage' ? 'triage' : SERVICE_DESK[section],
+                      toUser: person || null,
+                      service: section === 'triage' ? null : section,
+                      note,
+                      comeBack: !isReception && comeBack,
+                      message: t('refer.done', { to: chosen ? `${chosen.name} (${name})` : name }),
+                      ask: {
+                        title: t('confirm.visit.refer', {
+                          name: patient,
+                          to: chosen ? `${chosen.name} (${name})` : name,
+                        }),
+                        body: t(
+                          !isReception && comeBack
+                            ? 'confirm.visit.referBackBody'
+                            : 'confirm.visit.referBody',
+                        ),
+                        yes: t('confirm.visit.sendYes'),
+                      },
+                    })
               }
             >
               <Send size={16} aria-hidden="true" />

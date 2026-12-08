@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import { Ambulance, Pencil, Printer } from 'lucide-react'
+import { Ambulance, MailCheck, Pencil, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatRwf, formatTime, type StaffUser } from '@mmc/shared'
 import { Badge } from '@/components/ui/badge'
@@ -10,14 +10,18 @@ import { Select } from '@/components/ui/select'
 import { SidePanel } from '@/components/ui/side-panel'
 import { ApiError } from '@/lib/api/errors'
 import type { DocPatient } from '@/lib/api/patients'
-import { transferSwitchKnown, useCan } from '@/lib/api/permissions'
+import { transferFormsKnown, transferSwitchKnown, useCan } from '@/lib/api/permissions'
 import {
+  FEEDBACK_OUTCOMES,
   TRANSFER_CONDITIONS,
+  TRANSFER_KINDS,
   TRANSFER_TRANSPORTS,
-  TRANSFER_URGENCIES,
   detailsOf,
+  feedbackOf,
   useTransferActions,
   useVisitTransfer,
+  type FeedbackDetails,
+  type FeedbackOutcome,
   type Transfer,
   type TransferBill,
   type TransferCondition,
@@ -44,6 +48,12 @@ import { cn } from '@/lib/utils'
  *   to print and sign.
  * - TransferBanner: on a transferred visit, where the patient went, with "Print the transfer
  *   note" and "Correct" (its writer or the manager). A transfer is never undone.
+ *
+ * 0258 · The note carries what the Ministry of Health's External Transfer Form asks: the type of
+ * transfer (emergency, not an emergency, follow-up), the staff contacted with their telephone
+ * and the time of the call, the times of the ambulance, the caregiver, a disability. And the
+ * receiving facility's answer (the form's "Referral feedback" and "Counter-referral") is typed
+ * in from the paper that comes back: FeedbackPanel, opened from the banner.
  */
 
 export interface TransferPatient {
@@ -60,7 +70,7 @@ export interface TransferPatient {
 const EMPTY: TransferDetails = {
   facility: '',
   department: '',
-  urgency: 'urgent',
+  urgency: 'routine',
   reason: '',
   diagnosis: '',
   findings: '',
@@ -71,9 +81,28 @@ const EMPTY: TransferDetails = {
   transport: '',
   escort: '',
   contact: '',
+  contactPhone: '',
+  calledAt: '',
+  ambulanceAt: '',
+  departedAt: '',
+  caregiver: '',
+  caregiverPhone: '',
+  disability: '',
 }
 
-const URGENCY_TONE = { emergency: 'red', urgent: 'orange', routine: 'grey' } as const
+const URGENCY_TONE = {
+  emergency: 'red',
+  urgent: 'orange',
+  routine: 'grey',
+  follow_up: 'blue',
+} as const
+const OUTCOME_TONE = {
+  cured: 'green',
+  follow_up: 'blue',
+  referred_higher: 'orange',
+  escaped: 'grey',
+  died: 'red',
+} as const
 
 /** Opens the transfer note to print, as every paper of the system opens (false: blocked). */
 function useTransferPaper(user: StaffUser, patient: TransferPatient) {
@@ -162,6 +191,15 @@ function TransferPanel({
   const set = <K extends keyof TransferDetails>(k: K, v: TransferDetails[K]) =>
     setD((old) => ({ ...old, [k]: v }))
   const busy = transfer.isPending || correct.isPending
+  // 0258: the parts of the Ministry's form, on a database that knows them
+  const moh = transferFormsKnown()
+  // an older note keeps the word it was written with ("Urgent")
+  const kinds: readonly TransferUrgency[] = !moh
+    ? ['emergency', 'urgent', 'routine']
+    : d.urgency === 'urgent'
+      ? ['emergency', 'urgent', 'routine', 'follow_up']
+      : TRANSFER_KINDS
+  const byAmbulance = d.urgency === 'emergency' || d.transport === 'ambulance'
 
   const say = (e: unknown) => {
     const hint = e instanceof ApiError ? e.hint : null
@@ -270,7 +308,7 @@ function TransferPanel({
           onChange={(e) => set('urgency', e.target.value as TransferUrgency)}
           wrapperClassName="min-w-0"
         >
-          {TRANSFER_URGENCIES.map((u) => (
+          {kinds.map((u) => (
             <option key={u} value={u}>
               {t(`patientTransfer.urgencies.${u}`)}
             </option>
@@ -294,6 +332,15 @@ function TransferPanel({
           onChange={(v) => set('findings', v)}
           rows={3}
         />
+        {moh && (
+          <Field
+            label={t('patientTransfer.disability')}
+            value={d.disability}
+            onChange={(e) => set('disability', e.target.value)}
+            maxLength={300}
+            wrapperClassName="min-w-0 sm:col-span-2"
+          />
+        )}
         <Area
           label={t('patientTransfer.vitals')}
           value={d.vitals}
@@ -351,6 +398,61 @@ function TransferPanel({
           maxLength={200}
           wrapperClassName="min-w-0"
         />
+        {moh && (
+          <>
+            <Field
+              label={t('patientTransfer.contactPhone')}
+              value={d.contactPhone}
+              onChange={(e) => set('contactPhone', e.target.value)}
+              type="tel"
+              inputMode="tel"
+              maxLength={40}
+              wrapperClassName="min-w-0"
+            />
+            <Field
+              label={t('patientTransfer.calledAt')}
+              value={d.calledAt}
+              onChange={(e) => set('calledAt', e.target.value)}
+              type="time"
+              wrapperClassName="min-w-0"
+            />
+            {byAmbulance && (
+              <>
+                <Field
+                  label={t('patientTransfer.ambulanceAt')}
+                  value={d.ambulanceAt}
+                  onChange={(e) => set('ambulanceAt', e.target.value)}
+                  type="time"
+                  wrapperClassName="min-w-0"
+                />
+                <Field
+                  label={t('patientTransfer.departedAt')}
+                  value={d.departedAt}
+                  onChange={(e) => set('departedAt', e.target.value)}
+                  type="time"
+                  wrapperClassName="min-w-0"
+                />
+              </>
+            )}
+            <Field
+              label={t('patientTransfer.caregiver')}
+              value={d.caregiver}
+              onChange={(e) => set('caregiver', e.target.value)}
+              placeholder={t('patientTransfer.caregiverPh')}
+              maxLength={200}
+              wrapperClassName="min-w-0"
+            />
+            <Field
+              label={t('patientTransfer.caregiverPhone')}
+              value={d.caregiverPhone}
+              onChange={(e) => set('caregiverPhone', e.target.value)}
+              type="tel"
+              inputMode="tel"
+              maxLength={40}
+              wrapperClassName="min-w-0"
+            />
+          </>
+        )}
         {!current && (
           <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0 sm:col-span-2">
             <legend className="text-ink-2 mb-1 p-0 text-[13px] font-medium">
@@ -382,6 +484,162 @@ function TransferPanel({
             ))}
           </fieldset>
         )}
+        {error && (
+          <Flash tone="error" className="sm:col-span-2" onClose={() => setError(null)}>
+            {error}
+          </Flash>
+        )}
+      </form>
+    </SidePanel>
+  )
+}
+
+/** 0258 · The receiving facility's answer, typed in from the paper that came back. */
+function FeedbackPanel({
+  encounterId,
+  current,
+  onClose,
+  onDone,
+}: {
+  encounterId: string
+  current: Transfer
+  onClose: () => void
+  onDone?: (message: string) => void
+}) {
+  const { t, i18n } = useTranslation()
+  const formId = useId()
+  const { answer } = useTransferActions(encounterId)
+  const [f, setF] = useState<FeedbackDetails>(() => feedbackOf(current.feedback))
+  const [error, setError] = useState<string | null>(null)
+  const set = <K extends keyof FeedbackDetails>(k: K, v: FeedbackDetails[K]) =>
+    setF((old) => ({ ...old, [k]: v }))
+  const today = new Date().toISOString().slice(0, 10)
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (answer.isPending) return
+    setError(null)
+    if (!(f.diagnosis.trim() || f.treatment.trim() || f.outcome || f.recommendations.trim()))
+      return setError(t('patientTransfer.err.feedback_empty'))
+    try {
+      await answer.mutateAsync({ id: current.id, feedback: f })
+      onDone?.(t('patientTransfer.answer.saved'))
+      onClose()
+    } catch (e2) {
+      const hint = e2 instanceof ApiError ? e2.hint : null
+      setError(
+        hint && i18n.exists(`patientTransfer.err.${hint}`)
+          ? t(`patientTransfer.err.${hint}`)
+          : e2 instanceof Error
+            ? e2.message
+            : String(e2),
+      )
+    }
+  }
+
+  return (
+    <SidePanel
+      open
+      onClose={onClose}
+      hue="teal"
+      icon={MailCheck}
+      title={t('patientTransfer.answer.title')}
+      subtitle={`${current.number} · ${current.facility}`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={answer.isPending}>
+            {t('staff.form.cancel')}
+          </Button>
+          <Button type="submit" form={formId} variant="primary" loading={answer.isPending}>
+            {t('patientTransfer.answer.save')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        onSubmit={(e) => void submit(e)}
+        className="grid min-w-0 gap-3 sm:grid-cols-2"
+      >
+        <p className="text-ink-2 m-0 text-[13px] sm:col-span-2">
+          {t('patientTransfer.answer.lead')}
+        </p>
+        <Field
+          label={t('patientTransfer.answer.seenOn')}
+          value={f.seenOn}
+          onChange={(e) => set('seenOn', e.target.value)}
+          type="date"
+          max={today}
+          autoFocus
+          wrapperClassName="min-w-0"
+        />
+        <Field
+          label={t('patientTransfer.answer.dischargedOn')}
+          value={f.dischargedOn}
+          onChange={(e) => set('dischargedOn', e.target.value)}
+          type="date"
+          min={f.seenOn || undefined}
+          max={today}
+          wrapperClassName="min-w-0"
+        />
+        <Area
+          label={t('patientTransfer.answer.diagnosis')}
+          value={f.diagnosis}
+          onChange={(v) => set('diagnosis', v)}
+        />
+        <Area
+          label={t('patientTransfer.answer.treatment')}
+          value={f.treatment}
+          onChange={(v) => set('treatment', v)}
+          rows={3}
+        />
+        <Select
+          label={t('patientTransfer.answer.outcome')}
+          value={f.outcome}
+          onChange={(e) => set('outcome', e.target.value as FeedbackOutcome | '')}
+          wrapperClassName="min-w-0 sm:col-span-2"
+        >
+          <option value="">{t('patientTransfer.notSaid')}</option>
+          {FEEDBACK_OUTCOMES.map((o) => (
+            <option key={o} value={o}>
+              {t(`patientTransfer.outcomes.${o}`)}
+            </option>
+          ))}
+        </Select>
+        <Area
+          label={t('patientTransfer.answer.recommendations')}
+          value={f.recommendations}
+          onChange={(v) => set('recommendations', v)}
+          rows={3}
+        />
+        <Field
+          label={t('patientTransfer.answer.referBackTo')}
+          value={f.referBackTo}
+          onChange={(e) => set('referBackTo', e.target.value)}
+          maxLength={200}
+          wrapperClassName="min-w-0"
+        />
+        <Field
+          label={t('patientTransfer.answer.contact')}
+          value={f.contact}
+          onChange={(e) => set('contact', e.target.value)}
+          maxLength={200}
+          wrapperClassName="min-w-0"
+        />
+        <Field
+          label={t('patientTransfer.answer.provider')}
+          value={f.provider}
+          onChange={(e) => set('provider', e.target.value)}
+          maxLength={200}
+          wrapperClassName="min-w-0"
+        />
+        <Field
+          label={t('patientTransfer.answer.qualification')}
+          value={f.qualification}
+          onChange={(e) => set('qualification', e.target.value)}
+          maxLength={200}
+          wrapperClassName="min-w-0"
+        />
         {error && (
           <Flash tone="error" className="sm:col-span-2" onClose={() => setError(null)}>
             {error}
@@ -457,11 +715,20 @@ export function TransferBanner({
   const { t } = useTranslation()
   const { data: x } = useVisitTransfer(encounterId, transferSwitchKnown())
   const paper = useTransferPaper(user, patient)
+  const can = useCan(user)
   const [correcting, setCorrecting] = useState(false)
+  const [answering, setAnswering] = useState(false)
   const [error, setError] = useState<string | null>(null)
   if (!x) return null
   // the note's words are for who reads the record; the others learn where the patient went
   const mayCorrect = x.full && (user.role === 'manager' || x.by?.id === user.id)
+  // 0258: the answer of the receiving facility, typed in by who wrote the note, who may transfer
+  // or the manager (the database checks again)
+  const mayAnswer =
+    transferFormsKnown() &&
+    x.full &&
+    (user.role === 'manager' || x.by?.id === user.id || can('visit.transfer'))
+  const fb = x.feedback
   const when = (iso: string) => `${formatDate(new Date(iso))} ${formatTime(new Date(iso))}`
   const print = () => {
     setError(paper(x) ? null : t('report.popupBlocked'))
@@ -469,7 +736,9 @@ export function TransferBanner({
   return (
     <div className="border-border bg-card flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-3 py-2.5">
       <Ambulance size={18} aria-hidden="true" className="text-primary flex-none" />
-      <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
+      {/* with three buttons beside them the words were left a narrow column: they keep 28rem,
+          and the buttons go under them on a screen that cannot give both */}
+      <div className="flex min-w-0 flex-[1_1_28rem] flex-col gap-0.5">
         <p className="text-ink m-0 flex flex-wrap items-center gap-2 text-[14px] font-semibold [overflow-wrap:anywhere]">
           <span className="min-w-0">
             {t('patientTransfer.banner', { facility: x.facility })}
@@ -500,6 +769,26 @@ export function TransferBanner({
             })}
           </p>
         )}
+        {/* 0258: what the receiving facility answered, or that nothing came back yet */}
+        {transferFormsKnown() && (
+          <p className="text-ink-2 m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] [overflow-wrap:anywhere]">
+            <span className="font-semibold">
+              {t(x.answered ? 'patientTransfer.answer.received' : 'patientTransfer.answer.awaited')}
+            </span>
+            {fb?.outcome && (
+              <Badge tone={OUTCOME_TONE[fb.outcome] ?? 'grey'}>
+                {t(`patientTransfer.outcomes.${fb.outcome}`)}
+              </Badge>
+            )}
+            {fb?.diagnosis && <span className="min-w-0">{fb.diagnosis}</span>}
+          </p>
+        )}
+        {fb?.recommendations && (
+          <p className="text-ink-2 m-0 text-[13px] [overflow-wrap:anywhere]">
+            <span className="font-semibold">{t('patientTransfer.answer.recommendations')}: </span>
+            {fb.recommendations}
+          </p>
+        )}
       </div>
       {x.full && (
         <Button size="sm" variant="tint-grey" onClick={print}>
@@ -513,10 +802,24 @@ export function TransferBanner({
           {t('patientTransfer.correct')}
         </Button>
       )}
+      {mayAnswer && (
+        <Button size="sm" variant="tint-teal" onClick={() => setAnswering(true)}>
+          <MailCheck size={14} aria-hidden="true" />
+          {t(x.answered ? 'patientTransfer.answer.change' : 'patientTransfer.answer.button')}
+        </Button>
+      )}
       {error && (
         <span role="alert" className="text-red basis-full text-xs font-semibold">
           {error}
         </span>
+      )}
+      {answering && (
+        <FeedbackPanel
+          encounterId={encounterId}
+          current={x}
+          onClose={() => setAnswering(false)}
+          onDone={onDone}
+        />
       )}
       {correcting && (
         <TransferPanel

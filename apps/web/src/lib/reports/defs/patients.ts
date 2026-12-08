@@ -11,9 +11,11 @@ import {
   type VisitedPatientRow,
   type VisitReportRow,
 } from '@/lib/api/reports-patients'
-import { transferSwitchKnown } from '@/lib/api/permissions'
+import { fetchInsideTransfers, type InsideTransfer } from '@/lib/api/inside-transfers'
+import { transferFormsKnown, transferSwitchKnown } from '@/lib/api/permissions'
 import { fetchTransfers, type Transfer } from '@/lib/api/transfers'
 import { docDate } from '@/lib/doc-style'
+import { serviceWord as sectionWord } from '@/lib/inside-transfer-doc'
 import { careHead, roleOf } from '../access'
 import type {
   AnyReportDef,
@@ -857,6 +859,19 @@ const transfers: ReportDef<Transfer> = {
       value: (r) => r.due,
     },
     { key: 'by', label: 'reports.pat.tr.by', default: true, value: (r) => r.by?.name ?? null },
+    // 0258: has the receiving facility answered (the form's "Referral feedback")?
+    {
+      key: 'answered',
+      label: 'reports.pat.tr.answered',
+      default: true,
+      value: (r) => t(r.answered ? 'reports.pat.tr.answerYes' : 'reports.pat.tr.answerNo'),
+    },
+    {
+      key: 'outcome',
+      label: 'reports.pat.tr.outcome',
+      sensitive: true,
+      value: (r) => (r.outcome ? t(`patientTransfer.outcomes.${r.outcome}`) : null),
+    },
   ],
   load: async (f) => fetchTransfers(f.period.from, f.period.to),
   figures: (rows) => {
@@ -867,6 +882,7 @@ const transfers: ReportDef<Transfer> = {
         label: 'reports.pat.tr.figEmergency',
         value: rows.filter((r) => r.urgency === 'emergency').length,
       },
+      { label: 'reports.pat.tr.figAwaited', value: rows.filter((r) => !r.answered).length },
       { label: 'reports.pat.tr.figOwe', value: owing.length },
       {
         label: 'reports.pat.tr.figDue',
@@ -906,5 +922,108 @@ const transfers: ReportDef<Transfer> = {
   notes: ['reports.pat.tr.note'],
 }
 
+// ---------------------------------------------------------------- transfers between services
+
+/**
+ * 0259 · The register of the internal transfers: one row per form written when a patient was
+ * passed from one service of the clinic to another. For the manager and who treats; the database
+ * checks again.
+ */
+const stationWord = (r: InsideTransfer, side: 'from' | 'to') =>
+  side === 'from'
+    ? [sectionWord(t, null, r.fromStation), r.fromUnit].filter(Boolean).join(' · ')
+    : sectionWord(t, r.toService, r.toStation)
+const insideTransfers: ReportDef<InsideTransfer> = {
+  id: 'patients.insideTransfers',
+  group: 'patients',
+  title: 'reports.pat.insideTransfers.title',
+  description: 'reports.pat.insideTransfers.description',
+  code: 'ITF',
+  countLabel: 'reports.pat.count.insideTransfers',
+  allowed: (ctx) => transferFormsKnown() && (ctx.isManager || ctx.can('clinical.write')),
+  filters: [F.period],
+  columns: [
+    {
+      key: 'number',
+      label: 'reports.pat.it.number',
+      default: true,
+      total: 'count',
+      nowrap: true,
+      value: (r) => r.number,
+    },
+    { key: 'at', label: 'reports.pat.tr.at', kind: 'datetime', default: true, value: (r) => r.at },
+    { key: 'patient', label: 'reports.pat.tr.patient', default: true, value: (r) => r.patient },
+    {
+      key: 'fileNo',
+      label: 'reports.pat.c.fileNo',
+      default: true,
+      nowrap: true,
+      value: (r) => r.fileNumber,
+    },
+    {
+      key: 'from',
+      label: 'reports.pat.it.from',
+      default: true,
+      value: (r) => stationWord(r, 'from'),
+    },
+    { key: 'to', label: 'reports.pat.it.to', default: true, value: (r) => stationWord(r, 'to') },
+    { key: 'toUser', label: 'reports.pat.it.toUser', value: (r) => r.toUser },
+    { key: 'reason', label: 'reports.pat.tr.reason', default: true, value: (r) => r.reason },
+    { key: 'by', label: 'reports.pat.it.by', default: true, value: (r) => r.by?.name ?? null },
+    {
+      key: 'receivedBy',
+      label: 'reports.pat.it.receivedBy',
+      default: true,
+      value: (r) => r.receivedBy?.name ?? null,
+    },
+    {
+      key: 'receivedAt',
+      label: 'reports.pat.it.receivedAt',
+      kind: 'datetime',
+      value: (r) => r.receivedAt,
+    },
+  ],
+  load: async (f) => fetchInsideTransfers(f.period.from, f.period.to),
+  figures: (rows) => [
+    { label: 'reports.pat.it.figAll', value: rows.length },
+    { label: 'reports.pat.it.figWaiting', value: rows.filter((r) => !r.receivedAt).length },
+  ],
+  groups: [
+    {
+      key: 'to',
+      label: 'reports.pat.it.gTo',
+      heading: 'reports.pat.it.to',
+      value: (r) => stationWord(r, 'to'),
+    },
+    {
+      key: 'from',
+      label: 'reports.pat.it.gFrom',
+      heading: 'reports.pat.it.from',
+      value: (r) => stationWord(r, 'from'),
+    },
+    {
+      key: 'by',
+      label: 'reports.pat.it.gBy',
+      heading: 'reports.pat.it.by',
+      value: (r) => r.by?.name ?? '',
+    },
+    {
+      key: 'day',
+      label: 'reports.pat.g.day',
+      heading: 'reports.pat.c.day',
+      value: (r) => docDate(r.at),
+      order: (r) => r.at.slice(0, 10),
+    },
+  ],
+  defaultSort: { key: 'at', dir: 'desc' },
+  notes: ['reports.pat.it.note'],
+}
+
 /** The patients reports, in the order the side list shows them. */
-export const PATIENTS_REPORTS: AnyReportDef[] = [visited, visits, registrations, transfers]
+export const PATIENTS_REPORTS: AnyReportDef[] = [
+  visited,
+  visits,
+  registrations,
+  transfers,
+  insideTransfers,
+]

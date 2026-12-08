@@ -92,7 +92,7 @@ describe('the patient transfer note (0255)', () => {
   it('says who goes where, why, how, and who decided: an official paper to sign', () => {
     const html = bodyOf(build())
     for (const said of [
-      'Patient transfer note',
+      'External transfer form',
       'TRF-2026-000007',
       'V-2026-000412',
       'Habimana Eric',
@@ -111,11 +111,14 @@ describe('the patient transfer note (0255)', () => {
       'Needs watching',
       'Penicillin',
       'RSSB',
-      'Transferred by',
+      'Referring health care provider',
       'Dr. Mukamana Béatrice',
       '2017/0458',
-      'Answer of the receiving facility',
-      'Received by',
+      'Referring facility',
+      'Muhazi Medical Clinic',
+      'Significant findings',
+      'Referral feedback',
+      'Counter-referral',
     ])
       expect(html, said).toContain(said)
     // what was typed is shown as typed, never run as markup; a line break stays a line break
@@ -144,9 +147,12 @@ describe('the patient transfer note (0255)', () => {
     for (const gone of [
       'Diagnosis',
       'Vital signs',
-      'Tests and results',
-      'Treatment given',
+      'Laboratory and other tests',
+      'Procedures and treatments',
       'Condition on leaving',
+      'Significant findings',
+      'Caregiver',
+      'Ambulance called at',
     ])
       expect(html, gone).not.toContain(gone)
     expect(html).toContain('Reason for the transfer')
@@ -155,14 +161,113 @@ describe('the patient transfer note (0255)', () => {
   })
 
   it('is written in French and Kinyarwanda too, on an A4 sheet in the documents’ typeface', () => {
-    expect(bodyOf(build('fr'))).toContain('Note de transfert du patient')
+    expect(bodyOf(build('fr'))).toContain('Fiche de transfert externe')
+    expect(bodyOf(build('fr'))).toContain('Contre-référence')
     expect(bodyOf(build('fr'))).toContain('Urgence vitale')
-    expect(bodyOf(build('rw'))).toContain('Urupapuro rwo kohereza umurwayi ahandi')
+    expect(bodyOf(build('rw'))).toContain('Ifishi yo kohereza umurwayi ahandi')
     expect(bodyOf(build('rw'))).toContain('Imbangukiragutabara')
     const html = build()
     expect(html).toContain('class="page-a4"')
     expect(html).toContain('data-print-kind="medicalReport"')
     expect(html).toMatch(/--font:\s*"DM Sans"/)
+  })
+})
+
+describe('the note follows the Ministry’s External Transfer Form (0258)', () => {
+  const full: Transfer = {
+    ...transfer,
+    urgency: 'follow_up',
+    arrivedAt: '2026-12-08T06:10:00Z',
+    fromUnit: 'General medicine',
+    contactPhone: '0788 410 220',
+    calledAt: '10:05',
+    ambulanceAt: '10:08',
+    departedAt: '10:40',
+    caregiver: 'Mukandori Vestine',
+    caregiverPhone: '0788 512 009',
+    disability: 'Hard of hearing',
+    byPhone: '0788 300 114',
+    address: { district: 'Gatsibo', sector: 'Kiramuruzi', cell: null, village: 'Gakoni' },
+  }
+
+  it('prints every part the form asks, in the patient’s and the transfer’s blocks', () => {
+    const html = bodyOf(build('en', full))
+    for (const said of [
+      'Follow-up',
+      'Referring unit',
+      'General medicine',
+      'Arrival at the clinic',
+      'Decision to transfer',
+      'Dr. Nshimiyimana · 0788 410 220',
+      'Time of the call',
+      '10:05',
+      'Ambulance called at',
+      '10:08',
+      'Departure at',
+      '10:40',
+      'Mukandori Vestine',
+      '0788 512 009',
+      'Gatsibo, Kiramuruzi, Gakoni',
+      'Hard of hearing',
+      '0788 300 114',
+    ])
+      expect(html, said).toContain(said)
+  })
+
+  it('leaves the receiving facility its two parts to fill in: the five outcomes as circles', () => {
+    const html = bodyOf(build('en', full))
+    for (const said of [
+      'Admitted or seen on',
+      'Date of discharge',
+      'Final diagnosis',
+      'Treatment at the receiving facility',
+      'Stabilised or cured',
+      'To be followed up',
+      'Referred to a higher level',
+      'Left without leave',
+      'Died',
+      'Recommendations (follow-up care)',
+      'Refer back to (facility)',
+      'Contact person',
+      'Signature and stamp',
+    ])
+      expect(html, said).toContain(said)
+    expect(html.match(/class="o"/g)).toHaveLength(5)
+    expect(html).not.toContain('Typed in from the paper received')
+  })
+
+  it('prints the answer once the clinic has typed it in, instead of the blanks', () => {
+    const html = bodyOf(
+      build('en', {
+        ...full,
+        answered: true,
+        feedback: {
+          seenOn: '2026-12-08',
+          dischargedOn: '2026-12-11',
+          diagnosis: 'Appendicitis, operated',
+          treatment: 'Appendicectomy <open>',
+          outcome: 'cured',
+          recommendations: 'Stitches out on day 10',
+          referBackTo: 'Muhazi Medical Clinic',
+          contact: 'Dr. Mukamana',
+          provider: 'Dr. Rugamba Jean',
+          qualification: 'Surgeon',
+          recordedAt: '2026-12-12T09:00:00Z',
+          recordedBy: 'Dr. Mukamana Béatrice',
+        },
+      }),
+    )
+    for (const said of [
+      'Appendicitis, operated',
+      'Appendicectomy &lt;open&gt;',
+      'Stabilised or cured',
+      'Stitches out on day 10',
+      'Dr. Rugamba Jean · Surgeon',
+      'Typed in from the paper received',
+    ])
+      expect(html, said).toContain(said)
+    expect(html).not.toContain('class="o"')
+    expect(html).not.toContain('To be followed up')
   })
 })
 
