@@ -72,10 +72,10 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the clinic's share is undone with its salary, on the Salaries tab$/, 'dbErrors.d66fc3fb', 0], // void_expense
   [/^this is ordered, not added: use Orders so that (.+?) gets the patient$/, 'dbErrors.db962d48', 1], // add_charge
   [/^verified report (.+?) is immutable; issue a corrected report instead$/, 'dbErrors.af4e6ca0', 1], // guard_verified_report
-  [/^only doctors, sonographers, nurses and managers keep a calendar$/, 'dbErrors.bfaad0ce', 0], // save_calendar
   [/^the amount the percentage is calculated on must be zero or more$/, 'dbErrors.5987f22e', 0], // pay_tax
   [/^this medicine was already given or cancelled: it stays as it is$/, 'dbErrors.6b5fd4a1', 0], // rx_set_supply
   [/^a medicine sold only by the whole box is given in whole pieces$/, 'dbErrors.b83ea2ac', 0], // set_item_dose
+  [/^only someone patients can book shows a calendar on the website$/, 'dbErrors.608424bd', 0], // save_calendar
   [/^only the pharmacy \(or the manager\) sends stock to a room store$/, 'dbErrors.37f09728', 0], // send_to_room
   [/^a repeated order gives something here each time: say how many$/, 'dbErrors.93566361', 0], // create_order_planned
   [/^not allowed: only the manager removes an employee's documents$/, 'dbErrors.4b7a938c', 0], // remove_staff_document
@@ -189,6 +189,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^unknown reason for finishing without a diagnosis$/, 'dbErrors.bb0431ec', 0], // set_no_diagnosis
   [/^a patient with this ID number already exists: (.+?)$/, 'dbErrors.138192ce', 1], // patient_identity
   [/^a typed price is not allowed for this treatment$/, 'dbErrors.5e3cc139', 0], // add_charge
+  [/^only an active member of staff keeps a calendar$/, 'dbErrors.198ef251', 0], // save_calendar
   [/^only the manager closes and reopens room stores$/, 'dbErrors.93a0cf62', 0], // set_location_active
   [/^only the manager decides who holds a room store$/, 'dbErrors.c0aac831', 0], // assign_store_holder, set_store_holders, unassign_store_holder
   [/^that patient is at (.+?) \(not waiting for a doctor\)$/, 'dbErrors.37a8695a', 1], // answer_call

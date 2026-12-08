@@ -26,6 +26,10 @@ export interface BoardDoctor {
   mine?: boolean
   /** The calendar's owner (the manager opens it from the board). */
   userId?: string | null
+  /** False: a working calendar only (0256): the hours, never a count of free bookings. */
+  bookable?: boolean
+  /** The owner's profession, said under the name when no title was written. */
+  role?: string | null
 }
 
 const VIS_ICON = { private: Lock, staff: Users, public: Globe } as const
@@ -63,7 +67,8 @@ export function ScheduleBoard({
   const rows = doctors.map((doc, i) => ({
     doc,
     i,
-    avail: weekAvailability(doc.p, now, week, bookedFor?.(doc.p)),
+    // someone patients are not booked with has no free bookings to count
+    avail: doc.bookable === false ? [] : weekAvailability(doc.p, now, week, bookedFor?.(doc.p)),
   }))
 
   return (
@@ -144,7 +149,7 @@ export function ScheduleBoard({
           <thead>
             <tr className="bg-surface">
               <th className="text-ink-3 w-[160px] px-3 py-2.5 text-left text-[12px] font-normal md:w-[230px]">
-                {t('calendar.board.doctor')}
+                {t(variant === 'staff' ? 'calendar.board.person' : 'calendar.board.doctor')}
               </th>
               {days.map((d) => {
                 const today = sameDay(d, now)
@@ -217,6 +222,7 @@ function DoctorHead({
   const { p } = doc
   const on = workingAt(p, now)
   const VisIcon = doc.visibility ? VIS_ICON[doc.visibility] : null
+  const said = p.title || (doc.role ? t(`staff.roles.${doc.role}`, { defaultValue: '' }) : '')
   return (
     <div className="flex items-start gap-2.5">
       <span
@@ -238,7 +244,7 @@ function DoctorHead({
           )}
         </span>
         <span className="text-ink-3 block text-[12px]">
-          {[p.title, doc.department].filter(Boolean).join(' · ') || '—'}
+          {[said, doc.department].filter(Boolean).join(' · ') || '—'}
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-1.5">
           <span

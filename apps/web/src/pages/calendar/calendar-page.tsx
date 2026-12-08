@@ -66,18 +66,22 @@ const ErrorLine = ({ children }: { children: string }) => (
 )
 
 /**
- * A doctor's own calendar: the hours of each weekday, the booking slot, days off, a note and
- * who may see it (only me, the staff, or the staff and the public). The manager keeps the
- * calendar of any doctor, sonographer or nurse, and their own, from the same page.
+ * A person's own calendar: the hours of each weekday, days off, a note and who may see it (only
+ * me, the staff, or the staff and the public). Since 0256 everyone keeps one: the people
+ * patients are booked with (`bookable`) also set the length of a booking, their services and
+ * languages and may show it to the public; everyone else keeps a working calendar only. The
+ * manager keeps the calendar of every member of staff, and their own, from the same page.
  */
 export function CalendarPage({ user, initialUser }: { user: StaffUser; initialUser?: string }) {
   const { t } = useTranslation()
   const isManager = user.role === 'manager' || user.dashboard === 'manager'
-  const { data: people = [] } = useCalendarPeople(isManager)
+  const { data: people = [], isLoading: peopleLoading } = useCalendarPeople(isManager)
   const [picked, setPicked] = useState<string | null>(initialUser ?? null)
   const target = isManager ? (picked ?? people[0]?.userId ?? null) : null
   const { data: cal, error } = useMyCalendar(target)
   const waiting = isManager && people.length === 0
+  const roleOf = (r: string) =>
+    t(`staff.roles.${r}`, { defaultValue: t(`booking.roleLabel.${r}`, { defaultValue: r }) })
 
   return (
     <StaffShell user={user} nav={navForUser(user)} activeId="calendar">
@@ -104,7 +108,7 @@ export function CalendarPage({ user, initialUser }: { user: StaffUser; initialUs
               {people.map((p) => (
                 <option key={p.userId} value={p.userId}>
                   {p.name}
-                  {` · ${t(`booking.roleLabel.${p.role}`)}`}
+                  {` · ${roleOf(p.role)}`}
                   {p.saved ? '' : ` · ${t('calendar.notSet')}`}
                 </option>
               ))}
@@ -113,7 +117,7 @@ export function CalendarPage({ user, initialUser }: { user: StaffUser; initialUs
         </PageBanner>
 
         {error && <ErrorLine>{error.message}</ErrorLine>}
-        {waiting && (
+        {waiting && !peopleLoading && (
           <Panel i={1} icon={Stethoscope} tint="violet" title={t('calendar.noDoctors')}>
             <Hint>{t('calendar.noPeopleHint')}</Hint>
           </Panel>
@@ -125,7 +129,9 @@ export function CalendarPage({ user, initialUser }: { user: StaffUser; initialUs
         )}
         {cal && !waiting && cal.canKeep !== false && (
           <CalendarEditor
-            key={`${target ?? 'me'}|${cal.id ?? 'new'}`}
+            // by person only: the first save gives the calendar its id, and a key holding the id
+            // drew the form again and lost the "Saved." line (0256)
+            key={cal.userId ?? target ?? 'me'}
             cal={cal.name ? cal : { ...cal, name: user.name }}
             userId={target}
           />
@@ -145,7 +151,11 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
   const { data: booked } = useBookedSlots(startOfDay(new Date()), 21)
   const [hours, setHours] = useState<WeeklyHours>(cal.hours)
   const [slot, setSlot] = useState(cal.slotMinutes)
-  const [visibility, setVisibility] = useState<Visibility>(cal.visibility)
+  // someone patients are not booked with: a working calendar only, never public (0256)
+  const bookable = cal.bookable !== false
+  const [visibility, setVisibility] = useState<Visibility>(
+    !bookable && cal.visibility === 'public' ? 'staff' : cal.visibility,
+  )
   const [daysOff, setDaysOff] = useState<string[]>(cal.daysOff)
   const [newOff, setNewOff] = useState('')
   const [note, setNote] = useState(cal.note)
@@ -178,7 +188,7 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
       return
     }
     // a public calendar the site cannot show: no working day, or under no service
-    if (visibility === 'public' && (workdays === 0 || cats.length === 0)) {
+    if (bookable && visibility === 'public' && (workdays === 0 || cats.length === 0)) {
       setErr(t(workdays === 0 ? 'calendar.publicNoHours' : 'calendar.publicNoService'))
       return
     }
@@ -187,7 +197,7 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
         title: t(!userId ? 'confirm.calendar.saveMine.title' : 'confirm.calendar.save.title', {
           name: cal.name,
         }),
-        body: t(`confirm.calendar.body.${visibility}`),
+        body: t(`confirm.calendar.${bookable ? 'body' : 'bodyStaff'}.${visibility}`),
         confirmLabel: t('confirm.calendar.yes'),
       }))
     )
@@ -196,13 +206,13 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
       await save.mutateAsync({
         userId,
         hours,
-        slotMinutes: slot,
+        slotMinutes: bookable ? slot : 30,
         visibility,
         daysOff: upcomingOff,
         note,
         title,
-        categories: cats,
-        languages: langs,
+        categories: bookable ? cats : [],
+        languages: bookable ? langs : '',
       })
       setDone(true)
     } catch (x) {
@@ -225,8 +235,10 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
     <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-5">
       {/* Who may see it */}
       <Panel i={1} icon={Eye} tint="violet" title={t('calendar.whoSees')}>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          {VISIBILITIES.map((v) => {
+        <div
+          className={cn('grid grid-cols-1 gap-3', bookable ? 'md:grid-cols-3' : 'md:grid-cols-2')}
+        >
+          {VISIBILITIES.filter((v) => bookable || v !== 'public').map((v) => {
             const Icon = VIS_ICON[v]
             const on = visibility === v
             return (
@@ -258,7 +270,7 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
                     {t(`calendar.visibility.${v}.title`)}
                   </span>
                   <span className="text-ink-2 block text-[13px]">
-                    {t(`calendar.visibility.${v}.desc`)}
+                    {t(`calendar.visibility.${v}.${bookable ? 'desc' : 'descStaff'}`)}
                   </span>
                 </span>
               </button>
@@ -416,7 +428,7 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
               {t('calendar.copyMonday')}
             </Button>
           </div>
-          <Hint>{t('calendar.breakHint')}</Hint>
+          <Hint>{t(bookable ? 'calendar.breakHint' : 'calendar.breakHintStaff')}</Hint>
         </Panel>
 
         <div className="flex min-w-0 flex-col gap-5">
@@ -425,58 +437,65 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
             <Field
               label={t('calendar.titleField')}
               value={title}
-              placeholder={t('calendar.titlePh')}
+              placeholder={t(bookable ? 'calendar.titlePh' : 'calendar.titlePhStaff')}
               onChange={(e) => setTitle(e.target.value)}
             />
-            {/* the two fields on one line, also when one label takes two lines (0243) */}
-            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
-              <Field
-                label={t('calendar.languages')}
-                value={langs}
-                placeholder="KIN · EN · FR"
-                onChange={(e) => setLangs(e.target.value)}
-              />
-              <Select
-                label={t('calendar.slot')}
-                value={String(slot)}
-                onChange={(e) => setSlot(Number(e.target.value))}
-              >
-                {SLOTS.map((s) => (
-                  <option key={s} value={s}>
-                    {t('calendar.minutes', { count: s })}
-                  </option>
-                ))}
-              </Select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-ink-2 text-[13px] font-medium">{t('calendar.services')}</span>
-              <div className="flex flex-wrap gap-1.5">
-                {CATEGORY_IDS.map((c) => {
-                  const on = cats.includes(c)
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setCats((xs) => (on ? xs.filter((x) => x !== c) : [...xs, c]))}
-                      className={cn(
-                        'inline-flex min-h-8 items-center rounded-md border px-3 py-1 text-left text-[13px] leading-tight font-medium transition-colors duration-120',
-                        on
-                          ? 'border-green bg-green-bg text-green'
-                          : 'border-border bg-card text-ink-2 hover:bg-hover',
-                      )}
-                    >
-                      {t(`categories.${c}`)}
-                    </button>
-                  )
-                })}
+            {/* the parts about bookings: only for someone patients are booked with (0256) */}
+            {bookable && (
+              /* the two fields on one line, also when one label takes two lines (0243) */
+              <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
+                <Field
+                  label={t('calendar.languages')}
+                  value={langs}
+                  placeholder="KIN · EN · FR"
+                  onChange={(e) => setLangs(e.target.value)}
+                />
+                <Select
+                  label={t('calendar.slot')}
+                  value={String(slot)}
+                  onChange={(e) => setSlot(Number(e.target.value))}
+                >
+                  {SLOTS.map((s) => (
+                    <option key={s} value={s}>
+                      {t('calendar.minutes', { count: s })}
+                    </option>
+                  ))}
+                </Select>
               </div>
-            </div>
+            )}
+            {bookable && (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-ink-2 text-[13px] font-medium">{t('calendar.services')}</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {CATEGORY_IDS.map((c) => {
+                    const on = cats.includes(c)
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() =>
+                          setCats((xs) => (on ? xs.filter((x) => x !== c) : [...xs, c]))
+                        }
+                        className={cn(
+                          'inline-flex min-h-8 items-center rounded-md border px-3 py-1 text-left text-[13px] leading-tight font-medium transition-colors duration-120',
+                          on
+                            ? 'border-green bg-green-bg text-green'
+                            : 'border-border bg-card text-ink-2 hover:bg-hover',
+                        )}
+                      >
+                        {t(`categories.${c}`)}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
             <Field
               label={t('calendar.note')}
               value={note}
               maxLength={120}
-              placeholder={t('calendar.notePh')}
+              placeholder={t(bookable ? 'calendar.notePh' : 'calendar.notePhStaff')}
               onChange={(e) => setNote(e.target.value)}
             />
           </Panel>
@@ -542,13 +561,26 @@ function CalendarEditor({ cal, userId }: { cal: DoctorCalendar; userId: string |
         <ScheduleBoard
           variant="staff"
           now={new Date()}
-          doctors={[{ p: preview, visibility, department: cal.department, mine: cal.mine }]}
+          doctors={[
+            {
+              p: preview,
+              visibility,
+              department: cal.department,
+              mine: cal.mine,
+              bookable,
+              role: cal.role,
+            },
+          ]}
           bookedFor={(p) => bookedFor(booked, p)}
         />
       </Panel>
 
       {err && <ErrorLine>{err}</ErrorLine>}
-      {done && <Flash onClose={() => setDone(false)}>{t(`calendar.saved.${visibility}`)}</Flash>}
+      {done && (
+        <Flash onClose={() => setDone(false)}>
+          {t(`calendar.${bookable ? 'saved' : 'savedStaff'}.${visibility}`)}
+        </Flash>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" size="lg" loading={save.isPending}>
           {!save.isPending && <Save size={18} aria-hidden="true" />}

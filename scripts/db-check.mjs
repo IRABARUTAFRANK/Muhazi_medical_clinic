@@ -11858,7 +11858,10 @@ await step('0094: the manager keeps their own calendar and is in "Calendar of"',
   // 0128: the profession (doctor) and "also the clinic manager"
   if (!me || me.role !== 'doctor' || me.isManager !== true || me.saved !== true)
     throw new Error(JSON.stringify(me))
-  if (!nurse || nurse.saved !== true || cashier) throw new Error('people list wrong')
+  // 0256: everyone keeps a working calendar, so the cashier is listed too (not bookable)
+  if (!nurse || nurse.saved !== true || nurse.bookable !== true)
+    throw new Error('people list wrong')
+  if (!cashier || cashier.bookable !== false) throw new Error('the cashier is not in the list')
   return `${people.length} people; the manager first, saved`
 })
 await expectError(
@@ -34654,6 +34657,170 @@ await step(
   },
 )
 // @@t255-end
+// @@t256-begin
+// 0256: a working calendar for every member of staff
+await step(
+  '0256: a working calendar for everyone — the laboratory and the cashier keep one (hours, days off, title, note), never public, no booking parts; the manager lists and sets them all; shown on the staff board, never on the website, never bookable, not in the bookings filter; a doctor keeps the booking parts',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270320090000_calendar_for_all_staff.sql'), 'utf8'),
+    )
+    const lab = await newStaff('d256.lab', 'Lab Head 256', 'lab_tech')
+    const cash = await newStaff('d256.cash', 'Cashier 256', 'cashier')
+    const doc = await newStaff('d256.doc', 'Dr. Calendar 256', 'doctor', 'Consultation 1')
+    const mgr = staff.manager
+    const rec = staff.receptionist
+    const short = (m) =>
+      m
+        .split('|')
+        .filter((x, i) => i !== 1)
+        .join('|')
+    const hours = JSON.stringify({
+      1: [
+        ['07:30', '12:00'],
+        ['13:00', '16:30'],
+      ],
+      3: [['07:30', '16:30']],
+    })
+    const row = async (who) =>
+      await one(
+        `select slot_minutes, categories, languages, title, calendar_note, calendar_visibility as vis,
+                days_off::text as off, working_hours -> '1' -> 1 ->> 1 as ends
+         from practitioner where user_id = $1 and deleted_at is null`,
+        [who],
+      )
+    const SAVE = `select save_calendar($1, $2::jsonb, $3, $4, '{2027-01-01}', 'Samples until 16:00', $5, '{general,lab}', 'English, French') as id`
+
+    // the laboratory person
+    const first = (await one197(lab, `select my_calendar(null) as j`)).j
+    const pub = await msg197b(lab, SAVE, [null, hours, 45, 'public', 'Head of laboratory'])
+    const ok = await msg197b(lab, SAVE, [null, hours, 45, 'staff', 'Head of laboratory'])
+    const kept = await row(lab)
+    const after = (await one197(lab, `select my_calendar(null) as j`)).j
+    // the cashier: their own, for themself; not somebody else's
+    const other = await msg197b(cash, SAVE, [lab, hours, 30, 'staff', null])
+    const own = await msg197b(cash, SAVE, [null, hours, 30, 'private', null])
+    // a doctor keeps the booking parts and the website
+    const docSave = await msg197b(doc, SAVE, [null, hours, 20, 'public', 'General practitioner'])
+    const docRow = await row(doc)
+    // the manager: everyone, also the one kept private
+    const people = (await one197(mgr, `select calendar_people() as j`)).j
+    const who = (id) => people.find((p) => p.userId === id)
+    const priv = (await one197(mgr, `select my_calendar($1) as j`, [cash])).j
+    const mgrPub = await msg197b(mgr, SAVE, [lab, hours, 30, 'public', 'Head of laboratory'])
+    const mgrSet = await msg197b(mgr, SAVE, [cash, hours, 30, 'staff', 'Cashier'])
+    // the staff board
+    const board = (await one197(rec, `select staff_doctor_calendars() as j`)).j
+    const onBoard = (id) => board.find((c) => c.userId === id)
+    // never on the website, also when the row itself said "public"
+    await asAdmin()
+    await db.query(`update practitioner set calendar_visibility = 'public' where user_id = $1`, [
+      lab,
+    ])
+    await as(null, 'anon')
+    const site = await one(
+      `select count(*) filter (where names = 'Lab Head 256')::int as lab,
+                count(*) filter (where names = 'Dr. Calendar 256')::int as doc
+         from public_practitioners`,
+    )
+    await asAdmin()
+    await db.query(`update practitioner set calendar_visibility = 'staff' where user_id = $1`, [
+      lab,
+    ])
+    // never booked, not in the bookings filter
+    const booked = await msg197b(rec, `select ensure_practitioner($1)`, [lab])
+    const bookDoc = await msg197b(rec, `select ensure_practitioner($1)`, [doc])
+    const opts = (await one197(mgr, `select report_clinical_options() as j`)).j.practitioners
+    // someone who left keeps none
+    await asAdmin()
+    await db.query(`update profiles set active = false where id = $1`, [cash])
+    const gone = await msg197b(mgr, SAVE, [cash, hours, 30, 'staff', null])
+    await asAdmin()
+    await db.query(`update profiles set active = true where id = $1`, [cash])
+
+    const r = {
+      first: [first.canKeep, first.bookable, first.saved, first.visibility, first.role],
+      pub: short(pub),
+      ok,
+      kept: [
+        kept.slot_minutes,
+        kept.categories.length,
+        kept.languages,
+        kept.title,
+        kept.calendar_note,
+        kept.vis,
+        kept.off,
+        kept.ends,
+      ],
+      after: [after.canKeep, after.bookable, after.saved, after.role, after.title],
+      other: short(other),
+      own,
+      docSave,
+      docRow: [docRow.slot_minutes, docRow.categories.length, docRow.languages, docRow.vis],
+      people: [
+        [who(lab)?.bookable, who(lab)?.saved, who(lab)?.visibility],
+        [who(cash)?.bookable, who(cash)?.saved, who(cash)?.visibility],
+        [who(doc)?.bookable, who(doc)?.saved, who(doc)?.visibility],
+      ],
+      priv: [priv.saved, priv.visibility, priv.bookable],
+      mgrPub: short(mgrPub),
+      mgrSet,
+      board: [
+        onBoard(lab)?.bookable,
+        onBoard(lab)?.title,
+        onBoard(cash)?.bookable,
+        onBoard(doc)?.bookable,
+      ],
+      site: [site.lab, site.doc],
+      booked: short(booked),
+      bookDoc,
+      opts: [
+        opts.some((p) => p.userId === lab),
+        opts.some((p) => p.userId === cash),
+        opts.some((p) => p.userId === doc),
+      ],
+      gone: short(gone),
+    }
+    const want = {
+      first: [true, false, false, 'staff', 'lab_tech'],
+      pub: '22023|only someone patients can book shows a calendar on the website',
+      ok: 'ok',
+      kept: [
+        30,
+        0,
+        null,
+        'Head of laboratory',
+        'Samples until 16:00',
+        'staff',
+        '{2027-01-01}',
+        '16:30',
+      ],
+      after: [true, false, true, 'lab_tech', 'Head of laboratory'],
+      other: '42501|not allowed',
+      own: 'ok',
+      docSave: 'ok',
+      docRow: [20, 2, 'English, French', 'public'],
+      people: [
+        [false, true, 'staff'],
+        [false, true, 'private'],
+        [true, true, 'public'],
+      ],
+      priv: [true, 'private', false],
+      mgrPub: '22023|only someone patients can book shows a calendar on the website',
+      mgrSet: 'ok',
+      board: [false, 'Head of laboratory', false, true],
+      site: [0, 1],
+      booked: '22023|only doctors, sonographers, nurses and managers can be booked',
+      bookDoc: 'ok',
+      opts: [false, false, true],
+      gone: '22023|only an active member of staff keeps a calendar',
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'the laboratory person: may keep one, not bookable; "public" refused, also for the manager; saved with hours, a break, a day off, title and note, the booking parts left out; the cashier: their own, kept private, not somebody else\'s; the doctor keeps 20-minute bookings, services, languages and the website; the manager lists all three, reads the private one and sets it; on the staff board; never on the website even with a forged "public"; never booked; not in the bookings filter; someone who left keeps none'
+  },
+)
+// @@t256-end
 finish()
 
 function finish() {

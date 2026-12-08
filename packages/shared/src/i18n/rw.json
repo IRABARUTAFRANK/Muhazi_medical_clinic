@@ -139,7 +139,7 @@
     "notifications": "Ubutumwa",
     "history": "Amateka",
     "worklist": "Ibizamini bya laboratwari",
-    "doctorCalendars": "Ingengabihe z’abaganga",
+    "doctorCalendars": "Ingengabihe z’abakozi",
     "myStore": "Ububiko bwanjye",
     "labWorklist": "Ibizamini bya laboratwari",
     "pharmacy": "Farumasi",
@@ -4645,12 +4645,12 @@
   },
   "calendar": {
     "title": "Ingengabihe yanjye",
-    "titleManager": "Ingengabihe z’abaganga",
+    "titleManager": "Ingengabihe z’abakozi",
     "lead": "Amasaha yawe y’akazi, uduruhuko n’iminsi y’ikiruhuko, n’abemerewe kubibona.",
     "leadManager": "Amasaha y’akazi n’iminsi y’ikiruhuko bya buri muganga n’ukora ekografi.",
     "whose": "Ingengabihe ya",
     "notSet": "ntirashyirwaho",
-    "noDoctors": "Nta konti ya muganga irahari",
+    "noDoctors": "Nta mukozi urahari",
     "noDoctorsHint": "Andika abaganga mu Bakozi (umwanya Muganga cyangwa Ukora ekografi); buri wese azashobora gushyiraho ingengabihe ye hano.",
     "cannotKeep": "Abaganga n’abakora ekografi ni bo bonyine bagira ingengabihe",
     "cannotKeepHint": "Umwanya wawe nta ingengabihe ya gahunda ugira. Baza umuyobozi niba bikwiye guhinduka.",
@@ -4660,12 +4660,14 @@
       "private": {
         "title": "Njye wenyine",
         "short": "Ibanga",
-        "desc": "Nta wundi uyibona, kandi nta wushobora kugufatira gahunda kuri interineti."
+        "desc": "Ni wowe n’umuyobozi gusa muyibona, kandi nta wushobora kugufatira gahunda kuri interineti.",
+        "descStaff": "Ni wowe n’umuyobozi gusa muyibona."
       },
       "staff": {
         "title": "Abakozi",
         "short": "Abakozi",
-        "desc": "Igaragara ku rupapuro rw’ibanze rwa buri mukozi, kugira ngo abakiranyi bamenye igihe ukora."
+        "desc": "Igaragara ku rupapuro rw’ibanze rwa buri mukozi, kugira ngo abakiranyi bamenye igihe ukora.",
+        "descStaff": "Igaragara ku rupapuro rw’ibanze rwa buri mukozi, kugira ngo bose bamenye igihe ukora."
       },
       "public": {
         "title": "Abakozi n’abaturage",
@@ -4699,7 +4701,7 @@
     "removeDayOff": "Kuraho uyu munsi w’ikiruhuko",
     "preview": "Uko izagaragara",
     "saved": {
-      "private": "Byabitswe. Ni wowe wenyine ubona iyi ingengabihe.",
+      "private": "Byabitswe. Ni wowe n’umuyobozi gusa mubona iyi ingengabihe.",
       "staff": "Byabitswe. Abakozi ubu babona ingengabihe yawe ku rupapuro rwabo rw’ibanze.",
       "public": "Byabitswe. Ingengabihe yawe iri ku mpapuro z’ibanze z’abakozi no ku rubuga rw’ivuriro."
     },
@@ -4721,13 +4723,14 @@
       "full": "Byuzuye",
       "free_one": "{{count}} iraboneka",
       "free_other": "{{count}} ziraboneka",
-      "section": "Ingengabihe z’abaganga",
+      "section": "Ingengabihe z’abakozi",
       "title": "Ninde ukora ryari",
       "inNowCount": "{{count}} kuri {{total}} bari ku kazi",
-      "emptyStaff": "Nta muganga urasangiza abakozi ingengabihe ye. Abaganga bayishyiraho muri “Ingengabihe”.",
+      "emptyStaff": "Nta mukozi urasangiza abandi ingengabihe ye. Buri wese ayishyiraho muri “Ingengabihe”.",
       "edit": "Hindura",
       "manage": "Cunga ingengabihe",
-      "mine": "Ingengabihe yanjye"
+      "mine": "Ingengabihe yanjye",
+      "person": "Umukozi"
     },
     "addBreak": "Ongeraho akaruhuko",
     "breakBetween": "Akaruhuko {{from}}–{{to}}",
@@ -4735,8 +4738,15 @@
     "publicNoHours": "Ingengabihe rusange ikeneye nibura umunsi umwe w’akazi, bitabaye ibyo urubuga ntirushobora kuyerekana.",
     "publicNoService": "Hitamo nibura serivisi imwe, bitabaye ibyo abarwayi ntibabona iyi ingengabihe ku rubuga.",
     "cannotKeepAll": "Abaganga, abakora ekografi, abaforomo n’umuyobozi ni bo bonyine bagira ingengabihe",
-    "noPeopleHint": "Andika abakozi mu Bakozi (umwanya Muganga, Ukora ekografi, Umuforomo cyangwa Umuyobozi); buri wese azashobora gushyiraho ingengabihe ye hano.",
-    "leadManagerAll": "Amasaha y’akazi n’iminsi y’ikiruhuko bya buri muganga, ukora ekografi n’umuforomo, n’ibyawe."
+    "noPeopleHint": "Andika abakozi mu Bakozi; buri wese azashobora gushyiraho ingengabihe ye hano.",
+    "leadManagerAll": "Amasaha y’akazi n’iminsi y’ikiruhuko bya buri mukozi, n’ibyawe.",
+    "breakHintStaff": "Ongeraho akaruhuko kugira ngo umunsi ugabanywemo kabiri (urugero 12:00–14:00). Igihe cya gatatu gishoboka ku masaha y’umugoroba.",
+    "titlePhStaff": "Umukuru wa laboratwari",
+    "notePhStaff": "Ku izamu mu mpera z’icyumweru",
+    "savedStaff": {
+      "private": "Byabitswe. Ni wowe n’umuyobozi gusa mubona iyi ingengabihe.",
+      "staff": "Byabitswe. Abakozi ubu babona ingengabihe yawe ku rupapuro rwabo rw’ibanze."
+    }
   },
   "journey": {
     "show": "Reba ibyakozwe",
@@ -6651,11 +6661,15 @@
         "title": "Kubika ingengabihe ya {{name}}?"
       },
       "body": {
-        "private": "Nyirayo wenyine ni we uzayibona, kandi nta wushobora kuyifatiraho gahunda kuri interineti.",
+        "private": "Nyirayo n’umuyobozi gusa ni bo bazayibona, kandi nta wushobora kuyifatiraho gahunda kuri interineti.",
         "staff": "Abakiranyi n’abakozi bazabona aya masaha n’iminsi y’ikiruhuko, bakayashingiraho bafatira abarwayi gahunda.",
         "public": "Abakozi n’urubuga rw’ivuriro bizagaragaza aya masaha, kandi abarwayi bashobora gusaba isaha kuri interineti."
       },
-      "yes": "Yego, bika"
+      "yes": "Yego, bika",
+      "bodyStaff": {
+        "private": "Nyirayo n’umuyobozi gusa ni bo bazayibona.",
+        "staff": "Abakozi bazabona aya masaha n’iminsi y’ikiruhuko ku rupapuro rwabo rw’ibanze."
+      }
     },
     "notices": {
       "markAll": {
@@ -9084,7 +9098,9 @@
     "69eaa008": "Andika ivuriro cyangwa ibitaro umurwayi yoherejwemo.",
     "b7f7a27c": "Uku kwivuza gusanzwe gufite urupapuro rwo kohereza umurwayi.",
     "3652f508": "Andika impamvu umurwayi yoherejwe ahandi.",
-    "466d090c": "Urupapuro rwo kohereza umurwayi ntirwuzuye."
+    "466d090c": "Urupapuro rwo kohereza umurwayi ntirwuzuye.",
+    "608424bd": "Uwo abarwayi bafatira gahunda ni we wenyine werekana ingengabihe ye ku rubuga.",
+    "198ef251": "Umukozi ugikora ni we wenyine ugira ingengabihe."
   },
   "panel": {
     "close": "Funga",

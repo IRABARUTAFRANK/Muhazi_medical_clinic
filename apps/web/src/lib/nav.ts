@@ -1,5 +1,6 @@
 import { ROLE_HOME, type NavItem, type StaffUser } from '@mmc/shared'
 import { desksNow, desksReady, TREATING_DESKS, type DeskId, type MyDesks } from '@/lib/api/desks'
+import { isBookable } from '@/lib/api/calendar'
 import type { NavCountKey } from '@/lib/api/nav-counts'
 import { permsNow, permsReady } from '@/lib/api/permissions'
 import { isRoomStore, sampleStock } from '@/lib/api/stock'
@@ -161,25 +162,27 @@ export const NURSE_NAV: NavItem[] = [
  *  doctor's menu. */
 const REGISTER: NavItem = RECEPTION_NAV[1]!
 
-/** The person's own calendar (hours, days off, bookings). */
+/** The person's own calendar (hours, days off; bookings for the people patients are booked
+ *  with). Since 0256 in everyone's menu: it is also how the staff and the manager follow who
+ *  works when. */
 const CALENDAR: NavItem = {
   id: 'calendar',
   labelKey: 'nav.calendar',
   icon: 'calendar-days',
   to: '/app/calendar',
 }
-/** The bookings made with the person (to answer, coming, earlier): everyone who keeps a
- *  calendar, right after Calendar. */
+/** The bookings made with the person (to answer, coming, earlier): everyone patients are booked
+ *  with, right after Calendar. */
 const MY_BOOKINGS: NavItem = {
   id: 'my-bookings',
   labelKey: 'nav.myBookings',
   icon: 'calendar-check',
   to: '/app/my-bookings',
 }
-/** My bookings right after the calendar entry, when the menu has one. */
-const withMyBookings = (items: NavItem[]): NavItem[] => {
+/** My bookings right after the calendar entry, for someone patients are booked with. */
+const withMyBookings = (user: StaffUser, items: NavItem[]): NavItem[] => {
   const at = items.findIndex((n) => n.to === '/app/calendar')
-  if (at < 0 || items.some((n) => n.to === MY_BOOKINGS.to)) return items
+  if (at < 0 || !isBookable(user) || items.some((n) => n.to === MY_BOOKINGS.to)) return items
   return [...items.slice(0, at + 1), MY_BOOKINGS, ...items.slice(at + 1)]
 }
 /** Everyone in the clinic now, by desk. */
@@ -561,27 +564,28 @@ export async function menuAllows(user: StaffUser, path: string): Promise<boolean
   return navForUser(user).some((n) => n.to.split('?')[0] === path)
 }
 
-const navForStaff = (user: StaffUser): NavItem[] => withMyBookings(roleNav(user))
+const navForStaff = (user: StaffUser): NavItem[] => withMyBookings(user, roleNav(user))
 
 const roleNav = (user: StaffUser): NavItem[] =>
   user.dashboard === 'manager' || user.role === 'manager'
     ? MANAGER_NAV
     : user.role === 'receptionist'
-      ? RECEPTION_NAV
+      ? // 0256: everyone keeps a working calendar (before the patients' files)
+        [...RECEPTION_NAV.slice(0, 5), CALENDAR, ...RECEPTION_NAV.slice(5)]
       : user.role === 'nurse'
         ? // a nurse keeps a calendar and is booked like a doctor (0094)
           [...NURSE_NAV.slice(0, 2), CALENDAR, ...NURSE_NAV.slice(2)]
         : user.role === 'pharmacist'
-          ? [...ROLE_HOME.pharmacist.nav, PATIENTS, HISTORY, NOTICES]
+          ? [...ROLE_HOME.pharmacist.nav, CALENDAR, PATIENTS, HISTORY, NOTICES]
           : user.role === 'lab_tech'
             ? // sonographers keep their own calendar (as nurses do) and have no stock to manage
               user.dbRole === 'sonographer'
               ? [...ROLE_HOME.lab_tech.nav, CALENDAR, PATIENTS, HISTORY, NOTICES]
-              : [...ROLE_HOME.lab_tech.nav, LAB_CATALOGUE, PATIENTS, HISTORY, NOTICES]
+              : [...ROLE_HOME.lab_tech.nav, LAB_CATALOGUE, CALENDAR, PATIENTS, HISTORY, NOTICES]
             : user.role === 'doctor'
               ? // 0197: a doctor registers patients too (Register right before In clinic, as in the
                 // nurse's menu). Like everyone's, the entry stays only with the reception desk
                 // (withDesks) and the "Start visits" switch (withSwitches).
                 [...ROLE_HOME.doctor.nav, REGISTER, IN_CLINIC, PATIENTS, HISTORY, NOTICES]
               : // the cashier looks a patient up to collect what a past visit still owes
-                [...ROLE_HOME.cashier.nav, PATIENTS, HISTORY, NOTICES]
+                [...ROLE_HOME.cashier.nav, CALENDAR, PATIENTS, HISTORY, NOTICES]

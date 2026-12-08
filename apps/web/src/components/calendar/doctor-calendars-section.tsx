@@ -12,19 +12,16 @@ import { cn } from '@/lib/utils'
 import { ScheduleBoard } from './schedule-board'
 
 /**
- * "Doctors' calendars" on every staff home page: the week of each doctor who shares the
- * calendar with the staff (or the public), so the desk knows who works when.
+ * "Staff calendars" on every staff home page: the week of everyone who shares the calendar
+ * with the staff (or the public), so the desk and the manager know who works when. Since 0256
+ * everyone keeps one, not only the people patients are booked with.
  */
 export function DoctorCalendarsSection({ user, i = 4 }: { user: StaffUser; i?: number }) {
   const { t } = useTranslation()
   const now = new Date(useNow(60_000))
   const { data: calendars = [] } = useStaffCalendars()
   const { data: booked } = useBookedSlots(startOfDay(now), 21)
-  const canEdit =
-    user.role === 'doctor' ||
-    user.role === 'manager' ||
-    user.role === 'nurse' ||
-    user.dbRole === 'sonographer'
+  const isManager = user.role === 'manager' || user.dashboard === 'manager'
   const inNow = calendars.filter((c) => workingAt(asPractitioner(c), now)).length
 
   return (
@@ -50,9 +47,11 @@ export function DoctorCalendarsSection({ user, i = 4 }: { user: StaffUser; i?: n
               visibility: c.visibility,
               mine: c.mine,
               userId: c.userId,
+              bookable: c.bookable,
+              role: c.role,
             }))}
             action={(d) =>
-              d.mine || user.role === 'manager' ? (
+              d.mine || isManager ? (
                 <Link
                   to="/app/calendar"
                   search={d.mine || !d.userId ? {} : { user: d.userId }}
@@ -65,15 +64,13 @@ export function DoctorCalendarsSection({ user, i = 4 }: { user: StaffUser; i?: n
             }
           />
         )}
-        {canEdit && (
-          <StaffLink
-            to="/app/calendar"
-            className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'self-start')}
-          >
-            <CalendarDays size={14} aria-hidden="true" />
-            {t(user.role === 'manager' ? 'calendar.board.manage' : 'calendar.board.mine')}
-          </StaffLink>
-        )}
+        <StaffLink
+          to="/app/calendar"
+          className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'self-start')}
+        >
+          <CalendarDays size={14} aria-hidden="true" />
+          {t(isManager ? 'calendar.board.manage' : 'calendar.board.mine')}
+        </StaffLink>
       </Panel>
     </section>
   )

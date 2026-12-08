@@ -130,7 +130,7 @@
     "notifications": "Notifications",
     "history": "History",
     "worklist": "Worklist",
-    "doctorCalendars": "Doctors’ calendars",
+    "doctorCalendars": "Staff calendars",
     "myStore": "My store",
     "labWorklist": "Lab worklist",
     "pharmacy": "Pharmacy",
@@ -4636,12 +4636,12 @@
   },
   "calendar": {
     "title": "My calendar",
-    "titleManager": "Doctors’ calendars",
+    "titleManager": "Staff calendars",
     "lead": "Your working hours, breaks and days off, and who may see them.",
     "leadManager": "The working hours and days off of each doctor and sonographer.",
     "whose": "Calendar of",
     "notSet": "not set yet",
-    "noDoctors": "No doctor account yet",
+    "noDoctors": "No employee yet",
     "noDoctorsHint": "Create the doctors under Employees (role Doctor or Sonographer); each can then keep a calendar here.",
     "cannotKeep": "Only doctors and sonographers keep a calendar",
     "cannotKeepHint": "Your role has no booking calendar. Ask the manager if this should change.",
@@ -4651,12 +4651,14 @@
       "private": {
         "title": "Only me",
         "short": "Private",
-        "desc": "Nobody else sees it, and no one can book you online."
+        "desc": "Only you and the manager see it, and no one can book you online.",
+        "descStaff": "Only you and the manager see it."
       },
       "staff": {
         "title": "The staff",
         "short": "Staff",
-        "desc": "Shown on the home page of every employee, so the desk knows when you work."
+        "desc": "Shown on the home page of every employee, so the desk knows when you work.",
+        "descStaff": "Shown on the home page of every employee, so everyone knows when you work."
       },
       "public": {
         "title": "Staff and the public",
@@ -4690,7 +4692,7 @@
     "removeDayOff": "Remove this day off",
     "preview": "How it will look",
     "saved": {
-      "private": "Saved. Only you see this calendar.",
+      "private": "Saved. Only you and the manager see this calendar.",
       "staff": "Saved. The staff now see your calendar on their home page.",
       "public": "Saved. Your calendar is on the staff home pages and on the clinic website."
     },
@@ -4712,13 +4714,14 @@
       "full": "Fully booked",
       "free_one": "{{count}} free",
       "free_other": "{{count}} free",
-      "section": "Doctors’ calendars",
+      "section": "Staff calendars",
       "title": "Who works when",
       "inNowCount": "{{count}} of {{total}} working now",
-      "emptyStaff": "No doctor shares a calendar with the staff yet. Doctors set theirs under “Calendar”.",
+      "emptyStaff": "Nobody shares a calendar with the staff yet. Everyone sets theirs under “Calendar”.",
       "edit": "Edit",
       "manage": "Manage the calendars",
-      "mine": "My calendar"
+      "mine": "My calendar",
+      "person": "Staff member"
     },
     "addBreak": "Add a break",
     "breakBetween": "Break {{from}}–{{to}}",
@@ -4726,8 +4729,15 @@
     "publicNoHours": "A public calendar needs at least one working day, or the site cannot show it.",
     "publicNoService": "Choose at least one service, or patients cannot find this calendar on the site.",
     "cannotKeepAll": "Only doctors, sonographers, nurses and the manager keep a calendar",
-    "noPeopleHint": "Create the employees under Employees (role Doctor, Sonographer, Nurse or Manager); each can then keep a calendar here.",
-    "leadManagerAll": "The working hours and days off of each doctor, sonographer and nurse, and your own."
+    "noPeopleHint": "Create the employees under Employees; each can then keep a calendar here.",
+    "leadManagerAll": "The working hours and days off of every member of staff, and your own.",
+    "breakHintStaff": "Add a break to split the day (for example 12:00–14:00). A third period is possible for evening hours.",
+    "titlePhStaff": "Head of laboratory",
+    "notePhStaff": "On call at weekends",
+    "savedStaff": {
+      "private": "Saved. Only you and the manager see this calendar.",
+      "staff": "Saved. The staff now see your calendar on their home page."
+    }
   },
   "journey": {
     "show": "Show what was done",
@@ -6642,11 +6652,15 @@
         "title": "Save the calendar of {{name}}?"
       },
       "body": {
-        "private": "Only its owner will see it, and no one can book it online.",
+        "private": "Only its owner and the manager will see it, and no one can book it online.",
         "staff": "Reception and the staff will see these hours and days off and book patients with them.",
         "public": "The staff and the clinic’s website will show these hours, and patients can ask for a time online."
       },
-      "yes": "Yes, save"
+      "yes": "Yes, save",
+      "bodyStaff": {
+        "private": "Only its owner and the manager will see it.",
+        "staff": "The staff will see these hours and days off on their home page."
+      }
     },
     "notices": {
       "markAll": {
@@ -9075,7 +9089,9 @@
     "69eaa008": "Write the facility the patient goes to.",
     "b7f7a27c": "This visit already has a transfer note.",
     "3652f508": "Write why the patient is transferred.",
-    "466d090c": "The transfer note is incomplete."
+    "466d090c": "The transfer note is incomplete.",
+    "608424bd": "Only someone patients can book shows a calendar on the website.",
+    "198ef251": "Only an active member of staff keeps a calendar."
   },
   "panel": {
     "close": "Close",

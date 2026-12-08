@@ -130,7 +130,7 @@
     "notifications": "Notifications",
     "history": "Historique",
     "worklist": "Liste de travail",
-    "doctorCalendars": "Agendas des médecins",
+    "doctorCalendars": "Agendas du personnel",
     "myStore": "Mon stock",
     "labWorklist": "Liste du laboratoire",
     "pharmacy": "Pharmacie",
@@ -4636,12 +4636,12 @@
   },
   "calendar": {
     "title": "Mon agenda",
-    "titleManager": "Agendas des médecins",
+    "titleManager": "Agendas du personnel",
     "lead": "Vos heures de travail, pauses et jours de congé, et qui peut les voir.",
     "leadManager": "Les heures de travail et jours de congé de chaque médecin et échographiste.",
     "whose": "Agenda de",
     "notSet": "pas encore rempli",
-    "noDoctors": "Aucun compte médecin pour l’instant",
+    "noDoctors": "Aucun employé pour l’instant",
     "noDoctorsHint": "Créez les médecins dans Employés (rôle Médecin ou Échographiste) ; chacun pourra ensuite tenir son agenda ici.",
     "cannotKeep": "Seuls les médecins et échographistes ont un agenda",
     "cannotKeepHint": "Votre rôle n’a pas d’agenda de rendez-vous. Demandez au gérant si cela doit changer.",
@@ -4651,12 +4651,14 @@
       "private": {
         "title": "Moi seul",
         "short": "Privé",
-        "desc": "Personne d’autre ne le voit et personne ne peut réserver avec vous en ligne."
+        "desc": "Seuls vous et le gestionnaire le voyez, et personne ne peut réserver avec vous en ligne.",
+        "descStaff": "Seuls vous et le gestionnaire le voyez."
       },
       "staff": {
         "title": "Le personnel",
         "short": "Personnel",
-        "desc": "Affiché sur la page d’accueil de chaque employé, pour que l’accueil sache quand vous travaillez."
+        "desc": "Affiché sur la page d’accueil de chaque employé, pour que l’accueil sache quand vous travaillez.",
+        "descStaff": "Affiché sur la page d’accueil de chaque employé, pour que chacun sache quand vous travaillez."
       },
       "public": {
         "title": "Personnel et public",
@@ -4690,7 +4692,7 @@
     "removeDayOff": "Retirer ce jour de congé",
     "preview": "Aperçu",
     "saved": {
-      "private": "Enregistré. Vous seul voyez cet agenda.",
+      "private": "Enregistré. Seuls vous et le gestionnaire voyez cet agenda.",
       "staff": "Enregistré. Le personnel voit maintenant votre agenda sur sa page d’accueil.",
       "public": "Enregistré. Votre agenda est sur les pages d’accueil du personnel et sur le site de la clinique."
     },
@@ -4712,13 +4714,14 @@
       "full": "Complet",
       "free_one": "{{count}} libre",
       "free_other": "{{count}} libres",
-      "section": "Agendas des médecins",
+      "section": "Agendas du personnel",
       "title": "Qui travaille quand",
       "inNowCount": "{{count}} sur {{total}} au travail",
-      "emptyStaff": "Aucun médecin ne partage encore son agenda avec le personnel. Les médecins le remplissent dans « Agenda ».",
+      "emptyStaff": "Personne ne partage encore son agenda avec le personnel. Chacun le remplit dans « Agenda ».",
       "edit": "Modifier",
       "manage": "Gérer les agendas",
-      "mine": "Mon agenda"
+      "mine": "Mon agenda",
+      "person": "Employé"
     },
     "addBreak": "Ajouter une pause",
     "breakBetween": "Pause {{from}}–{{to}}",
@@ -4726,8 +4729,15 @@
     "publicNoHours": "Un agenda public a besoin d’au moins un jour de travail, sinon le site ne peut pas l’afficher.",
     "publicNoService": "Choisissez au moins un service, sinon les patients ne trouvent pas cet agenda sur le site.",
     "cannotKeepAll": "Seuls les médecins, échographistes, infirmier·ères et le gestionnaire ont un calendrier",
-    "noPeopleHint": "Créez les employés sous Employés (rôle Médecin, Échographiste, Infirmier·ère ou Gestionnaire) ; chacun pourra ensuite tenir son calendrier ici.",
-    "leadManagerAll": "Les horaires et jours de congé de chaque médecin, échographiste et infirmier·ère, et les vôtres."
+    "noPeopleHint": "Créez les employés sous Employés ; chacun pourra ensuite tenir son agenda ici.",
+    "leadManagerAll": "Les horaires et jours de congé de chaque membre du personnel, et les vôtres.",
+    "breakHintStaff": "Ajoutez une pause pour couper la journée (par exemple 12:00–14:00). Une troisième période est possible pour le soir.",
+    "titlePhStaff": "Responsable du laboratoire",
+    "notePhStaff": "De garde le week-end",
+    "savedStaff": {
+      "private": "Enregistré. Seuls vous et le gestionnaire voyez cet agenda.",
+      "staff": "Enregistré. Le personnel voit maintenant votre agenda sur sa page d’accueil."
+    }
   },
   "journey": {
     "show": "Voir ce qui a été fait",
@@ -6642,11 +6652,15 @@
         "title": "Enregistrer l’agenda de {{name}} ?"
       },
       "body": {
-        "private": "Seul son titulaire le verra, et personne ne pourra réserver en ligne.",
+        "private": "Seuls son titulaire et le gestionnaire le verront, et personne ne pourra réserver en ligne.",
         "staff": "L’accueil et le personnel verront ces horaires et jours de congé et y placeront les rendez-vous.",
         "public": "Le personnel et le site de la clinique afficheront ces horaires, et les patients pourront demander un créneau en ligne."
       },
-      "yes": "Oui, enregistrer"
+      "yes": "Oui, enregistrer",
+      "bodyStaff": {
+        "private": "Seuls son titulaire et le gestionnaire le verront.",
+        "staff": "Le personnel verra ces horaires et jours de congé sur sa page d’accueil."
+      }
     },
     "notices": {
       "markAll": {
@@ -9075,7 +9089,9 @@
     "69eaa008": "Écrivez l’établissement où va le patient.",
     "b7f7a27c": "Cette visite a déjà une note de transfert.",
     "3652f508": "Écrivez pourquoi le patient est transféré.",
-    "466d090c": "La note de transfert est incomplète."
+    "466d090c": "La note de transfert est incomplète.",
+    "608424bd": "Seule une personne avec qui les patients prennent rendez-vous affiche son agenda sur le site.",
+    "198ef251": "Seul un membre du personnel en activité tient un agenda."
   },
   "panel": {
     "close": "Fermer",
