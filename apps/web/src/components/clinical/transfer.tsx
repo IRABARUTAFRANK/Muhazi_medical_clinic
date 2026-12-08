@@ -10,7 +10,12 @@ import { Select } from '@/components/ui/select'
 import { SidePanel } from '@/components/ui/side-panel'
 import { ApiError } from '@/lib/api/errors'
 import type { DocPatient } from '@/lib/api/patients'
-import { transferFormsKnown, transferSwitchKnown, useCan } from '@/lib/api/permissions'
+import {
+  transferFormsKnown,
+  transferMoreKnown,
+  transferSwitchKnown,
+  useCan,
+} from '@/lib/api/permissions'
 import {
   FEEDBACK_OUTCOMES,
   TRANSFER_CONDITIONS,
@@ -33,7 +38,10 @@ import { useConfirm } from '@/lib/confirm'
 import { useLetterhead } from '@/lib/report-parts'
 import { openPrintWindow } from '@/lib/doc-style'
 import { buildTransferHtml } from '@/lib/transfer-doc'
+import { TRANSFER_FORMS, type TransferForm } from '@/lib/transfer-forms'
 import { useUnpricedGuard } from '@/lib/unpriced-guard'
+import { FacilityPicker } from './facility-picker'
+import { DxTicks, TransferExtraFields } from './transfer-extra'
 import type { Sex } from '@/lib/api/visits'
 import { cn } from '@/lib/utils'
 
@@ -54,6 +62,12 @@ import { cn } from '@/lib/utils'
  * and the time of the call, the times of the ambulance, the caregiver, a disability. And the
  * receiving facility's answer (the form's "Referral feedback" and "Counter-referral") is typed
  * in from the paper that comes back: FeedbackPanel, opened from the banner.
+ *
+ * 0260 · The facility is picked from a list (the Ministry's hospitals and the names used before)
+ * or written; the note starts with what the visit knows (the confirmed diagnoses as ticks, the
+ * tests, the treatment, what was found), every part free to change.
+ * 0261 · The note is written on one of the Ministry's three forms: the general one, the newborn
+ * one, or the pregnancy, delivery and after birth one, with that form's own parts.
  */
 
 export interface TransferPatient {
@@ -88,6 +102,8 @@ const EMPTY: TransferDetails = {
   caregiver: '',
   caregiverPhone: '',
   disability: '',
+  form: 'general',
+  extra: {},
 }
 
 const URGENCY_TONE = {
@@ -162,6 +178,7 @@ function TransferPanel({
   user,
   current,
   prefill,
+  confirmed = [],
   due,
   onClose,
   onDone,
@@ -172,6 +189,8 @@ function TransferPanel({
   /** The saved note, to correct it; none: a new transfer. */
   current?: Transfer
   prefill?: Partial<TransferDetails>
+  /** 0260 · the visit's confirmed diagnoses, offered as ticks under the diagnosis. */
+  confirmed?: readonly string[]
   /** What the patient owes now (RWF). */
   due?: number
   onClose: () => void
@@ -200,6 +219,8 @@ function TransferPanel({
       ? ['emergency', 'urgent', 'routine', 'follow_up']
       : TRANSFER_KINDS
   const byAmbulance = d.urgency === 'emergency' || d.transport === 'ambulance'
+  // 0261: the three forms, on a database that keeps the special ones
+  const more = transferMoreKnown()
 
   const say = (e: unknown) => {
     const hint = e instanceof ApiError ? e.hint : null
@@ -285,15 +306,28 @@ function TransferPanel({
         onSubmit={(e) => void submit(e)}
         className="grid min-w-0 gap-3 sm:grid-cols-2"
       >
-        <Field
+        {more && (
+          // a correction keeps the form the note was written on
+          <Select
+            label={t('transferForm.which')}
+            value={d.form}
+            onChange={(e) => set('form', e.target.value as TransferForm)}
+            disabled={!!current}
+            wrapperClassName="min-w-0 sm:col-span-2"
+          >
+            {TRANSFER_FORMS.map((f) => (
+              <option key={f} value={f}>
+                {t(`transferForm.forms.${f}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+        <FacilityPicker
           label={t('patientTransfer.facility')}
           value={d.facility}
-          onChange={(e) => set('facility', e.target.value)}
+          onChange={(name) => set('facility', name)}
           placeholder={t('patientTransfer.facilityPh')}
-          maxLength={200}
           required
-          autoFocus
-          wrapperClassName="min-w-0 sm:col-span-2"
         />
         <Field
           label={t('patientTransfer.department')}
@@ -325,6 +359,12 @@ function TransferPanel({
           label={t('patientTransfer.diagnosis')}
           value={d.diagnosis}
           onChange={(v) => set('diagnosis', v)}
+        />
+        <DxTicks
+          options={confirmed}
+          value={d.diagnosis}
+          onChange={(v) => set('diagnosis', v)}
+          className="sm:col-span-2"
         />
         <Area
           label={t('patientTransfer.findings')}
@@ -452,6 +492,9 @@ function TransferPanel({
               wrapperClassName="min-w-0"
             />
           </>
+        )}
+        {more && d.form !== 'general' && (
+          <TransferExtraFields form={d.form} value={d.extra} onChange={(v) => set('extra', v)} />
         )}
         {!current && (
           <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0 sm:col-span-2">
@@ -656,6 +699,7 @@ export function TransferButton({
   patient,
   user,
   prefill,
+  confirmed,
   due,
   onDone,
 }: {
@@ -664,6 +708,7 @@ export function TransferButton({
   user: StaffUser
   /** What the visit already knows (diagnosis, vital signs), to start the note. */
   prefill?: Partial<TransferDetails>
+  confirmed?: readonly string[]
   due?: number
   onDone?: (message: string) => void
 }) {
@@ -691,6 +736,7 @@ export function TransferButton({
           patient={patient}
           user={user}
           prefill={prefill}
+          confirmed={confirmed}
           due={due}
           onClose={() => setOpen(false)}
           onDone={onDone}
@@ -705,11 +751,13 @@ export function TransferBanner({
   encounterId,
   patient,
   user,
+  confirmed,
   onDone,
 }: {
   encounterId: string
   patient: TransferPatient
   user: StaffUser
+  confirmed?: readonly string[]
   onDone?: (message: string) => void
 }) {
   const { t } = useTranslation()
@@ -747,6 +795,11 @@ export function TransferBanner({
           <Badge tone={URGENCY_TONE[x.urgency] ?? 'grey'}>
             {t(`patientTransfer.urgencies.${x.urgency}`)}
           </Badge>
+          {x.form && x.form !== 'general' && (
+            <Badge tone="blue" dot={false}>
+              {t(`transferForm.short.${x.form}`)}
+            </Badge>
+          )}
         </p>
         <p className="text-ink-2 m-0 text-[13px] [overflow-wrap:anywhere]">
           {t('patientTransfer.bannerLine', {
@@ -827,6 +880,7 @@ export function TransferBanner({
           patient={patient}
           user={user}
           current={x}
+          confirmed={confirmed}
           onClose={() => setCorrecting(false)}
           onDone={onDone}
         />

@@ -236,6 +236,13 @@ let transferFormsKnownNow = true
  * the receiving facility's answer, the internal transfer)? Without it the screens offer none.
  */
 export const transferFormsKnown = () => transferFormsKnownNow
+const KNOWS_TRANSFER_MORE = '@transfer.more'
+let transferMoreKnownNow = true
+/**
+ * Does the database know the rest of the transfer forms (0260 + 0261 + 0262: the list of
+ * facilities, the newborn and the pregnancy forms, the referrals received)?
+ */
+export const transferMoreKnown = () => transferMoreKnownNow
 
 async function readMine(user: Who): Promise<Set<Feature>> {
   if (!supabase) return samplePermsOf(user.id, roleOf(user))
@@ -259,6 +266,7 @@ async function readMine(user: Who): Promise<Set<Feature>> {
   if (!transferKnown) mine.delete('visit.transfer')
   // 0258 + 0259: a database without the Ministry's transfer forms (see transferFormsKnown)
   transferFormsKnownNow = list.includes(KNOWS_TRANSFER_FORMS)
+  transferMoreKnownNow = list.includes(KNOWS_TRANSFER_MORE)
   return mine
 }
 

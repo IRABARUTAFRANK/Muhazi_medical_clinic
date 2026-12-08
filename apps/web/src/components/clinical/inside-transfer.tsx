@@ -22,6 +22,7 @@ import { openPrintWindow } from '@/lib/doc-style'
 import { buildInsideTransferHtml, serviceWord } from '@/lib/inside-transfer-doc'
 import { useLetterhead } from '@/lib/report-parts'
 import { cn } from '@/lib/utils'
+import { DxTicks } from './transfer-extra'
 
 /*
  * 0259 · The internal transfer (the Ministry of Health's Internal Transfer Form; Frank,
@@ -62,9 +63,12 @@ const areaClass =
 export function InsideTransferFields({
   value,
   onChange,
+  confirmed = [],
 }: {
   value: InsideDetails
   onChange: (v: InsideDetails) => void
+  /** 0260: the visit's confirmed diagnoses, as ticks under the diagnosis. */
+  confirmed?: readonly string[]
 }) {
   const { t } = useTranslation()
   const set = <K extends keyof InsideDetails>(k: K, v: InsideDetails[K]) =>
@@ -94,6 +98,7 @@ export function InsideTransferFields({
         wrapperClassName="min-w-0"
       />
       {area('diagnosis')}
+      <DxTicks options={confirmed} value={value.diagnosis} onChange={(v) => set('diagnosis', v)} />
       {area('treatments')}
     </div>
   )
@@ -112,11 +117,13 @@ export interface InsidePatient {
 function CorrectPanel({
   encounterId,
   current,
+  confirmed,
   onClose,
   onDone,
 }: {
   encounterId: string
   current: InsideTransfer
+  confirmed?: readonly string[]
   onClose: () => void
   onDone?: (message: string) => void
 }) {
@@ -165,7 +172,7 @@ function CorrectPanel({
       }
     >
       <form id={formId} onSubmit={(e) => void submit(e)} className="grid min-w-0 gap-3">
-        <InsideTransferFields value={d} onChange={setD} />
+        <InsideTransferFields value={d} onChange={setD} confirmed={confirmed} />
         {error && (
           <Flash tone="error" onClose={() => setError(null)}>
             {error}
@@ -182,11 +189,13 @@ export function InsideTransfersList({
   patient,
   user,
   closed = false,
+  confirmed,
   onDone,
 }: {
   encounterId: string
   patient: InsidePatient
   user: StaffUser
+  confirmed?: readonly string[]
   /** A finished visit: nobody receives any more. */
   closed?: boolean
   onDone?: (message: string) => void
@@ -309,6 +318,7 @@ export function InsideTransfersList({
         <CorrectPanel
           encounterId={encounterId}
           current={correcting}
+          confirmed={confirmed}
           onClose={() => setCorrecting(null)}
           onDone={onDone}
         />

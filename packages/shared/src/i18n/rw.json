@@ -9117,7 +9117,12 @@
     "688fca0c": "Uyu murwayi yamaze kwakirwa.",
     "085615cc": "Ifishi yo kwimurira umurwayi mu yindi serivisi ntiyuzuye.",
     "d4f161dc": "Itariki imwe y’igisubizo si itariki.",
-    "b58f5107": "Ifishi yo kwimurira umurwayi mu yindi serivisi ntibonetse."
+    "b58f5107": "Ifishi yo kwimurira umurwayi mu yindi serivisi ntibonetse.",
+    "7abedc19": "Ntiwemerewe: igisubizo gihabwa ivuriro ryohereje umurwayi cyandikwa n’uvura umurwayi.",
+    "1ce0cb28": "Ntiwemerewe: ifishi yakiriwe yandikwa n’abakira abarwayi cyangwa uvura umurwayi.",
+    "b5aee432": "Uku kwivuza gusanzwe gufite ifishi yakiriwe.",
+    "bcd693ac": "Vuga ivuriro ryohereje umurwayi.",
+    "437f43c1": "Ifishi yakiriwe ntiyabonetse."
   },
   "panel": {
     "close": "Funga",
@@ -10717,7 +10722,8 @@
         "visits": "Abivuje",
         "files": "Dosiye",
         "transfers": "Aboherejwe ahandi",
-        "insideTransfers": "Abimuwe"
+        "insideTransfers": "Abimuwe",
+        "referralsIn": "Aboherejwe ku ivuriro"
       },
       "f": {
         "department": "Ishami",
@@ -10869,7 +10875,8 @@
         "answerYes": "Cyarabonetse",
         "answerNo": "Kirategerejwe",
         "outcome": "Uko byarangiye",
-        "figAwaited": "Ibisubizo bitegerejwe"
+        "figAwaited": "Ibisubizo bitegerejwe",
+        "form": "Ifishi"
       },
       "insideTransfers": {
         "title": "Abimuriwe mu yindi serivisi",
@@ -10889,6 +10896,24 @@
         "gFrom": "Hakurikijwe serivisi ibohereje",
         "gBy": "Hakurikijwe uwabohereje",
         "note": "Umurongo umwe kuri buri fishi yo kwimurira umurwayi mu yindi serivisi yanditswe muri icyo gihe."
+      },
+      "referralsIn": {
+        "title": "Abarwayi boherejwe ku ivuriro",
+        "description": "Umurongo umwe kuri buri murwayi waje afite ifishi y’irindi vuriro: uwamwohereje, impamvu, no kuba ivuriro ryarasubije."
+      },
+      "ri": {
+        "number": "Nimero y’ifishi yakiriwe",
+        "facility": "Yoherejwe na",
+        "unit": "Serivisi yamwohereje",
+        "theirNumber": "Nimero y’ifishi yabo",
+        "recordedBy": "Byanditswe na",
+        "answered": "Igisubizo cy’ivuriro",
+        "answerYes": "Cyanditswe",
+        "answerNo": "Ntikirandikwa",
+        "figAll": "Amafishi yakiriwe",
+        "figNoAnswer": "Atarasubizwa",
+        "gFacility": "Hakurikijwe ivuriro ryabohereje",
+        "note": "Umurongo umwe kuri buri fishi yakiriwe yanditswe muri icyo gihe. Impamvu igaragarira gusa abasoma inyandiko z’ubuvuzi."
       }
     }
   },
@@ -13515,6 +13540,406 @@
       "treatments": "Ubuvuzi n’imiti bikomeje",
       "by": "Umuganga umwohereje",
       "receiver": "Umuganga umwakiriye"
+    }
+  },
+  "transferForm": {
+    "which": "Ifishi ikoreshwa",
+    "lead": "Uzuza ibizwi. Ku rupapuro hacapwa ibyujujwe gusa.",
+    "filled": "{{n}} kuri {{of}}",
+    "forms": {
+      "general": "Rusange (umurwayi wese)",
+      "neonatal": "Uruhinja",
+      "maternity": "Utwite, ubyara cyangwa wabyaye"
+    },
+    "short": {
+      "general": "Ifishi rusange",
+      "neonatal": "Ifishi y’uruhinja",
+      "maternity": "Ifishi y’utwite n’ubyara"
+    },
+    "doc": {
+      "neonatal": "Ifishi yo kohereza uruhinja ahandi",
+      "maternity": "Ifishi yo kohereza ahandi umugore utwite, ubyara cyangwa wabyaye",
+      "parts": {
+        "neonatal": "Uruhinja na nyina",
+        "maternity": "Inda, ibise no kubyara"
+      }
+    },
+    "answers": {
+      "yes": "Yego",
+      "no": "Oya",
+      "unknown": "Ntibizwi",
+      "na": "Ntibireba"
+    },
+    "units": {
+      "weeks": "ibyumweru",
+      "g": "g",
+      "days": "iminsi",
+      "years": "imyaka",
+      "percent": "%",
+      "celsius": "°C",
+      "mlKgDay": "mL/kg/umunsi",
+      "cm": "cm",
+      "ml": "mL"
+    },
+    "neonatal": {
+      "s": {
+        "baby": "Uruhinja",
+        "mother": "Nyina n’inda",
+        "labor": "Ibise no kubyara",
+        "sepsis": "Ibishobora gutera ubwandu",
+        "newborn": "Akivuka",
+        "drugs": "Ibyo umubiri wanga, inkingo n’imiti",
+        "state": "Uko ameze mbere yo koherezwa",
+        "breathing": "Guhumeka",
+        "circulation": "Amaraso n’amazi yo mu mutsi",
+        "feeding": "Kugaburirwa",
+        "lines": "Udushinge twashyizwe mu mitsi",
+        "infection": "Imiti y’ubwandu",
+        "lab": "Ibisubizo bya laboratwari biheruka",
+        "imaging": "Amafoto y’isuzuma n’inyandiko ziri kumwe"
+      },
+      "f": {
+        "gaWeeks": "Igihe inda yari imaze",
+        "birthWeight": "Ibiro yavukanye",
+        "currentWeight": "Ibiro afite ubu",
+        "ageDays": "Igihe amaze avutse",
+        "motherName": "Amazina ya nyina",
+        "motherAge": "Imyaka ya nyina",
+        "birthPlace": "Aho yavukiye",
+        "motherAlive": "Nyina ariho",
+        "gravida": "Inda yatwise (G)",
+        "parity": "Inshuro yabyaye (P)",
+        "pregnancyType": "Ubwoko bw’inda",
+        "ancScreening": "Ibizamini byakozwe atwite",
+        "ancScreeningOther": "Ikindi kizamini",
+        "pathologies": "Indwara yagize atwite",
+        "pathologiesOther": "Indi ndwara",
+        "pregnancyTreatment": "Imiti yafashe atwite",
+        "bloodGroup": "Ubwoko bw’amaraso na Rh",
+        "hivStatus": "Virusi itera SIDA",
+        "hivRegimen": "Imiti afata",
+        "viralLoad": "Ingano ya virusi iheruka",
+        "cd4": "Umubare wa CD4",
+        "opportunistic": "Indwara z’ibyuririzi",
+        "tetanusDoses": "Inkingo za tetanosi yahawe",
+        "illicitDrugs": "Ibiyobyabwenge",
+        "romAt": "Igihe isuha yamenekeye",
+        "afQuality": "Amazi y’isuha: uko asa",
+        "afQuantity": "Amazi y’isuha: ingano",
+        "fever": "Umuriro wa nyina",
+        "steroidDoses": "Steroyide zikomeza ibihaha by’umwana: inshuro",
+        "lastSteroidAt": "Igihe steroyide iheruka yatangiwe",
+        "mgso4At": "Igihe sulfate ya manyeziyumu yatangiwe",
+        "deliveryMode": "Uko yabyaye",
+        "laborComplications": "Ingorane",
+        "laborComplicationsOther": "Indi ngorane",
+        "anesthesia": "Ikinya",
+        "maternalAntibiotics": "Nyina yahawe antibiyotike",
+        "otherDrugs": "Nyina yahawe indi miti",
+        "sepsisRisks": "Ibitera ibyago",
+        "sepsisOther": "Ikindi cyago",
+        "resuscitation": "Yafashijwe guhumeka akivuka",
+        "resusSteps": "Ibyakozwe",
+        "apgar1": "Amanota ya Apgar ku munota wa 1",
+        "apgar5": "Amanota ya Apgar ku munota wa 5",
+        "apgar10": "Amanota ya Apgar ku munota wa 10",
+        "hie": "Ubwonko bwabuze umwuka (HIE)",
+        "hieGrade": "Urwego rwa HIE",
+        "allergies": "Ibyo umubiri wanga",
+        "immunization": "Yahawe inkingo",
+        "immunizationList": "Inkingo yahawe",
+        "vitaminK": "Vitamini K",
+        "tetracycline": "Umuti wa tetarasikiline wo mu maso",
+        "surfactant": "Umuti wa surfactant",
+        "adverse24h": "Ibibazo yagize mu masaha 24 ashize",
+        "spo2Pre": "SpO₂ ku kuboko kw’iburyo",
+        "spo2Post": "SpO₂ ku kirenge",
+        "temp": "Ubushyuhe",
+        "hr": "Gutera k’umutima (ku munota)",
+        "rr": "Guhumeka (ku munota)",
+        "bp": "Umuvuduko w’amaraso",
+        "neuro": "Uko ubwonko bukora",
+        "respSupport": "Ubufasha bwo guhumeka",
+        "ventSettings": "Uko imashini iteguye",
+        "bloodGas": "Ikizamini cy’imyuka yo mu maraso cyakozwe",
+        "ivFluid": "Amazi yo mu mutsi",
+        "passedUrine": "Yarihagaritse",
+        "inotropes": "Imiti ikomeza umutima (inotropes)",
+        "inotropesWhich": "Iyihe miti ikomeza umutima",
+        "npo": "Nta kintu anyuza mu kanwa",
+        "lastFeedAt": "Igihe aheruka kugaburirwa",
+        "feedVolume": "Ingano y’ibyo ahabwa (mL buri masaha …)",
+        "feedType": "Ibyo ahabwa",
+        "passedStool": "Yitumye",
+        "ngTube": "Agahombo ko mu zuru kajya mu gifu",
+        "painSedation": "Imiti y’ububabare cyangwa imusinziriza",
+        "peripheralIv": "Agashinge ko mu mutsi w’ukuboko cyangwa ukuguru",
+        "centralIv": "Agashinge ko mu mutsi munini",
+        "intraosseous": "Agashinge ko mu igufwa",
+        "antibiotics": "Antibiyotike yahawe (izina, ingano, igihe)",
+        "arvs": "Imiti igabanya ubukana bwa virusi itera SIDA",
+        "glucose": "Isukari mu maraso",
+        "hb": "Hemogulobine (Hb)",
+        "wbc": "Insoro zera",
+        "platelets": "Udufashi tw’amaraso (plaquettes)",
+        "crp": "CRP",
+        "biliTotal": "Bilirubine yose",
+        "biliDirect": "Bilirubine itaziguye",
+        "ue": "Ire n’imyunyu (U&E)",
+        "cultures": "Ibizamini byo gukuza mikorobe",
+        "imagingResults": "Ibisubizo by’amafoto y’isuzuma",
+        "imagingReport": "Raporo y’amafoto iri kumwe n’iyi fishi",
+        "labReports": "Ibisubizo bya laboratwari biri kumwe n’iyi fishi"
+      },
+      "o": {
+        "birthPlace": {
+          "home": "Mu rugo",
+          "private": "Ivuriro ryigenga",
+          "enRoute": "Mu nzira",
+          "public": "Ivuriro rya Leta"
+        },
+        "pregnancyType": {
+          "singleton": "Umwana umwe",
+          "twin": "Impanga",
+          "other": "Ikindi",
+          "unknown": "Ntibizwi"
+        },
+        "ancScreening": {
+          "toxo": "Tokisoplasimoze",
+          "rubella": "Rubeyole",
+          "syphilis": "Mburugu",
+          "hepBC": "Umwijima wa B na C",
+          "ultrasound": "Ekografi"
+        },
+        "pathologies": {
+          "anemia": "Kubura amaraso",
+          "preeclampsia": "Umuvuduko w’amaraso w’utwite",
+          "tb": "Igituntu",
+          "diabetes": "Diyabete",
+          "asthma": "Asima",
+          "infections": "Ubwandu"
+        },
+        "hivStatus": {
+          "eligible": "Arebwa (eligible)",
+          "nonEligible": "Ntarebwa (non-eligible)",
+          "unknown": "Ntibizwi"
+        },
+        "afQuality": {
+          "clear": "Arasobanutse",
+          "meconium": "Arimo amabyi y’uruhinja",
+          "unknown": "Ntibizwi"
+        },
+        "afQuantity": {
+          "adequate": "Arahagije",
+          "oligo": "Ni make",
+          "poly": "Ni menshi",
+          "unknown": "Ntibizwi"
+        },
+        "fever": {
+          "prior": "Mbere y’ibise",
+          "during": "Ari ku bise",
+          "after": "Amaze kubyara",
+          "na": "Ntibireba"
+        },
+        "steroidDoses": {
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "unknown": "Ntibizwi",
+          "na": "Ntibireba"
+        },
+        "deliveryMode": {
+          "svd": "Yabyaye neza",
+          "vacuum": "Hakoreshejwe vantuze",
+          "electiveCs": "Yabazwe byateganyijwe",
+          "emergencyCs": "Yabazwe byihutirwa"
+        },
+        "laborComplications": {
+          "pph": "Kuva cyane amaze kubyara",
+          "praevia": "Ingobyi iri imbere y’umwana",
+          "abruption": "Ingobyi yomotse",
+          "fetalDistress": "Umwana yari ananiwe mu nda"
+        },
+        "sepsisRisks": {
+          "prom": "Isuha yamenetse kera",
+          "maternalFever": "Umuriro wa nyina",
+          "prematurity": "Yavutse adashyitse",
+          "maternalInfection": "Ubwandu bwa nyina",
+          "bornEnRoute": "Yavukiye mu nzira"
+        },
+        "resusSteps": {
+          "stimulation": "Gukangurwa",
+          "suctioning": "Gukururwa ibiri mu mazuru no mu kanwa",
+          "bmv": "Agapira n’agapfukamunwa",
+          "oxygen": "Umwuka wa ogisijeni",
+          "intubation": "Gushyirwamo agahombo ko guhumeka",
+          "chestCompressions": "Gukanda igituza"
+        },
+        "hieGrade": {
+          "mild": "Rworoheje",
+          "moderate": "Ruringaniye",
+          "severe": "Rukomeye"
+        },
+        "neuro": {
+          "active": "Arakangutse",
+          "lethargic": "Arasinziriye cyane",
+          "unresponsive": "Ntacyo yumva",
+          "seizures": "Aragagara"
+        },
+        "respSupport": {
+          "none": "Nta bwo",
+          "lowFlow": "Ogisijeni nke",
+          "hft": "Ogisijeni nyinshi (HFT)",
+          "cpap": "CPAP (umwuka usunikwa)",
+          "ventilation": "Imashini imuhumekera"
+        },
+        "feedType": {
+          "breastmilk": "Amashereka",
+          "other": "Ibindi"
+        },
+        "arvs": {
+          "yes": "Yego",
+          "no": "Oya",
+          "na": "Ntibireba"
+        }
+      }
+    },
+    "maternity": {
+      "s": {
+        "obstetric": "Amateka yo kubyara",
+        "tests": "Ibisubizo by’ibizamini biheruka",
+        "abdominal": "Isuzuma ry’inda",
+        "vaginal": "Isuzuma ryo mu gitsina",
+        "given": "Imiti yahawe",
+        "attached": "Amafoto y’isuzuma n’inyandiko ziri kumwe"
+      },
+      "f": {
+        "gravida": "Inda yatwise",
+        "parity": "Inshuro yabyaye",
+        "living": "Abana bariho",
+        "abortion": "Inda zavuyemo",
+        "stillbirth": "Abavutse bapfuye",
+        "neonatalDeath": "Abapfuye bakivuka",
+        "pretermBirth": "Abavutse badashyitse",
+        "lmp": "Itariki y’imihango iheruka",
+        "edd": "Itariki ateganyijwe kubyariraho",
+        "gestAge": "Igihe inda imaze",
+        "muac": "Umuzenguruko w’ukuboko (MUAC)",
+        "ancCount": "Inshuro yipimishije inda",
+        "tetanusDoses": "Inkingo za tetanosi yahawe",
+        "partograph": "Kopi ya partogaramu iri kumwe n’iyi fishi",
+        "history": "Ibyamubayeho mbere by’ingenzi",
+        "complications": "Ingorane z’iyi nda",
+        "hb": "Hemogulobine",
+        "hiv": "Virusi itera SIDA",
+        "bloodGroup": "Ubwoko bw’amaraso",
+        "urineTest": "Ikizamini cy’inkari",
+        "otherTests": "Ibindi bisubizo",
+        "presentation": "Uko umwana ateye mu nda",
+        "fundalHeight": "Uburebure bw’inda",
+        "fhr": "Gutera k’umutima w’umwana",
+        "contractions": "Ibise mu minota 10",
+        "veAt": "Isuzuma riheruka (itariki n’isaha)",
+        "dilation": "Uko inkondo y’umura ifungutse",
+        "effacement": "Uko inkondo y’umura yoroshye",
+        "descent": "Uko umwana amanutse",
+        "consistency": "Uko inkondo y’umura imeze",
+        "position": "Aho umwana areba",
+        "caput": "Ikibyimba ku mutwe w’umwana (caput)",
+        "moulding": "Amagufwa y’umutwe yegeranye (moulding)",
+        "membranes": "Isuha yamenetse",
+        "romAt": "Isuha yamenetse (itariki n’isaha)",
+        "fluid": "Ibara ry’amazi y’isuha",
+        "bloodLoss": "Amaraso yatakaje (ugereranyije)",
+        "ivFluidsDose": "Amazi yo mu mutsi (ingano)",
+        "ivFluidsAt": "Amazi yo mu mutsi (itariki n’isaha)",
+        "dexamethasoneDose": "Dekisametazone (ingano)",
+        "dexamethasoneAt": "Dekisametazone (itariki n’isaha)",
+        "mgso4Dose": "Sulfate ya manyeziyumu (ingano)",
+        "mgso4At": "Sulfate ya manyeziyumu (itariki n’isaha)",
+        "nifedipineDose": "Nifedipine (ingano)",
+        "nifedipineAt": "Nifedipine (itariki n’isaha)",
+        "oxytocinDose": "Ogisitosine (ingano)",
+        "oxytocinAt": "Ogisitosine (itariki n’isaha)",
+        "antibioticsName": "Antibiyotike (izina n’ingano)",
+        "antibioticsAt": "Antibiyotike (itariki n’isaha)",
+        "otherTreatment": "Indi miti cyangwa ubuvuzi",
+        "imaging": "Amafoto y’isuzuma yakozwe",
+        "attachedLab": "Ibisubizo bya laboratwari biri kumwe n’iyi fishi",
+        "attachedImaging": "Amafoto y’isuzuma ari kumwe n’iyi fishi",
+        "attachedOther": "Izindi nyandiko ziri kumwe"
+      },
+      "o": {
+        "fluid": {
+          "clear": "Arasobanutse",
+          "meconium": "Arimo amabyi y’uruhinja",
+          "bloody": "Arimo amaraso",
+          "offensive": "Aranuka"
+        }
+      }
+    }
+  },
+  "transferFill": {
+    "confirmed": "Izemejwe muri uku kwivuza",
+    "awaited": "igisubizo kirategerejwe",
+    "days_one": "umunsi {{count}}",
+    "days_other": "iminsi {{count}}",
+    "outside": "awugura hanze"
+  },
+  "facilityPick": {
+    "choose": "Hitamo ivuriro cyangwa ibitaro",
+    "used": "Ayo ivuriro ryakoresheje",
+    "ministry": "Ibitaro bya Minisiteri y’Ubuzima",
+    "written": "Ryanditswe hano",
+    "write": "Andika “{{name}}”"
+  },
+  "incomingReferral": {
+    "button": "Yaje afite ifishi yo koherezwa",
+    "hint": "Irindi vuriro ryamwohereje hano rimuhaye ifishi",
+    "title": "Ifishi umurwayi yazanye",
+    "correctTitle": "Kosora ifishi yakiriwe",
+    "lead": "Nk’uko byanditse ku rupapuro. Ivuriro ryonyine ni ryo rikenewe.",
+    "save": "Bika ifishi yakiriwe",
+    "facility": "Ivuriro ryamwohereje",
+    "unit": "Serivisi yamwohereje",
+    "theirNumber": "Nimero y’ifishi yabo",
+    "decidedOn": "Itariki bafashe icyemezo cyo kumwohereza",
+    "reason": "Impamvu yoherejwe",
+    "findings": "Ibyo babonye",
+    "diagnosis": "Indwara babonye",
+    "treatment": "Ubuvuzi bamuhaye",
+    "provider": "Uwamwohereje (amazina)",
+    "phone": "Telefoni yabo",
+    "done": "Ifishi ya {{facility}} yabitswe ({{number}}).",
+    "corrected": "Ifishi yakosowe.",
+    "banner": "Yoherejwe na {{facility}}",
+    "theirs": "ifishi yabo {{number}}",
+    "typedBy": "byanditswe ku wa {{when}} na {{who}}",
+    "answer": {
+      "button": "Andika igisubizo",
+      "change": "Hindura igisubizo",
+      "print": "Cyapa igisubizo",
+      "title": "Igisubizo gihabwa ivuriro ryamwohereje",
+      "lead": "Byatangijwe n’ibyo muri uku kwivuza. Hindura ibikenewe.",
+      "save": "Bika kandi ucape",
+      "saved": "Igisubizo cyabitswe.",
+      "written": "Igisubizo cyanditswe ku wa {{when}} na {{who}}",
+      "notYet": "Igisubizo ntikirandikwa"
+    },
+    "err": {
+      "referral_facility": "Vuga ivuriro ryohereje umurwayi.",
+      "no_referral": "Ifishi yakiriwe yandikwa n’abakira abarwayi cyangwa uvura umurwayi.",
+      "already_referred": "Uku kwivuza gusanzwe gufite ifishi yakiriwe.",
+      "no_feedback": "Igisubizo cyandikwa n’uvura umurwayi."
+    },
+    "doc": {
+      "title": "Igisubizo ku ifishi yo kohereza umurwayi",
+      "number": "Nimero y’ifishi yakiriwe",
+      "fromTitle": "Ifishi uru rupapuro rusubiza",
+      "theirNumber": "Nimero y’ifishi yabo",
+      "decidedOn": "Itariki y’icyemezo cyabo",
+      "by": "Umuganga usubiza"
     }
   }
 }

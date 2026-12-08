@@ -35367,6 +35367,278 @@ await step(
   },
 )
 // @@t258-end
+// @@t260-begin
+// 0260 + 0261 + 0262: the list of facilities, the newborn and the pregnancy forms, referrals received
+await step(
+  "0260 + 0261 + 0262: the list of facilities holds the Ministry's hospitals and every name written before, the ones used first; a transfer note is written on one of three forms and keeps the special form's parts as typed (cleaned), a general note keeps none, a correction keeps the form; a patient who arrives with another facility's form: recorded by reception, once per visit, the clinic's feedback written by who treats (never reception), also after the visit closed, in the register",
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270323090000_transfer_forms_more.sql'), 'utf8'),
+    )
+    const doc = t127.doc
+    const doc2 = t127.doc2
+    const mgr = staff.manager
+    const rec = staff.receptionist
+    const short = (m) => m.split('|').slice(0, 2).join('|')
+    const note = (o = {}) =>
+      JSON.stringify({
+        facility: 'Kiziguro District Hospital',
+        department: 'Neonatology',
+        urgency: 'emergency',
+        reason: 'Newborn breathing with difficulty',
+        ...o,
+      })
+    const go = `select transfer_patient($1, $2::jsonb, 'owe') as j`
+    // ---- the forms
+    const v1 = await t127.ov(doc)
+    const badForm = await msg197b(doc, go, [v1, note({ form: 'dental' })])
+    const nested = await msg197b(doc, go, [
+      v1,
+      note({ form: 'neonatal', extra: { mother: { name: 'x' } } }),
+    ])
+    const badKey = await msg197b(doc, go, [
+      v1,
+      note({ form: 'neonatal', extra: { 'Bad-Key': 'x' } }),
+    ])
+    const n1 = (
+      await one197(doc, go, [
+        v1,
+        note({
+          form: 'neonatal',
+          extra: {
+            gaWeeks: 34,
+            birthWeight: ' 1900 ',
+            resusSteps: ['stimulation', 'oxygen'],
+            hie: 'no',
+            motherAlive: true,
+            empty: '   ',
+            nothing: null,
+            none: [],
+          },
+        }),
+      ])
+    ).j
+    const fixed = (
+      await one197(doc, `select update_transfer($1, $2::jsonb) as j`, [
+        n1.id,
+        note({ form: 'general', extra: { gaWeeks: 35, apgar1: '7' } }),
+      ])
+    ).j
+    const asReception = (await one197(rec, `select visit_transfer($1) as j`, [v1])).j
+    const v2 = await t127.ov(doc)
+    const g1 = (
+      await one197(doc, go, [
+        v2,
+        note({ facility: 'Clinique Saint Luc 260', extra: { gaWeeks: 30 } }),
+      ])
+    ).j
+    const v3 = await t127.ov(doc)
+    const m1 = (
+      await one197(doc, go, [
+        v3,
+        note({ form: 'maternity', extra: { gravida: '3', partograph: true, fluid: 'clear' } }),
+      ])
+    ).j
+    // ---- a patient who arrives with a form
+    const v4 = await t127.ov(doc)
+    const paper = (o = {}) =>
+      JSON.stringify({
+        facility: 'Ngarama Health Centre 260',
+        unit: 'Maternity',
+        theirNumber: 'T-77',
+        decidedOn: '2027-01-03',
+        kind: 'emergency',
+        reason: 'Prolonged labour',
+        findings: 'Contractions for 14 hours',
+        diagnosis: 'Obstructed labour',
+        treatment: 'IV fluids',
+        provider: 'Nurse Sender 260',
+        qualification: 'A1 midwife',
+        phone: '0788000444',
+        ...o,
+      })
+    const fb = (o = {}) =>
+      JSON.stringify({
+        seenOn: '2027-01-03',
+        dischargedOn: '2027-01-06',
+        diagnosis: 'Obstructed labour, delivered',
+        treatment: 'Assisted delivery',
+        outcome: 'cured',
+        recommendations: 'Postnatal visit on day 7',
+        referBackTo: 'Ngarama Health Centre 260',
+        contact: 'The midwife in charge',
+        ...o,
+      })
+    const byCashier = await msg197b(
+      staff.cashier,
+      `select record_incoming_referral($1, $2::jsonb)`,
+      [v4, paper()],
+    )
+    const noFacility = await msg197b(rec, `select record_incoming_referral($1, $2::jsonb)`, [
+      v4,
+      paper({ facility: ' ' }),
+    ])
+    const r1 = (
+      await one197(rec, `select record_incoming_referral($1, $2::jsonb) as j`, [v4, paper()])
+    ).j
+    const twice = await msg197b(doc, `select record_incoming_referral($1, $2::jsonb)`, [
+      v4,
+      paper(),
+    ])
+    const fbReception = await msg197b(rec, `select write_referral_feedback($1, $2::jsonb)`, [
+      r1.id,
+      fb(),
+    ])
+    const fbEmpty = await msg197b(doc, `select write_referral_feedback($1, $2::jsonb)`, [
+      r1.id,
+      JSON.stringify({ seenOn: '2027-01-03' }),
+    ])
+    const f1 = (
+      await one197(doc, `select write_referral_feedback($1, $2::jsonb) as j`, [r1.id, fb()])
+    ).j
+    const corrected = (
+      await one197(doc, `select update_incoming_referral($1, $2::jsonb) as j`, [
+        r1.id,
+        paper({ unit: 'Delivery room' }),
+      ])
+    ).j
+    const seenByCashier = (
+      await one197(staff.cashier, `select visit_incoming_referral($1) as j`, [v4])
+    ).j
+    // the visit closed: the feedback is still written (the patient was discharged)
+    await asAdmin()
+    await db.query(
+      `update encounter set status = 'closed', closed_at = now() where id = $1 and status = 'open'`,
+      [v4],
+    )
+    await db.query(
+      `update queue_entry set finished_at = now() where encounter_id = $1 and finished_at is null`,
+      [v4],
+    )
+    const f2 = (
+      await one197(doc2, `select write_referral_feedback($1, $2::jsonb) as j`, [
+        r1.id,
+        fb({ outcome: 'follow_up' }),
+      ])
+    ).j
+    const day = (await one(`select (now() at time zone 'Africa/Kigali')::date::text as d`)).d
+    const reg = (
+      await one197(mgr, `select incoming_referrals_list($1::date, $1::date) as j`, [day])
+    ).j
+    const regCashier = (
+      await one197(staff.cashier, `select incoming_referrals_list($1::date, $1::date) as j`, [day])
+    ).j
+    const row = reg.find((x) => x.id === r1.id)
+    // ---- the list
+    const list = (await one197(rec, `select health_facilities() as j`)).j
+    const kiz = list.find((x) => x.name === 'Kiziguro District Hospital')
+    const typed = list.find((x) => x.name === 'Clinique Saint Luc 260')
+    const sender = list.find((x) => x.name === 'Ngarama Health Centre 260')
+    const moh = list.filter((x) => x.kind).length
+    const marks = (await one197(doc, `select my_permissions() as p`)).p
+    const r = {
+      badForm: short(badForm),
+      nested: short(nested),
+      badKey: short(badKey),
+      n1: [n1.form, n1.extra],
+      fixed: [fixed.form, fixed.extra, !!fixed.correctedAt],
+      asReception: [asReception.form, asReception.full, asReception.extra ?? null],
+      g1: [g1.form, g1.extra],
+      m1: [m1.form, m1.extra],
+      byCashier: short(byCashier),
+      noFacility: short(noFacility),
+      r1: [
+        /^REF-\d{4}-\d{6}$/.test(r1.number),
+        r1.facility,
+        r1.unit,
+        r1.theirNumber,
+        r1.decidedOn,
+        r1.kind,
+        r1.full,
+        r1.reason,
+        r1.provider,
+        r1.answered,
+        r1.mayAnswer,
+        r1.mayCorrect,
+      ],
+      twice: short(twice),
+      fbReception: short(fbReception),
+      fbEmpty: short(fbEmpty),
+      f1: [
+        f1.answered,
+        f1.feedback?.outcome,
+        f1.feedback?.seenOn,
+        f1.feedback?.by?.name,
+        f1.mayAnswer,
+      ],
+      corrected: [corrected.unit, !!corrected.correctedAt, corrected.feedback?.outcome],
+      seenByCashier: [seenByCashier?.facility, seenByCashier?.full, seenByCashier?.reason ?? null],
+      f2: [f2.feedback?.outcome, f2.feedback?.by?.name],
+      row: [row?.answered, row?.outcome, row?.canRead, row?.reason],
+      regCashier: regCashier.length,
+      list: [
+        moh,
+        kiz?.district,
+        kiz?.used >= 3,
+        list[0]?.name,
+        typed?.kind ?? null,
+        typed?.used,
+        sender?.used,
+      ],
+      marks: marks.includes('@transfer.more') && marks.includes('@transfer.forms'),
+    }
+    const want = {
+      badForm: '22023|',
+      nested: '22023|',
+      badKey: '22023|',
+      n1: [
+        'neonatal',
+        {
+          hie: 'no',
+          gaWeeks: 34,
+          resusSteps: ['stimulation', 'oxygen'],
+          birthWeight: '1900',
+          motherAlive: true,
+        },
+      ],
+      fixed: ['neonatal', { apgar1: '7', gaWeeks: 35 }, true],
+      asReception: ['neonatal', false, null],
+      g1: ['general', {}],
+      m1: ['maternity', { fluid: 'clear', gravida: '3', partograph: true }],
+      byCashier: '42501|no_referral',
+      noFacility: '22023|referral_facility',
+      r1: [
+        true,
+        'Ngarama Health Centre 260',
+        'Maternity',
+        'T-77',
+        '2027-01-03',
+        'emergency',
+        true,
+        'Prolonged labour',
+        'Nurse Sender 260',
+        false,
+        false,
+        true,
+      ],
+      twice: '23505|already_referred',
+      fbReception: '42501|no_feedback',
+      fbEmpty: '22023|feedback_empty',
+      f1: [true, 'cured', '2027-01-03', 'Dr. Steps 127', true],
+      corrected: ['Delivery room', true, 'cured'],
+      seenByCashier: ['Ngarama Health Centre 260', false, null],
+      f2: ['follow_up', 'Dr. Elsewhere 127'],
+      row: [true, 'follow_up', true, 'Prolonged labour'],
+      regCashier: 0,
+      list: [57, 'Gatsibo', true, 'Kiziguro District Hospital', null, 1, 1],
+      marks: true,
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return "an unknown form, a nested answer and a wrong key: refused; the newborn form keeps its parts cleaned (empty ones left out); a correction keeps the form and replaces the parts; reception learns the form, not its parts; a general note keeps none; the pregnancy form kept; a referral received: the cashier refused, no facility refused, recorded by reception with a REF number, not twice; the feedback: reception refused, empty refused, written by the doctor, kept through a correction, written again after the visit closed; the cashier learns who sent the patient, not why; the register for the manager; the list: the Ministry's 57 hospitals, the one used most first, a name typed and a sender on it"
+  },
+)
+// @@t260-end
 finish()
 
 function finish() {

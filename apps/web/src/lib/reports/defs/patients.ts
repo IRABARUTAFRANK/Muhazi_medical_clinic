@@ -11,8 +11,9 @@ import {
   type VisitedPatientRow,
   type VisitReportRow,
 } from '@/lib/api/reports-patients'
+import { fetchIncomingReferrals, type IncomingReferral } from '@/lib/api/incoming-referrals'
 import { fetchInsideTransfers, type InsideTransfer } from '@/lib/api/inside-transfers'
-import { transferFormsKnown, transferSwitchKnown } from '@/lib/api/permissions'
+import { transferFormsKnown, transferMoreKnown, transferSwitchKnown } from '@/lib/api/permissions'
 import { fetchTransfers, type Transfer } from '@/lib/api/transfers'
 import { docDate } from '@/lib/doc-style'
 import { serviceWord as sectionWord } from '@/lib/inside-transfer-doc'
@@ -825,6 +826,12 @@ const transfers: ReportDef<Transfer> = {
     },
     { key: 'facility', label: 'reports.pat.tr.facility', default: true, value: (r) => r.facility },
     { key: 'department', label: 'reports.pat.tr.department', value: (r) => r.department },
+    // 0261: which of the Ministry's forms the note is written on
+    {
+      key: 'form',
+      label: 'reports.pat.tr.form',
+      value: (r) => t(`transferForm.short.${r.form ?? 'general'}`),
+    },
     {
       key: 'urgency',
       label: 'reports.pat.tr.urgency',
@@ -1019,6 +1026,105 @@ const insideTransfers: ReportDef<InsideTransfer> = {
   notes: ['reports.pat.it.note'],
 }
 
+// ---------------------------------------------------------------- patients referred to the clinic
+
+/**
+ * 0262 · The register of the patients who came with another facility's transfer form: one row per
+ * referral typed in. For the manager, who treats and reception; the database checks again and
+ * gives the reason and the outcome only to who reads the clinical record.
+ */
+const referralsIn: ReportDef<IncomingReferral> = {
+  id: 'patients.referralsIn',
+  group: 'patients',
+  title: 'reports.pat.referralsIn.title',
+  description: 'reports.pat.referralsIn.description',
+  code: 'REF',
+  countLabel: 'reports.pat.count.referralsIn',
+  allowed: (ctx) =>
+    transferMoreKnown() && (ctx.isManager || ctx.can('clinical.write') || ctx.can('visit.start')),
+  filters: [F.period],
+  columns: [
+    {
+      key: 'number',
+      label: 'reports.pat.ri.number',
+      default: true,
+      total: 'count',
+      nowrap: true,
+      value: (r) => r.number,
+    },
+    { key: 'at', label: 'reports.pat.tr.at', kind: 'datetime', default: true, value: (r) => r.at },
+    { key: 'patient', label: 'reports.pat.tr.patient', default: true, value: (r) => r.patient },
+    {
+      key: 'fileNo',
+      label: 'reports.pat.c.fileNo',
+      default: true,
+      nowrap: true,
+      value: (r) => r.fileNumber,
+    },
+    { key: 'facility', label: 'reports.pat.ri.facility', default: true, value: (r) => r.facility },
+    { key: 'unit', label: 'reports.pat.ri.unit', value: (r) => r.unit },
+    { key: 'theirNumber', label: 'reports.pat.ri.theirNumber', value: (r) => r.theirNumber },
+    {
+      key: 'urgency',
+      label: 'reports.pat.tr.urgency',
+      default: true,
+      value: (r) => urgencyWord(r.kind),
+    },
+    {
+      key: 'reason',
+      label: 'reports.pat.tr.reason',
+      default: true,
+      sensitive: true,
+      value: (r) => r.reason ?? null,
+    },
+    { key: 'recordedBy', label: 'reports.pat.ri.recordedBy', value: (r) => r.recordedBy },
+    {
+      key: 'answered',
+      label: 'reports.pat.ri.answered',
+      default: true,
+      value: (r) => t(r.answered ? 'reports.pat.ri.answerYes' : 'reports.pat.ri.answerNo'),
+    },
+    {
+      key: 'outcome',
+      label: 'reports.pat.tr.outcome',
+      sensitive: true,
+      value: (r) => (r.outcome ? t(`patientTransfer.outcomes.${r.outcome}`) : null),
+    },
+  ],
+  load: async (f) => fetchIncomingReferrals(f.period.from, f.period.to),
+  figures: (rows) => [
+    { label: 'reports.pat.ri.figAll', value: rows.length },
+    {
+      label: 'reports.pat.tr.figEmergency',
+      value: rows.filter((r) => r.kind === 'emergency').length,
+    },
+    { label: 'reports.pat.ri.figNoAnswer', value: rows.filter((r) => !r.answered).length },
+  ],
+  groups: [
+    {
+      key: 'facility',
+      label: 'reports.pat.ri.gFacility',
+      heading: 'reports.pat.ri.facility',
+      value: (r) => r.facility,
+    },
+    {
+      key: 'urgency',
+      label: 'reports.pat.tr.gUrgency',
+      heading: 'reports.pat.tr.urgency',
+      value: (r) => urgencyWord(r.kind),
+    },
+    {
+      key: 'day',
+      label: 'reports.pat.g.day',
+      heading: 'reports.pat.c.day',
+      value: (r) => docDate(r.at),
+      order: (r) => r.at.slice(0, 10),
+    },
+  ],
+  defaultSort: { key: 'at', dir: 'desc' },
+  notes: ['reports.pat.ri.note'],
+}
+
 /** The patients reports, in the order the side list shows them. */
 export const PATIENTS_REPORTS: AnyReportDef[] = [
   visited,
@@ -1026,4 +1132,5 @@ export const PATIENTS_REPORTS: AnyReportDef[] = [
   registrations,
   transfers,
   insideTransfers,
+  referralsIn,
 ]

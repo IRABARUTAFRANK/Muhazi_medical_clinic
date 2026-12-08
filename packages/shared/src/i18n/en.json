@@ -9108,7 +9108,12 @@
     "688fca0c": "This patient was already received.",
     "085615cc": "The internal transfer form is incomplete.",
     "d4f161dc": "A date of the answer is not a date.",
-    "b58f5107": "The internal transfer form was not found."
+    "b58f5107": "The internal transfer form was not found.",
+    "7abedc19": "Not allowed: the feedback to the facility that sent the patient is written by who treats the patient.",
+    "1ce0cb28": "Not allowed: a referral received is recorded by reception or by who treats the patient.",
+    "b5aee432": "This visit already has a referral recorded.",
+    "bcd693ac": "Say which facility sent the patient.",
+    "437f43c1": "Referral not found."
   },
   "panel": {
     "close": "Close",
@@ -10708,7 +10713,8 @@
         "visits": "Visits",
         "files": "Files",
         "transfers": "Transfers",
-        "insideTransfers": "Transfers"
+        "insideTransfers": "Transfers",
+        "referralsIn": "Referrals"
       },
       "f": {
         "department": "Department",
@@ -10860,7 +10866,8 @@
         "answerYes": "Received",
         "answerNo": "Awaited",
         "outcome": "Outcome",
-        "figAwaited": "Answers awaited"
+        "figAwaited": "Answers awaited",
+        "form": "Form"
       },
       "insideTransfers": {
         "title": "Transfers between services",
@@ -10880,6 +10887,24 @@
         "gFrom": "By referring service",
         "gBy": "By who referred",
         "note": "One row per internal transfer form written in the period."
+      },
+      "referralsIn": {
+        "title": "Patients referred to the clinic",
+        "description": "One row per patient who came with another facility’s transfer form: who sent them, why, and whether the clinic answered."
+      },
+      "ri": {
+        "number": "Referral no.",
+        "facility": "Referred by",
+        "unit": "Referring unit",
+        "theirNumber": "Their form no.",
+        "recordedBy": "Typed in by",
+        "answered": "Feedback of the clinic",
+        "answerYes": "Written",
+        "answerNo": "Not written yet",
+        "figAll": "Referrals received",
+        "figNoAnswer": "Without feedback yet",
+        "gFacility": "By facility that referred",
+        "note": "One row per referral typed in during the period. The reason shows only to those who read the clinical record."
       }
     }
   },
@@ -13506,6 +13531,406 @@
       "treatments": "Ongoing treatments",
       "by": "Referring health care provider",
       "receiver": "Receiving health care provider"
+    }
+  },
+  "transferForm": {
+    "which": "Form used",
+    "lead": "Fill in what is known. The paper prints only what is filled in.",
+    "filled": "{{n}} of {{of}}",
+    "forms": {
+      "general": "General (any patient)",
+      "neonatal": "Newborn",
+      "maternity": "Pregnancy, delivery or after birth"
+    },
+    "short": {
+      "general": "General form",
+      "neonatal": "Newborn form",
+      "maternity": "Pregnancy and delivery form"
+    },
+    "doc": {
+      "neonatal": "Neonatal transfer form",
+      "maternity": "ANC, delivery and PNC external transfer form",
+      "parts": {
+        "neonatal": "The newborn and the mother",
+        "maternity": "Pregnancy, labour and delivery"
+      }
+    },
+    "answers": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "Not known",
+      "na": "Not applicable"
+    },
+    "units": {
+      "weeks": "weeks",
+      "g": "g",
+      "days": "days",
+      "years": "years",
+      "percent": "%",
+      "celsius": "°C",
+      "mlKgDay": "mL/kg/day",
+      "cm": "cm",
+      "ml": "mL"
+    },
+    "neonatal": {
+      "s": {
+        "baby": "The baby",
+        "mother": "The mother and the pregnancy",
+        "labor": "Labour and delivery",
+        "sepsis": "Risks of infection",
+        "newborn": "At birth",
+        "drugs": "Allergies, vaccines and medicines",
+        "state": "Condition before the transfer",
+        "breathing": "Airway and breathing",
+        "circulation": "Circulation",
+        "feeding": "Feeding",
+        "lines": "Lines inserted",
+        "infection": "Infection treatment",
+        "lab": "Latest laboratory results",
+        "imaging": "Imaging and records attached"
+      },
+      "f": {
+        "gaWeeks": "Gestational age",
+        "birthWeight": "Birth weight",
+        "currentWeight": "Weight now",
+        "ageDays": "Age",
+        "motherName": "Name of the mother",
+        "motherAge": "Mother’s age",
+        "birthPlace": "Place of birth",
+        "motherAlive": "Mother is alive",
+        "gravida": "Pregnancies (G)",
+        "parity": "Births (P)",
+        "pregnancyType": "Type of pregnancy",
+        "ancScreening": "Screening during pregnancy",
+        "ancScreeningOther": "Other screening",
+        "pathologies": "Illnesses during pregnancy",
+        "pathologiesOther": "Other illness",
+        "pregnancyTreatment": "Treatment during pregnancy",
+        "bloodGroup": "Blood group and Rh",
+        "hivStatus": "HIV status",
+        "hivRegimen": "Regimen",
+        "viralLoad": "Recent viral load",
+        "cd4": "CD4 count",
+        "opportunistic": "Opportunistic infections",
+        "tetanusDoses": "Tetanus vaccine doses",
+        "illicitDrugs": "Illicit drugs",
+        "romAt": "Rupture of membranes (date and time)",
+        "afQuality": "Amniotic fluid: aspect",
+        "afQuantity": "Amniotic fluid: quantity",
+        "fever": "Maternal fever",
+        "steroidDoses": "Antenatal steroids: doses",
+        "lastSteroidAt": "Last steroid dose (date and time)",
+        "mgso4At": "Magnesium sulphate (date and time)",
+        "deliveryMode": "Mode of delivery",
+        "laborComplications": "Complications",
+        "laborComplicationsOther": "Other complication",
+        "anesthesia": "Anaesthesia",
+        "maternalAntibiotics": "Antibiotics given to the mother",
+        "otherDrugs": "Other medicines given to the mother",
+        "sepsisRisks": "Risk factors",
+        "sepsisOther": "Other risk",
+        "resuscitation": "Resuscitation at birth",
+        "resusSteps": "What was done",
+        "apgar1": "Apgar at 1 minute",
+        "apgar5": "Apgar at 5 minutes",
+        "apgar10": "Apgar at 10 minutes",
+        "hie": "Brain affected by lack of oxygen (HIE)",
+        "hieGrade": "HIE grade",
+        "allergies": "Allergies",
+        "immunization": "Vaccines given",
+        "immunizationList": "Which vaccines",
+        "vitaminK": "Vitamin K",
+        "tetracycline": "Tetracycline eye ointment",
+        "surfactant": "Surfactant",
+        "adverse24h": "Adverse events in the last 24 hours",
+        "spo2Pre": "SpO₂ right arm (preductal)",
+        "spo2Post": "SpO₂ foot (postductal)",
+        "temp": "Temperature",
+        "hr": "Heart rate (per minute)",
+        "rr": "Breathing rate (per minute)",
+        "bp": "Blood pressure",
+        "neuro": "Neurological status",
+        "respSupport": "Respiratory support",
+        "ventSettings": "Ventilation settings",
+        "bloodGas": "Blood gas analysis done",
+        "ivFluid": "IV fluid volume",
+        "passedUrine": "Passed urine",
+        "inotropes": "Inotropes",
+        "inotropesWhich": "Which inotropes",
+        "npo": "Nothing by mouth (NPO)",
+        "lastFeedAt": "Last feed at",
+        "feedVolume": "Feed volume (mL every … hours)",
+        "feedType": "Type of feed",
+        "passedStool": "Passed stool",
+        "ngTube": "Nasogastric tube",
+        "painSedation": "Pain or sedation medicines",
+        "peripheralIv": "Peripheral IV line",
+        "centralIv": "Central IV line",
+        "intraosseous": "Intraosseous line",
+        "antibiotics": "Antibiotics given (name, dose, duration)",
+        "arvs": "Antiretrovirals (ARVs)",
+        "glucose": "Glucose",
+        "hb": "Haemoglobin (Hb)",
+        "wbc": "White cells (WBC)",
+        "platelets": "Platelets",
+        "crp": "CRP",
+        "biliTotal": "Total bilirubin",
+        "biliDirect": "Direct bilirubin",
+        "ue": "Urea and electrolytes",
+        "cultures": "Cultures",
+        "imagingResults": "Imaging results",
+        "imagingReport": "Imaging report attached",
+        "labReports": "Laboratory reports attached"
+      },
+      "o": {
+        "birthPlace": {
+          "home": "Home",
+          "private": "Private facility",
+          "enRoute": "On the way",
+          "public": "Public facility"
+        },
+        "pregnancyType": {
+          "singleton": "Single",
+          "twin": "Twin",
+          "other": "Other",
+          "unknown": "Not known"
+        },
+        "ancScreening": {
+          "toxo": "Toxoplasmosis",
+          "rubella": "Rubella",
+          "syphilis": "Syphilis",
+          "hepBC": "Hepatitis B and C",
+          "ultrasound": "Ultrasound"
+        },
+        "pathologies": {
+          "anemia": "Anaemia",
+          "preeclampsia": "Pre-eclampsia",
+          "tb": "Tuberculosis",
+          "diabetes": "Diabetes",
+          "asthma": "Asthma",
+          "infections": "Infections"
+        },
+        "hivStatus": {
+          "eligible": "Eligible",
+          "nonEligible": "Non-eligible",
+          "unknown": "Not known"
+        },
+        "afQuality": {
+          "clear": "Clear",
+          "meconium": "Meconium",
+          "unknown": "Not known"
+        },
+        "afQuantity": {
+          "adequate": "Adequate",
+          "oligo": "Too little",
+          "poly": "Too much",
+          "unknown": "Not known"
+        },
+        "fever": {
+          "prior": "Before labour",
+          "during": "During labour",
+          "after": "After delivery",
+          "na": "Not applicable"
+        },
+        "steroidDoses": {
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "unknown": "Not known",
+          "na": "Not applicable"
+        },
+        "deliveryMode": {
+          "svd": "Normal vaginal delivery",
+          "vacuum": "Vacuum",
+          "electiveCs": "Planned caesarean",
+          "emergencyCs": "Emergency caesarean"
+        },
+        "laborComplications": {
+          "pph": "Bleeding after delivery",
+          "praevia": "Placenta praevia",
+          "abruption": "Placental abruption",
+          "fetalDistress": "Fetal distress"
+        },
+        "sepsisRisks": {
+          "prom": "Prolonged rupture of membranes",
+          "maternalFever": "Maternal fever",
+          "prematurity": "Prematurity",
+          "maternalInfection": "Maternal infection",
+          "bornEnRoute": "Born before arrival"
+        },
+        "resusSteps": {
+          "stimulation": "Stimulation",
+          "suctioning": "Suctioning",
+          "bmv": "Bag and mask",
+          "oxygen": "Oxygen",
+          "intubation": "Intubation",
+          "chestCompressions": "Chest compressions"
+        },
+        "hieGrade": {
+          "mild": "Mild",
+          "moderate": "Moderate",
+          "severe": "Severe"
+        },
+        "neuro": {
+          "active": "Active",
+          "lethargic": "Lethargic",
+          "unresponsive": "Unresponsive",
+          "seizures": "Seizures"
+        },
+        "respSupport": {
+          "none": "None",
+          "lowFlow": "Low-flow oxygen",
+          "hft": "High-flow therapy (HFT)",
+          "cpap": "CPAP",
+          "ventilation": "Mechanical ventilation"
+        },
+        "feedType": {
+          "breastmilk": "Breast milk",
+          "other": "Other"
+        },
+        "arvs": {
+          "yes": "Yes",
+          "no": "No",
+          "na": "Not applicable"
+        }
+      }
+    },
+    "maternity": {
+      "s": {
+        "obstetric": "Obstetric history",
+        "tests": "Latest test results",
+        "abdominal": "Abdominal examination",
+        "vaginal": "Vaginal examination",
+        "given": "Treatment given",
+        "attached": "Imaging and papers attached"
+      },
+      "f": {
+        "gravida": "Gravida",
+        "parity": "Parity",
+        "living": "Living children",
+        "abortion": "Abortions",
+        "stillbirth": "Stillbirths",
+        "neonatalDeath": "Neonatal deaths",
+        "pretermBirth": "Preterm births",
+        "lmp": "Last menstrual period (LMP)",
+        "edd": "Expected date of delivery (EDD)",
+        "gestAge": "Gestational age",
+        "muac": "Arm circumference (MUAC)",
+        "ancCount": "Antenatal visits completed",
+        "tetanusDoses": "Tetanus vaccine doses",
+        "partograph": "Copy of the partograph attached",
+        "history": "Previous significant history",
+        "complications": "Complications of this pregnancy",
+        "hb": "Haemoglobin",
+        "hiv": "HIV",
+        "bloodGroup": "Blood group",
+        "urineTest": "Urine test",
+        "otherTests": "Other results",
+        "presentation": "Fetal presentation",
+        "fundalHeight": "Fundal height",
+        "fhr": "Fetal heart rate",
+        "contractions": "Contractions per 10 minutes",
+        "veAt": "Latest examination (date and time)",
+        "dilation": "Dilation",
+        "effacement": "Effacement",
+        "descent": "Descent",
+        "consistency": "Consistency",
+        "position": "Position",
+        "caput": "Caput",
+        "moulding": "Moulding",
+        "membranes": "Membranes ruptured",
+        "romAt": "Membranes ruptured (date and time)",
+        "fluid": "Colour of the amniotic fluid",
+        "bloodLoss": "Estimated blood loss",
+        "ivFluidsDose": "IV fluids (dose)",
+        "ivFluidsAt": "IV fluids (date and time)",
+        "dexamethasoneDose": "Dexamethasone (dose)",
+        "dexamethasoneAt": "Dexamethasone (date and time)",
+        "mgso4Dose": "Magnesium sulphate (dose)",
+        "mgso4At": "Magnesium sulphate (date and time)",
+        "nifedipineDose": "Nifedipine (dose)",
+        "nifedipineAt": "Nifedipine (date and time)",
+        "oxytocinDose": "Oxytocin (dose)",
+        "oxytocinAt": "Oxytocin (date and time)",
+        "antibioticsName": "Antibiotics (name and dose)",
+        "antibioticsAt": "Antibiotics (date and time)",
+        "otherTreatment": "Other treatment",
+        "imaging": "Imaging done",
+        "attachedLab": "Laboratory results attached",
+        "attachedImaging": "Imaging attached",
+        "attachedOther": "Other papers attached"
+      },
+      "o": {
+        "fluid": {
+          "clear": "Clear",
+          "meconium": "Meconium",
+          "bloody": "Bloody",
+          "offensive": "Offensive smell"
+        }
+      }
+    }
+  },
+  "transferFill": {
+    "confirmed": "Confirmed in this visit",
+    "awaited": "result awaited",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "outside": "to buy outside"
+  },
+  "facilityPick": {
+    "choose": "Choose a facility",
+    "used": "Used by the clinic",
+    "ministry": "Hospitals of the Ministry of Health",
+    "written": "Written here",
+    "write": "Write “{{name}}”"
+  },
+  "incomingReferral": {
+    "button": "Came with a transfer form",
+    "hint": "Another facility sent the patient here with its transfer form",
+    "title": "Transfer form the patient came with",
+    "correctTitle": "Correct the referral received",
+    "lead": "As written on the paper. Only the facility is required.",
+    "save": "Save the referral",
+    "facility": "Facility that sent the patient",
+    "unit": "Unit that referred",
+    "theirNumber": "Number of their form",
+    "decidedOn": "Date they decided the transfer",
+    "reason": "Reason for the transfer",
+    "findings": "What they found",
+    "diagnosis": "Their diagnosis",
+    "treatment": "Treatment they gave",
+    "provider": "Who referred (name)",
+    "phone": "Their telephone",
+    "done": "Referral from {{facility}} saved ({{number}}).",
+    "corrected": "Referral corrected.",
+    "banner": "Referred by {{facility}}",
+    "theirs": "their form {{number}}",
+    "typedBy": "typed in on {{when}} by {{who}}",
+    "answer": {
+      "button": "Write the feedback",
+      "change": "Change the feedback",
+      "print": "Print the feedback",
+      "title": "Feedback to the facility that referred",
+      "lead": "Started from this visit. Change what is needed.",
+      "save": "Save and print",
+      "saved": "Feedback saved.",
+      "written": "Feedback written on {{when}} by {{who}}",
+      "notYet": "Feedback not written yet"
+    },
+    "err": {
+      "referral_facility": "Say which facility sent the patient.",
+      "no_referral": "A referral received is recorded by reception or by who treats the patient.",
+      "already_referred": "This visit already has a referral recorded.",
+      "no_feedback": "The feedback is written by who treats the patient."
+    },
+    "doc": {
+      "title": "Referral feedback and counter-referral",
+      "number": "Referral no.",
+      "fromTitle": "The transfer this paper answers",
+      "theirNumber": "Their form no.",
+      "decidedOn": "Date of their decision",
+      "by": "Health care provider who answers"
     }
   }
 }

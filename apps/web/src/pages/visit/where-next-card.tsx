@@ -54,6 +54,8 @@ export function WhereNextCard({
    */
   insideForm?: {
     prefill: Partial<InsideDetails>
+    /** 0260: the visit's confirmed diagnoses, as ticks under the form's diagnosis. */
+    confirmed?: readonly string[]
     patient: { patientId: string; name: string; fileNumber: string }
   }
   /** 0125: open "Book a follow-up" (the patient's next appointment), when the person may book. */
@@ -315,7 +317,11 @@ export function WhereNextCard({
               </label>
             )}
             {formOn ? (
-              <InsideTransferFields value={details} onChange={setDetails} />
+              <InsideTransferFields
+                value={details}
+                onChange={setDetails}
+                confirmed={insideForm?.confirmed}
+              />
             ) : (
               <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
                 {t('refer.why')}

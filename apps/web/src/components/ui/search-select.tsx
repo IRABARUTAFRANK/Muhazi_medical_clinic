@@ -136,6 +136,7 @@ export function SearchSelect({
   writeLabel,
   adder = false,
   favorites,
+  chosenSub = true,
 }: {
   label: ReactNode
   value: string
@@ -154,6 +155,8 @@ export function SearchSelect({
   onWrite?: (text: string) => void
   /** The words of that row, with the text typed. */
   writeLabel?: (text: string) => string
+  /** False: the field shows the chosen line's name alone (its second line stays in the list). */
+  chosenSub?: boolean
   /**
    * A picker that adds to a list shown elsewhere (the tests of a visit, 0130): the field stays on
    * its empty label, and the popover has no "empty" row to choose.
@@ -193,7 +196,8 @@ export function SearchSelect({
     e.preventDefault()
     setMenu({ value: v, x: e.clientX, y: e.clientY })
   }
-  const searchable = options.length > SEARCH_FROM
+  // a list that accepts a written name always has its search box: the name is typed there
+  const searchable = options.length > SEARCH_FROM || !!onWrite
   const chosen = options.find((o) => o.value === value)
   // the "×" that empties the choice (never on a picker that adds to a list elsewhere)
   const clearable = !!chosen && !adder && !disabled
@@ -443,7 +447,7 @@ export function SearchSelect({
         >
           <span className={cn('min-w-0 flex-1 truncate', !chosen && 'text-ink-3')}>
             {chosen ? chosen.label : emptyLabel}
-            {chosen?.sub && <span className="text-ink-3"> · {chosen.sub}</span>}
+            {chosenSub && chosen?.sub && <span className="text-ink-3"> · {chosen.sub}</span>}
           </span>
           {chosen?.hint && (
             <span className="text-ink-3 flex-none text-[12px] tabular-nums max-[420px]:hidden">

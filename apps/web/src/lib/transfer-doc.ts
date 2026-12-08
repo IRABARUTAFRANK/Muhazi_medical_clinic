@@ -1,6 +1,7 @@
 import i18next from 'i18next'
 import { FEEDBACK_OUTCOMES, type Transfer, type TransferAddress } from '@/lib/api/transfers'
 import { registrationText } from '@/lib/api/staff'
+import { filledSections } from '@/lib/transfer-forms'
 import {
   allergyHtml,
   allergyList,
@@ -38,6 +39,10 @@ import {
  * facility fills in and sends back: "Referral feedback" and "Counter-referral". Once the clinic
  * has typed that answer in, the paper prints it instead of the blanks. An A4 sheet in the look of
  * every other paper (lib/doc-style.ts).
+ *
+ * 0261 · A note written on the Ministry's NEONATAL TRANSFER FORM or on its ANC, DELIVERY AND PNC
+ * EXTERNAL TRANSFER FORM carries that form's title and, after the significant findings, that
+ * form's own sections in its order (lib/transfer-forms.ts): only the parts that were filled in.
  */
 export interface TransferDoc {
   transfer: Transfer
@@ -57,6 +62,12 @@ const URGENCY_TONE: Record<string, ChipTone> = {
 const CSS = `
 .tr-h { margin-top: 10pt; }
 .tr-reason { margin: 0 0 6pt; font-weight: 600; }
+.tr-sec { break-inside: avoid; page-break-inside: avoid; }
+.tr-sec h3 { margin: 7pt 0 2pt; font-size: inherit; font-weight: 700; color: var(--ink); }
+.tr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1pt 14pt; }
+.tr-grid > p.runin { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tr-grid > p.wide { grid-column: 1 / -1; }
+html:is(.pw-xs, .pw-s) .tr-grid { grid-template-columns: 1fr; }
 .tr-back { margin-top: 12pt; padding: 8pt 10pt 10pt; border: 0.75pt dashed var(--line); border-radius: 3pt; break-inside: avoid; page-break-inside: avoid; }
 .tr-back h2 { margin-top: 0; }
 .tr-back h2 + h2, .tr-back .tr-h2 { margin-top: 10pt; }
@@ -95,7 +106,20 @@ export function buildTransferHtml(
   const x = d.transfer
   const p = x.patientDoc ?? {}
   const printedAt = opts.printedAt ?? new Date()
-  const title = w('title')
+  const form = x.form ?? 'general'
+  const title = form === 'general' ? w('title') : t(`transferForm.doc.${form}`)
+  // 0261: the special form's own sections, those that hold an answer
+  const special = filledSections(form, x.extra, t)
+    .map(
+      (s) =>
+        `<section class="tr-sec"><h3>${esc(s.title)}</h3><div class="tr-grid">${s.rows
+          .map(
+            (r) =>
+              `<p class="runin${r.wide ? ' wide' : ''}"><span class="lbl">${esc(r.label)}:</span>${escLines(r.value)}</p>`,
+          )
+          .join('')}</div></section>`,
+    )
+    .join('')
 
   const sex = p.sex && p.sex !== 'unknown' ? t(`register.sexes.${p.sex}`) : null
   const left: Field[] = [
@@ -205,6 +229,7 @@ ${runInHtml(w('fbRecommendations'), f.recommendations)}${runInHtml(w('fbReferBac
     runInHtml(w('diagnosis'), x.diagnosis),
     runInHtml(w('treatment'), x.treatment),
     runInHtml(w('condition'), x.condition ? t(`patientTransfer.conditions.${x.condition}`) : null),
+    special ? `<h2 class="tr-h">${esc(t(`transferForm.doc.parts.${form}`))}</h2>${special}` : '',
     signatureHtml(
       [
         {

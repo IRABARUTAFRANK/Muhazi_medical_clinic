@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   Activity,
@@ -27,6 +27,11 @@ import { formatDate, formatRwf, formatTime, type StaffUser } from '@mmc/shared'
 import { LeftButton } from '@/components/clinical/left-button'
 import { TransferBanner, TransferButton } from '@/components/clinical/transfer'
 import { InsideTransfersList } from '@/components/clinical/inside-transfer'
+import {
+  IncomingReferralButton,
+  IncomingReferralLine,
+} from '@/components/clinical/incoming-referral'
+import { visitKnows } from '@/lib/transfer-prefill'
 import { NextPatientPanel } from '@/components/clinical/next-patient-panel'
 import { OpenFileLink } from '@/components/clinical/file-panel'
 import { EmptyNote } from '@/components/clinical/empty-note'
@@ -221,6 +226,8 @@ export function VisitPage({
   const primaryDx = (clinical?.diagnoses ?? []).find(
     (d) => d.type === 'primary' && !d.removedAt && stageOf(d) === 'definitive',
   )
+  // 0260: what the visit knows, said as a transfer form says it (the forms start with it)
+  const knows = useMemo(() => visitKnows(clinical, t), [clinical, t])
   const { data: bill } = useVisitBill(encounterId)
   // 0148: a catalogue that cannot be read is said on the page (not an empty list)
   const { data: treatments = [], error: treatmentsError } = useTreatments(true)
@@ -503,12 +510,27 @@ export function VisitPage({
                   </Chip>
                 )}
                 {!closed && (
+                  <IncomingReferralButton
+                    encounterId={encounterId}
+                    patient={{ ...header, doc: clinical?.patient }}
+                    user={user}
+                    onDone={(m) => {
+                      setActionError(null)
+                      setDone(m)
+                    }}
+                  />
+                )}
+                {!closed && (
                   <TransferButton
                     encounterId={encounterId}
                     patient={{ ...header, doc: clinical?.patient }}
                     user={user}
+                    confirmed={knows.diagnoses}
                     prefill={{
-                      diagnosis: primaryDx?.text ?? '',
+                      diagnosis: knows.diagnosis,
+                      findings: knows.findings,
+                      tests: knows.tests,
+                      treatment: knows.treatment,
                       vitals: vitals
                         .map(
                           (v) =>
@@ -622,11 +644,24 @@ export function VisitPage({
             )}
             {/* where the patient is in the visit: start → each desk → treatment → payment → left */}
             <VisitTrack encounterId={encounterId} />
+            {/* 0262: the patient came with another facility's transfer form: who sent them, and the
+                clinic's answer to write and send back */}
+            <IncomingReferralLine
+              encounterId={encounterId}
+              patient={{ ...header, doc: clinical?.patient }}
+              user={user}
+              knows={knows}
+              onDone={(m) => {
+                setActionError(null)
+                setDone(m)
+              }}
+            />
             {/* 0255: a transferred patient: where they went, the note to print again or correct */}
             <TransferBanner
               encounterId={encounterId}
               patient={{ ...header, doc: clinical?.patient }}
               user={user}
+              confirmed={knows.diagnoses}
               onDone={(m) => {
                 setActionError(null)
                 setDone(m)
@@ -638,6 +673,7 @@ export function VisitPage({
               patient={{ ...header, doc: clinical?.patient }}
               user={user}
               closed={closed}
+              confirmed={knows.diagnoses}
               onDone={(m) => {
                 setActionError(null)
                 setDone(m)
@@ -1111,12 +1147,8 @@ export function VisitPage({
                       !isReception && transferFormsKnown() && can('clinical.write')
                         ? {
                             patient: header,
-                            prefill: {
-                              diagnosis: primaryDx?.text ?? '',
-                              treatments: (clinical?.prescriptions ?? [])
-                                .map((p) => [p.item, p.dose, p.frequency].filter(Boolean).join(' '))
-                                .join('\n'),
-                            },
+                            confirmed: knows.diagnoses,
+                            prefill: { diagnosis: knows.diagnosis, treatments: knows.treatment },
                           }
                         : undefined
                     }

@@ -12,6 +12,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^only a clinician who treated the patient in this visit \(or the manager\) may edit it after it is finished$/, 'dbErrors.f96f1e67', 0], // request_visit_edit
   [/^a test of this visit has no price yet: the laboratory sets it, or the bill is closed without that test$/, 'dbErrors.126545f5', 0], // post_invoice
   [/^deleting, switching off, the code, the box size and the stock levels change only through their screens$/, 'dbErrors.621ea696', 0], // guard_item
+  [/^not allowed: the feedback to the facility that sent the patient is written by who treats the patient$/, 'dbErrors.7abedc19', 0], // write_referral_feedback
   [/^this part is not possible for this medicine \(½ for halves; ¼, ½ or ¾ for quarters; ml for a bottle\)$/, 'dbErrors.24976874', 0], // create_order_planned
   [/^the price of a part is a share of the piece price, the price of a whole piece, or a price you set$/, 'dbErrors.ab3c3cb9', 0], // set_item_dose
   [/^the limits are not in order: impossible, critical, normal low, normal high, critical, impossible$/, 'dbErrors.14b422cb', 0], // save_lab_range
@@ -26,6 +27,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this medicine is no longer waiting at the pharmacy \(handed over, not given or cancelled\)$/, 'dbErrors.d8d1076f', 0], // cancel_prescription
   [/^Bed stay is built in: bed nights are billed under it \(change its name or price instead\)$/, 'dbErrors.6c3bb7c1', 0], // delete_service
   [/^this exam is on none of the lists of the clinic: the manager must allow you to order it$/, 'dbErrors.160c530f', 0], // exam_test, service_request_standard_guard
+  [/^not allowed: a referral received is recorded by reception or by who treats the patient$/, 'dbErrors.1ce0cb28', 0], // record_incoming_referral, update_incoming_referral
   [/^the doctor who wrote it stops a repeated order: record each time as given or not given$/, 'dbErrors.1968e799', 0], // stop_nurse_order
   [/^this was already given on this visit in the last 12 hours: say why you record it again$/, 'dbErrors.d6cb69e2', 0], // record_for_task
   [/^not allowed: an internal transfer form is corrected by who wrote it or by the manager$/, 'dbErrors.393c57b4', 0], // update_internal_transfer
@@ -73,7 +75,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^stock is added into the main pharmacy \(another store: the manager\)$/, 'dbErrors.641d3981', 0], // add_stock
   [/^this line comes from (.+?) : undo it there \(the manager can remove it\)$/, 'dbErrors.3c15cbce', 1], // void_charge
   [/^a deduction goes to RRA, RSSB or another, on the gross or the net$/, 'dbErrors.92f38e3d', 0], // set_deduction
-  [/^a part of the transfer note is too long \(2000 characters at most\)$/, 'dbErrors.d4d59d4a', 0], // transfer_details
+  [/^a part of the transfer note is too long \(2000 characters at most\)$/, 'dbErrors.d4d59d4a', 0], // incoming_referral_details, transfer_details, transfer_extra
   [/^nothing was given or done on this order: there is nothing to undo$/, 'dbErrors.4229ad39', 0], // undo_nurse_order
   [/^the clinic's share is undone with its salary, on the Salaries tab$/, 'dbErrors.d66fc3fb', 0], // void_expense
   [/^this is ordered, not added: use Orders so that (.+?) gets the patient$/, 'dbErrors.db962d48', 1], // add_charge
@@ -130,7 +132,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^only the person who gave it \(or the manager\) can undo it$/, 'dbErrors.6de6c2e4', 0], // undo_order_doses
   [/^row (.+?) of the list is not a diagnosis code with its words$/, 'dbErrors.7e6b0520', 1], // use_dx_code_list
   [/^the cash of that day is already counted: ask the manager$/, 'dbErrors.f64b8e4d', 0], // void_payment
-  [/^the transfer note holds a choice that is not on its list$/, 'dbErrors.e72d03fd', 0], // transfer_details
+  [/^the transfer note holds a choice that is not on its list$/, 'dbErrors.e72d03fd', 0], // incoming_referral_details, transfer_details, transfer_extra
   [/^this order is repeated: record each time on its own line$/, 'dbErrors.5d5934c7', 0], // give_nurse_order, skip_nurse_dose
   [/^a deduction is a percentage or a fixed amount, not both$/, 'dbErrors.4c28c532', 0], // set_deduction
   [/^say why the patient is transferred to the other service$/, 'dbErrors.cc97b295', 0], // inside_transfer_details
@@ -264,6 +266,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the age is a number of years from 0 to 130$/, 'dbErrors.8f618beb', 0], // create_patient_file, update_patient
   [/^the amount received must be more than zero$/, 'dbErrors.260cc815', 0], // add_income
   [/^this medicine is not on the reference list$/, 'dbErrors.fba3d5d4', 0], // receive_delivery
+  [/^this visit already has a referral recorded$/, 'dbErrors.b5aee432', 0], // record_incoming_referral
   [/^a diagnosis is differential or definitive$/, 'dbErrors.108f4947', 0], // add_visit_diagnosis
   [/^a salary paid is undone on its pay period$/, 'dbErrors.bee6bf0d', 0], // void_expense
   [/^a transaction reference is required for (.+?)$/, 'dbErrors.1c9774c1', 1], // record_payment, take_counter_payment
@@ -361,13 +364,14 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^choose the insurer whose list it is$/, 'dbErrors.1d8baa49', 0], // import_tariff
   [/^give a service or an item, not both$/, 'dbErrors.9bbb9d28', 0], // add_charge_internal, link_tariff_line, set_cash_price, …
   [/^say the date the salary counts from$/, 'dbErrors.bc5d0425', 0], // set_salary
+  [/^say which facility sent the patient$/, 'dbErrors.bcd693ac', 0], // incoming_referral_details
   [/^that person does not work at triage$/, 'dbErrors.262c8d2f', 0], // begin_visit
   [/^the quantity must be more than zero$/, 'dbErrors.c4581db5', 0], // sell_medicine
   [/^the tax amount must be zero or more$/, 'dbErrors.26943731', 0], // set_tax
   [/^this diagnosis is already confirmed$/, 'dbErrors.21358efa', 0], // confirm_differential, save_definitive_diagnoses
   [/^this kind is recorded by the system$/, 'dbErrors.82c896d5', 0], // add_expense
   [/^trust_days must be between 0 and 90$/, 'dbErrors.51a74868', 0], // save_setting
-  [/^a date of the answer is not a date$/, 'dbErrors.d4f161dc', 0], // transfer_feedback_details
+  [/^a date of the answer is not a date$/, 'dbErrors.d4f161dc', 0], // incoming_referral_details, transfer_feedback_details
   [/^a tax paid is undone on its period$/, 'dbErrors.c3bd06f4', 0], // void_expense
   [/^choose the medicine from the stock$/, 'dbErrors.bb06dc38', 0], // create_order_here, create_order_planned, record_for_task
   [/^medicine not found or switched off$/, 'dbErrors.0c09872c', 0], // create_counter_sale
@@ -438,7 +442,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the e-mail address is not valid$/, 'dbErrors.0d504460', 0], // patient_check_details
   [/^the manager keeps every feature$/, 'dbErrors.9f2b733b', 0], // set_role_permission, set_staff_permission
   [/^the salary must be zero or more$/, 'dbErrors.43b3e3cd', 0], // payslip_preview, set_salary
-  [/^the transfer note is incomplete$/, 'dbErrors.466d090c', 0], // transfer_details
+  [/^the transfer note is incomplete$/, 'dbErrors.466d090c', 0], // incoming_referral_details, transfer_details
   [/^the value of (.+?) must be a number$/, 'dbErrors.ca3dacde', 1], // record_lab_result
   [/^this account is already deleted$/, 'dbErrors.150370ea', 0], // retire_staff
   [/^this bed cannot be marked ready$/, 'dbErrors.876403e7', 0], // bed_ready
@@ -598,6 +602,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^employee not found$/, 'dbErrors.bc322bff', 0], // retire_staff, set_pharmacy_keeper, set_salary, …
   [/^medicine not found$/, 'dbErrors.2ebcebc8', 0], // add_stock, apply_item_packaging, delete_item, …
   [/^money in not found$/, 'dbErrors.29a5f3dd', 0], // void_income
+  [/^referral not found$/, 'dbErrors.437f43c1', 0], // update_incoming_referral, write_referral_feedback
   [/^unknown adjustment$/, 'dbErrors.7ef19bda', 0], // adjust_prices
   [/^unknown language (.+?)$/, 'dbErrors.07e0078a', 1], // save_display_screen
   [/^already dispensed$/, 'dbErrors.17b7fdbc', 0], // dispense_prescription

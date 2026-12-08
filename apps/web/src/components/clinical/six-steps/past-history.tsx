@@ -66,9 +66,13 @@ export function PastHistoryPanel({
     <div className="border-primary/25 bg-primary-tint/30 flex flex-col gap-2 rounded-md border px-3 py-2.5">
       <span className="flex flex-wrap items-center gap-2 text-[14px] font-semibold">
         <History size={15} aria-hidden="true" className="text-primary flex-none" />
-        <span className="min-w-0 flex-1">{t('pastHistory.title', { count: data.count })}</span>
+        {/* the title keeps 12rem: a long note beside it goes under it, not the title into a
+            column of one word (French, 768 px) */}
+        <span className="min-w-0 flex-[1_1_12rem]">
+          {t('pastHistory.title', { count: data.count })}
+        </span>
         {data.via === 'treating' && (
-          <span className="text-ink-3 text-xs font-normal">{t('pastHistory.logged')}</span>
+          <span className="text-ink-3 min-w-0 text-xs font-normal">{t('pastHistory.logged')}</span>
         )}
       </span>
       {safety && (safety.allergies || (safety.chronic?.length ?? 0) > 0 || safety.alerts) && (

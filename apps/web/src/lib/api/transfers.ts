@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { apiError, isMissingFunction } from './errors'
 import type { DocPatient, DocPerson } from './patients'
-import { transferFormsKnown } from './permissions'
+import { transferFormsKnown, transferMoreKnown } from './permissions'
+import { cleanExtra, type TransferExtra, type TransferForm } from '@/lib/transfer-forms'
 
 /**
  * 0255 · Transfer of a patient to another facility (Frank, 2026-12-08: "being able to print a
@@ -59,6 +60,20 @@ export interface TransferDetails {
   caregiver: string
   caregiverPhone: string
   disability: string
+  /** 0261 · which of the Ministry's forms the note is written on, and that form's own parts. */
+  form: TransferForm
+  extra: TransferExtra
+}
+
+/** 0260 · A facility of the list to pick from (the Ministry's hospitals and the names used before). */
+export interface HealthFacility {
+  name: string
+  /** The type the Ministry gives ("District Hospital"); null: a name the clinic wrote. */
+  kind: string | null
+  province: string | null
+  district: string | null
+  /** How many transfers and referrals of the clinic name it. */
+  used: number
 }
 
 /** The receiving facility's answer, as typed in from the paper (dates yyyy-mm-dd). */
@@ -120,6 +135,10 @@ export interface Transfer {
   departedAt?: string | null
   /** The unit of the clinic that refers (the writer's department). */
   fromUnit?: string | null
+  /** 0261 · the form the note is written on (absent before: the general form). */
+  form?: TransferForm
+  /** 0261 · the special form's own parts (for who reads the record). */
+  extra?: TransferExtra | null
   bill: TransferBill
   /** What was owed when the transfer was written (RWF). */
   due: number
@@ -189,6 +208,8 @@ const fromDetails = (d: TransferDetails) => ({
   caregiver: d.caregiver.trim() || null,
   caregiverPhone: d.caregiverPhone.trim() || null,
   disability: d.disability.trim() || null,
+  form: d.form,
+  extra: cleanExtra(d.form, d.extra),
 })
 const NEW_IN_0258 = [
   'contactPhone',
@@ -202,8 +223,12 @@ const NEW_IN_0258 = [
 /** What the database is sent: a database before 0258 gets the parts it knows. */
 const toJson = (d: TransferDetails) => {
   const all = fromDetails(d)
-  if (transferFormsKnown()) return all
+  if (transferMoreKnown()) return all
   const old: Record<string, unknown> = { ...all }
+  // a database before 0261 knows one form
+  delete old.form
+  delete old.extra
+  if (transferFormsKnown()) return old
   for (const key of NEW_IN_0258) delete old[key]
   return { ...old, urgency: all.urgency === 'follow_up' ? 'routine' : all.urgency }
 }
@@ -358,6 +383,82 @@ export function useVisitTransfer(encounterId: string, enabled = true) {
   })
 }
 
+/** Sample mode: some of the Ministry's hospitals, and the names the sample transfers use. */
+const SAMPLE_FACILITIES: readonly [string, string, string, string][] = [
+  ['Kiziguro District Hospital', 'District Hospital', 'Eastern Province', 'Gatsibo'],
+  ['Ngarama District Hospital', 'District Hospital', 'Eastern Province', 'Gatsibo'],
+  ['Gahini District Hospital', 'District Hospital', 'Eastern Province', 'Kayonza'],
+  [
+    'Rwamagana Level Two Teaching Hospital',
+    'Level Two Teaching Hospital',
+    'Eastern Province',
+    'Rwamagana',
+  ],
+  ['Nyagatare District Hospital', 'District Hospital', 'Eastern Province', 'Nyagatare'],
+  ['King Faisal Hospital', 'Teaching Hospital', 'Kigali City', 'Gasabo'],
+  [
+    'Kibagabaga Level Two Teaching Hospital',
+    'Level Two Teaching Hospital',
+    'Kigali City',
+    'Gasabo',
+  ],
+  [
+    'Kigali University Teaching Hospital (CHUK)',
+    'University Teaching Hospital',
+    'Kigali City',
+    'Nyarugenge',
+  ],
+  ['Muhima District Hospital', 'District Hospital', 'Kigali City', 'Nyarugenge'],
+]
+/** Sample mode: names written on a referral received (lib/api/incoming-referrals tells them). */
+const sampleOtherNames: string[] = []
+export const sampleFacilityUsed = (name: string) => {
+  if (name.trim()) sampleOtherNames.push(name.trim())
+}
+function sampleFacilities(): HealthFacility[] {
+  seedSample()
+  const used = new Map<string, { name: string; n: number }>()
+  for (const name of [
+    ...[...sampleTransfers.values()].map((t) => t.facility),
+    ...sampleOtherNames,
+  ]) {
+    const k = name.trim().toLowerCase()
+    used.set(k, { name: used.get(k)?.name ?? name.trim(), n: (used.get(k)?.n ?? 0) + 1 })
+  }
+  const listed = SAMPLE_FACILITIES.map(([name, kind, province, district]) => ({
+    name,
+    kind,
+    province,
+    district,
+    used: used.get(name.toLowerCase())?.n ?? 0,
+  }))
+  const typed = [...used.entries()]
+    .filter(([k]) => !SAMPLE_FACILITIES.some(([name]) => name.toLowerCase() === k))
+    .map(([, u]) => ({ name: u.name, kind: null, province: null, district: null, used: u.n }))
+  return [...listed, ...typed].sort((a, b) => b.used - a.used || a.name.localeCompare(b.name))
+}
+
+/**
+ * 0260 · The list a facility is picked from: the Ministry's hospitals and every name the clinic
+ * already wrote, the ones used most first. Null: a database before 0260 (the name is typed).
+ */
+export function useHealthFacilities(enabled = true) {
+  return useQuery({
+    queryKey: ['health-facilities'],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async (): Promise<HealthFacility[] | null> => {
+      if (!supabase) return sampleFacilities()
+      const { data, error } = await supabase.rpc('health_facilities')
+      if (error) {
+        if (isMissingFunction(error)) return null
+        throw apiError(error)
+      }
+      return ((data ?? []) as HealthFacility[]).map((f) => ({ ...f, used: Number(f.used ?? 0) }))
+    },
+  })
+}
+
 /** Reads one visit's transfer once (the register's Print button). */
 export async function fetchVisitTransfer(encounterId: string): Promise<Transfer | null> {
   if (!supabase) return sampleTransfers.get(encounterId) ?? null
@@ -388,6 +489,8 @@ export function useTransferActions(encounterId: string) {
     void qc.invalidateQueries({ queryKey: ['patients'] })
     void qc.invalidateQueries({ queryKey: ['billing'] })
     void qc.invalidateQueries({ queryKey: ['beds'] })
+    // a name written for the first time is on the list from now on
+    void qc.invalidateQueries({ queryKey: ['health-facilities'] })
   }
   /** Records the transfer and closes the clinical part of the visit. */
   const transfer = useMutation({
@@ -512,6 +615,8 @@ export const detailsOf = (t: Transfer): TransferDetails => ({
   caregiver: t.caregiver ?? '',
   caregiverPhone: t.caregiverPhone ?? '',
   disability: t.disability ?? '',
+  form: t.form ?? 'general',
+  extra: { ...(t.extra ?? {}) },
 })
 
 /** A saved answer back into its form (to change it), or an empty one. */

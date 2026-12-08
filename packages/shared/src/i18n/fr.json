@@ -9108,7 +9108,12 @@
     "688fca0c": "Ce patient a déjà été reçu.",
     "085615cc": "La fiche de transfert interne est incomplète.",
     "d4f161dc": "Une date de la réponse n’est pas une date.",
-    "b58f5107": "La fiche de transfert interne est introuvable."
+    "b58f5107": "La fiche de transfert interne est introuvable.",
+    "7abedc19": "Non autorisé : la rétro-information à l’établissement qui a envoyé le patient est écrite par qui soigne le patient.",
+    "1ce0cb28": "Non autorisé : une référence reçue est enregistrée par la réception ou par qui soigne le patient.",
+    "b5aee432": "Cette visite a déjà une référence enregistrée.",
+    "bcd693ac": "Indiquez quel établissement a envoyé le patient.",
+    "437f43c1": "Référence introuvable."
   },
   "panel": {
     "close": "Fermer",
@@ -10708,7 +10713,8 @@
         "visits": "Visites",
         "files": "Dossiers",
         "transfers": "Transferts",
-        "insideTransfers": "Transferts"
+        "insideTransfers": "Transferts",
+        "referralsIn": "Références"
       },
       "f": {
         "department": "Département",
@@ -10860,7 +10866,8 @@
         "answerYes": "Reçue",
         "answerNo": "Attendue",
         "outcome": "Issue",
-        "figAwaited": "Réponses attendues"
+        "figAwaited": "Réponses attendues",
+        "form": "Fiche"
       },
       "insideTransfers": {
         "title": "Transferts entre services",
@@ -10880,6 +10887,24 @@
         "gFrom": "Par service référent",
         "gBy": "Par personne qui a référé",
         "note": "Une ligne par fiche de transfert interne écrite sur la période."
+      },
+      "referralsIn": {
+        "title": "Patients référés à la clinique",
+        "description": "Une ligne par patient venu avec la fiche de transfert d’un autre établissement : qui l’a envoyé, pourquoi, et si la clinique a répondu."
+      },
+      "ri": {
+        "number": "Référence n°",
+        "facility": "Référé par",
+        "unit": "Service référent",
+        "theirNumber": "Leur fiche n°",
+        "recordedBy": "Saisi par",
+        "answered": "Rétro-information de la clinique",
+        "answerYes": "Écrite",
+        "answerNo": "Pas encore écrite",
+        "figAll": "Références reçues",
+        "figNoAnswer": "Sans rétro-information",
+        "gFacility": "Par établissement référent",
+        "note": "Une ligne par référence saisie sur la période. Le motif n’apparaît qu’à ceux qui lisent le dossier clinique."
       }
     }
   },
@@ -13506,6 +13531,406 @@
       "treatments": "Traitements en cours",
       "by": "Prestataire de soins référent",
       "receiver": "Prestataire de soins qui reçoit"
+    }
+  },
+  "transferForm": {
+    "which": "Fiche utilisée",
+    "lead": "Remplissez ce qui est connu. Le papier n’imprime que ce qui est rempli.",
+    "filled": "{{n}} sur {{of}}",
+    "forms": {
+      "general": "Générale (tout patient)",
+      "neonatal": "Nouveau-né",
+      "maternity": "Grossesse, accouchement ou suites de couches"
+    },
+    "short": {
+      "general": "Fiche générale",
+      "neonatal": "Fiche du nouveau-né",
+      "maternity": "Fiche grossesse et accouchement"
+    },
+    "doc": {
+      "neonatal": "Fiche de transfert néonatal",
+      "maternity": "Fiche de transfert externe : CPN, accouchement et CPoN",
+      "parts": {
+        "neonatal": "Le nouveau-né et la mère",
+        "maternity": "Grossesse, travail et accouchement"
+      }
+    },
+    "answers": {
+      "yes": "Oui",
+      "no": "Non",
+      "unknown": "Inconnu",
+      "na": "Sans objet"
+    },
+    "units": {
+      "weeks": "semaines",
+      "g": "g",
+      "days": "jours",
+      "years": "ans",
+      "percent": "%",
+      "celsius": "°C",
+      "mlKgDay": "mL/kg/jour",
+      "cm": "cm",
+      "ml": "mL"
+    },
+    "neonatal": {
+      "s": {
+        "baby": "Le bébé",
+        "mother": "La mère et la grossesse",
+        "labor": "Travail et accouchement",
+        "sepsis": "Risques d’infection",
+        "newborn": "À la naissance",
+        "drugs": "Allergies, vaccins et médicaments",
+        "state": "État avant le transfert",
+        "breathing": "Voies aériennes et respiration",
+        "circulation": "Circulation",
+        "feeding": "Alimentation",
+        "lines": "Voies posées",
+        "infection": "Traitement anti-infectieux",
+        "lab": "Derniers résultats de laboratoire",
+        "imaging": "Imagerie et documents joints"
+      },
+      "f": {
+        "gaWeeks": "Âge gestationnel",
+        "birthWeight": "Poids de naissance",
+        "currentWeight": "Poids actuel",
+        "ageDays": "Âge",
+        "motherName": "Nom de la mère",
+        "motherAge": "Âge de la mère",
+        "birthPlace": "Lieu de naissance",
+        "motherAlive": "Mère en vie",
+        "gravida": "Grossesses (G)",
+        "parity": "Accouchements (P)",
+        "pregnancyType": "Type de grossesse",
+        "ancScreening": "Dépistage pendant la grossesse",
+        "ancScreeningOther": "Autre dépistage",
+        "pathologies": "Pathologies pendant la grossesse",
+        "pathologiesOther": "Autre pathologie",
+        "pregnancyTreatment": "Traitement pendant la grossesse",
+        "bloodGroup": "Groupe sanguin et Rh",
+        "hivStatus": "Statut VIH",
+        "hivRegimen": "Schéma thérapeutique",
+        "viralLoad": "Charge virale récente",
+        "cd4": "Taux de CD4",
+        "opportunistic": "Infections opportunistes",
+        "tetanusDoses": "Doses de vaccin antitétanique",
+        "illicitDrugs": "Drogues",
+        "romAt": "Rupture des membranes (date et heure)",
+        "afQuality": "Liquide amniotique : aspect",
+        "afQuantity": "Liquide amniotique : quantité",
+        "fever": "Fièvre maternelle",
+        "steroidDoses": "Corticoïdes anténataux : doses",
+        "lastSteroidAt": "Dernière dose de corticoïde (date et heure)",
+        "mgso4At": "Sulfate de magnésium (date et heure)",
+        "deliveryMode": "Mode d’accouchement",
+        "laborComplications": "Complications",
+        "laborComplicationsOther": "Autre complication",
+        "anesthesia": "Anesthésie",
+        "maternalAntibiotics": "Antibiotiques donnés à la mère",
+        "otherDrugs": "Autres médicaments donnés à la mère",
+        "sepsisRisks": "Facteurs de risque",
+        "sepsisOther": "Autre risque",
+        "resuscitation": "Réanimation à la naissance",
+        "resusSteps": "Ce qui a été fait",
+        "apgar1": "Apgar à 1 minute",
+        "apgar5": "Apgar à 5 minutes",
+        "apgar10": "Apgar à 10 minutes",
+        "hie": "Encéphalopathie anoxo-ischémique (EAI)",
+        "hieGrade": "Stade de l’EAI",
+        "allergies": "Allergies",
+        "immunization": "Vaccins donnés",
+        "immunizationList": "Quels vaccins",
+        "vitaminK": "Vitamine K",
+        "tetracycline": "Pommade ophtalmique à la tétracycline",
+        "surfactant": "Surfactant",
+        "adverse24h": "Événements indésirables des dernières 24 heures",
+        "spo2Pre": "SpO₂ bras droit (préductale)",
+        "spo2Post": "SpO₂ pied (postductale)",
+        "temp": "Température",
+        "hr": "Fréquence cardiaque (par minute)",
+        "rr": "Fréquence respiratoire (par minute)",
+        "bp": "Tension artérielle",
+        "neuro": "État neurologique",
+        "respSupport": "Assistance respiratoire",
+        "ventSettings": "Réglages de la ventilation",
+        "bloodGas": "Gaz du sang faits",
+        "ivFluid": "Volume de perfusion",
+        "passedUrine": "A uriné",
+        "inotropes": "Inotropes",
+        "inotropesWhich": "Quels inotropes",
+        "npo": "À jeun (rien par la bouche)",
+        "lastFeedAt": "Dernier repas à",
+        "feedVolume": "Volume des repas (mL toutes les … heures)",
+        "feedType": "Type d’alimentation",
+        "passedStool": "A émis des selles",
+        "ngTube": "Sonde nasogastrique",
+        "painSedation": "Médicaments contre la douleur ou sédatifs",
+        "peripheralIv": "Voie veineuse périphérique",
+        "centralIv": "Voie veineuse centrale",
+        "intraosseous": "Voie intra-osseuse",
+        "antibiotics": "Antibiotiques donnés (nom, dose, durée)",
+        "arvs": "Antirétroviraux (ARV)",
+        "glucose": "Glycémie",
+        "hb": "Hémoglobine (Hb)",
+        "wbc": "Globules blancs",
+        "platelets": "Plaquettes",
+        "crp": "CRP",
+        "biliTotal": "Bilirubine totale",
+        "biliDirect": "Bilirubine directe",
+        "ue": "Urée et électrolytes",
+        "cultures": "Cultures",
+        "imagingResults": "Résultats d’imagerie",
+        "imagingReport": "Compte rendu d’imagerie joint",
+        "labReports": "Résultats de laboratoire joints"
+      },
+      "o": {
+        "birthPlace": {
+          "home": "Domicile",
+          "private": "Établissement privé",
+          "enRoute": "En route",
+          "public": "Établissement public"
+        },
+        "pregnancyType": {
+          "singleton": "Unique",
+          "twin": "Gémellaire",
+          "other": "Autre",
+          "unknown": "Inconnu"
+        },
+        "ancScreening": {
+          "toxo": "Toxoplasmose",
+          "rubella": "Rubéole",
+          "syphilis": "Syphilis",
+          "hepBC": "Hépatites B et C",
+          "ultrasound": "Échographie"
+        },
+        "pathologies": {
+          "anemia": "Anémie",
+          "preeclampsia": "Pré-éclampsie",
+          "tb": "Tuberculose",
+          "diabetes": "Diabète",
+          "asthma": "Asthme",
+          "infections": "Infections"
+        },
+        "hivStatus": {
+          "eligible": "Éligible",
+          "nonEligible": "Non éligible",
+          "unknown": "Inconnu"
+        },
+        "afQuality": {
+          "clear": "Clair",
+          "meconium": "Méconial",
+          "unknown": "Inconnu"
+        },
+        "afQuantity": {
+          "adequate": "Normale",
+          "oligo": "Trop peu",
+          "poly": "Trop",
+          "unknown": "Inconnu"
+        },
+        "fever": {
+          "prior": "Avant le travail",
+          "during": "Pendant le travail",
+          "after": "Après l’accouchement",
+          "na": "Sans objet"
+        },
+        "steroidDoses": {
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "unknown": "Inconnu",
+          "na": "Sans objet"
+        },
+        "deliveryMode": {
+          "svd": "Voie basse spontanée",
+          "vacuum": "Ventouse",
+          "electiveCs": "Césarienne programmée",
+          "emergencyCs": "Césarienne en urgence"
+        },
+        "laborComplications": {
+          "pph": "Hémorragie du post-partum",
+          "praevia": "Placenta prævia",
+          "abruption": "Décollement placentaire",
+          "fetalDistress": "Souffrance fœtale"
+        },
+        "sepsisRisks": {
+          "prom": "Rupture prolongée des membranes",
+          "maternalFever": "Fièvre maternelle",
+          "prematurity": "Prématurité",
+          "maternalInfection": "Infection maternelle",
+          "bornEnRoute": "Né avant l’arrivée"
+        },
+        "resusSteps": {
+          "stimulation": "Stimulation",
+          "suctioning": "Aspiration",
+          "bmv": "Ballon et masque",
+          "oxygen": "Oxygène",
+          "intubation": "Intubation",
+          "chestCompressions": "Compressions thoraciques"
+        },
+        "hieGrade": {
+          "mild": "Léger",
+          "moderate": "Modéré",
+          "severe": "Sévère"
+        },
+        "neuro": {
+          "active": "Actif",
+          "lethargic": "Léthargique",
+          "unresponsive": "Aréactif",
+          "seizures": "Convulsions"
+        },
+        "respSupport": {
+          "none": "Aucune",
+          "lowFlow": "Oxygène à bas débit",
+          "hft": "Haut débit (HFT)",
+          "cpap": "CPAP",
+          "ventilation": "Ventilation mécanique"
+        },
+        "feedType": {
+          "breastmilk": "Lait maternel",
+          "other": "Autre"
+        },
+        "arvs": {
+          "yes": "Oui",
+          "no": "Non",
+          "na": "Sans objet"
+        }
+      }
+    },
+    "maternity": {
+      "s": {
+        "obstetric": "Antécédents obstétricaux",
+        "tests": "Derniers résultats d’examens",
+        "abdominal": "Examen abdominal",
+        "vaginal": "Examen vaginal",
+        "given": "Traitement donné",
+        "attached": "Imagerie et documents joints"
+      },
+      "f": {
+        "gravida": "Gestité",
+        "parity": "Parité",
+        "living": "Enfants vivants",
+        "abortion": "Avortements",
+        "stillbirth": "Mort-nés",
+        "neonatalDeath": "Décès néonataux",
+        "pretermBirth": "Naissances prématurées",
+        "lmp": "Dernières règles (DDR)",
+        "edd": "Date prévue d’accouchement (DPA)",
+        "gestAge": "Âge gestationnel",
+        "muac": "Périmètre brachial (PB)",
+        "ancCount": "Consultations prénatales faites",
+        "tetanusDoses": "Doses de vaccin antitétanique",
+        "partograph": "Copie du partogramme jointe",
+        "history": "Antécédents importants",
+        "complications": "Complications de cette grossesse",
+        "hb": "Hémoglobine",
+        "hiv": "VIH",
+        "bloodGroup": "Groupe sanguin",
+        "urineTest": "Examen d’urine",
+        "otherTests": "Autres résultats",
+        "presentation": "Présentation fœtale",
+        "fundalHeight": "Hauteur utérine",
+        "fhr": "Rythme cardiaque fœtal",
+        "contractions": "Contractions par 10 minutes",
+        "veAt": "Dernier examen (date et heure)",
+        "dilation": "Dilatation",
+        "effacement": "Effacement",
+        "descent": "Descente",
+        "consistency": "Consistance",
+        "position": "Position",
+        "caput": "Bosse séro-sanguine",
+        "moulding": "Modelage",
+        "membranes": "Membranes rompues",
+        "romAt": "Rupture des membranes (date et heure)",
+        "fluid": "Couleur du liquide amniotique",
+        "bloodLoss": "Pertes sanguines estimées",
+        "ivFluidsDose": "Perfusion (dose)",
+        "ivFluidsAt": "Perfusion (date et heure)",
+        "dexamethasoneDose": "Dexaméthasone (dose)",
+        "dexamethasoneAt": "Dexaméthasone (date et heure)",
+        "mgso4Dose": "Sulfate de magnésium (dose)",
+        "mgso4At": "Sulfate de magnésium (date et heure)",
+        "nifedipineDose": "Nifédipine (dose)",
+        "nifedipineAt": "Nifédipine (date et heure)",
+        "oxytocinDose": "Ocytocine (dose)",
+        "oxytocinAt": "Ocytocine (date et heure)",
+        "antibioticsName": "Antibiotiques (nom et dose)",
+        "antibioticsAt": "Antibiotiques (date et heure)",
+        "otherTreatment": "Autre traitement",
+        "imaging": "Imagerie faite",
+        "attachedLab": "Résultats de laboratoire joints",
+        "attachedImaging": "Imagerie jointe",
+        "attachedOther": "Autres documents joints"
+      },
+      "o": {
+        "fluid": {
+          "clear": "Clair",
+          "meconium": "Méconial",
+          "bloody": "Sanglant",
+          "offensive": "Malodorant"
+        }
+      }
+    }
+  },
+  "transferFill": {
+    "confirmed": "Confirmés pendant cette visite",
+    "awaited": "résultat attendu",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "outside": "à acheter ailleurs"
+  },
+  "facilityPick": {
+    "choose": "Choisir un établissement",
+    "used": "Déjà utilisés par la clinique",
+    "ministry": "Hôpitaux du Ministère de la Santé",
+    "written": "Écrit ici",
+    "write": "Écrire « {{name}} »"
+  },
+  "incomingReferral": {
+    "button": "Venu avec une fiche de transfert",
+    "hint": "Un autre établissement a envoyé le patient ici avec sa fiche de transfert",
+    "title": "Fiche de transfert apportée par le patient",
+    "correctTitle": "Corriger la référence reçue",
+    "lead": "Comme écrit sur le papier. Seul l’établissement est obligatoire.",
+    "save": "Enregistrer la référence",
+    "facility": "Établissement qui a envoyé le patient",
+    "unit": "Service référent",
+    "theirNumber": "Numéro de leur fiche",
+    "decidedOn": "Date de leur décision de transfert",
+    "reason": "Motif du transfert",
+    "findings": "Ce qu’ils ont trouvé",
+    "diagnosis": "Leur diagnostic",
+    "treatment": "Traitement qu’ils ont donné",
+    "provider": "Qui a référé (nom)",
+    "phone": "Leur téléphone",
+    "done": "Référence de {{facility}} enregistrée ({{number}}).",
+    "corrected": "Référence corrigée.",
+    "banner": "Référé par {{facility}}",
+    "theirs": "leur fiche {{number}}",
+    "typedBy": "saisi le {{when}} par {{who}}",
+    "answer": {
+      "button": "Écrire la rétro-information",
+      "change": "Modifier la rétro-information",
+      "print": "Imprimer la rétro-information",
+      "title": "Rétro-information à l’établissement référent",
+      "lead": "Prérempli d’après cette visite. Modifiez ce qu’il faut.",
+      "save": "Enregistrer et imprimer",
+      "saved": "Rétro-information enregistrée.",
+      "written": "Rétro-information écrite le {{when}} par {{who}}",
+      "notYet": "Rétro-information pas encore écrite"
+    },
+    "err": {
+      "referral_facility": "Indiquez quel établissement a envoyé le patient.",
+      "no_referral": "Une référence reçue est enregistrée par la réception ou par qui soigne le patient.",
+      "already_referred": "Cette visite a déjà une référence enregistrée.",
+      "no_feedback": "La rétro-information est écrite par qui soigne le patient."
+    },
+    "doc": {
+      "title": "Rétro-information et contre-référence",
+      "number": "Référence n°",
+      "fromTitle": "Le transfert auquel ce papier répond",
+      "theirNumber": "Leur fiche n°",
+      "decidedOn": "Date de leur décision",
+      "by": "Prestataire de soins qui répond"
     }
   }
 }
