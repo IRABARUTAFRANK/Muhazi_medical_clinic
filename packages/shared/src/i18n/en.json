@@ -12254,7 +12254,31 @@
       "taxesTable": "Taxes",
       "taxPeriodsTable": "Tax periods",
       "payslipTitle": "Pay slip · {{name}}",
-      "payslipSummary": "{{name}} ({{role}} {{staffId}}) · pay date {{due}} · {{status}} {{paid}}"
+      "payslipSummary": "{{name}} ({{role}} {{staffId}}) · pay date {{due}} · {{status}} {{paid}}",
+      "historyTitle": "Salary payment history · {{name}}",
+      "historySummary": "{{who}} · salary {{salary}}, {{interval}} · counts from {{from}} · salaries paid in the year: {{count}}.",
+      "paidTable": "Salaries paid",
+      "notPaidTable": "Not paid",
+      "structureTitle": "Salary structure",
+      "structureTitleOne": "Salary structure · {{name}}",
+      "structureSummary": "{{count}} employees with a salary. One pay of each, as it stands for the next pay date.",
+      "structureSummaryOne": "{{who}} · {{interval}} · counts from {{from}} · PAYE: {{paye}} · as for the pay date {{date}}.",
+      "structureTable": "What makes up the salary",
+      "structureNote": "One pay of each employee.",
+      "rulesTable": "The rules in force today",
+      "howCounted": "How it is counted",
+      "line": "Line",
+      "appliesTo": "Employees it applies to",
+      "analysisTitle": "Salary analysis {{year}}",
+      "analysisTitleOne": "Salary analysis {{year}} · {{name}}",
+      "analysisSummary": "Salaries paid: {{count}}. Gross {{gross}}, taken off {{taken}}, net paid {{net}}; the clinic added {{clinic}}.",
+      "notes": {
+        "paidMonth": "Only salaries paid are counted, in the month they were paid.",
+        "takenAdded": "Taken off: kept from the gross pay and handed over to RRA, RSSB or another. Added by the clinic: the clinic’s own share, on top of the gross pay.",
+        "cost": "Cost to the clinic = gross pay + added by the clinic.",
+        "rulesOfDate": "Each pay follows the rules in force on its pay date; a salary already paid keeps the amounts it was paid with.",
+        "noTotals": "No total row: the employees are not all paid at the same interval."
+      }
     },
     "units": {
       "days_one": "day",
@@ -12609,6 +12633,30 @@
       "periodFigures": "Figures of the period",
       "taxesPaid2": "Taxes paid in the period (all kinds)",
       "rateFrom": "The rate saved on the tax “{{name}}”."
+    },
+    "analysis": {
+      "title": "Analysis and papers {{year}}",
+      "for": "For",
+      "all": "All employees",
+      "gross": "Gross pay",
+      "taken": "Taken off",
+      "net": "Net paid",
+      "clinic": "Added by the clinic",
+      "cost": "Cost to the clinic",
+      "toPay": "Still to pay",
+      "how": "Salaries paid only, in the month they were paid. Cost to the clinic = gross + what the clinic adds.",
+      "none": "No salary paid in {{year}} yet.",
+      "byMonth": "Month by month",
+      "byDeduction": "By deduction",
+      "byEmployee": "By employee",
+      "month": "Month",
+      "salariesPaid": "Salaries paid",
+      "share": "Share of the cost",
+      "papers": {
+        "analysis": "Analysis",
+        "structure": "Salary structure",
+        "history": "Payment history"
+      }
     }
   },
   "dxOutcome": {

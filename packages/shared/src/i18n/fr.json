@@ -12254,7 +12254,31 @@
       "taxesTable": "Impôts",
       "taxPeriodsTable": "Périodes d’impôt",
       "payslipTitle": "Fiche de paie · {{name}}",
-      "payslipSummary": "{{name}} ({{role}} {{staffId}}) · date de paie {{due}} · {{status}} {{paid}}"
+      "payslipSummary": "{{name}} ({{role}} {{staffId}}) · date de paie {{due}} · {{status}} {{paid}}",
+      "historyTitle": "Historique des paiements de salaire · {{name}}",
+      "historySummary": "{{who}} · salaire {{salary}}, {{interval}} · compte depuis le {{from}} · salaires payés dans l’année : {{count}}.",
+      "paidTable": "Salaires payés",
+      "notPaidTable": "Non payés",
+      "structureTitle": "Structure des salaires",
+      "structureTitleOne": "Structure du salaire · {{name}}",
+      "structureSummary": "{{count}} employés avec un salaire. Une paie de chacun, telle qu’elle se présente à la prochaine date de paie.",
+      "structureSummaryOne": "{{who}} · {{interval}} · compte depuis le {{from}} · PAYE : {{paye}} · pour la date de paie du {{date}}.",
+      "structureTable": "Ce qui compose le salaire",
+      "structureNote": "Une paie de chaque employé.",
+      "rulesTable": "Les règles en vigueur aujourd’hui",
+      "howCounted": "Comment c’est calculé",
+      "line": "Ligne",
+      "appliesTo": "Employés concernés",
+      "analysisTitle": "Analyse des salaires {{year}}",
+      "analysisTitleOne": "Analyse des salaires {{year}} · {{name}}",
+      "analysisSummary": "Salaires payés : {{count}}. Brut {{gross}}, retenu {{taken}}, net payé {{net}} ; la clinique a ajouté {{clinic}}.",
+      "notes": {
+        "paidMonth": "Seuls les salaires payés sont comptés, au mois de leur paiement.",
+        "takenAdded": "Retenu : gardé sur le brut et versé à RRA, à RSSB ou à un autre. Ajouté par la clinique : la part propre de la clinique, en plus du brut.",
+        "cost": "Coût pour la clinique = brut + ajouté par la clinique.",
+        "rulesOfDate": "Chaque paie suit les règles en vigueur à sa date de paie ; un salaire déjà payé garde les montants avec lesquels il a été payé.",
+        "noTotals": "Pas de ligne de total : les employés ne sont pas tous payés au même rythme."
+      }
     },
     "units": {
       "days_one": "jour",
@@ -12609,6 +12633,30 @@
       "periodFigures": "Chiffres de la période",
       "taxesPaid2": "Impôts payés dans la période (toutes natures)",
       "rateFrom": "Le taux enregistré sur l’impôt « {{name}} »."
+    },
+    "analysis": {
+      "title": "Analyse et documents {{year}}",
+      "for": "Pour",
+      "all": "Tous les employés",
+      "gross": "Salaire brut",
+      "taken": "Retenu",
+      "net": "Net payé",
+      "clinic": "Ajouté par la clinique",
+      "cost": "Coût pour la clinique",
+      "toPay": "Reste à payer",
+      "how": "Salaires payés seulement, au mois du paiement. Coût pour la clinique = brut + ce que la clinique ajoute.",
+      "none": "Aucun salaire payé en {{year}} pour l’instant.",
+      "byMonth": "Mois par mois",
+      "byDeduction": "Par retenue",
+      "byEmployee": "Par employé",
+      "month": "Mois",
+      "salariesPaid": "Salaires payés",
+      "share": "Part du coût",
+      "papers": {
+        "analysis": "Analyse",
+        "structure": "Structure du salaire",
+        "history": "Historique des paiements"
+      }
     }
   },
   "dxOutcome": {

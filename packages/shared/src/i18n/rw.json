@@ -12263,7 +12263,31 @@
       "taxesTable": "Imisoro",
       "taxPeriodsTable": "Ibihe by’imisoro",
       "payslipTitle": "Urupapuro rw’umushahara · {{name}}",
-      "payslipSummary": "{{name}} ({{role}} {{staffId}}) · itariki yo guhemba {{due}} · {{status}} {{paid}}"
+      "payslipSummary": "{{name}} ({{role}} {{staffId}}) · itariki yo guhemba {{due}} · {{status}} {{paid}}",
+      "historyTitle": "Amateka y’ubwishyu bw’umushahara · {{name}}",
+      "historySummary": "{{who}} · umushahara {{salary}}, {{interval}} · ubarwa guhera ku wa {{from}} · imishahara yishyuwe mu mwaka: {{count}}.",
+      "paidTable": "Imishahara yishyuwe",
+      "notPaidTable": "Itarishyurwa",
+      "structureTitle": "Imiterere y’imishahara",
+      "structureTitleOne": "Imiterere y’umushahara · {{name}}",
+      "structureSummary": "Abakozi {{count}} bafite umushahara. Umushahara umwe wa buri wese, uko uzaba umeze ku itariki yo guhemba itaha.",
+      "structureSummaryOne": "{{who}} · {{interval}} · ubarwa guhera ku wa {{from}} · PAYE: {{paye}} · ku itariki yo guhemba ya {{date}}.",
+      "structureTable": "Ibigize umushahara",
+      "structureNote": "Umushahara umwe wa buri mukozi.",
+      "rulesTable": "Amategeko akurikizwa uyu munsi",
+      "howCounted": "Uko bibarwa",
+      "line": "Umurongo",
+      "appliesTo": "Abakozi bireba",
+      "analysisTitle": "Isesengura ry’imishahara {{year}}",
+      "analysisTitleOne": "Isesengura ry’imishahara {{year}} · {{name}}",
+      "analysisSummary": "Imishahara yishyuwe: {{count}}. Mbumbe {{gross}}, ibikuwemo {{taken}}, usigaye wishyuwe {{net}}; kiliniki yongeyeho {{clinic}}.",
+      "notes": {
+        "paidMonth": "Habarwa imishahara yishyuwe gusa, mu kwezi yishyuwemo.",
+        "takenAdded": "Ibikuwemo: ibyakuwe ku mushahara mbumbe bigashyikirizwa RRA, RSSB cyangwa undi. Byongerwaho na kiliniki: uruhare rwa kiliniki ubwayo, rwiyongera ku mushahara mbumbe.",
+        "cost": "Icyo kiliniki itanga cyose = umushahara mbumbe + ibyongerwaho na kiliniki.",
+        "rulesOfDate": "Buri mushahara ukurikiza amategeko akurikizwa ku itariki yawo yo guhemba; umushahara wamaze kwishyurwa ugumana amafaranga wishyuwemo.",
+        "noTotals": "Nta murongo w’igiteranyo: abakozi ntibahembwa bose mu gihe kimwe."
+      }
     },
     "units": {
       "days_one": "munsi",
@@ -12618,6 +12642,30 @@
       "periodFigures": "Imibare y’igihe",
       "taxesPaid2": "Imisoro yishyuwe muri icyo gihe (ubwoko bwose)",
       "rateFrom": "Igipimo cyabitswe ku musoro “{{name}}”."
+    },
+    "analysis": {
+      "title": "Isesengura n’impapuro {{year}}",
+      "for": "Kuri",
+      "all": "Abakozi bose",
+      "gross": "Umushahara mbumbe",
+      "taken": "Ibikuwemo",
+      "net": "Usigaye wishyuwe",
+      "clinic": "Byongerwaho na kiliniki",
+      "cost": "Icyo kiliniki itanga cyose",
+      "toPay": "Ibisigaye kwishyurwa",
+      "how": "Imishahara yishyuwe gusa, mu kwezi yishyuwemo. Icyo kiliniki itanga cyose = mbumbe + ibyo kiliniki yongeraho.",
+      "none": "Nta mushahara urishyurwa muri {{year}}.",
+      "byMonth": "Ukwezi ku kundi",
+      "byDeduction": "Ku gikurwaho",
+      "byEmployee": "Ku mukozi",
+      "month": "Ukwezi",
+      "salariesPaid": "Imishahara yishyuwe",
+      "share": "Uruhare mu byatanzwe",
+      "papers": {
+        "analysis": "Isesengura",
+        "structure": "Imiterere y’umushahara",
+        "history": "Amateka y’ubwishyu"
+      }
     }
   },
   "dxOutcome": {

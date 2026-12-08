@@ -37,11 +37,11 @@ type TFn = (key: string, opts?: Record<string, unknown>) => string
 
 const ymd = (iso: string) => iso.slice(0, 10).replace(/-/g, '')
 /** "24/10/2026" or "01/10/2026 to 24/10/2026". */
-const periodOf = (from: string, to: string, t: TFn) =>
+export const periodOf = (from: string, to: string, t: TFn) =>
   from === to ? docDate(from) : t('report.range', { from: docDate(from), to: docDate(to) })
-const periodKeyOf = (from: string, to: string) =>
+export const periodKeyOf = (from: string, to: string) =>
   from === to ? ymd(from) : `${ymd(from)}-${ymd(to)}`
-const stem = (name: string, from: string, to: string) =>
+export const stem = (name: string, from: string, to: string) =>
   `${name}_${from}${from === to ? '' : `_${to}`}`
 /** Today in Kigali as yyyy-mm-dd. */
 const kigaliToday = () => kigaliDay(new Date())
@@ -111,7 +111,7 @@ const NOTES_EN: Record<string, string> = {
 }
 
 /** "How the figures are counted": the shared lines, then the report's own. */
-function notesOf(t: TFn, ...own: (keyof typeof NOTES_EN | false | null | undefined)[]) {
+export function notesOf(t: TFn, ...own: (keyof typeof NOTES_EN | false | null | undefined)[]) {
   const say = (key: string) => {
     const v = t(`report.notes.${key}`, { defaultValue: NOTES_EN[key] })
     return v && v !== `report.notes.${key}` ? v : (NOTES_EN[key] ?? key)
@@ -121,7 +121,7 @@ function notesOf(t: TFn, ...own: (keyof typeof NOTES_EN | false | null | undefin
 }
 
 /** What every report shares: the document labels and the report wording. */
-function common(t: TFn, clinic: ClinicProfile, user: StaffUser) {
+export function common(t: TFn, clinic: ClinicProfile, user: StaffUser) {
   const words: ReportWords = {
     reportNo: t('report.reportNo'),
     printed: t('report.printed'),

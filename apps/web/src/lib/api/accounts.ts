@@ -449,9 +449,11 @@ const samplePaye = (g: number) =>
   )
 const sampleSlip = (
   gross: number,
+  on = '',
 ): Pick<SalaryPeriod, 'gross' | 'net' | 'employerTotal' | 'deductions'> => {
   const paye = samplePaye(gross)
-  const pension = Math.round(gross * 0.06)
+  // the pension rate of the day: 6% + 6%, then 7% + 7% from 1 January 2027
+  const pension = Math.round(gross * (on >= '2027-01-01' ? 0.07 : 0.06))
   const maternity = Math.round(gross * 0.003)
   const cbhi = Math.round((gross - paye - pension - maternity) * 0.005)
   const hazard = Math.round(gross * 0.02)
@@ -688,6 +690,8 @@ const samplePeriods = (
     const end = addMonths(next, 0)
     const n = out.length
     const isPaid = n < paid
+    // the amount handed over is the net of the slip, as pay_salary() records it
+    const slip = sampleSlip(amount, next)
     out.push({
       periodStart: start,
       periodEnd: new Date(Date.parse(end + 'T00:00:00Z') - 86_400_000).toISOString().slice(0, 10),
@@ -696,12 +700,12 @@ const samplePeriods = (
       status: isPaid ? 'paid' : next < today ? 'overdue' : 'due',
       id: isPaid ? `sp-${k}` : null,
       paidOn: isPaid ? next : null,
-      paidAmount: isPaid ? amount : null,
+      paidAmount: isPaid ? slip.net : null,
       method: isPaid ? 'bank' : null,
       reference: isPaid ? `TRF-${year}-${String(k + 1).padStart(2, '0')}` : null,
       note: null,
       paidBy: isPaid ? 'Mugisha Samuel' : null,
-      ...sampleSlip(amount),
+      ...slip,
     })
   }
   return out
@@ -730,7 +734,7 @@ const sampleOverview = (year: number): SalaryOverview => ({
       setBy: 'Mugisha Samuel',
       contractEnd: null,
       periods: samplePeriods(`${year}-02-02`, year, 650000, 7),
-      paidThisYear: 650000 * 7,
+      paidThisYear: sampleSlip(650000).net * 7,
       overdue: 2,
       nextDue: null,
     },
@@ -753,7 +757,7 @@ const sampleOverview = (year: number): SalaryOverview => ({
       setBy: 'Mugisha Samuel',
       contractEnd: null,
       periods: samplePeriods(`${year}-01-05`, year, 180000, 9),
-      paidThisYear: 180000 * 9,
+      paidThisYear: sampleSlip(180000).net * 9,
       overdue: 1,
       nextDue: null,
     },

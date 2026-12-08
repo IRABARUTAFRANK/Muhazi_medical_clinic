@@ -66,6 +66,7 @@ import { navForUser } from '@/lib/nav'
 import { usePeriod } from '@/lib/period'
 import { useSession } from '@/store/session'
 import { financeMoneyReport, payrollReport, payslipReport } from '@/lib/reports/build'
+import { salaryHistoryReport, salaryStructureReport } from '@/lib/reports/salary-papers'
 import { cn } from '@/lib/utils'
 import { CLINIC_PROFILE } from '@mmc/shared'
 
@@ -83,6 +84,7 @@ import {
 } from './accounts-tabs'
 import { IncomePanel } from './income-panel'
 import { KindsTab } from './kinds-tab'
+import { Paper, SalaryAnalysisPanel } from './salary-analysis-panel'
 import { TaxesTab } from './taxes-tab'
 import { LoadingRows } from '@/components/ui/busy'
 
@@ -525,10 +527,13 @@ function SalariesTab({ user, initialYear }: { user: StaffUser; initialYear?: num
           </div>
         )}
       </Panel>
+      {data && people.length > 0 && <SalaryAnalysisPanel i={2} data={data} user={user} />}
       {who && (
         <SalaryPanel
           key={who.id}
           who={who}
+          year={year}
+          user={user}
           person={people.find((p) => p.id === who.id) ?? null}
           msg={msg}
           onMsg={setMsg}
@@ -545,12 +550,16 @@ function SalariesTab({ user, initialYear }: { user: StaffUser; initialYear?: num
 /** One employee: the salary set, the pay periods of the year and the actions (0181). */
 function SalaryPanel({
   who,
+  year,
+  user,
   person,
   msg,
   onMsg,
   onClose,
 }: {
   who: { id: string; name: string; role: string }
+  year: number
+  user: StaffUser
   person: SalaryPerson | null
   msg: Msg | null
   onMsg: (m: Msg) => void
@@ -559,6 +568,9 @@ function SalaryPanel({
   const { t } = useTranslation()
   const confirm = useConfirm()
   const { unpaySalary, skipSalary } = useAccountsActions()
+  const { data: info } = useClinicInfo()
+  const { data: rules } = useDeductions()
+  const clinic = info?.profile ?? CLINIC_PROFILE
   // without a salary yet, the form opens straight away
   const [editing, setEditing] = useState(!person)
   const [paying, setPaying] = useState<SalaryPeriod | null>(null)
@@ -672,6 +684,25 @@ function SalaryPanel({
               </div>
             )}
           </dl>
+        )}
+        {/* 0263: this employee's papers */}
+        {person && !editing && (
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Paper label={t('accounts.analysis.papers.history')}>
+              <ReportButtons
+                size="sm"
+                build={() => salaryHistoryReport(person, year, clinic, user, t)}
+              />
+            </Paper>
+            <Paper label={t('accounts.analysis.papers.structure')}>
+              <ReportButtons
+                size="sm"
+                build={() =>
+                  salaryStructureReport([person], rules?.rules ?? [], year, clinic, user, t)
+                }
+              />
+            </Paper>
+          </div>
         )}
         {editing && (
           <SalaryForm
