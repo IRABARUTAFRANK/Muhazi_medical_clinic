@@ -74,7 +74,11 @@ import {
   SafetySummaryCard,
   WhoLookedCard,
 } from '@/components/clinical/record-privacy'
-import { privacyNoticeShown, privacyOn } from '@/components/clinical/record-privacy-rules'
+import {
+  privacyNoticeShown,
+  privacyOn,
+  requestOffered,
+} from '@/components/clinical/record-privacy-rules'
 import { PatientFilesSection } from '@/components/clinical/supporting-files'
 import { MergeCard } from './merge-card'
 import { PatientBookings } from '@/components/clinical/patient-bookings'
@@ -180,6 +184,8 @@ export function PatientFilePage({
   // 0126: patient records are for doctors (the database says so for this patient; before it has,
   // the person's profile): the Clinical and Files tabs and the medical report.
   const doctor = data?.access?.doctor ?? isDoctorUser(user)
+  // 0257: someone who is not a doctor reads the past visits through an approved request
+  const reader = doctor || data?.access?.via === 'request'
   // The medical report holds diagnoses: doctors only (0126).
   const mayReport = doctor
   const letterhead = useLetterhead()
@@ -542,17 +548,19 @@ export function PatientFilePage({
           </Card>
 
           {/* past records private: request / emergency access, or the access in force */}
-          {privacyNoticeShown(data.access) && doctor && (
-            <PrivacyNotice
-              patientId={p.id}
-              patientName={`${p.surname} ${p.given_names}`}
-              access={data.access}
-              onMessage={(m) => {
-                setActionError(null)
-                setNotice(m)
-              }}
-            />
-          )}
+          {/* 0257: someone who is not a doctor sees it when there is something to ask or to say */}
+          {privacyNoticeShown(data.access) &&
+            (doctor || data.access.via != null || requestOffered(data.access)) && (
+              <PrivacyNotice
+                patientId={p.id}
+                patientName={`${p.surname} ${p.given_names}`}
+                access={data.access}
+                onMessage={(m) => {
+                  setActionError(null)
+                  setNotice(m)
+                }}
+              />
+            )}
 
           {editing && (
             <Reveal focus>
@@ -639,16 +647,16 @@ export function PatientFilePage({
             {tab === 'visits' && (
               <Visits file={data} openId={openVisit?.id ?? null} canReport={mayReport} />
             )}
-            {(tab === 'clinical' || tab === 'files') && !doctor && (
+            {(tab === 'clinical' || tab === 'files') && !reader && (
               <ForDoctorsNote name={`${p.surname} ${p.given_names}`} />
             )}
-            {tab === 'clinical' && doctor && recordLocked(data.access) && (
+            {tab === 'clinical' && reader && recordLocked(data.access) && (
               <LockedRecord
                 name={`${p.surname} ${p.given_names}`}
                 canRequest={!!data.access?.canRequest}
               />
             )}
-            {tab === 'clinical' && doctor && !recordLocked(data.access) && (
+            {tab === 'clinical' && reader && !recordLocked(data.access) && (
               <>
                 {(data.access?.hiddenVisits ?? 0) > 0 && (
                   <p className="text-ink-3 m-0 flex items-center gap-1.5 text-[13px]">
@@ -663,13 +671,13 @@ export function PatientFilePage({
                 />
               </>
             )}
-            {tab === 'files' && doctor && recordLocked(data.access) && (
+            {tab === 'files' && reader && recordLocked(data.access) && (
               <LockedRecord
                 name={`${p.surname} ${p.given_names}`}
                 canRequest={!!data.access?.canRequest}
               />
             )}
-            {tab === 'files' && doctor && !recordLocked(data.access) && (
+            {tab === 'files' && reader && !recordLocked(data.access) && (
               <PatientFilesSection
                 patientId={patientId}
                 patientName={`${p.surname} ${p.given_names}`}

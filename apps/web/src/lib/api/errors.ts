@@ -90,6 +90,8 @@ export type ApiErrorKind =
   | 'notPermitted'
   // 0088: patient record privacy (access requests, emergency access)
   | 'notTreating'
+  // 0257: a request for the past records is made during a visit of the patient
+  | 'noOpenVisit'
   | 'notApprover'
   | 'reasonNeeded'
   | 'alreadyAnswered'
@@ -191,6 +193,7 @@ const BY_HINT: Record<string, ApiErrorKind> = {
   no_desk: 'noDesk',
   not_permitted: 'notPermitted',
   not_treating: 'notTreating',
+  no_open_visit: 'noOpenVisit',
   not_approver: 'notApprover',
   reason_needed: 'reasonNeeded',
   already_answered: 'alreadyAnswered',

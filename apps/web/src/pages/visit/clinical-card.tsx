@@ -3538,11 +3538,14 @@ export function ClinicalCard({
               {noDiagnosisText(data.visit.noDiagnosis)}
             </p>
           ) : null}
-          <p className="text-ink-3 m-0 text-[13px]">{t('closedFile.hint')}</p>
+          {/* 0257: someone who is not a doctor reads it (an approved request): no report, no edit */}
+          <p className="text-ink-3 m-0 text-[13px]">
+            {t(doctor ? 'closedFile.hint' : 'closedFile.hintRead')}
+          </p>
           <span className="flex flex-wrap gap-2">
             <Button variant="primary" onClick={() => setReviewing(true)}>
               <FolderOpen size={16} aria-hidden="true" />
-              {t('closedFile.open')}
+              {t(doctor ? 'closedFile.open' : 'closedFile.openRead')}
             </Button>
             {patient && doctor && (
               <Button
@@ -3596,7 +3599,8 @@ export function ClinicalCard({
               {t('rxDoc.blank.button')}
             </Button>
           )}
-          {patient && data?.prescriptions.some((r) => !r.cancelledAt) && (
+          {/* 0257: someone reading a past visit through an approved request prints no paper */}
+          {patient && (doctor || deskView) && data?.prescriptions.some((r) => !r.cancelledAt) && (
             // one print: only the medicines bought at an outside pharmacy (0104); every medicine
             // given at the clinic: nothing to print (a greyed button takes no pointer: the
             // explanation sits on its wrapper)

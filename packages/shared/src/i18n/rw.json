@@ -7037,7 +7037,7 @@
     "noHolder": "Ubu bubiko bw’icyumba ntiburagira ubushinzwe: umuyobozi abanza kumugena.",
     "noDesk": "Ntukora mu ishami rikora ibi. Saba umuyobozi agushyire mu ishami ribikora.",
     "notPermitted": "Umuyobozi ntiyakwemereye gukora ibi (Igenamiterere → Ninde ukora iki).",
-    "notTreating": "Abavura uyu murwayi ubu ni bo bonyine bashobora gusaba kureba amakuru ye ya kera.",
+    "notTreating": "Muganga uvura uyu murwayi ubu ni we wenyine ushobora gufungura amakuru ye ya kera mu buryo bwihutirwa.",
     "notApprover": "Umuyobozi wenyine, cyangwa uwo yahaye uburenganzira (Igenamiterere → Ninde ukora iki), ni we usubiza ubu busabe.",
     "reasonNeeded": "Banza wandike impamvu.",
     "alreadyAnswered": "Ubu busabe bwamaze gusubizwa.",
@@ -7090,7 +7090,8 @@
     "notDoctor": "Amakuru y’umurwayi areba muganga gusa: muganga wenyine ni we wemerewe gukora ibi.",
     "registrationNeeded": "Andika nimero y’urugaga kugira ngo wandike muganga.",
     "doctorByRole": "Muganga ku mwanya we akomeza kuba muganga: hindura umwanya mu Bakozi.",
-    "insurerPreauth": "Ikigo cy’ubwishingizi kibyishingira gusa iyo cyabyemeye: emeza ko cyabyemeye."
+    "insurerPreauth": "Ikigo cy’ubwishingizi kibyishingira gusa iyo cyabyemeye: emeza ko cyabyemeye.",
+    "noOpenVisit": "Umurwayi nta kwivuza kugikomeje afite: amakuru ya kera asabwa mu gihe cyo kwivuza."
   },
   "cashierDesk": {
     "noMatch": "Nta kintu gihuye n’ibyo washatse.",
@@ -8205,11 +8206,11 @@
     "hiddenCount_one": "Ntiwemerewe kubona kwivuza 1 kwa kera kwa {{name}}.",
     "hiddenCount_other": "Ntiwemerewe kubona kwivuza {{count}} kwa kera kwa {{name}}.",
     "who": "Amakuru ya kera ni ay’umuyobozi, abakuru b’amashami abishinzwe n’abaganga bavuye muri uko kwivuza.",
-    "canAsk": "Kubera ko uyu murwayi ari aho ukorera ubu, ushobora gusaba kuyareba.",
+    "canAsk": "Umurwayi afite kwivuza kugikomeje: ushobora gusaba kuyareba.",
     "visitLead": "Inyandiko, indwara zagaragaye, ibisubizo n’imiti byanditswe muri uku kwivuza ntibikugaragarira.",
     "ownShown_one": "Kwivuza wavuye ubwawe kuragaragara.",
     "ownShown_other": "Kwivuza {{count}} wavuye ubwawe kuragaragara.",
-    "notTreating": "Uvura uyu murwayi ubu wenyine ni we ushobora gusaba kureba amakuru ye.",
+    "notTreating": "Ushobora gusaba kuyareba igihe umurwayi afite kwivuza kugikomeje.",
     "request": "Saba kureba dosiye",
     "emergency": "Kureba mu buryo bwihutirwa",
     "requestLead": "Umuyobozi (n’uwo yahaye uburenganzira bwo gusubiza) abona ubusabe bwawe. Ubanza gusubiza arabwemera cyangwa akabwanga. Iyo bwemewe, ubona amakuru ya kera kugeza uku kwivuza kurangiye.",
@@ -8255,8 +8256,8 @@
     "lockedTitle": "Ntiwemerewe kureba amakuru yo kwivuza ya {{name}}",
     "lockedNotError": "Si ikibazo cya sisitemu: amakuru arahari, ariko ni ibanga.",
     "lockedWhy": "Inyandiko za muganga, indwara zabonetse, ibisubizo by’ibizamini, ibipimo by’ibanze n’impapuro z’imiti by’umurwayi bigaragarira gusa umuyobozi, abakuriye serivisi bireba n’abaganga cyangwa abaforomo bamuvura.",
-    "lockedAsk": "Ni wowe uvura uyu murwayi ubu: kanda Saba kureba dosiye hejuru, uvuge impamvu ubikeneye.",
-    "lockedManager": "Niba akazi kawe kabisaba, saba umuyobozi aguhe uburenganzira.",
+    "lockedAsk": "Umurwayi afite kwivuza kugikomeje: kanda Saba kureba dosiye hejuru, uvuge impamvu ubikeneye.",
+    "lockedManager": "Niba akazi kawe kabisaba, saba kuyareba igihe umurwayi afite kwivuza kugikomeje.",
     "lockedStill": "Ushobora kureba umwirondoro w’umurwayi, urutonde rw’inshuro yaje kwivuza na fagitire.",
     "noneVisible": "Nta na kimwe mu nshuro wemerewe kureba."
   },
@@ -11375,7 +11376,7 @@
     "lead": "Ibyanditswe na muganga, indwara yagaragaye, urupapuro rw’imiti, ibisubizo by’ibizamini, inyandiko z’inyongera, raporo za muganga n’amakuru ya kera byerekwa muganga gusa.",
     "leadName": "Amakuru y’ubuvuzi ya {{name}} yerekwa muganga gusa: ibyanditswe, indwara yagaragaye, urupapuro rw’imiti, ibisubizo by’ibizamini, inyandiko z’inyongera, raporo za muganga n’amakuru ya kera.",
     "still": "Ukomeza kubona umwirondoro w’umurwayi n’aho abarizwa, nimero ya dosiye, inshuro yivuje (amatariki n’aho yakiriwe), fagitire n’ubwishyu.",
-    "ask": "Niba uri muganga, saba umuyobozi akwandike nka muganga ku mwirondoro wawe w’umukozi, hamwe na nimero y’urugaga.",
+    "ask": "Niba akazi kawe kabisaba, kanda “Saba kureba dosiye” kuri dosiye y’umurwayi igihe afite kwivuza kugikomeje.",
     "askManager": "Niba uri muganga, emeza “Muganga (abona amakuru y’abarwayi)” ku mwirondoro wawe w’umukozi (Abakozi → umwirondoro wawe), hamwe na nimero y’urugaga.",
     "deskPart": "Ubona igice cy’uku kwivuza kireba aho ukorera: ibyo wanditse, ibizamini cyangwa imiti bireba aho ukorera n’incamake y’ibyo kwitondera. Indwara yagaragaye, ibyanditswe n’abandi n’amakuru ya kera bireba muganga."
   },
@@ -11944,7 +11945,9 @@
     "diagnoses": "Indwara yemejwe",
     "hint": "Uku kwivuza kwarangiye. Gufungura kugira ngo usome dosiye n’ibisubizo, ucape raporo, cyangwa usabe kode ikwemerera kuyihindura. Umurwayi nagaruka, kwivuza gushya kwandikwa ukwako.",
     "open": "Fungura usome cyangwa uhindure",
-    "close": "Funga dosiye"
+    "close": "Funga dosiye",
+    "hintRead": "Uku kwivuza kwarangiye. Gufungura kugira ngo usome dosiye n’ibisubizo.",
+    "openRead": "Fungura usome"
   },
   "tvSetup": {
     "title": "Tegura iyi televiziyo",

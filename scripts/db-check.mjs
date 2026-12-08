@@ -9566,7 +9566,7 @@ await step(
   },
 )
 await step(
-  '0088 B: request access: only while treating, with a reason; the manager answers (or who the manager allowed, 0095); ends when the visit closes',
+  '0088 B: request access: during a visit, with a reason (0257: everyone asks, a doctor without treating too); the manager answers (or who the manager allowed, 0095); ends when the visit closes',
   async () => {
     const ask = `select request_record_access($1, $2) as j`
     const pending = `select record_access_requests('pending') as j`
@@ -9578,8 +9578,12 @@ await step(
     }
     const r = {}
     r.noReason = (await j88(t88.docB, ask, [t88.pid, ' ']))?.error
-    r.notTreating = (await j88(t88.docC, ask, [t88.pid, 'Need the history']))?.error
-    r.reception = (await j88(staff.receptionist, ask, [t88.pid, 'Need the history']))?.error
+    // 0257: a doctor who is not treating and the reception ask too (withdrawn here at once)
+    const withdraw = `select cancel_record_access($1)`
+    const askC = await j88(t88.docC, ask, [t88.pid, 'Need the history'])
+    r.notTreating = [askC?.status, await hintAs(t88.docC, withdraw, [askC?.id])]
+    const askR = await j88(staff.receptionist, ask, [t88.pid, 'Need the history'])
+    r.reception = [askR?.status, await hintAs(staff.receptionist, withdraw, [askR?.id])]
     r.head = (await j88(t88.head, ask, [t88.pid, 'Need the history']))?.error
     const req = await j88(t88.docB, ask, [t88.pid, 'Chest pain: earlier ECG and treatment'])
     t88.req = req.id
@@ -9665,9 +9669,10 @@ await step(
     r.canAgain = (await j88(t88.docB, `select patient_access($1) as j`, [t88.pid])).canRequest
     if (
       r.noReason !== '22023/reason_needed' ||
-      r.notTreating !== '42501/not_treating' ||
-      r.reception !== '42501/' ||
-      r.head !== '42501/not_treating' ||
+      json88(r.notTreating) !== json88(['pending', 'ok']) ||
+      json88(r.reception) !== json88(['pending', 'ok']) ||
+      // the head already sees the past records
+      r.head !== '22023/already_allowed' ||
       r.again !== true ||
       r.approvers !== 1 ||
       json88(r.notices) !== json88([staff.manager]) ||
@@ -34821,6 +34826,239 @@ await step(
   },
 )
 // @@t256-end
+// @@t257-begin
+// 0257: everyone may ask to see a patient's past records
+await step(
+  '0257: everyone asks for the past records — the cashier and a nurse ask during a visit (no open visit: refused); nothing opens while it waits; only an approver answers; approved: the past visits open (file, visit, results, log), the open visit and other patients do not; the emergency access stays with the treating doctors; a doctor asks without treating; all ends when the visit closes',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270321090000_record_access_for_all.sql'), 'utf8'),
+    )
+    const cash = await newStaff('d257.cash', 'Cashier 257', 'cashier')
+    const nurse = await newStaff('d257.nur', 'Nurse 257', 'nurse')
+    const docPast = await newStaff('d257.dp', 'Dr. Past 257', 'doctor', 'Consultation 1')
+    const docNow = await newStaff('d257.dn', 'Dr. Now 257', 'doctor', 'Consultation 1')
+    const docOther = await newStaff('d257.do', 'Dr. Other 257', 'doctor', 'Consultation 1')
+    await asAdmin()
+    const mkPatient = async (given) =>
+      (
+        await one(
+          `insert into patient (surname, given_names, sex, allergies) values ('Ask', $1, 'female', 'Latex 257') returning id`,
+          [given],
+        )
+      ).id
+    const pid = await mkPatient('Records 257')
+    const pidGone = await mkPatient('Left 257')
+    const ov = async (patient, taken) => {
+      await asAdmin()
+      const enc = (
+        await one(`insert into encounter (patient_id) values ($1) returning id`, [patient])
+      ).id
+      await db.query(
+        `insert into queue_entry (encounter_id, station, ticket_no, department_id, taken_by, started_at)
+         values ($1, 'consultation', 'R257', $2, $3, now())`,
+        [enc, t127.dept, taken],
+      )
+      return enc
+    }
+    const past = async (patient) => {
+      const v = await ov(patient, docPast)
+      await db.query(`update encounter set arrived_at = now() - interval '20 days' where id = $1`, [
+        v,
+      ])
+      await db.query(
+        `insert into condition (encounter_id, icd10_code, text, type, stage, created_by)
+         values ($1, 'J20', 'Past diagnosis 257', 'primary', 'definitive', $2)`,
+        [v, docPast],
+      )
+      await db.query(
+        `insert into observation (encounter_id, code, value_text, performer_id, created_by)
+         values ($1, 'note', 'Past note 257', $2, $2)`,
+        [v, docPast],
+      )
+      const sr = (
+        await one(
+          `insert into service_request (encounter_id, category, service_id, station, requester_id)
+           values ($1, 'lab', $2, 'laboratory', $3) returning id`,
+          [v, t127.service, docPast],
+        )
+      ).id
+      await db.query(
+        `insert into diagnostic_report (service_request_id, findings, impression, verified_at)
+         values ($1, 'Past finding 257', 'Past result 257', now())`,
+        [sr],
+      )
+      await close88(v)
+      return v
+    }
+    const v0 = await past(pid)
+    await past(pidGone)
+    const v1 = await ov(pid, docNow)
+    await asAdmin()
+    await db.query(
+      `insert into condition (encounter_id, icd10_code, text, type, stage, created_by)
+       values ($1, 'A09', 'Today diagnosis 257', 'primary', 'definitive', $2)`,
+      [v1, docNow],
+    )
+    const file = async (who, patient = pid) => {
+      const f = await j88(who, `select patient_file($1) as j`, [patient])
+      const p = f.visits.find((v) => v.status === 'closed')
+      const o = f.visits.find((v) => v.status === 'open')
+      return [
+        f.access.level,
+        f.access.via,
+        f.access.canRequest,
+        f.access.canEmergency,
+        f.access.request?.status ?? null,
+        p?.private,
+        p?.diagnosis ?? null,
+        o?.private ?? null,
+        f.conditions.length,
+      ]
+    }
+    const visit = async (who, enc) => {
+      const c = await j88(who, `select visit_clinical($1) as j`, [enc])
+      return c === null
+        ? null
+        : [c.private, c.view, c.diagnoses.length, c.notes.length, c.orders.length]
+    }
+    const ASK = `select request_record_access($1, $2) as j`
+
+    const r = {}
+    // before: nothing, and the offer to ask
+    r.before = await file(cash)
+    r.askVisit =
+      (await j88(cash, `select patient_file($1) as j`, [pid])).access.requestEncounterId === v1
+    r.visitBefore = await visit(cash, v0)
+    // who may not: the emergency access, a patient who is not here, no reason
+    r.cashEmergency = await hintAs(cash, `select emergency_record_access($1, 'Now 257')`, [pid])
+    r.nurseEmergency = await hintAs(nurse, `select emergency_record_access($1, 'Now 257')`, [pid])
+    r.otherEmergency = await hintAs(docOther, `select emergency_record_access($1, 'Now 257')`, [
+      pid,
+    ])
+    r.noVisit = await hintAs(cash, ASK, [pidGone, 'The insurer asks 257'])
+    r.noReason = await hintAs(cash, ASK, [pid, ' '])
+    // the cashier asks
+    const a1 = await j88(cash, ASK, [pid, 'The insurer asks for the earlier diagnosis 257'])
+    const a2 = await j88(cash, ASK, [pid, 'Again 257'])
+    r.asked = [a1.status, a1.existing, a1.approvers > 0, a2.existing, a2.id === a1.id]
+    await asAdmin()
+    r.tied =
+      (await one(`select encounter_id from record_access_request where id = $1`, [a1.id]))
+        .encounter_id === v1
+    r.told =
+      (
+        await one(
+          `select count(*)::int as n from notification where kind = 'access_request' and params ->> 'requestId' = $1`,
+          [a1.id],
+        )
+      ).n > 0
+    r.waiting = await file(cash)
+    r.visitWaiting = await visit(cash, v0)
+    // who answers: not the asker, not a nurse; an approver does
+    r.self = await hintAs(cash, `select answer_record_access($1, true)`, [a1.id])
+    r.byNurse = await hintAs(nurse, `select answer_record_access($1, true)`, [a1.id])
+    await asAdmin()
+    const approver = (await one(`select (request_approvers($1, $2))[1] as id`, [pid, cash])).id
+    r.approverIsDoctor = (
+      await one(`select (role = 'doctor' or is_doctor) as d from profiles where id = $1`, [
+        approver,
+      ])
+    ).d
+    r.answered = await hintAs(approver, `select answer_record_access($1, true)`, [a1.id])
+    await asAdmin()
+    r.answerTold = (
+      await one(
+        `select count(*)::int as n from notification where kind = 'access_answer' and recipient_user = $1 and params ->> 'requestId' = $2`,
+        [cash, a1.id],
+      )
+    ).n
+    // approved: the past visits open, the open visit and other patients do not
+    r.after = await file(cash)
+    r.visitAfter = await visit(cash, v0)
+    r.visitOpen = await visit(cash, v1)
+    r.results = (await j88(cash, `select patient_results($1) as j`, [pid])).map((x) => x.impression)
+    const j = await j88(cash, `select visit_journey($1) as j`, [v0])
+    r.journey = JSON.stringify(j).includes('Past diagnosis 257')
+    r.otherPatient = (await file(cash, t127.pid)).slice(0, 2)
+    await asAdmin()
+    r.log = (
+      await db.query(
+        `select what from record_access_entry where actor_id = $1 and patient_id = $2 and via = 'request' and request_id = $3 order by what`,
+        [cash, pid, a1.id],
+      )
+    ).rows.map((x) => x.what)
+    // a nurse: the same way; the tables follow for the past visit only
+    const n1 = await j88(nurse, ASK, [pid, 'Wound care needs the earlier treatment 257'])
+    await asAdmin()
+    const approverN = (await one(`select (request_approvers($1, $2))[1] as id`, [pid, nurse])).id
+    await hintAs(approverN, `select answer_record_access($1, true)`, [n1.id])
+    r.nurse = await file(nurse)
+    r.nurseVisit = await visit(nurse, v0)
+    const open = await j88(nurse, `select visit_clinical($1) as j`, [v1])
+    r.nurseOpen = [open.private, open.view, open.diagnoses.length, open.forDoctors]
+    await as(nurse)
+    r.nurseTables = [
+      (await one(`select count(*)::int as n from condition where encounter_id = $1`, [v0])).n,
+      (await one(`select count(*)::int as n from condition where encounter_id = $1`, [v1])).n,
+    ]
+    await asAdmin()
+    // a doctor who is not treating the patient asks too
+    const d1 = await j88(docOther, ASK, [pid, 'Second opinion 257'])
+    r.doctor = [d1.status, d1.existing]
+    r.refuse = await hintAs(
+      approver === docOther ? approverN : approver,
+      `select answer_record_access($1, false, 'Not needed 257')`,
+      [d1.id],
+    )
+    // the visit closes: everything is private again
+    await close88(v1)
+    r.closed = await file(cash)
+    r.visitClosed = await visit(cash, v0)
+    r.resultsClosed = (await j88(cash, `select patient_results($1) as j`, [pid])).length
+
+    const want = {
+      before: ['identity', null, true, false, null, true, null, true, 0],
+      askVisit: true,
+      visitBefore: null,
+      cashEmergency: '42501/',
+      nurseEmergency: '42501/not_doctor',
+      otherEmergency: '42501/not_treating',
+      noVisit: '42501/no_open_visit',
+      noReason: '22023/reason_needed',
+      asked: ['pending', false, true, true, true],
+      tied: true,
+      told: true,
+      waiting: ['identity', null, false, false, 'pending', true, null, true, 0],
+      visitWaiting: null,
+      self: '42501/not_approver',
+      byNurse: '42501/not_approver',
+      approverIsDoctor: true,
+      answered: 'ok',
+      answerTold: 1,
+      after: ['full', 'request', false, false, 'approved', false, 'Past diagnosis 257', true, 1],
+      visitAfter: [false, 'request', 1, 1, 1],
+      visitOpen: null,
+      results: ['Past result 257'],
+      journey: true,
+      otherPatient: ['identity', null],
+      log: ['file', 'journey', 'results', 'visit'],
+      nurse: ['full', 'request', false, false, 'approved', false, 'Past diagnosis 257', true, 1],
+      nurseVisit: [false, 'request', 1, 1, 1],
+      nurseOpen: [true, null, 0, true],
+      nurseTables: [1, 0],
+      doctor: ['pending', false],
+      refuse: 'ok',
+      closed: ['identity', null, false, false, null, true, null, null, 0],
+      visitClosed: null,
+      resultsClosed: 0,
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'the cashier is offered the request, tied to the open visit; no emergency access for the cashier, a nurse or a doctor not treating; no open visit, no reason: refused; asked once, the approvers told; nothing opens while it waits; the asker and a nurse cannot answer, an approver (a doctor) does and the asker is told; then the past visit opens (file, visit, results, path) with a log line each, the open visit and another patient stay private; a nurse the same way, the tables follow for the past visit only; a doctor not treating asks; when the visit closes everything is private again'
+  },
+)
+// @@t257-end
 finish()
 
 function finish() {

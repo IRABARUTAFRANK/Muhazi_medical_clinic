@@ -48,8 +48,11 @@ export interface PatientAccess {
   level: AccessLevel
   /** How the whole history is seen; null = not at all (own visits may still be seen). */
   via: AccessVia | null
-  /** The open visit this person treats now (needed to request or open an emergency access). */
+  /** The open visit this person treats now (needed to open an emergency access). */
   treatingEncounterId: string | null
+  /** 0257: the open visit a request would be tied to (the one worked on, else the patient's
+   *  open visit); null = no open visit, nothing to ask now. Absent before 0257. */
+  requestEncounterId?: string | null
   /** Closed visits of the patient; those this person treated; those they cannot see. */
   pastVisits: number
   ownVisits: number
@@ -62,7 +65,8 @@ export interface PatientAccess {
   request: AccessRequestBrief | null
   /** True when the database is older than 0088 (no privacy: everything visible). */
   legacy?: boolean
-  /** 0126: the reader is a doctor (patient records are for doctors); absent before 0126. */
+  /** 0126: the reader is a doctor (patient records are for doctors); absent before 0126.
+   *  0257: someone who is not one asks too; approved, the past visits open (via 'request'). */
   doctor?: boolean
 }
 
@@ -326,8 +330,14 @@ const sampleMayAnswer = () => {
 }
 const TREATS = new Set(['doctor', 'nurse'])
 
+/** Sample mode, 0257: an approved request of someone who is not a doctor opens the past visits. */
+export const sampleGranted = (patientId: string) => {
+  const u = me()
+  return !!u && !isDoctorUser(u) && sampleInForce(patientId)?.kind === 'request'
+}
+
 /** The sample access in force for the patient (approved, its visit open). */
-const sampleInForce = (patientId: string) => {
+function sampleInForce(patientId: string) {
   const u = me()
   return sampleRequests.find(
     (r) =>
@@ -348,17 +358,22 @@ export function sampleAccess(
   const doctor = !u || isDoctorUser(u)
   const open = visits.find((v) => v.status === 'open') ?? null
   const past = visits.filter((v) => v.status === 'closed').length
+  // 0257: someone who is not a doctor sees the past visits only through an approved request
   const via: AccessVia | null = !doctor
-    ? null
+    ? sampleInForce(patientId)?.kind === 'request'
+      ? 'request'
+      : null
     : !u || u.role === 'manager'
       ? 'manager'
       : sampleIsHead()
         ? 'head'
         : ((sampleInForce(patientId)?.kind as AccessVia | undefined) ?? null)
   const treating = open && u && TREATS.has(u.role) ? open.id : null
-  const mine = treating
+  // 0257: everyone asks, during a visit of the patient
+  const asking = u && open ? open.id : null
+  const mine = asking
     ? sampleRequests.find(
-        (r) => r.patientId === patientId && r.encounterId === treating && r.requestedById === u?.id,
+        (r) => r.patientId === patientId && r.encounterId === asking && r.requestedById === u?.id,
       )
     : undefined
   const hidden = via ? 0 : past
@@ -366,12 +381,12 @@ export function sampleAccess(
     level: via ? 'full' : treating ? 'summary' : 'identity',
     via,
     treatingEncounterId: treating,
+    requestEncounterId: asking,
     pastVisits: past,
     ownVisits: 0,
     hiddenVisits: hidden,
     canRequest:
-      doctor &&
-      !!treating &&
+      !!asking &&
       !via &&
       hidden > 0 &&
       (!mine || mine.status === 'refused' || mine.status === 'cancelled'),
@@ -398,8 +413,9 @@ export function sampleVisitView(
   access: PatientAccess,
   visit: { id: string; status: 'open' | 'closed' },
 ): VisitView | null {
-  // 0126: a visit's record is for doctors (their desk's part comes from visit_clinical)
-  if (access.doctor === false) return null
+  // 0126: a visit's record is for doctors (their desk's part comes from visit_clinical);
+  // 0257: an approved request opens the past visits to someone who is not one
+  if (access.doctor === false) return visit.status === 'closed' ? access.via : null
   if (visit.status === 'open') {
     const u = me()
     if (!u || u.role === 'manager' || access.treatingEncounterId === visit.id) return 'visit'
@@ -422,7 +438,12 @@ export function usePatientAccess(patientId: string, enabled = true) {
     enabled: enabled && !!patientId,
     refetchInterval: 30_000,
     queryFn: async (): Promise<PatientAccess> => {
-      if (!supabase) return sampleAccess(patientId, [])
+      // the sample visits as in the sample patient files: today's visit and one past visit
+      if (!supabase)
+        return sampleAccess(patientId, [
+          { id: 'e-1', status: 'open' },
+          { id: patientId === 'p-2' ? 'e-8' : 'e-9', status: 'closed' },
+        ])
       const { data, error } = await supabase.rpc('patient_access', { p_patient_id: patientId })
       if (error) {
         if (isMissingFunction(error)) return LEGACY_ACCESS
@@ -545,13 +566,14 @@ export interface RequestAccessResult {
 }
 
 /**
- * request: ask the manager and the heads in charge (reason required);
+ * request: ask the manager and whoever answers requests (reason required; 0257: everyone asks,
+ * during a visit of the patient);
  * emergency: open at once (reason required; the manager reviews it);
  * answer: approve, or refuse with a reason (the first approver wins);
  * cancel: withdraw my request still waiting;
  * review: the manager marks an emergency access reviewed, with a comment.
- * Refusals come as ApiError with kind notTreating, notApprover, reasonNeeded, alreadyAnswered,
- * alreadyAllowed or visitClosed.
+ * Refusals come as ApiError with kind noOpenVisit, notTreating, notApprover, reasonNeeded,
+ * alreadyAnswered, alreadyAllowed or visitClosed.
  */
 export function useRecordAccessActions() {
   const qc = useQueryClient()
@@ -599,15 +621,18 @@ export function useRecordAccessActions() {
       canReview: false,
     }
   }
-  const checkSample = (i: { patientId: string; encounterId: string | null; reason: string }) => {
-    if (!i.encounterId) throw sampleRefusal('notTreating', '42501')
+  const checkSample = (
+    i: { patientId: string; encounterId: string | null; reason: string },
+    emergency = false,
+  ) => {
+    if (!i.encounterId) throw sampleRefusal(emergency ? 'notTreating' : 'noOpenVisit', '42501')
     if (i.reason.trim().length < 3) throw sampleRefusal('reasonNeeded', '22023')
     return i.encounterId
   }
   const request = useMutation({
     mutationFn: async (i: {
       patientId: string
-      /** The visit treated now (access.treatingEncounterId); used in sample mode. */
+      /** The visit the request is tied to (access.requestEncounterId); used in sample mode. */
       encounterId: string | null
       reason: string
     }): Promise<RequestAccessResult> => {
@@ -633,7 +658,7 @@ export function useRecordAccessActions() {
       reason: string
     }): Promise<RequestAccessResult> => {
       if (!supabase) {
-        const enc = checkSample(i)
+        const enc = checkSample(i, true)
         const row = sampleNew(i.patientId, enc, 'emergency', i.reason)
         sampleRequests = [row, ...sampleRequests]
         sampleLog = [

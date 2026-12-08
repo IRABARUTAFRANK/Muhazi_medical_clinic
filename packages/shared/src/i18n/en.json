@@ -7028,7 +7028,7 @@
     "noHolder": "This room store has no holder yet: the manager assigns one first.",
     "noDesk": "You do not work in a department that does this. Ask the manager to place you in one.",
     "notPermitted": "The manager has not allowed you to do this (Settings → Who may do what).",
-    "notTreating": "Only the people treating this patient now may ask to see the past records.",
+    "notTreating": "Only a doctor treating this patient now may open the past records as an emergency.",
     "notApprover": "Only the manager, or someone the manager allowed to (Settings → Who may do what), answers this request.",
     "reasonNeeded": "Write the reason first.",
     "alreadyAnswered": "This request was already answered.",
@@ -7081,7 +7081,8 @@
     "notDoctor": "Patient records are for doctors: only a doctor may do this.",
     "registrationNeeded": "Type the registration number to mark a doctor.",
     "doctorByRole": "A doctor by role stays a doctor: change the role in Employees instead.",
-    "insurerPreauth": "The insurer covers this only with its approval: confirm it has approved."
+    "insurerPreauth": "The insurer covers this only with its approval: confirm it has approved.",
+    "noOpenVisit": "The patient has no open visit: the past records are asked for during a visit."
   },
   "cashierDesk": {
     "noMatch": "Nothing matches your search.",
@@ -8196,11 +8197,11 @@
     "hiddenCount_one": "1 past visit of {{name}} is hidden from you.",
     "hiddenCount_other": "{{count}} past visits of {{name}} are hidden from you.",
     "who": "Past records are for the manager, the heads of the departments in charge and the clinicians who treated those visits.",
-    "canAsk": "As this patient is at your desk now, you can ask for access.",
+    "canAsk": "The patient has an open visit: you can ask for access.",
     "visitLead": "The notes, diagnoses, results and prescriptions of this visit are not shown to you.",
     "ownShown_one": "The visit you treated yourself is shown.",
     "ownShown_other": "The {{count}} visits you treated yourself are shown.",
-    "notTreating": "Only someone treating this patient now can ask for access.",
+    "notTreating": "You can ask for access while the patient has an open visit.",
     "request": "Request access",
     "emergency": "Emergency access",
     "requestLead": "The manager (and anyone the manager allowed to answer) gets your request. The first to answer approves or refuses. If approved, you see the past records until this visit closes.",
@@ -8246,8 +8247,8 @@
     "lockedTitle": "You are not allowed to see the medical record of {{name}}",
     "lockedNotError": "This is not a fault of the system: the record is there, but it is private.",
     "lockedWhy": "A patient’s notes, diagnoses, test results, vital signs and prescriptions are shown only to the manager, the heads of the departments in charge and the clinicians who treat the patient.",
-    "lockedAsk": "You treat this patient now: press Request access at the top of the file and say why you need it.",
-    "lockedManager": "If your work needs it, ask the manager to give you access.",
+    "lockedAsk": "The patient has an open visit: press Request access at the top of the file and say why you need it.",
+    "lockedManager": "If your work needs it, ask for access while the patient has an open visit.",
     "lockedStill": "You can still see the patient’s details, the list of visits and the bills.",
     "noneVisible": "None in the visits you may see."
   },
@@ -11366,7 +11367,7 @@
     "lead": "Notes, diagnoses, prescriptions, test results, attachments, medical documents and past visits are shown to doctors only.",
     "leadName": "The medical record of {{name}} is shown to doctors only: notes, diagnoses, prescriptions, test results, attachments, medical documents and past visits.",
     "still": "You still see the patient’s identity and contact, the file number, the visits (dates and desks), the bills and payments.",
-    "ask": "If you are a doctor, ask the manager to mark you as one on your employee profile, with your registration number.",
+    "ask": "If your work needs it, press “Request access” on the patient’s file while the patient has an open visit.",
     "askManager": "If you are a doctor, tick “Doctor (sees patient records)” on your own employee profile (Employees → your profile), with your registration number.",
     "deskPart": "You see the part of this visit your desk works on: what you wrote, your desk’s tests or medicines and the safety summary. The diagnosis, the others’ notes and the past visits are for doctors."
   },
@@ -11935,7 +11936,9 @@
     "diagnoses": "Diagnosis",
     "hint": "This visit is finished. Open it to read the record and the results, print the report, or ask for the code that lets you edit it. When the patient comes back, a new visit is recorded on its own.",
     "open": "Open for review or edit",
-    "close": "Close the file"
+    "close": "Close the file",
+    "hintRead": "This visit is finished. Open it to read the record and the results.",
+    "openRead": "Open to read"
   },
   "tvSetup": {
     "title": "Set up this TV",

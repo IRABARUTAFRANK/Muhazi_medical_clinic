@@ -3,6 +3,7 @@ import type { Triage } from '@mmc/shared'
 import { apiError, isMissingFunction, sampleRefusal } from './errors'
 import {
   sampleAccess,
+  sampleGranted,
   sampleVisitView,
   type PatientAccess,
   type SafetySummary,
@@ -1207,13 +1208,17 @@ const sampleClinicalPatient = (): NonNullable<VisitClinical['patient']> => ({
 const sampleVisitRefs = new Map<string, string>()
 /** The sample visit finished yesterday (0104): the lock, the code and the edit window. */
 export const SAMPLE_CLOSED_VISIT = 'e-done'
+/** The past sample visit of Habimana Eric (p-2): private until the manager, a head in charge or
+ *  an approved request opens it (0088, 0257). */
+export const SAMPLE_PAST_VISIT = 'e-8'
+const SAMPLE_PAST_PATIENT = 'p-2'
 const sampleVisit = (encounterId: string): DocVisit => {
   let ref = sampleVisitRefs.get(encounterId)
   if (!ref) {
     ref = `V-2026-${String(124 + sampleVisitRefs.size).padStart(6, '0')}`
     sampleVisitRefs.set(encounterId, ref)
   }
-  const closed = encounterId === SAMPLE_CLOSED_VISIT
+  const closed = encounterId === SAMPLE_CLOSED_VISIT || encounterId === SAMPLE_PAST_VISIT
   return {
     id: encounterId,
     reference: ref,
@@ -1248,7 +1253,9 @@ export const sampleEditLock = (encounterId: string): VisitEditLock | null => {
     expiresAt: active ? w.expiresAt : null,
     grantId: active ? `grant-${encounterId}` : null,
     reason: active ? w.reason : null,
-    canRequest: true,
+    // the code is for the clinicians who treated the visit and the manager, not for a desk that
+    // reads it through an approved request (0257)
+    canRequest: !['receptionist', 'cashier'].includes(useSession.getState().user?.role ?? ''),
     pending:
       asked && new Date(asked.codeUntil).getTime() > Date.now() && asked.triesLeft > 0
         ? { requestedAt: new Date().toISOString(), ...asked }
@@ -1539,6 +1546,70 @@ sampleClinical.set(SAMPLE_CLOSED_VISIT, {
   ],
 })
 
+// the past visit of Habimana Eric (0257: read by whoever holds an approved request)
+sampleClinical.set(SAMPLE_PAST_VISIT, {
+  ...EMPTY_CLINICAL,
+  sections: {
+    complaint: { text: 'Ear pain for 2 days', at: sampleAgo(26 * 60), ...sampleDoc },
+    exam: {
+      text: 'T 38.6 °C. Right eardrum red and bulging. Throat and chest clear.',
+      at: sampleAgo(26 * 60),
+      ...sampleDoc,
+    },
+    plan: {
+      text: 'Amoxicillin for 7 days, paracetamol for the fever. Back in 3 days if no better.',
+      at: sampleAgo(25 * 60 + 30),
+      ...sampleDoc,
+    },
+  },
+  diagnoses: [
+    {
+      id: 'd-past1',
+      text: 'Acute otitis media',
+      icd10: 'H66.9',
+      type: 'primary',
+      provisional: false,
+      at: sampleAgo(26 * 60),
+      by: 'Dr. Mukamana Béatrice',
+      byId: 'u-doc',
+    },
+  ],
+  notes: [
+    {
+      id: 'n-past1',
+      text: 'Ear pain for 2 days, fever 38.6 °C, no discharge. Eating and drinking well.',
+      at: sampleAgo(26 * 60),
+      by: 'Dr. Mukamana Béatrice',
+      byId: 'u-doc',
+    },
+  ],
+  patient: {
+    ...sampleClinicalPatient(),
+    id: SAMPLE_PAST_PATIENT,
+    allergies: null,
+    birthDate: '2018-07-01',
+    sex: 'male',
+    phone: '0722987654',
+    weightKg: 20.8,
+  },
+  visit: sampleVisit(SAMPLE_PAST_VISIT),
+  prescriptions: [
+    sampleRxLine({
+      id: 'rx-past1',
+      itemId: 'it-1',
+      item: 'Amoxicillin 250 mg',
+      quantity: 21,
+      frequency: 'TDS',
+      days: 7,
+      at: sampleAgo(25 * 60 + 30),
+      supply: 'outside',
+      pending: false,
+      supplySetAt: sampleAgo(25 * 60 + 30),
+      supplySetBy: 'Dr. Mukamana Béatrice',
+    }),
+  ],
+})
+
 /**
  * 0126, sample mode: what visit_clinical gives someone who is not a doctor. A finished visit is
  * private ("for doctors"); an open one is the desk's part: what they wrote, the pharmacy's
@@ -1550,6 +1621,8 @@ const sampleForDesk = (c: VisitClinical, encounterId: string): VisitClinical => 
   if (!user || isDoctorUser(user)) return c
   const role = user.dbRole ?? user.role
   const closed = c.visit?.status === 'closed' || encounterId === SAMPLE_CLOSED_VISIT
+  // 0257: an approved request opens the past visit whole, as to a doctor
+  if (closed && c.patient?.id && sampleGranted(c.patient.id)) return { ...c, view: 'request' }
   // a manager who is not a doctor runs the clinic: no desk part (as visit_desk_working)
   if (closed || role === 'receptionist' || role === 'cashier' || role === 'manager')
     return {

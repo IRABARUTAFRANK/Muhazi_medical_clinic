@@ -253,6 +253,22 @@ export function useVisitHeader(encounterId: string) {
     refetchOnWindowFocus: true,
     queryFn: async (): Promise<VisitHeader | null> => {
       if (!supabase) {
+        // the past sample visit of Habimana Eric (0088, 0257): finished, read-only
+        if (encounterId === 'e-8')
+          return {
+            encounterId,
+            patientId: 'p-2',
+            fileNumber: 'MMC-000131',
+            name: 'Habimana Eric',
+            ageSex: '8 M',
+            birthDate: '2018-07-01',
+            sex: 'male',
+            triage: 'green',
+            ticket: 'A-004',
+            stations: [],
+            closed: true,
+            closedAt: '2026-08-20T10:05:00Z',
+          }
         return {
           encounterId,
           patientId: 'p-sample',

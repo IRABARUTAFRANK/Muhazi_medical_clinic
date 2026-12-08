@@ -85,7 +85,13 @@ import {
   insurerRuleSub,
 } from '@/lib/insurer-price'
 import { ApiError } from '@/lib/api/errors'
-import { VisitRecordGate, VisitSafetySummary } from '@/components/clinical/record-privacy'
+import {
+  PrivacyNotice,
+  VisitRecordGate,
+  VisitSafetySummary,
+} from '@/components/clinical/record-privacy'
+import { requestOffered } from '@/components/clinical/record-privacy-rules'
+import { usePatientAccess } from '@/lib/api/privacy'
 import { VisitFilesCard } from '@/components/clinical/supporting-files'
 import { FollowUpForm } from '@/components/clinical/follow-up-form'
 import { usePatientBookings } from '@/lib/api/follow-up'
@@ -269,6 +275,11 @@ export function VisitPage({
   const latestVital = vitals.reduce<Vital | null>((a, v) => (!a || v.at > a.at ? v : a), null)
   // A finished visit opens read-only (it stays in the patient file).
   const closed = !!header?.closed
+  // 0257: reception and the cashier have no clinical part on a visit; a finished visit opens to
+  // them through an approved request, asked from here or from the patient file
+  const deskPast = (isReception || isCashier) && closed
+  const { data: pastAccess } = usePatientAccess(header?.patientId ?? '', deskPast)
+  const pastGranted = deskPast && pastAccess?.via === 'request'
   // The patient belongs to the desk, department or colleague they were sent to (migration 0055):
   // others see the visit read only.
   const { data: access } = useVisitAccess(encounterId)
@@ -711,7 +722,19 @@ export function VisitPage({
             {!closed && !isReception && !isCashier && (
               <VisitSafetySummary patientId={header.patientId} patientName={header.name} />
             )}
-            {!isReception && !isCashier && (
+            {deskPast && header && requestOffered(pastAccess) && (
+              <PrivacyNotice
+                visit
+                patientId={header.patientId}
+                patientName={header.name}
+                access={pastAccess}
+                onMessage={(m) => {
+                  setActionError(null)
+                  setDone(m)
+                }}
+              />
+            )}
+            {((!isReception && !isCashier) || pastGranted) && (
               <VisitRecordGate
                 encounterId={encounterId}
                 patientId={header.patientId}

@@ -27,6 +27,7 @@ import {
   type PatientAccess,
   type SafetySummary,
 } from '@/lib/api/privacy'
+import { requestOffered } from '@/components/clinical/record-privacy-rules'
 import { supabase } from '@/lib/supabase'
 import { useConfirm } from '@/lib/confirm'
 import { cn } from '@/lib/utils'
@@ -137,7 +138,14 @@ export function PrivacyNotice({
     )
       return
     try {
-      const input = { patientId, encounterId: access.treatingEncounterId, reason: why }
+      const input = {
+        patientId,
+        // 0257: a request is tied to the patient's open visit; the emergency to the visit treated
+        encounterId: emergency
+          ? access.treatingEncounterId
+          : (access.requestEncounterId ?? access.treatingEncounterId),
+        reason: why,
+      }
       if (emergency) {
         await actions.emergency.mutateAsync(input)
         onMessage?.(t('recordPrivacy.opened'))
@@ -175,7 +183,8 @@ export function PrivacyNotice({
     setErr(null)
     setMode((cur) => (cur === m ? null : m))
   }
-  const asking = !!access.treatingEncounterId
+  // 0257: everyone asks, during a visit of the patient (before 0257: the visit treated)
+  const asking = !!(access.requestEncounterId ?? access.treatingEncounterId)
   const busy = actions.request.isPending || actions.emergency.isPending
 
   return (
@@ -628,9 +637,6 @@ export function VisitRecordGate({
 }) {
   const { data } = useVisitClinical(encounterId)
   const user = useSession((s) => s.user)
-  // 0126: patient records are for doctors: one clear state instead of the request buttons
-  if (data?.private && (data.forDoctors || (!supabase && !isDoctorUser(user))))
-    return <ForDoctorsNote name={patientName} />
   const samplePatient = !supabase ? SAMPLE_PAST[encounterId] : undefined
   if (samplePatient)
     return (
@@ -638,6 +644,21 @@ export function VisitRecordGate({
         {children}
       </SampleVisitGate>
     )
+  // 0126: patient records are for doctors: one clear state. 0257: for a past visit, someone who
+  // is not a doctor is offered the request (or told their request waits or was refused)
+  if (data?.private && (data.forDoctors || (!supabase && !isDoctorUser(user)))) {
+    if (data.visit?.status === 'closed' && requestOffered(data.access))
+      return (
+        <PrivacyNotice
+          visit
+          patientId={patientId}
+          patientName={patientName}
+          access={data.access}
+          onMessage={onMessage}
+        />
+      )
+    return <ForDoctorsNote name={patientName} />
+  }
   if (data?.private && data.access)
     return (
       <PrivacyNotice
@@ -730,12 +751,16 @@ function SampleVisitGate({
   const v = f?.visits.find((x) => x.id === encounterId)
   if (!f || !v) return null
   if (!v.private || !f.access) return <>{children}</>
+  const name = `${f.patient.surname} ${f.patient.given_names}`
+  // someone who is not a doctor: the request for a past visit, otherwise "for doctors" (0257)
+  if (f.access.doctor === false && !(v.status === 'closed' && requestOffered(f.access)))
+    return <ForDoctorsNote name={name} />
   return (
     <PrivacyNotice
       visit
       visitOpen={v.status === 'open'}
       patientId={patientId}
-      patientName={`${f.patient.surname} ${f.patient.given_names}`}
+      patientName={name}
       access={f.access}
       onMessage={onMessage}
     />

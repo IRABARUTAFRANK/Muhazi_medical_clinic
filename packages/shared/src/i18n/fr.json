@@ -7028,7 +7028,7 @@
     "noHolder": "Ce stock de salle n'a encore aucun responsable : le gérant en désigne un d'abord.",
     "noDesk": "Vous ne travaillez dans aucun département qui fait ceci. Demandez au gestionnaire de vous y placer.",
     "notPermitted": "Le gérant ne vous a pas autorisé à faire ceci (Paramètres → Qui peut faire quoi).",
-    "notTreating": "Seules les personnes qui soignent ce patient maintenant peuvent demander à voir son dossier antérieur.",
+    "notTreating": "Seul un médecin qui soigne ce patient maintenant peut ouvrir son dossier antérieur en urgence.",
     "notApprover": "Seul le gestionnaire, ou une personne qu’il y a autorisée (Paramètres → Qui peut faire quoi), répond à cette demande.",
     "reasonNeeded": "Écrivez d’abord la raison.",
     "alreadyAnswered": "Cette demande a déjà reçu une réponse.",
@@ -7081,7 +7081,8 @@
     "notDoctor": "Les dossiers médicaux sont réservés aux médecins : seul un médecin peut faire ceci.",
     "registrationNeeded": "Saisissez le numéro d’inscription pour marquer un médecin.",
     "doctorByRole": "Un médecin par son rôle reste médecin : changez plutôt le rôle dans Employés.",
-    "insurerPreauth": "L’assureur ne couvre ceci qu’avec son accord : confirmez qu’il l’a accepté."
+    "insurerPreauth": "L’assureur ne couvre ceci qu’avec son accord : confirmez qu’il l’a accepté.",
+    "noOpenVisit": "Le patient n’a pas de visite en cours : le dossier antérieur se demande pendant une visite."
   },
   "cashierDesk": {
     "noMatch": "Rien ne correspond à votre recherche.",
@@ -8196,11 +8197,11 @@
     "hiddenCount_one": "1 visite antérieure de {{name}} vous est masquée.",
     "hiddenCount_other": "{{count}} visites antérieures de {{name}} vous sont masquées.",
     "who": "Les dossiers antérieurs sont réservés au gestionnaire, aux chefs des services concernés et aux cliniciens qui ont traité ces visites.",
-    "canAsk": "Comme ce patient est à votre poste maintenant, vous pouvez demander l’accès.",
+    "canAsk": "Le patient a une visite en cours : vous pouvez demander l’accès.",
     "visitLead": "Les notes, diagnostics, résultats et ordonnances de cette visite ne vous sont pas affichés.",
     "ownShown_one": "La visite que vous avez traitée vous-même est affichée.",
     "ownShown_other": "Les {{count}} visites que vous avez traitées vous-même sont affichées.",
-    "notTreating": "Seul celui qui soigne ce patient maintenant peut demander l’accès.",
+    "notTreating": "Vous pouvez demander l’accès pendant que le patient a une visite en cours.",
     "request": "Demander l’accès",
     "emergency": "Accès d’urgence",
     "requestLead": "Le gestionnaire (et toute personne qu’il a autorisée à répondre) reçoit votre demande. Le premier à répondre l’accepte ou la refuse. Si elle est acceptée, vous voyez les dossiers antérieurs jusqu’à la fin de cette visite.",
@@ -8246,8 +8247,8 @@
     "lockedTitle": "Vous n’êtes pas autorisé à voir le dossier médical de {{name}}",
     "lockedNotError": "Ce n’est pas une panne du système : le dossier existe, mais il est confidentiel.",
     "lockedWhy": "Les notes, diagnostics, résultats d’examens, signes vitaux et ordonnances d’un patient ne sont montrés qu’au gestionnaire, aux chefs des services concernés et aux soignants qui traitent le patient.",
-    "lockedAsk": "Vous traitez ce patient maintenant : appuyez sur Demander l’accès en haut du dossier et dites pourquoi.",
-    "lockedManager": "Si votre travail le demande, demandez l’accès au gestionnaire.",
+    "lockedAsk": "Le patient a une visite en cours : appuyez sur Demander l’accès en haut du dossier et dites pourquoi.",
+    "lockedManager": "Si votre travail le demande, demandez l’accès pendant que le patient a une visite en cours.",
     "lockedStill": "Vous voyez toujours l’identité du patient, la liste des visites et les factures.",
     "noneVisible": "Aucun dans les visites que vous pouvez voir."
   },
@@ -11366,7 +11367,7 @@
     "lead": "Les notes, diagnostics, ordonnances, résultats d’examens, pièces jointes, documents médicaux et visites passées ne sont montrés qu’aux médecins.",
     "leadName": "Le dossier médical de {{name}} n’est montré qu’aux médecins : notes, diagnostics, ordonnances, résultats d’examens, pièces jointes, documents médicaux et visites passées.",
     "still": "Vous voyez toujours l’identité et les coordonnées du patient, le numéro de dossier, les visites (dates et postes), les factures et les paiements.",
-    "ask": "Si vous êtes médecin, demandez au responsable de vous marquer comme tel sur votre profil d’employé, avec votre numéro d’inscription.",
+    "ask": "Si votre travail le demande, appuyez sur « Demander l’accès » dans le dossier du patient pendant qu’il a une visite en cours.",
     "askManager": "Si vous êtes médecin, cochez « Médecin (voit les dossiers médicaux) » sur votre propre profil d’employé (Employés → votre profil), avec votre numéro d’inscription.",
     "deskPart": "Vous voyez la partie de cette visite qui concerne votre poste : ce que vous avez écrit, les examens ou médicaments de votre poste et le résumé de sécurité. Le diagnostic, les notes des autres et les visites passées sont réservés aux médecins."
   },
@@ -11935,7 +11936,9 @@
     "diagnoses": "Diagnostic",
     "hint": "Cette visite est terminée. Ouvrez-la pour lire le dossier et les résultats, imprimer le rapport, ou demander le code qui permet de la modifier. Quand le patient revient, une nouvelle visite est enregistrée à part.",
     "open": "Ouvrir pour relire ou modifier",
-    "close": "Fermer le dossier"
+    "close": "Fermer le dossier",
+    "hintRead": "Cette visite est terminée. Ouvrez-la pour lire le dossier et les résultats.",
+    "openRead": "Ouvrir pour lire"
   },
   "tvSetup": {
     "title": "Configurer ce téléviseur",
