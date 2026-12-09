@@ -12256,7 +12256,7 @@
       "payslipTitle": "Pay slip · {{name}}",
       "payslipSummary": "{{name}} ({{role}} {{staffId}}) · pay date {{due}} · {{status}} {{paid}}",
       "historyTitle": "Salary payment history · {{name}}",
-      "historySummary": "{{who}} · salary {{salary}}, {{interval}} · counts from {{from}} · salaries paid in the year: {{count}}.",
+      "historySummary": "{{who}} · salary {{salary}}, {{interval}} · counts from {{from}} · salaries paid in the period: {{count}}.",
       "paidTable": "Salaries paid",
       "notPaidTable": "Not paid",
       "structureTitle": "Salary structure",
@@ -12645,7 +12645,7 @@
       "cost": "Cost to the clinic",
       "toPay": "Still to pay",
       "how": "Salaries paid only, in the month they were paid. Cost to the clinic = gross + what the clinic adds.",
-      "none": "No salary paid in {{year}} yet.",
+      "none": "No salary paid in this period.",
       "byMonth": "Month by month",
       "byDeduction": "By deduction",
       "byEmployee": "By employee",
@@ -12656,6 +12656,12 @@
         "analysis": "Analysis",
         "structure": "Salary structure",
         "history": "Payment history"
+      },
+      "period": "Period",
+      "periodKinds": {
+        "year": "The year {{year}}",
+        "month": "One month",
+        "dates": "Chosen dates"
       }
     }
   },

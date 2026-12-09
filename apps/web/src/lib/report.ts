@@ -33,14 +33,14 @@ import {
  * - PDF: an A4 portrait print document with the compact letterhead, a title block (report no.,
  *   printed, prepared by), key figures as tinted tiles, a one or two sentence summary, one
  *   headed table per detail section with its total as the last row, the cash count on a day
- *   close, the notes on how the figures are counted, and "Prepared by" / "Checked by" signature
- *   lines. The footer (clinic, report no., printed by, page x of y) is printed in the page
+ *   close, and "Prepared by" / "Checked by" signature lines (no box explaining how the figures
+ *   are counted: the owner wants the figures only, 0169 and 0264). The footer (clinic, report no., printed by, page x of y) is printed in the page
  *   margin boxes. Only a table with more than 7 columns moves to its own landscape pages (A4 by
  *   default, the paper chosen in the print window otherwise; a
  *   CSS named page); small tables (3 columns or fewer) sit side by side in two columns; tables
  *   of 12 rows or fewer are never split.
  * - Excel (v2): Arial 10, a "Summary" sheet first (key figures as Label | Value | Unit, the
- *   summary sentences, the notes, the cash count) then one sheet per table. Every sheet starts
+ *   summary sentences, the cash count) then one sheet per table. Every sheet starts
  *   with the clinic (navy), title, period and printed lines, a thin navy band, the header on
  *   row 6 (navy tint, bold, frozen, filtered, repeated on print), grid borders, light zebra
  *   rows, typed cells (numbers, Kigali wall-clock dates), SUM() totals on a tint as the last row.
@@ -152,9 +152,6 @@ export interface Report {
   figures?: ReportFigure[]
   /** One or two plain sentences under the key figures. */
   summaryText?: string
-  /** How the figures are counted: short sentences printed before the signatures (PDF) and on
-   *  the Summary sheet (Excel). */
-  notes?: { title: string; lines: string[] }
   /** Day close only: expected and counted cash (after the detail sections). */
   cashCount?: ReportTable
   doc: DocLabels
@@ -394,12 +391,6 @@ function pdfTable(t: ReportTable, total: string): string {
 const REPORT_CSS = `
 .summary-text { margin: 0 0 6pt; padding: 4pt 7pt; background: var(--panel); border: 0.5pt solid var(--hair);
   border-radius: 3pt; }
-/* how the figures are counted */
-.rp-notes { margin: 12pt 0 0; padding: 5pt 8pt; border: 0.5pt solid var(--hair); border-radius: 2pt; background: var(--panel);
-  font-size: var(--fs-small); color: var(--ink-2); break-inside: avoid; page-break-inside: avoid; }
-.rp-notes .rp-notes-h { font-weight: 700; color: var(--accent-ink); margin-bottom: 2pt; font-size: var(--fs-table); }
-.rp-notes ul { margin: 0; padding-left: 10pt; }
-.rp-notes li { margin: 0 0 1pt; }
 .table-note { margin: -1pt 0 3pt; }
 .nw { white-space: nowrap; }
 .dt td { overflow-wrap: break-word; }
@@ -417,7 +408,7 @@ const REPORT_CSS = `
 .dt tr.total { break-before: avoid; page-break-before: avoid; }
 .dt tbody tr:nth-last-child(2) { break-after: avoid; page-break-after: avoid; }
 /* 0211: the report runs in parts — what prints portrait, then a table with more than 7 columns
-   (with the notes and signatures when it ends the report) on its own landscape pages of the same
+   (with the signatures when it ends the report) on its own landscape pages of the same
    paper (the "@page wide" of lib/paper.ts), then portrait again. On a landscape page (the
    report's own, or the one chosen in the print window) nothing changes. */
 html.paper-portrait .part-wide { page: wide; }
@@ -446,14 +437,6 @@ html.paper-portrait .part-wide > .rs:first-child > h2:first-child { margin-top: 
   border-top: 0.75pt solid var(--line); border-bottom: 0.75pt solid var(--line); }
 .dt tbody.tt tr.total > td { border-top: 0; }
 `
-
-/** "How the figures are counted": the report's notes as a small boxed list. */
-const notesHtml = (r: Report) =>
-  r.notes?.lines.length
-    ? `<section class="rp-notes"><div class="rp-notes-h">${esc(r.notes.title)}</div><ul>${r.notes.lines
-        .map((x) => `<li>${esc(x)}</li>`)
-        .join('')}</ul></section>`
-    : ''
 
 /** One headed table. A wide one gets its own landscape pages when the page is portrait: `wide`
  *  on a portrait report; `portrait-wide` on a landscape one, for when the print window turns
@@ -571,11 +554,9 @@ export function reportHtml(report: Report, opts: { autoPrint?: boolean } = {}): 
       html: cash ? sectionHtml(cash, w.total, '', landscape) : '',
       wide: !!cash && isWidePdf(cash),
     },
-    // the notes and signatures stay with a wide table that ends the report (its last page)
+    // the signatures stay with a wide table that ends the report (its last page)
     {
-      html: endsWide
-        ? `<div class="wide-tail">${notesHtml(report)}${signatures}</div>`
-        : notesHtml(report) + signatures,
+      html: endsWide ? `<div class="wide-tail">${signatures}</div>` : signatures,
       wide: endsWide,
     },
   ]
@@ -1008,7 +989,7 @@ export async function buildWorkbook(report: Report): Promise<Workbook> {
   // ---- Summary: key figures (Label | Value | Unit), the summary sentences, the cash count
   const figures = report.figures ?? []
   const cash = report.cashCount?.rows.length ? report.cashCount : null
-  if (figures.length || report.summaryText || cash || report.notes?.lines.length) {
+  if (figures.length || report.summaryText || cash) {
     const ws = newSheet(wb, w.summarySheet, cash ? cash.columns.length : 3)
     sheetHead(ws, report, legalName, at, cash ? cash.columns.length : 3)
     let row: number = EXCEL.headerRow
@@ -1042,17 +1023,6 @@ export async function buildWorkbook(report: Report): Promise<Workbook> {
       cell.value = report.summaryText
       cell.font = { ...EXCEL.font, italic: true }
       row += 2
-    }
-    if (report.notes?.lines.length) {
-      const head = ws.getCell(row, 1)
-      head.value = report.notes.title
-      head.font = { ...EXCEL.headerFont }
-      report.notes.lines.forEach((x, i) => {
-        const cell = ws.getCell(row + 1 + i, 1)
-        cell.value = `• ${x}`
-        cell.font = { ...EXCEL.subFont }
-      })
-      row += report.notes.lines.length + 2
     }
     if (cash) {
       const title = ws.getCell(row, 1)

@@ -146,6 +146,62 @@ export function salaryAnalysis(people: SalaryPerson[]): SalaryAnalysis {
   }
 }
 
+/**
+ * 0264: the days a paper or the analysis covers. `name` is the short word for a title: "2026" for
+ * a whole year, "11/2026" for a month, empty for chosen dates (the period line says them).
+ */
+export interface PayRange {
+  from: string
+  to: string
+  name: string
+}
+export const yearRange = (year: number): PayRange => ({
+  from: `${year}-01-01`,
+  to: `${year}-12-31`,
+  name: String(year),
+})
+/** The month yyyy-mm, from its first to its last day. */
+export function monthRange(month: string): PayRange {
+  const [y, m] = month.split('-').map(Number)
+  const last = new Date(Date.UTC(y!, m!, 0)).getUTCDate()
+  return {
+    from: `${month}-01`,
+    to: `${month}-${String(last).padStart(2, '0')}`,
+    name: `${month.slice(5, 7)}/${month.slice(0, 4)}`,
+  }
+}
+/** The day a pay counts on: the day it was paid, else its pay date. */
+export const payDay = (x: SalaryPeriod) => (x.status === 'paid' ? (x.paidOn ?? x.dueOn) : x.dueOn)
+
+/** The employees with only their pays of the days from..to. */
+export function inRange(people: SalaryPerson[], from: string, to: string): SalaryPerson[] {
+  return people.map((p) => ({
+    ...p,
+    periods: p.periods.filter((x) => payDay(x) >= from && payDay(x) <= to),
+  }))
+}
+
+/**
+ * The employees of several years as one list: each person once (as the latest year has them),
+ * each pay once, in the order of the pay periods. A pay that two years both carry is taken from
+ * the later one.
+ */
+export function mergePeople(years: SalaryPerson[][]): SalaryPerson[] {
+  const people = new Map<string, SalaryPerson>()
+  const pays = new Map<string, Map<string, SalaryPeriod>>()
+  for (const list of years)
+    for (const p of list) {
+      people.set(p.id, p)
+      let mine = pays.get(p.id)
+      if (!mine) pays.set(p.id, (mine = new Map()))
+      for (const x of p.periods) mine.set(x.periodStart, x)
+    }
+  return [...people.values()].map((p) => ({
+    ...p,
+    periods: [...pays.get(p.id)!.values()].sort((a, b) => (a.periodStart < b.periodStart ? -1 : 1)),
+  }))
+}
+
 /** A part of a whole in percent with one decimal (0 when there is no whole). */
 export const shareOf = (part: number, whole: number) =>
   whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0

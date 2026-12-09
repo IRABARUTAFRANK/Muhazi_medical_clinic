@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import {
   AlertTriangle,
   ArrowDownToLine,
@@ -67,6 +67,8 @@ import { usePeriod } from '@/lib/period'
 import { useSession } from '@/store/session'
 import { financeMoneyReport, payrollReport, payslipReport } from '@/lib/reports/build'
 import { salaryHistoryReport, salaryStructureReport } from '@/lib/reports/salary-papers'
+import { PayRangePick } from './pay-range'
+import { usePayRange } from './use-pay-range'
 import { cn } from '@/lib/utils'
 import { CLINIC_PROFILE } from '@mmc/shared'
 
@@ -571,6 +573,13 @@ function SalaryPanel({
   const { data: info } = useClinicInfo()
   const { data: rules } = useDeductions()
   const clinic = info?.profile ?? CLINIC_PROFILE
+  // 0264: the days this employee's papers cover (the year of the tab, a month, chosen dates)
+  const mine = useMemo(() => (person ? [person] : []), [person])
+  const pay = usePayRange(year, mine, who.id)
+  const inDays = useMemo(
+    () => (person ? [pay.people[0] ?? { ...person, periods: [] }] : []),
+    [person, pay.people],
+  )
   // without a salary yet, the form opens straight away
   const [editing, setEditing] = useState(!person)
   const [paying, setPaying] = useState<SalaryPeriod | null>(null)
@@ -687,21 +696,27 @@ function SalaryPanel({
         )}
         {/* 0263: this employee's papers */}
         {person && !editing && (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
+            <PayRangePick r={pay} />
             <Paper label={t('accounts.analysis.papers.history')}>
               <ReportButtons
                 size="sm"
-                build={() => salaryHistoryReport(person, year, clinic, user, t)}
+                build={() =>
+                  pay.loading ? null : salaryHistoryReport(inDays, pay.range, clinic, user, t)
+                }
               />
             </Paper>
             <Paper label={t('accounts.analysis.papers.structure')}>
               <ReportButtons
                 size="sm"
                 build={() =>
-                  salaryStructureReport([person], rules?.rules ?? [], year, clinic, user, t)
+                  pay.loading
+                    ? null
+                    : salaryStructureReport(inDays, rules?.rules ?? [], pay.range, clinic, user, t)
                 }
               />
             </Paper>
+            {pay.error && <span className="text-red text-[13px] font-medium">{pay.error}</span>}
           </div>
         )}
         {editing && (

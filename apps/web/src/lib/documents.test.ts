@@ -553,7 +553,6 @@ describe('management report', () => {
     periodKey: '20261024',
     fileName: 'day-close',
     figures: [{ label: 'Collected', value: 1000, unit: 'RWF' }],
-    notes: { title: 'How the figures are counted', lines: ['All amounts are in RWF.'] },
     sections: [
       {
         name: 'day',
@@ -587,11 +586,12 @@ describe('management report', () => {
     printedAt: at,
   })
 
-  it('prints the key figures as tiles and the notes on how figures are counted', () => {
+  it('prints the key figures as tiles, and no box explaining how figures are counted', () => {
     const html = reportHtml(report(), { autoPrint: false })
     expect(html).toContain('class="tile teal"')
     expect(html).toContain('RWF 1,000')
-    expect(html).toContain('<div class="rp-notes-h">How the figures are counted</div>')
+    expect(html).not.toContain('rp-notes')
+    expect(html).not.toContain('How the figures are counted')
     expect(html).toContain('<tr class="total grand">')
   })
 
@@ -610,6 +610,7 @@ describe('management report', () => {
     expect(ws.headerFooter.oddFooter).toContain('Page &P of &N')
     const summary = wb.getWorksheet('Summary')!
     const texts = summary.getColumn(1).values.map(String)
-    expect(texts).toContain('How the figures are counted')
+    expect(texts).toContain('Collected')
+    expect(texts).not.toContain('How the figures are counted')
   })
 })

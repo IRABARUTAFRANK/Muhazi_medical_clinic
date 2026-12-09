@@ -572,8 +572,6 @@ export function buildReport(o: {
       value: f.value,
       unit: f.unit && f.unit !== 'RWF' ? t(f.unit) : f.unit,
     })),
-    // 0169: no "How the figures are counted" box on the reports any more (the owner's choice)
-    notes: undefined,
     doc: makeDocLabels(t),
     words: {
       reportNo: t('report.reportNo'),

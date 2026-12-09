@@ -11,7 +11,13 @@
  * kept in memory for the session.
  */
 import { useEffect } from 'react'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { formatRwf } from '@mmc/shared'
 import { supabase } from '@/lib/supabase'
 import { useSession } from '@/store/session'
@@ -1561,6 +1567,26 @@ export function useSalaryOverview(year: number, enabled = true) {
     queryKey: [...KEY, 'salaries', year],
     enabled,
     queryFn: () => fetchSalaryOverview(year),
+  })
+}
+
+/**
+ * 0264: the salaries of several years at once (a payment history over chosen dates can cross a
+ * year): the same reads as useSalaryOverview, so a year already on the screen is not read again.
+ * `data` is set once every year has answered.
+ */
+export function useSalaryOverviews(years: number[], enabled = true) {
+  return useQueries({
+    queries: years.map((year) => ({
+      queryKey: [...KEY, 'salaries', year],
+      enabled,
+      queryFn: () => fetchSalaryOverview(year),
+    })),
+    combine: (results) => ({
+      data: results.every((r) => r.data) ? results.map((r) => r.data!) : null,
+      error: results.find((r) => r.error)?.error ?? null,
+      loading: enabled && results.some((r) => r.isPending),
+    }),
   })
 }
 

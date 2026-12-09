@@ -4,7 +4,6 @@ import {
   rateWords,
   type DeductionRule,
   type PayslipLine,
-  type SalaryOverview,
   type SalaryPeriod,
   type SalaryPerson,
 } from '@/lib/api/accounts'
@@ -18,13 +17,16 @@ import {
   structurePeriod,
   takenColumns,
   takenFor,
+  type PayRange,
 } from '@/lib/salary-analysis'
-import { common, notesOf, periodKeyOf, periodOf, stem } from './build'
+import { common, periodKeyOf, periodOf, stem } from './build'
 
 /**
  * 0263: the papers of the Salaries tab, for one employee or for all — the payment history of an
  * employee, how a salary is made up, and the analysis of a year. Each is a Report: the same
  * buttons print it as a PDF or save it as an Excel workbook.
+ * 0264: each covers the days asked for (a year, a month, chosen dates): the caller hands over the
+ * employees with the pays of those days only, and the days themselves.
  */
 
 type TFn = (key: string, opts?: Record<string, unknown>) => string
@@ -35,12 +37,13 @@ const slug = (name: string) => name.trim().replace(/\s+/g, '-').toLowerCase()
 const lineName = (t: TFn, l: { code: string | null; name: string }) =>
   l.code ? t(`accounts.deductions.builtinNames.${l.code}`, { defaultValue: l.name }) : l.name
 const roleWord = (t: TFn, role: string) => t(`staff.roles.${role}`, { defaultValue: role })
-const yearOf = (year: number) => ({ from: `${year}-01-01`, to: `${year}-12-31` })
+/** A title whose year may be empty ("Salary analysis  · Name" → "Salary analysis · Name"). */
+const tidy = (title: string) =>
+  title
+    .replace(/\s+/g, ' ')
+    .replace(/^ · | · $/g, '')
+    .trim()
 const money = (label: string): ReportColumn => ({ label, kind: 'money' })
-const notes = (t: TFn, ...keys: string[]) => {
-  const n = notesOf(t)
-  return { title: n.title, lines: [...n.lines, ...keys.map((k) => t(`${R}.notes.${k}`))] }
-}
 const who = (t: TFn, p: SalaryPerson) =>
   [p.name, `(${[roleWord(t, p.role), p.staffId].filter(Boolean).join(' ')})`].join(' ')
 
@@ -81,22 +84,32 @@ const byDeductionTable = (
   totals: [2, 3, 4],
 })
 
-/** One employee's salaries paid in a year, pay by pay, with what was taken from each. */
+/**
+ * The salaries paid in the days asked for, pay by pay, with what was taken from each: of one
+ * employee, or of all (then each line says whose pay it is).
+ */
 export function salaryHistoryReport(
-  p: SalaryPerson,
-  year: number,
+  people: SalaryPerson[],
+  range: PayRange,
   clinic: ClinicProfile,
   user: StaffUser,
   t: TFn,
 ): Report {
   const base = common(t, clinic, user)
-  const { from, to } = yearOf(year)
-  const a = salaryAnalysis([p])
-  const paid = paidPeriods(p)
-  const cols = takenColumns(paid)
+  const { from, to } = range
+  const one = people.length === 1 ? people[0]! : null
+  const a = salaryAnalysis(people)
+  const paid = people
+    .flatMap((p) => paidPeriods(p).map((x) => ({ p, x })))
+    .sort((m, n) => ((m.x.paidOn ?? m.x.dueOn) < (n.x.paidOn ?? n.x.dueOn) ? -1 : 1))
+  const cols = takenColumns(paid.map((v) => v.x))
   // the amount handed over is its own column only when one differs from the net
-  const other = paid.some((x) => x.paidAmount != null && x.paidAmount !== x.net)
+  const other = paid.some(({ x }) => x.paidAmount != null && x.paidAmount !== x.net)
+  const whose: ReportColumn[] = one
+    ? []
+    : [{ label: t('accounts.salaries.cols.employee'), pdfWidth: '15%' }]
   const columns: ReportColumn[] = [
+    ...whose,
     { label: t(`${R}.periodStart`), kind: 'date' },
     { label: t(`${R}.periodEnd`), kind: 'date' },
     { label: t('accounts.salaries.paidOn'), kind: 'date' },
@@ -109,7 +122,8 @@ export function salaryHistoryReport(
     { label: t('report.cols.reference'), under: true },
     { label: t('report.cols.by') },
   ]
-  const rows: Cell[][] = paid.map((x) => [
+  const rows: Cell[][] = paid.map(({ p, x }) => [
+    ...(one ? [] : [p.name]),
     x.periodStart,
     x.periodEnd,
     x.paidOn,
@@ -123,12 +137,15 @@ export function salaryHistoryReport(
     x.paidBy,
   ])
   const moneyCols = columns.flatMap((c, i) => (c.kind === 'money' ? [i] : []))
-  const waiting = p.periods.filter((x) => x.status !== 'paid')
+  const waiting = people.flatMap((p) =>
+    p.periods.filter((x) => x.status !== 'paid').map((x) => ({ p, x })),
+  )
   const tables: ReportTable[] = [{ title: t(`${R}.paidTable`), columns, rows, totals: moneyCols }]
   if (waiting.length > 0)
     tables.push({
       title: t(`${R}.notPaidTable`),
       columns: [
+        ...whose,
         { label: t(`${R}.periodStart`), kind: 'date' },
         { label: t(`${R}.periodEnd`), kind: 'date' },
         { label: t('accounts.salaries.cols.dueOn'), kind: 'date' },
@@ -137,7 +154,8 @@ export function salaryHistoryReport(
         { label: t('accounts.salaries.cols.status'), nowrap: true },
         { label: t('accounts.salaries.reason') },
       ],
-      rows: waiting.map((x) => [
+      rows: waiting.map(({ p, x }) => [
+        ...(one ? [] : [p.name]),
         x.periodStart,
         x.periodEnd,
         x.dueOn,
@@ -150,20 +168,27 @@ export function salaryHistoryReport(
   if (a.byDeduction.length > 0) tables.push(byDeductionTable(t, a.byDeduction))
   return {
     ...base,
-    title: t(`${R}.historyTitle`, { name: p.name }),
+    title: t(`${R}.historyTitle`, { name: one ? one.name : t(`${K}.all`) }),
     period: periodOf(from, to, t),
     code: 'SPH',
     periodKey: periodKeyOf(from, to),
-    fileName: stem(`salary-history-${slug(p.name)}`, from, to),
+    fileName: stem(one ? `salary-history-${slug(one.name)}` : 'salary-history', from, to),
     figures: sixFigures(t, a.totals, a.toPay),
-    summaryText: t(`${R}.historySummary`, {
-      who: who(t, p),
-      salary: formatRwf(Math.round(p.amount)),
-      interval: intervalWords(t, p.intervalKind, p.customEvery, p.customUnit),
-      from: docDate(p.anchorOn),
-      count: a.totals.periods,
-    }),
-    notes: notes(t, 'paidMonth', 'takenAdded'),
+    summaryText: one
+      ? t(`${R}.historySummary`, {
+          who: who(t, one),
+          salary: formatRwf(Math.round(one.amount)),
+          interval: intervalWords(t, one.intervalKind, one.customEvery, one.customUnit),
+          from: docDate(one.anchorOn),
+          count: a.totals.periods,
+        })
+      : t(`${R}.analysisSummary`, {
+          count: a.totals.periods,
+          gross: formatRwf(Math.round(a.totals.gross)),
+          taken: formatRwf(Math.round(a.totals.taken)),
+          net: formatRwf(Math.round(a.totals.paid)),
+          clinic: formatRwf(Math.round(a.totals.clinic)),
+        }),
     orientation: 'landscape',
     sections: [{ name: t(`${K}.papers.history`), tables }],
   }
@@ -186,17 +211,18 @@ const howCounted = (t: TFn, l: PayslipLine, rules: DeductionRule[], on: string) 
 /**
  * How a salary is made up: for one employee the lines of the pay with how each is counted; for
  * all, one line per employee. `rules` (the deductions of the Rules tab) may still be loading.
+ * With the pays of chosen days only, the pay shown is one of those days.
  */
 export function salaryStructureReport(
   people: SalaryPerson[],
   rules: DeductionRule[],
-  year: number,
+  range: PayRange,
   clinic: ClinicProfile,
   user: StaffUser,
   t: TFn,
 ): Report {
   const base = common(t, clinic, user)
-  const { from, to } = yearOf(year)
+  const { from, to } = range
   const withPay = people
     .map((p) => ({ p, x: structurePeriod(p) }))
     .filter((v): v is { p: SalaryPerson; x: SalaryPeriod } => v.x != null)
@@ -246,7 +272,6 @@ export function salaryStructureReport(
         paye: t(`accounts.salaries.payeModes.${p.payeMode}`),
         date: docDate(x.dueOn),
       }),
-      notes: notes(t, 'takenAdded', 'cost', 'rulesOfDate'),
       sections: [
         {
           name: t(`${K}.papers.structure`),
@@ -288,7 +313,6 @@ export function salaryStructureReport(
   const tables: ReportTable[] = [
     {
       title: t(`${R}.structureTable`),
-      note: t(`${R}.structureNote`),
       columns,
       rows: withPay.map(({ p, x }) => [
         p.name,
@@ -335,23 +359,26 @@ export function salaryStructureReport(
     title: t(`${R}.structureTitle`),
     fileName: stem('salary-structure', from, to),
     summaryText: t(`${R}.structureSummary`, { count: withPay.length }),
-    notes: notes(t, 'takenAdded', 'cost', 'rulesOfDate', ...(sameRhythm ? [] : ['noTotals'])),
     orientation: 'landscape',
     sections: [{ name: t(`${K}.papers.structure`), tables }],
   }
 }
 
-/** The salaries paid in a year added up: by month, by deduction and, for all, by employee. */
+/**
+ * The salaries paid in the days asked for added up: by month, by deduction and, for all, by
+ * employee. `person`: the analysis of that employee alone.
+ */
 export function salaryAnalysisReport(
-  o: SalaryOverview,
+  people: SalaryPerson[],
   person: SalaryPerson | null,
+  range: PayRange,
   clinic: ClinicProfile,
   user: StaffUser,
   t: TFn,
 ): Report {
   const base = common(t, clinic, user)
-  const { from, to } = yearOf(o.year)
-  const a = salaryAnalysis(person ? [person] : o.people)
+  const { from, to } = range
+  const a = salaryAnalysis(person ? [person] : people)
   const tables: ReportTable[] = [
     {
       title: t(`${K}.byMonth`),
@@ -408,9 +435,11 @@ export function salaryAnalysisReport(
     })
   return {
     ...base,
-    title: person
-      ? t(`${R}.analysisTitleOne`, { year: o.year, name: person.name })
-      : t(`${R}.analysisTitle`, { year: o.year }),
+    title: tidy(
+      person
+        ? t(`${R}.analysisTitleOne`, { year: range.name, name: person.name })
+        : t(`${R}.analysisTitle`, { year: range.name }),
+    ),
     period: periodOf(from, to, t),
     code: 'SAN',
     periodKey: periodKeyOf(from, to),
@@ -423,7 +452,6 @@ export function salaryAnalysisReport(
       net: formatRwf(Math.round(a.totals.paid)),
       clinic: formatRwf(Math.round(a.totals.clinic)),
     }),
-    notes: notes(t, 'paidMonth', 'takenAdded', 'cost'),
     orientation: 'landscape',
     sections: [{ name: t(`${K}.papers.analysis`), tables }],
   }

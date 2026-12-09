@@ -12265,7 +12265,7 @@
       "payslipTitle": "Urupapuro rw’umushahara · {{name}}",
       "payslipSummary": "{{name}} ({{role}} {{staffId}}) · itariki yo guhemba {{due}} · {{status}} {{paid}}",
       "historyTitle": "Amateka y’ubwishyu bw’umushahara · {{name}}",
-      "historySummary": "{{who}} · umushahara {{salary}}, {{interval}} · ubarwa guhera ku wa {{from}} · imishahara yishyuwe mu mwaka: {{count}}.",
+      "historySummary": "{{who}} · umushahara {{salary}}, {{interval}} · ubarwa guhera ku wa {{from}} · imishahara yishyuwe muri iki gihe: {{count}}.",
       "paidTable": "Imishahara yishyuwe",
       "notPaidTable": "Itarishyurwa",
       "structureTitle": "Imiterere y’imishahara",
@@ -12654,7 +12654,7 @@
       "cost": "Icyo kiliniki itanga cyose",
       "toPay": "Ibisigaye kwishyurwa",
       "how": "Imishahara yishyuwe gusa, mu kwezi yishyuwemo. Icyo kiliniki itanga cyose = mbumbe + ibyo kiliniki yongeraho.",
-      "none": "Nta mushahara urishyurwa muri {{year}}.",
+      "none": "Nta mushahara wishyuwe muri iki gihe.",
       "byMonth": "Ukwezi ku kundi",
       "byDeduction": "Ku gikurwaho",
       "byEmployee": "Ku mukozi",
@@ -12665,6 +12665,12 @@
         "analysis": "Isesengura",
         "structure": "Imiterere y’umushahara",
         "history": "Amateka y’ubwishyu"
+      },
+      "period": "Igihe",
+      "periodKinds": {
+        "year": "Umwaka wa {{year}}",
+        "month": "Ukwezi kumwe",
+        "dates": "Amatariki wihitiyemo"
       }
     }
   },

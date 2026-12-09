@@ -10,12 +10,17 @@ import {
   salaryStructureReport,
 } from '@/lib/reports/salary-papers'
 import {
+  inRange,
+  mergePeople,
+  monthRange,
   paidPeriods,
+  payDay,
   salaryAnalysis,
   shareOf,
   structurePeriod,
   takenColumns,
   takenFor,
+  yearRange,
 } from './salary-analysis'
 
 const line = (code: string, employee: number, employer: number, own = false): PayslipLine => ({
@@ -199,10 +204,10 @@ describe('the salaries of a year added up (0263)', () => {
 })
 
 describe('the salary papers (0263)', () => {
-  const overview = { year: 2026, people: [A, B], withoutSalary: [], today: '2026-04-10' }
+  const Y = yearRange(2026)
 
   it('payment history of one employee: the pays paid, what waits, the deductions', () => {
-    const r = salaryHistoryReport(A, 2026, CLINIC_PROFILE, user, t)
+    const r = salaryHistoryReport([A], Y, CLINIC_PROFILE, user, t)
     expect(r.code).toBe('SPH')
     expect(r.orientation).toBe('landscape')
     const [paid, waiting, byDeduction] = r.sections[0]!.tables
@@ -229,14 +234,14 @@ describe('the salary papers (0263)', () => {
   })
 
   it('without another amount handed over, the history has no "amount paid" column', () => {
-    const r = salaryHistoryReport(B, 2026, CLINIC_PROFILE, user, t)
+    const r = salaryHistoryReport([B], Y, CLINIC_PROFILE, user, t)
     const labels = r.sections[0]!.tables[0]!.columns.map((c) => c.label)
     expect(labels).not.toContain('accounts.salaries.paidAmount')
     expect(r.sections[0]!.tables[1]!.title).toBe('accounts.report.notPaidTable')
   })
 
   it('salary structure of one employee: each line with how it is counted', () => {
-    const r = salaryStructureReport([A], RULES, 2026, CLINIC_PROFILE, user, t)
+    const r = salaryStructureReport([A], RULES, Y, CLINIC_PROFILE, user, t)
     expect(r.code).toBe('SST')
     const rows = r.sections[0]!.tables[0]!.rows
     expect(rows[0]).toEqual(['accounts.analysis.gross', '', '', 300000, null])
@@ -248,21 +253,20 @@ describe('the salary papers (0263)', () => {
   })
 
   it('salary structure of all: one line each, totals only at the same interval', () => {
-    const same = salaryStructureReport([A, B], RULES, 2026, CLINIC_PROFILE, user, t)
+    const same = salaryStructureReport([A, B], RULES, Y, CLINIC_PROFILE, user, t)
     const first = same.sections[0]!.tables[0]!
     expect(first.rows).toHaveLength(2)
     expect(first.totals?.length).toBeGreaterThan(0)
     expect(same.sections[0]!.tables[1]!.rows).toHaveLength(3)
     const weekly = person('6', [period('01', 'due')], { intervalKind: 'weekly' })
-    const mixed = salaryStructureReport([A, weekly], [], 2026, CLINIC_PROFILE, user, t)
+    const mixed = salaryStructureReport([A, weekly], [], Y, CLINIC_PROFILE, user, t)
     expect(mixed.sections[0]!.tables[0]!.totals).toBeUndefined()
-    expect(mixed.notes!.lines).toContain('accounts.report.notes.noTotals')
     // the rules still loading: the paper comes without their table
     expect(mixed.sections[0]!.tables).toHaveLength(1)
   })
 
   it('analysis: by month, by deduction and by employee for all; no employee table for one', () => {
-    const all = salaryAnalysisReport(overview, null, CLINIC_PROFILE, user, t)
+    const all = salaryAnalysisReport([A, B], null, Y, CLINIC_PROFILE, user, t)
     expect(all.sections[0]!.tables.map((x) => x.title)).toEqual([
       'accounts.analysis.byMonth',
       'accounts.analysis.byDeduction',
@@ -277,7 +281,7 @@ describe('the salary papers (0263)', () => {
       49800,
       649800,
     ])
-    const one = salaryAnalysisReport(overview, B, CLINIC_PROFILE, user, t)
+    const one = salaryAnalysisReport([A, B], B, Y, CLINIC_PROFILE, user, t)
     expect(one.sections[0]!.tables).toHaveLength(2)
     expect(one.title).toBe('accounts.report.analysisTitleOne')
   })
@@ -285,9 +289,10 @@ describe('the salary papers (0263)', () => {
   it('every word of the papers and of the panel exists in the three languages', () => {
     const keys = [
       ...Object.keys(en.accounts.analysis)
-        .filter((k) => k !== 'papers')
+        .filter((k) => k !== 'papers' && k !== 'periodKinds')
         .map((k) => `analysis.${k}`),
       ...Object.keys(en.accounts.analysis.papers).map((k) => `analysis.papers.${k}`),
+      ...Object.keys(en.accounts.analysis.periodKinds).map((k) => `analysis.periodKinds.${k}`),
       ...[
         'historyTitle',
         'historySummary',
@@ -298,7 +303,6 @@ describe('the salary papers (0263)', () => {
         'structureSummary',
         'structureSummaryOne',
         'structureTable',
-        'structureNote',
         'rulesTable',
         'howCounted',
         'line',
@@ -307,11 +311,88 @@ describe('the salary papers (0263)', () => {
         'analysisTitleOne',
         'analysisSummary',
       ].map((k) => `report.${k}`),
-      ...Object.keys(en.accounts.report.notes).map((k) => `report.notes.${k}`),
     ]
     const at = (o: unknown, path: string) =>
       path.split('.').reduce<unknown>((v, k) => (v as Record<string, unknown> | undefined)?.[k], o)
     for (const lang of [en, fr, rw])
       for (const k of keys) expect(typeof at(lang.accounts, k), k).toBe('string')
+  })
+})
+
+describe('the days a salary paper covers (0264)', () => {
+  it('a year and a month as days, with their short word', () => {
+    expect(yearRange(2026)).toEqual({ from: '2026-01-01', to: '2026-12-31', name: '2026' })
+    expect(monthRange('2026-02')).toEqual({ from: '2026-02-01', to: '2026-02-28', name: '02/2026' })
+    expect(monthRange('2028-02').to).toBe('2028-02-29')
+    expect(monthRange('2026-12').to).toBe('2026-12-31')
+  })
+
+  it('a pay counts on the day it was paid, else on its pay date', () => {
+    expect(payDay(period('01', 'paid', { paidOn: '2026-02-03' }))).toBe('2026-02-03')
+    expect(payDay(period('03', 'overdue'))).toBe('2026-03-28')
+  })
+
+  it('keeps the pays of the days asked for only, and the employee even with none', () => {
+    const [a, b] = inRange([A, B], '2026-02-01', '2026-03-31')
+    // February paid, March overdue; January, April and May are outside
+    expect(a!.periods.map((x) => x.periodStart)).toEqual(['2026-02-01', '2026-03-01'])
+    expect(b!.periods.map((x) => x.status)).toEqual(['due'])
+    const [none] = inRange([B], '2027-01-01', '2027-01-31')
+    expect(none!.periods).toEqual([])
+    expect(none!.name).toBe(B.name)
+  })
+
+  it('several years as one list: each person once, each pay once', () => {
+    const before = person('2', [period('01', 'due')], { amount: 250000 })
+    const left = person('9', [period('01', 'paid')])
+    const merged = mergePeople([
+      [left, before],
+      [A, B],
+    ])
+    expect(merged.map((p) => p.id).sort()).toEqual(['1', '2', '9'])
+    const b = merged.find((p) => p.id === '2')!
+    // the later year's person and the later year's copy of the January pay
+    expect(b.amount).toBe(B.amount)
+    expect(b.periods.map((x) => x.status)).toEqual(['paid', 'due'])
+  })
+
+  it('payment history of one month: what was paid in it and what was due in it', () => {
+    // February: nothing (its pay was handed over in March)
+    const feb = monthRange('2026-02')
+    const none = salaryHistoryReport(inRange([A], feb.from, feb.to), feb, CLINIC_PROFILE, user, t)
+    expect(none.sections[0]!.tables[0]!.rows).toHaveLength(0)
+    expect(none.figures!.map((f) => f.value)).toEqual([0, 0, 0, 0, 0, 0])
+    // March: the February pay, handed over on 3 March, and the March pay, overdue
+    const mar = monthRange('2026-03')
+    const r = salaryHistoryReport(inRange([A], mar.from, mar.to), mar, CLINIC_PROFILE, user, t)
+    const [paid, waiting] = r.sections[0]!.tables
+    expect(paid!.rows).toHaveLength(1)
+    expect(paid!.rows[0]![0]).toBe('2026-02-01')
+    expect(waiting!.title).toBe('accounts.report.notPaidTable')
+    expect(waiting!.rows).toHaveLength(1)
+    expect(r.periodKey).toContain('20260301')
+  })
+
+  it('payment history of all employees: each line says whose pay it is', () => {
+    const r = salaryHistoryReport([A, B], yearRange(2026), CLINIC_PROFILE, user, t)
+    const [paid, waiting] = r.sections[0]!.tables
+    expect(paid!.columns[0]!.label).toBe('accounts.salaries.cols.employee')
+    expect(paid!.rows).toHaveLength(3)
+    expect(paid!.rows.map((row) => row[0])).toEqual([A.name, B.name, A.name])
+    expect(waiting!.columns[0]!.label).toBe('accounts.salaries.cols.employee')
+    expect(waiting!.rows).toHaveLength(4)
+    expect(r.title).toBe('accounts.report.historyTitle')
+  })
+
+  it('no paper carries a box explaining how the figures are counted', () => {
+    const Y = yearRange(2026)
+    for (const r of [
+      salaryHistoryReport([A], Y, CLINIC_PROFILE, user, t),
+      salaryStructureReport([A, B], RULES, Y, CLINIC_PROFILE, user, t),
+      salaryAnalysisReport([A, B], null, Y, CLINIC_PROFILE, user, t),
+    ]) {
+      expect('notes' in r).toBe(false)
+      expect(r.sections.flatMap((s) => s.tables).every((x) => !x.note)).toBe(true)
+    }
   })
 })

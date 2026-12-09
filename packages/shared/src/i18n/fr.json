@@ -12256,7 +12256,7 @@
       "payslipTitle": "Fiche de paie · {{name}}",
       "payslipSummary": "{{name}} ({{role}} {{staffId}}) · date de paie {{due}} · {{status}} {{paid}}",
       "historyTitle": "Historique des paiements de salaire · {{name}}",
-      "historySummary": "{{who}} · salaire {{salary}}, {{interval}} · compte depuis le {{from}} · salaires payés dans l’année : {{count}}.",
+      "historySummary": "{{who}} · salaire {{salary}}, {{interval}} · compte depuis le {{from}} · salaires payés sur la période : {{count}}.",
       "paidTable": "Salaires payés",
       "notPaidTable": "Non payés",
       "structureTitle": "Structure des salaires",
@@ -12645,7 +12645,7 @@
       "cost": "Coût pour la clinique",
       "toPay": "Reste à payer",
       "how": "Salaires payés seulement, au mois du paiement. Coût pour la clinique = brut + ce que la clinique ajoute.",
-      "none": "Aucun salaire payé en {{year}} pour l’instant.",
+      "none": "Aucun salaire payé sur cette période.",
       "byMonth": "Mois par mois",
       "byDeduction": "Par retenue",
       "byEmployee": "Par employé",
@@ -12656,6 +12656,12 @@
         "analysis": "Analyse",
         "structure": "Structure du salaire",
         "history": "Historique des paiements"
+      },
+      "period": "Période",
+      "periodKinds": {
+        "year": "L’année {{year}}",
+        "month": "Un mois",
+        "dates": "Dates choisies"
       }
     }
   },

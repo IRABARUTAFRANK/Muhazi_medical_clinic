@@ -5,9 +5,9 @@ import { CLINIC_PROFILE, formatRwf, type StaffUser } from '@mmc/shared'
 import { Empty, Kpi, Panel } from '@/components/dash/kit'
 import { tableCell, tableHead, tableRow } from '@/components/dash/kit-style'
 import { ReportButtons } from '@/components/dash/report-buttons'
+import { Loading } from '@/components/ui/busy'
 import { deductionName, useDeductions, type SalaryOverview } from '@/lib/api/accounts'
 import { useClinicInfo } from '@/lib/api/public'
-import { payrollReport } from '@/lib/reports/build'
 import {
   salaryAnalysisReport,
   salaryHistoryReport,
@@ -16,6 +16,8 @@ import {
 import { salaryAnalysis, shareOf, type PayTotals } from '@/lib/salary-analysis'
 import { cn } from '@/lib/utils'
 import { figureAmount, figureLabel } from './accounts-tabs'
+import { PayRangePick } from './pay-range'
+import { usePayRange } from './use-pay-range'
 
 /** A paper with its two buttons, under its name. */
 export function Paper({ label, children }: { label: string; children: ReactNode }) {
@@ -35,6 +37,7 @@ const amounts = (x: PayTotals) => [x.gross, x.taken, x.paid, x.clinic, x.cost]
  * 0263: the salaries of the year added up and their papers, for all employees or for one —
  * the figures, month by month, by deduction and by employee; the analysis, the salary
  * structure and the payment history as a PDF or an Excel workbook.
+ * 0264: for the year of the tab, one month, or chosen dates ("Period").
  */
 export function SalaryAnalysisPanel({
   i,
@@ -49,8 +52,20 @@ export function SalaryAnalysisPanel({
   const { data: info } = useClinicInfo()
   const { data: rules } = useDeductions()
   const [whoId, setWhoId] = useState('')
-  const person = data.people.find((p) => p.id === whoId) ?? null
-  const a = useMemo(() => salaryAnalysis(person ? [person] : data.people), [person, data.people])
+  const pay = usePayRange(data.year, data.people)
+  // "For": the employees of the tab's year, and those a month or dates of another year bring
+  const choices = useMemo(() => {
+    const known = new Set(data.people.map((p) => p.id))
+    return [...data.people, ...pay.people.filter((p) => !known.has(p.id))]
+  }, [data.people, pay.people])
+  const person = useMemo(() => {
+    const chosen = choices.find((p) => p.id === whoId)
+    if (!chosen) return null
+    // with no pay in the days asked for, the employee stays chosen, with nothing to add up
+    return pay.people.find((p) => p.id === whoId) ?? { ...chosen, periods: [] }
+  }, [choices, pay.people, whoId])
+  const a = useMemo(() => salaryAnalysis(person ? [person] : pay.people), [person, pay.people])
+  const shown = person ? [person] : pay.people
   const clinic = info?.profile ?? CLINIC_PROFILE
   const month = (m: string) => `${m.slice(5, 7)}/${m.slice(0, 4)}`
   const totalRow = (label: string, x: PayTotals, count = true) => (
@@ -69,7 +84,7 @@ export function SalaryAnalysisPanel({
       i={i}
       icon={BarChart3}
       tint="teal"
-      title={t('accounts.analysis.title', { year: data.year })}
+      title={t('accounts.analysis.title', { year: pay.label })}
     >
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -83,31 +98,31 @@ export function SalaryAnalysisPanel({
               className="border-border bg-surface text-ink h-9 max-w-full min-w-0 rounded-md border px-2 text-[14px] font-medium"
             >
               <option value="">{t('accounts.analysis.all')}</option>
-              {data.people.map((p) => (
+              {choices.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
             </select>
           </label>
+          <PayRangePick r={pay} />
           <Paper label={t('accounts.analysis.papers.analysis')}>
             <ReportButtons
               size="sm"
-              build={() => salaryAnalysisReport(data, person, clinic, user, t)}
+              build={() =>
+                pay.loading
+                  ? null
+                  : salaryAnalysisReport(pay.people, person, pay.range, clinic, user, t)
+              }
             />
           </Paper>
           <Paper label={t('accounts.analysis.papers.structure')}>
             <ReportButtons
               size="sm"
               build={() =>
-                salaryStructureReport(
-                  person ? [person] : data.people,
-                  rules?.rules ?? [],
-                  data.year,
-                  clinic,
-                  user,
-                  t,
-                )
+                pay.loading
+                  ? null
+                  : salaryStructureReport(shown, rules?.rules ?? [], pay.range, clinic, user, t)
               }
             />
           </Paper>
@@ -115,14 +130,19 @@ export function SalaryAnalysisPanel({
             <ReportButtons
               size="sm"
               build={() =>
-                person
-                  ? salaryHistoryReport(person, data.year, clinic, user, t)
-                  : payrollReport(data, clinic, user, t)
+                pay.loading ? null : salaryHistoryReport(shown, pay.range, clinic, user, t)
               }
             />
           </Paper>
         </div>
-        <div className="pc:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] grid grid-cols-2 gap-3">
+        {pay.error && <p className="text-red m-0 text-[14px] font-medium">{pay.error}</p>}
+        {pay.loading && <Loading block />}
+        <div
+          className={cn(
+            'pc:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] grid grid-cols-2 gap-3',
+            pay.loading && 'hidden',
+          )}
+        >
           <Kpi
             i={0}
             icon={Coins}
@@ -173,8 +193,8 @@ export function SalaryAnalysisPanel({
           />
         </div>
         <p className="text-ink-3 m-0 text-[13px]">{t('accounts.analysis.how')}</p>
-        {a.totals.periods === 0 ? (
-          <Empty icon={BarChart3}>{t('accounts.analysis.none', { year: data.year })}</Empty>
+        {pay.loading ? null : a.totals.periods === 0 ? (
+          <Empty icon={BarChart3}>{t('accounts.analysis.none')}</Empty>
         ) : (
           <>
             <section className="flex min-w-0 flex-col gap-1">
