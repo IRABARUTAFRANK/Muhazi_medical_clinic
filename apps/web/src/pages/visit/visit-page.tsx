@@ -31,6 +31,7 @@ import {
   IncomingReferralButton,
   IncomingReferralLine,
 } from '@/components/clinical/incoming-referral'
+import { MaternityButton, MaternityCard } from '@/components/maternity/visit-maternity'
 import { visitKnows } from '@/lib/transfer-prefill'
 import { NextPatientPanel } from '@/components/clinical/next-patient-panel'
 import { OpenFileLink } from '@/components/clinical/file-panel'
@@ -510,6 +511,17 @@ export function VisitPage({
                   </Chip>
                 )}
                 {!closed && (
+                  <MaternityButton
+                    encounterId={encounterId}
+                    patient={{ ...header, doc: clinical?.patient }}
+                    user={user}
+                    onDone={(m) => {
+                      setActionError(null)
+                      setDone(m)
+                    }}
+                  />
+                )}
+                {!closed && (
                   <IncomingReferralButton
                     encounterId={encounterId}
                     patient={{ ...header, doc: clinical?.patient }}
@@ -644,6 +656,18 @@ export function VisitPage({
             )}
             {/* where the patient is in the visit: start → each desk → treatment → payment → left */}
             <VisitTrack encounterId={encounterId} />
+            {/* 0265: maternity: the pregnancy followed, the birth of this visit and its babies, the
+                visits after birth */}
+            <MaternityCard
+              encounterId={encounterId}
+              patient={{ ...header, doc: clinical?.patient }}
+              user={user}
+              closed={closed}
+              onDone={(m) => {
+                setActionError(null)
+                setDone(m)
+              }}
+            />
             {/* 0262: the patient came with another facility's transfer form: who sent them, and the
                 clinic's answer to write and send back */}
             <IncomingReferralLine

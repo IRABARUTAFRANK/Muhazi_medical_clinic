@@ -149,7 +149,8 @@
     "priceLists": "Price lists & insurers",
     "finance": "Finance",
     "patientsInBeds": "Patients in beds",
-    "labCatalogue": "Laboratory Test Directory"
+    "labCatalogue": "Laboratory Test Directory",
+    "maternity": "Maternity"
   },
   "roles": {
     "receptionist": "Receptionist",
@@ -5342,7 +5343,8 @@
         "reportsFinance": "read the finance reports",
         "ordersUnlisted": "order an exam that is on none of the clinic’s lists",
         "labPrintResult": "print a test result",
-        "visitTransfer": "transfer a patient to another facility"
+        "visitTransfer": "transfer a patient to another facility",
+        "maternityWrite": "record a pregnancy, a birth or a newborn"
       }
     },
     "f": {
@@ -5413,6 +5415,10 @@
       "visit.transfer": {
         "name": "Transfer a patient to another facility",
         "hint": "Write the transfer note of a patient sent to a hospital or another facility, print it to sign, and close the visit. The doctors at first; never reception, the cashier or the administrator."
+      },
+      "maternity.write": {
+        "name": "Record a pregnancy, a birth and a newborn",
+        "hint": "Follow a pregnancy, admit a woman for the birth, write the labour, the birth and each baby, the checks after the birth, and print the birth paper. The midwives, the nurses and the doctors at first; never reception, the cashier or the administrator."
       }
     },
     "desks": {
@@ -9113,7 +9119,20 @@
     "1ce0cb28": "Not allowed: a referral received is recorded by reception or by who treats the patient.",
     "b5aee432": "This visit already has a referral recorded.",
     "bcd693ac": "Say which facility sent the patient.",
-    "437f43c1": "Referral not found."
+    "437f43c1": "Referral not found.",
+    "1142e768": "Pregnancies and births are recorded by those the manager allowed.",
+    "66ee9b1d": "The date of the last period is not possible for a pregnancy followed now.",
+    "f2dcc161": "A figure is outside what is possible: {{p1}}.",
+    "0f71d1e3": "A part of the maternity record cannot be kept.",
+    "14152a41": "A figure is not a number: {{p1}}.",
+    "fad1ec92": "This woman already has a pregnancy being followed.",
+    "deb4458c": "A date of the maternity record is not a date.",
+    "8cece685": "Say how the mother or the baby leaves.",
+    "5de6d739": "This visit already has a birth record.",
+    "57dee544": "Say when and how the baby was born.",
+    "5d68efa1": "The time of birth is in the future.",
+    "f36e4b17": "Nothing is written on this line.",
+    "b6e3e60d": "The maternity record was not found."
   },
   "panel": {
     "close": "Close",
@@ -10905,6 +10924,133 @@
         "figNoAnswer": "Without feedback yet",
         "gFacility": "By facility that referred",
         "note": "One row per referral typed in during the period. The reason shows only to those who read the clinical record."
+      }
+    },
+    "mat": {
+      "babies": {
+        "title": "Babies born at the clinic",
+        "description": "One row per baby: birth, weight, score, mother, who assisted, vaccines, how the baby left."
+      },
+      "births": {
+        "title": "Births",
+        "description": "One row per birth: the mother, the way of birth, the babies, what happened, how she left."
+      },
+      "contacts": {
+        "title": "Pregnancy follow-up",
+        "description": "One row per pregnancy contact: weeks, weight, blood pressure, danger signs, next contact."
+      },
+      "followUp": {
+        "title": "Babies to see again",
+        "description": "The three visits after birth of each baby: done, due or late, with the mother’s phone."
+      },
+      "count": {
+        "babies": "Babies",
+        "births": "Births",
+        "contacts": "Contacts"
+      },
+      "unit": {
+        "g": "g"
+      },
+      "c": {
+        "babyNo": "Baby no.",
+        "bornAt": "Born",
+        "baby": "Baby",
+        "sex": "Sex",
+        "state": "At birth",
+        "weight": "Weight (g)",
+        "length": "Length (cm)",
+        "head": "Head (cm)",
+        "apgar1": "Score 1 min",
+        "apgar5": "Score 5 min",
+        "apgar10": "Score 10 min",
+        "weeks": "Weeks",
+        "mode": "Way of birth",
+        "marks": "To watch",
+        "mother": "Mother",
+        "motherFile": "Mother’s file",
+        "phone": "Phone",
+        "district": "District",
+        "sector": "Sector",
+        "father": "Father",
+        "attendant": "Assisted by",
+        "vitaminK": "Vitamin K",
+        "eye": "Eye ointment",
+        "breastfed": "Breastfed in the hour",
+        "resuscitation": "Help to breathe",
+        "vaccines": "Vaccines",
+        "left": "Left",
+        "leftAt": "Left on",
+        "regNo": "Civil registry no.",
+        "visits": "Visits after birth done",
+        "birthNo": "Birth no.",
+        "month": "Month",
+        "motherAge": "Age",
+        "gravida": "Pregnancies",
+        "parity": "Births before",
+        "contacts": "Pregnancy contacts",
+        "csReason": "Why this way",
+        "babies": "Babies",
+        "alive": "Born alive",
+        "admittedAt": "Admitted",
+        "hours": "Hours from admission",
+        "bloodLoss": "Blood lost (mL)",
+        "perineum": "Perineum",
+        "complications": "Complications",
+        "motherLeft": "Mother left",
+        "insurer": "Insurer",
+        "bill": "Bill",
+        "billTotal": "Bill total",
+        "kind": "Kind of birth",
+        "at": "Date",
+        "woman": "Woman",
+        "contactNo": "Contact",
+        "weightKg": "Weight (kg)",
+        "bp": "Blood pressure",
+        "fhr": "Baby’s heartbeat",
+        "hb": "Haemoglobin",
+        "given": "Given",
+        "danger": "Danger signs",
+        "nextOn": "Next contact",
+        "edd": "Expected date",
+        "pregnancyNo": "Pregnancy no.",
+        "by": "By",
+        "visit1": "Visit 1 (day 3)",
+        "visit2": "Visit 2 (day 7 to 14)",
+        "visit3": "Visit 3 (6 weeks)"
+      },
+      "fig": {
+        "babies": "Babies born",
+        "alive": "Born alive",
+        "stillborn": "Stillborn",
+        "girls": "Girls",
+        "boys": "Boys",
+        "small": "Under 2,500 g",
+        "early": "Born early",
+        "meanWeight": "Mean weight",
+        "births": "Births",
+        "normal": "Normal births",
+        "assisted": "Assisted births",
+        "caesarean": "Caesareans",
+        "multiple": "Twins or more",
+        "mothersTransferred": "Mothers transferred",
+        "contacts": "Contacts",
+        "women": "Women",
+        "first": "First contacts",
+        "firstEarly": "First contact by 12 weeks",
+        "danger": "With a danger sign",
+        "lateVisit": "With a late visit",
+        "allVisits": "All three visits done",
+        "notRegistered": "No registry number yet"
+      },
+      "g": {
+        "month": "By month",
+        "sex": "By sex",
+        "mode": "By way of birth",
+        "state": "By state at birth",
+        "attendant": "By who assisted",
+        "kind": "Normal, assisted, caesarean",
+        "contactNo": "By contact",
+        "by": "By who wrote"
       }
     }
   },
@@ -13985,6 +14131,656 @@
       "theirNumber": "Their form no.",
       "decidedOn": "Date of their decision",
       "by": "Health care provider who answers"
+    }
+  },
+  "maternity": {
+    "notSaid": "Not said",
+    "me": "Me",
+    "filled": "{{n}} of {{of}}",
+    "save": "Save",
+    "correct": "Correct",
+    "button": "Pregnancy or birth",
+    "lead": {
+      "pregnancy": "Only the date of the last period is needed to count the weeks.",
+      "contact": "Write what was measured today.",
+      "newborn": "A baby born alive gets its own file, tied to the mother."
+    },
+    "start": {
+      "title": "Pregnancy or birth",
+      "follow": "Follow this pregnancy",
+      "followHint": "Her dates, her history, then a contact at each visit.",
+      "admit": "Admit for the birth",
+      "admitHint": "She is in labour or comes for a planned birth."
+    },
+    "form": {
+      "pregnancy": "Follow a pregnancy",
+      "pregnancyEdit": "Pregnancy details",
+      "contact": "Pregnancy contact {{no}}",
+      "contactEdit": "Correct contact {{no}}",
+      "admission": "Admit for the birth",
+      "admissionEdit": "Admission for the birth",
+      "labour": "Labour line",
+      "labourEdit": "Correct a labour line",
+      "delivery": "Write the birth",
+      "deliveryEdit": "The birth",
+      "newborn": "Baby {{n}}",
+      "newbornEdit": "Correct baby {{n}}",
+      "roundMother": "Mother: round after the birth",
+      "roundBaby": "Baby: round after the birth",
+      "leavingMother": "Mother: check before leaving",
+      "leavingBaby": "Baby: check before leaving",
+      "visitMother": "Mother: visit after birth",
+      "visitBaby": "Baby: visit after birth"
+    },
+    "done": {
+      "saved": "Saved.",
+      "pregnancy": "Pregnancy followed: {{number}}.",
+      "admitted": "Admitted for the birth: {{number}}.",
+      "baby": "Baby recorded: {{number}}.",
+      "babyFile": "Baby recorded: {{number}}, file {{file}}."
+    },
+    "end": {
+      "title": "Pregnancy is over",
+      "reason": "Why",
+      "on": "On",
+      "reasons": {
+        "born_elsewhere": "She gave birth elsewhere",
+        "miscarriage": "Miscarriage",
+        "transferred": "Followed at another facility",
+        "lost": "She no longer comes",
+        "other": "Other"
+      }
+    },
+    "status": {
+      "labour": "In labour",
+      "delivered": "Born",
+      "closed": "Closed"
+    },
+    "marks": {
+      "early": "Born early",
+      "small": "Under 2,500 g",
+      "verySmall": "Under 2,000 g",
+      "lowScore": "Low score at 5 min"
+    },
+    "readings": {
+      "cold": "Cold",
+      "hot": "Hot",
+      "fastBreathing": "Fast breathing"
+    },
+    "check": {
+      "round": "Round",
+      "leaving": "Leaving check",
+      "visit": "Visit after birth",
+      "visitNo": "Visit after birth {{n}}"
+    },
+    "preg": {
+      "title": "Pregnancy followed",
+      "weeks": "{{weeks}} weeks + {{days}} days",
+      "nextLate": "Contact {{no}} is late",
+      "expected": "Expected {{date}}",
+      "contacts": "Contacts {{n}} of 8",
+      "next": "Contact {{no}} from {{date}}",
+      "contact": "Write a contact",
+      "details": "Pregnancy details",
+      "over": "Pregnancy is over",
+      "showContacts_one": "Contact ({{count}})",
+      "showContacts_other": "Contacts ({{count}})",
+      "contactLine": "Contact {{no}}"
+    },
+    "birth": {
+      "title": "Birth",
+      "admitted": "Admitted {{when}}",
+      "weeks": "{{n}} weeks",
+      "bornLine": "Born {{when}} · {{mode}} · {{who}}",
+      "motherLeft": "Mother: {{how}}",
+      "closedNote": "The visit is closed: the manager corrects.",
+      "write": "Write the birth",
+      "addLine": "Labour line",
+      "addBaby": "Add a baby",
+      "admission": "Admission",
+      "edit": "The birth",
+      "motherRound": "Mother: round",
+      "motherLeaving": "Mother: leaving check",
+      "summary": "Birth summary",
+      "labour_one": "Labour ({{count}} line)",
+      "labour_other": "Labour ({{count}} lines)",
+      "after_one": "After the birth ({{count}} check)",
+      "after_other": "After the birth ({{count}} checks)"
+    },
+    "baby": {
+      "n": "Baby {{n}}",
+      "score": "Score {{a}}",
+      "registered": "Civil registry {{number}}",
+      "billFor_one": "{{count}} line of the bill",
+      "billFor_other": "{{count}} lines of the bill",
+      "round": "Round",
+      "leaving": "Leaving check",
+      "bill": "On the bill",
+      "paper": "Birth paper",
+      "registry": "Registry number"
+    },
+    "registry": {
+      "title": "Civil registry number",
+      "lead": "The number the civil registry gave the child.",
+      "number": "Number",
+      "on": "Registered on"
+    },
+    "bill": {
+      "title": "On the mother’s bill, for this baby",
+      "lead": "Tick what was done or given for this baby. The price stays on the mother’s bill.",
+      "none": "The bill has no line yet.",
+      "other": "Marked for another baby"
+    },
+    "recent": {
+      "title": "Gave birth on {{date}}",
+      "visitMother": "Visit after birth: mother"
+    },
+    "born": {
+      "title": "Born at the clinic on {{date}}",
+      "mother": "Mother: {{name}}",
+      "visit": "Visit after birth"
+    },
+    "visit": {
+      "chip": "Visit {{no}}: {{state}}",
+      "from": "from {{date}}",
+      "state": {
+        "done": "done",
+        "due": "due",
+        "late": "late",
+        "later": "later"
+      }
+    },
+    "chart": {
+      "title": "Opening of the cervix (cm), hour by hour",
+      "hour": "{{h}} h"
+    },
+    "col": {
+      "time": "Time",
+      "bp": "Blood pressure",
+      "by": "By",
+      "dilation": "Cervix (cm)",
+      "fhr": "Baby’s heart"
+    },
+    "family": {
+      "born": "Born at the clinic",
+      "children": "Children born at the clinic",
+      "noFile": "No file"
+    },
+    "page": {
+      "title": "Maternity",
+      "lead": "A pregnancy or a birth is started from the woman’s visit.",
+      "inLabour_one": "{{count}} in labour or after birth",
+      "inLabour_other": "{{count}} in labour or after birth",
+      "followed_one": "{{count}} pregnancy followed",
+      "followed_other": "{{count}} pregnancies followed",
+      "bornMonth": "Babies born alive this month",
+      "birthsMonth": "Births this month",
+      "caesareanMonth": "Caesareans this month",
+      "smallMonth": "Babies under 2,500 g this month",
+      "now": "In labour and after birth",
+      "nowNone": "Nobody is in labour or after birth at the clinic.",
+      "babies_one": "{{count}} baby",
+      "babies_other": "{{count}} babies",
+      "pregnancies": "Pregnancies followed",
+      "pregnanciesHint": "Nearest expected date first",
+      "find": "Find a woman",
+      "pregnanciesNone": "No pregnancy is followed.",
+      "babiesTitle": "Babies of the last ten weeks",
+      "babiesHint": "Visits after birth: day 3, day 7 to 14, 6 weeks",
+      "babiesNone": "No baby was born at the clinic in the last ten weeks.",
+      "registers": "Lists and figures"
+    },
+    "err": {
+      "required": "Fill in: {{what}}.",
+      "no_maternity": "Pregnancies and births are recorded by those the manager allowed. A closed visit is corrected by the manager.",
+      "mat_part": "A part of the record cannot be kept.",
+      "mat_number": "A figure is not a number.",
+      "mat_range": "A figure is outside what is possible.",
+      "mat_date": "A date is not a date.",
+      "mat_lmp": "The date of the last period is not possible for a pregnancy followed now.",
+      "mat_open": "This woman already has a pregnancy being followed.",
+      "mat_twice": "This visit already has a birth record.",
+      "mat_when_how": "Say when and how the baby was born.",
+      "mat_future": "The time of birth is in the future.",
+      "mat_empty": "Nothing is written.",
+      "mat_left": "Say how the mother or the baby leaves.",
+      "mat_missing": "The record was not found."
+    },
+    "units": {
+      "kg": "kg",
+      "g": "g",
+      "cm": "cm",
+      "mmHg": "mmHg",
+      "perMin": "per minute",
+      "per10": "in 10 minutes",
+      "ml": "mL",
+      "gdl": "g/dL",
+      "c": "°C",
+      "weeks": "weeks"
+    },
+    "s": {
+      "dates": "Dates",
+      "history": "Earlier pregnancies",
+      "tests": "Tests",
+      "risks": "Risks and notes",
+      "arrival": "On arrival",
+      "exam": "Examination",
+      "birth": "The birth",
+      "after": "After the birth",
+      "father": "For the birth paper",
+      "baby": "The baby",
+      "firstCare": "First care",
+      "vaccines": "Vaccines at birth"
+    },
+    "f": {
+      "lmp": "First day of the last period",
+      "edd": "Expected date of birth",
+      "gravida": "Pregnancies, this one included",
+      "parity": "Births before",
+      "living": "Living children",
+      "abortions": "Miscarriages",
+      "stillbirths": "Stillbirths",
+      "caesareans": "Caesareans before",
+      "bloodGroup": "Blood group",
+      "hiv": "HIV",
+      "syphilis": "Syphilis",
+      "hepB": "Hepatitis B",
+      "risks": "Risks",
+      "notes": "Notes",
+      "at": "Date and time",
+      "weeks": "Weeks of pregnancy",
+      "weight": "Weight",
+      "bpSys": "Blood pressure, upper",
+      "bpDia": "Blood pressure, lower",
+      "fundalHeight": "Height of the womb",
+      "fhr": "Baby’s heartbeat",
+      "presentation": "How the baby lies",
+      "movements": "The baby moves",
+      "oedema": "Swelling",
+      "urineProtein": "Protein in urine",
+      "hb": "Haemoglobin",
+      "given": "Given today",
+      "dangerSigns": "Danger signs",
+      "nextOn": "Next contact",
+      "admittedAt": "Admitted",
+      "ancCount": "Pregnancy contacts made",
+      "labourStart": "Labour began",
+      "membranes": "Waters",
+      "rupturedAt": "Waters broke",
+      "fluid": "Colour of the waters",
+      "pulse": "Pulse",
+      "temp": "Temperature",
+      "dilation": "Opening of the cervix",
+      "admissionRisks": "Risks",
+      "descent": "Descent of the head",
+      "contractions": "Contractions",
+      "contractionLength": "Length of a contraction",
+      "labourFluid": "Waters",
+      "moulding": "Moulding of the head",
+      "urine": "Urine",
+      "oxytocin": "Oxytocin drip",
+      "medicines": "Medicines given",
+      "deliveredAt": "Date and time of birth",
+      "mode": "Way of birth",
+      "csReason": "Why this way of birth",
+      "attendantId": "Who assisted the birth",
+      "assistant": "Helped by",
+      "oxytocinGiven": "Oxytocin after the birth",
+      "placenta": "Placenta",
+      "bloodLossMl": "Blood lost",
+      "perineum": "Perineum",
+      "repaired": "Repaired",
+      "complications": "Complications",
+      "motherCondition": "Mother’s condition",
+      "fatherName": "Father’s names",
+      "fatherId": "Father’s identity number",
+      "fatherPhone": "Father’s phone",
+      "motherNationality": "Mother’s nationality",
+      "fatherNationality": "Father’s nationality",
+      "bornAt": "Date and time of birth",
+      "outcome": "At birth",
+      "sex": "Sex",
+      "childName": "Name given by the parents",
+      "weightG": "Weight",
+      "lengthCm": "Length",
+      "headCm": "Head circumference",
+      "apgar1": "Apgar score at 1 minute",
+      "apgar5": "Apgar score at 5 minutes",
+      "apgar10": "Apgar score at 10 minutes",
+      "criedAtOnce": "Cried at once",
+      "resuscitation": "Help to breathe",
+      "skinToSkin": "Skin to skin with the mother",
+      "cordClamp": "Cord cut after",
+      "breastfedHour": "Breastfed within the hour",
+      "vitaminK": "Vitamin K",
+      "eyeOintment": "Eye ointment",
+      "nameBand": "Name band",
+      "malformation": "Malformation seen",
+      "vaccines": "Vaccines given",
+      "vaccineLots": "Lot numbers",
+      "uterus": "Womb",
+      "bleeding": "Bleeding",
+      "passedUrine": "Passed urine",
+      "breastfeeding": "Breastfeeding",
+      "motherDanger": "Danger signs",
+      "breathing": "Breathing",
+      "colour": "Colour",
+      "feeding": "Feeding",
+      "cord": "Cord",
+      "passedStool": "Passed stool",
+      "babyDanger": "Danger signs",
+      "leftAs": "Leaves",
+      "familyPlanning": "Family planning",
+      "counselled": "Explained to the mother",
+      "nextVisitOn": "Next visit",
+      "deathCause": "Cause of death",
+      "babyCounselled": "Explained to the mother",
+      "visitNo": "Which visit",
+      "breasts": "Breasts",
+      "wound": "Wound or stitches",
+      "mood": "Mood",
+      "jaundice": "Yellow skin or eyes",
+      "vaccinesUpToDate": "Vaccines up to date"
+    },
+    "o": {
+      "yn": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "result": {
+        "negative": "Negative",
+        "positive": "Positive",
+        "unknown": "Not known"
+      },
+      "risks": {
+        "prevCaesarean": "Caesarean before",
+        "hypertension": "High blood pressure",
+        "diabetes": "Diabetes",
+        "twins": "Twins",
+        "anaemia": "Anaemia",
+        "ageUnder18": "Under 18 years",
+        "ageOver35": "Over 35 years",
+        "prevStillbirth": "Stillbirth before",
+        "prevBleeding": "Heavy bleeding before",
+        "other": "Other"
+      },
+      "presentation": {
+        "cephalic": "Head down",
+        "breech": "Breech",
+        "transverse": "Lying across",
+        "notYet": "Too early to say"
+      },
+      "urineProtein": {
+        "negative": "None",
+        "trace": "Trace",
+        "plus1": "+",
+        "plus2": "++",
+        "plus3": "+++"
+      },
+      "given": {
+        "ironFolic": "Iron and folic acid",
+        "tetanus": "Tetanus vaccine",
+        "deworming": "Deworming",
+        "net": "Mosquito net"
+      },
+      "dangerSigns": {
+        "bleeding": "Bleeding",
+        "headache": "Strong headache",
+        "blurredVision": "Blurred vision",
+        "fever": "Fever",
+        "noMovements": "Baby moves less",
+        "waterLoss": "Losing water",
+        "convulsions": "Convulsions",
+        "swelling": "Swollen face or hands"
+      },
+      "membranes": {
+        "intact": "Not broken",
+        "ruptured": "Broken"
+      },
+      "fluid": {
+        "clear": "Clear",
+        "meconium": "Meconium",
+        "blood": "Bloody",
+        "foul": "Bad smell"
+      },
+      "admissionRisks": {
+        "prevCaesarean": "Caesarean before",
+        "hypertension": "High blood pressure",
+        "bleeding": "Bleeding",
+        "preterm": "Before 37 weeks",
+        "twins": "Twins",
+        "prolongedRupture": "Waters broken over 18 hours",
+        "fever": "Fever",
+        "anaemia": "Anaemia",
+        "other": "Other"
+      },
+      "contractionLength": {
+        "under20": "Under 20 seconds",
+        "s20to40": "20 to 40 seconds",
+        "over40": "Over 40 seconds"
+      },
+      "labourFluid": {
+        "intact": "Not broken",
+        "clear": "Clear",
+        "meconium": "Meconium",
+        "blood": "Bloody",
+        "absent": "No water"
+      },
+      "moulding": {
+        "none": "None",
+        "plus1": "+",
+        "plus2": "++",
+        "plus3": "+++"
+      },
+      "mode": {
+        "svd": "Normal birth",
+        "vacuum": "Vacuum",
+        "forceps": "Forceps",
+        "breech": "Breech birth",
+        "cs_planned": "Planned caesarean",
+        "cs_emergency": "Emergency caesarean"
+      },
+      "placenta": {
+        "complete": "Complete",
+        "incomplete": "Incomplete",
+        "manual": "Removed by hand"
+      },
+      "perineum": {
+        "intact": "Intact",
+        "tear1": "Tear, 1st degree",
+        "tear2": "Tear, 2nd degree",
+        "tear3": "Tear, 3rd degree",
+        "tear4": "Tear, 4th degree",
+        "episiotomy": "Episiotomy"
+      },
+      "complications": {
+        "pph": "Heavy bleeding after birth",
+        "eclampsia": "Eclampsia",
+        "obstructed": "Obstructed labour",
+        "rupture": "Torn womb",
+        "retainedPlacenta": "Retained placenta",
+        "infection": "Infection"
+      },
+      "motherCondition": {
+        "good": "Good",
+        "watched": "To watch",
+        "critical": "Critical"
+      },
+      "outcome": {
+        "alive": "Born alive",
+        "stillborn_fresh": "Stillborn, fresh",
+        "stillborn_macerated": "Stillborn, macerated"
+      },
+      "sex": {
+        "female": "Girl",
+        "male": "Boy",
+        "unknown": "Not known"
+      },
+      "resuscitation": {
+        "stimulation": "Drying and stimulation",
+        "suction": "Suction",
+        "ventilation": "Bag and mask",
+        "oxygen": "Oxygen",
+        "compressions": "Chest compressions",
+        "adrenaline": "Adrenaline"
+      },
+      "cordClamp": {
+        "under1": "Less than 1 minute",
+        "m1to3": "1 to 3 minutes",
+        "over3": "More than 3 minutes"
+      },
+      "vaccines": {
+        "bcg": "BCG",
+        "polio0": "Polio 0",
+        "hepB0": "Hepatitis B at birth"
+      },
+      "uterus": {
+        "firm": "Firm",
+        "soft": "Soft"
+      },
+      "bleeding": {
+        "normal": "Normal",
+        "heavy": "Heavy"
+      },
+      "breastfeeding": {
+        "well": "Going well",
+        "difficulty": "With difficulty"
+      },
+      "motherDanger": {
+        "heavyBleeding": "Heavy bleeding",
+        "fever": "Fever",
+        "headache": "Strong headache",
+        "convulsions": "Convulsions",
+        "breathless": "Short of breath",
+        "calfPain": "Painful calf"
+      },
+      "colour": {
+        "pink": "Pink",
+        "pale": "Pale",
+        "blue": "Blue",
+        "yellow": "Yellow"
+      },
+      "feeding": {
+        "breast": "Feeds well at the breast",
+        "poor": "Feeds poorly",
+        "none": "Does not feed"
+      },
+      "cord": {
+        "clean": "Clean and dry",
+        "bleeding": "Bleeding",
+        "red": "Red or with pus"
+      },
+      "babyDanger": {
+        "notFeeding": "Not feeding",
+        "convulsions": "Convulsions",
+        "fastBreathing": "Fast breathing",
+        "chestIndrawing": "Chest pulled in",
+        "lowTemp": "Cold",
+        "fever": "Fever",
+        "noMovement": "Moves only when stimulated",
+        "jaundice": "Yellow in the first day"
+      },
+      "leftAs": {
+        "home": "Went home",
+        "transferred": "Transferred",
+        "died": "Died"
+      },
+      "familyPlanning": {
+        "counselled": "Explained",
+        "methodGiven": "Method given",
+        "declined": "Not wanted"
+      },
+      "counselled": {
+        "dangerSigns": "Danger signs",
+        "breastfeeding": "Breastfeeding",
+        "hygiene": "Hygiene",
+        "nutrition": "Food",
+        "visits": "Visits after birth"
+      },
+      "babyCounselled": {
+        "breastfeeding": "Breast milk only",
+        "cordCare": "Care of the cord",
+        "warmth": "Keeping warm",
+        "dangerSigns": "Danger signs",
+        "vaccines": "Vaccines",
+        "registration": "Registering the birth"
+      },
+      "visitNo": {
+        "1": "1: day 3",
+        "2": "2: day 7 to 14",
+        "3": "3: 6 weeks"
+      },
+      "breasts": {
+        "normal": "Normal",
+        "engorged": "Swollen",
+        "infected": "Infected"
+      },
+      "wound": {
+        "none": "None",
+        "healing": "Healing well",
+        "infected": "Infected"
+      },
+      "mood": {
+        "well": "Well",
+        "low": "Low"
+      }
+    },
+    "doc": {
+      "mother": "The mother",
+      "birthNo": "Birth record",
+      "cert": {
+        "title": "Medical birth certificate",
+        "lead": "The undersigned certifies that the child described below was born at this health facility.",
+        "number": "Number",
+        "child": "The child",
+        "childName": "Names",
+        "bornOn": "Date of birth",
+        "bornAtTime": "Time of birth",
+        "weight": "Weight at birth",
+        "length": "Length",
+        "place": "Place of birth",
+        "kind": "Birth",
+        "single": "One baby",
+        "multiple": "Baby {{n}} of {{of}}",
+        "mode": "Way of birth",
+        "weeks": "Weeks of pregnancy",
+        "state": "At birth",
+        "idNumber": "Identity number",
+        "nationality": "Nationality",
+        "residence": "Residence",
+        "marital": "Marital status",
+        "occupation": "Occupation",
+        "father": "The father",
+        "declarant": "Who declares the birth",
+        "relation": "Link with the child",
+        "signature": "Signature",
+        "registry": "Civil registry",
+        "regNo": "Registration number",
+        "regOn": "Registered on",
+        "by": "Health professional who assisted the birth",
+        "note": "Given to register the birth at the civil registry (Law n° 71/2024 of 26/06/2024, article 89). The birth certificate itself is issued by the civil registry."
+      },
+      "summary": {
+        "title": "Birth summary",
+        "admitted": "Admitted",
+        "born": "Born",
+        "pregnancy": "Pregnancy followed",
+        "motherLeft": "The mother",
+        "time": "Date and time",
+        "bp": "Blood pressure",
+        "by": "By",
+        "who": "For",
+        "what": "Check",
+        "found": "Found",
+        "baby": "Baby {{n}}",
+        "apgar": "Apgar score at 1, 5 and 10 minutes",
+        "left": "Left",
+        "onBill": "On the mother’s bill for this baby",
+        "birth": "The birth",
+        "admission": "Admission",
+        "labour": "Labour",
+        "after": "After the birth"
+      }
     }
   }
 }

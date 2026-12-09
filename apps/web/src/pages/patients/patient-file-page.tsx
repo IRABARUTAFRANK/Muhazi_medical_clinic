@@ -59,6 +59,7 @@ import { ShownList } from '@/components/ui/list-tools'
 import { Flash } from '@/components/ui/flash'
 import { canRegisterEmergency, isDoctorUser } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { FamilyCard } from '@/components/maternity/family-card'
 import { SendPatientCard } from '@/components/clinical/send-patient-card'
 import { useCan } from '@/lib/api/permissions'
 import { openMedicalReport } from '@/lib/medical-report'
@@ -627,7 +628,9 @@ export function PatientFilePage({
                 patientName={`${p.surname} ${p.given_names}`}
               />
             )}
-            {tab === 'overview' && <Overview file={data} embedded={embedded} />}
+            {tab === 'overview' && (
+              <Overview file={data} embedded={embedded} printedBy={user.name} />
+            )}
             {/* the insurer the patient is treated under (0139): every visit starts under it */}
             {tab === 'overview' && (
               <PatientInsuranceCard
@@ -727,7 +730,15 @@ function Info({ label, value }: { label: string; value: string | number | null |
   )
 }
 
-function Overview({ file, embedded }: { file: PatientFile; embedded?: boolean }) {
+function Overview({
+  file,
+  embedded,
+  printedBy,
+}: {
+  file: PatientFile
+  embedded?: boolean
+  printedBy: string
+}) {
   const { t } = useTranslation()
   const p = file.patient
   const f = (k: string) => t(`file.fields.${k}`)
@@ -814,6 +825,8 @@ function Overview({ file, embedded }: { file: PatientFile; embedded?: boolean })
           <Info label={f('registered')} value={when(p.created_at)} />
         </CardBody>
       </Card>
+      {/* 0265: a baby born at the clinic and its mother; a mother's children born here */}
+      <FamilyCard patientId={p.id} printedBy={printedBy} />
       <Card className="anim-enter" style={{ '--i': 1 } as CSSProperties}>
         <CardHeader icon={HeartPulse} hue="mint">
           <span>{t('file.medical')}</span>

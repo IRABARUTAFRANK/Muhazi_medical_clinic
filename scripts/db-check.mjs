@@ -35639,6 +35639,311 @@ await step(
   },
 )
 // @@t260-end
+// @@t265-begin
+// 0265 + 0266 + 0267: maternity: pregnancies followed, births, babies born at the clinic
+await step(
+  '0265 + 0266 + 0267: a pregnancy is followed (one open per woman) with its contacts on her visits; she is admitted for the birth on her visit, the labour written line by line, the birth with its time and way, each baby: a baby born alive gets a file tied to the mother, a stillborn none; rounds, leaving checks (everyone left: the birth is closed), visits after birth on a later visit; after the visit closed only the manager corrects; reception and the cashier never write and read no register; the file shows mother and children',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270324090000_maternity.sql'), 'utf8'),
+    )
+    const doc = t127.doc
+    const mw = t128.midwife
+    const nurse = t127.nurseA
+    const rec = staff.receptionist
+    const cash = staff.cashier
+    const mgr = staff.manager
+    const short = (m) => m.split('|').slice(0, 2).join('|')
+    const kigali = (ms = 0) => new Date(Date.now() + 2 * 3600e3 + ms).toISOString()
+    const day = (days = 0) => kigali(days * 86400e3).slice(0, 10)
+    const at = (minutes = 0) => kigali(minutes * 60e3).slice(0, 16)
+    const mother = (
+      await one(
+        `insert into patient (surname, given_names, sex, birth_date, phone_1, district, sector)
+         values ('Mukamana', 'Mother 265', 'female', '1998-05-01', '0788265001', 'Gatsibo', 'Kiramuruzi') returning id`,
+      )
+    ).id
+    const visit = async (patient) => {
+      await asAdmin()
+      const enc = (
+        await one(`insert into encounter (patient_id) values ($1) returning id`, [patient])
+      ).id
+      await db.query(
+        `insert into invoice (encounter_id, status) select $1, 'draft' where not exists (select 1 from invoice where encounter_id = $1)`,
+        [enc],
+      )
+      return enc
+    }
+    const P = `select save_pregnancy($1, $2, $3::jsonb) as j`
+    const preg = (o = {}) => JSON.stringify({ lmp: day(-140), gravida: 2, parity: '1', ...o })
+    // ---- the pregnancy followed
+    const pRec = await msg197b(rec, P, [mother, null, preg()])
+    const pFuture = await msg197b(mw, P, [mother, null, preg({ lmp: day(3) })])
+    const pBad = await msg197b(mw, P, [mother, null, preg({ gravida: 'two' })])
+    const p1 = (await one197(mw, P, [mother, null, preg({ bloodGroup: ' O+ ', empty: ' ' })])).j
+    const pTwice = await msg197b(doc, P, [mother, null, preg()])
+    const v1 = await visit(mother)
+    const other = await t127.ov(doc)
+    const C = `select save_anc_contact($1, $2, $3, $4::jsonb) as j`
+    const cWrongVisit = await msg197b(nurse, C, [p1.id, other, null, '{"weight": 61}'])
+    const c1 = (
+      await one197(nurse, C, [
+        p1.id,
+        v1,
+        null,
+        JSON.stringify({ weight: 61.5, bpSys: 118, bpDia: 76, fhr: 142, nextOn: day(28) }),
+      ])
+    ).j
+    const cRange = await msg197b(nurse, C, [p1.id, v1, null, '{"fhr": 400}'])
+    // ---- the admission and the labour
+    const v2 = await visit(mother)
+    const O = `select open_birth($1, $2::jsonb) as j`
+    const oCash = await msg197b(cash, O, [v2, '{}'])
+    const b0 = (
+      await one197(mw, O, [v2, JSON.stringify({ gravida: 2, parity: 1, weeks: 39, membranes: 'intact' })])
+    ).j
+    const oTwice = await msg197b(doc, O, [v2, '{}'])
+    const X = `select save_labour_exam($1, $2, $3::jsonb) as j`
+    const xEmpty = await msg197b(mw, X, [b0.id, null, '{}'])
+    const xRange = await msg197b(mw, X, [b0.id, null, '{"dilation": 12}'])
+    const x1 = (
+      await one197(mw, X, [b0.id, null, JSON.stringify({ at: at(-120), dilation: 6, fhr: 138, contractions: 3 })])
+    ).j
+    const N = `select save_newborn($1, $2, $3::jsonb) as j`
+    const nEarly = await msg197b(mw, N, [b0.id, null, '{"sex": "female"}'])
+    // ---- the birth and the babies
+    const B = `select save_birth($1, $2::jsonb, $3::jsonb) as j`
+    const bNoMode = await msg197b(mw, B, [b0.id, null, JSON.stringify({ deliveredAt: at(-60) })])
+    const bFuture = await msg197b(mw, B, [
+      b0.id,
+      null,
+      JSON.stringify({ deliveredAt: at(600), mode: 'svd' }),
+    ])
+    const b1 = (
+      await one197(mw, B, [
+        b0.id,
+        null,
+        JSON.stringify({ deliveredAt: at(-60), mode: 'svd', attendantId: doc, bloodLossMl: 300, placenta: 'complete' }),
+      ])
+    ).j
+    await asAdmin()
+    const pEnded = await one(`select status, end_reason from pregnancy where id = $1`, [p1.id])
+    const nHeavy = await msg197b(mw, N, [b0.id, null, '{"weightG": 9000}'])
+    const n1 = (
+      await one197(mw, N, [
+        b0.id,
+        null,
+        JSON.stringify({ sex: 'female', weightG: 3100, lengthCm: 49.5, apgar1: 8, apgar5: '9', vitaminK: true, vaccines: ['bcg', 'polio0'] }),
+      ])
+    ).j
+    const n2 = (
+      await one197(doc, N, [b0.id, null, JSON.stringify({ sex: 'male', outcome: 'stillborn_fresh', weightG: 2400 })])
+    ).j
+    const baby = n1.babies[0]
+    const n1b = (
+      await one197(mw, N, [b0.id, baby.id, JSON.stringify({ sex: 'male', weightG: 3150, apgar1: 8, apgar5: 9 })])
+    ).j
+    await asAdmin()
+    const file = await one(
+      `select sex::text as sex, birth_date::text as born, guardian_patient_id as mother, no_national_id as noid, phone_1, district,
+              file_number ~ '^MMC-' as numbered from patient where id = $1`,
+      [baby.patientId],
+    )
+    // ---- the newborn's care on the mother's bill
+    const lines = (
+      await db.query(
+        `insert into invoice_line (invoice_id, service_id, description, quantity, unit_price, office)
+         select i.id, $2, d, 1, 1000, 'nursing' from invoice i, unnest(array['Delivery 265', 'Newborn care 265']) d
+         where i.encounter_id = $1 returning id, description`,
+        [v2, t127.service],
+      )
+    ).rows
+    const careLine = lines.find((l) => l.description === 'Newborn care 265').id
+    const L = `select set_newborn_bill_lines($1, $2::uuid[]) as j`
+    const lCash = await msg197b(cash, L, [baby.id, [careLine]])
+    const lStill = await msg197b(mw, L, [n2.babies[1].id, [careLine]])
+    const l1 = (await one197(mw, L, [baby.id, lines.map((l) => l.id)])).j
+    const l2 = (await one197(nurse, L, [baby.id, [careLine]])).j
+    const forBaby = (j) =>
+      j.billLines.filter((l) => l.forNewbornId === baby.id).map((l) => l.description).sort()
+    // ---- after the birth
+    const K = `select save_postnatal_check($1, $2, $3, $4, $5, $6::jsonb) as j`
+    const kRound = (
+      await one197(nurse, K, [b0.id, baby.id, null, 'round', null, JSON.stringify({ temp: 36.8, breathing: 48, feeding: 'breast' })])
+    ).j
+    const kNoWay = await msg197b(mw, K, [b0.id, null, null, 'leaving', null, '{"bleeding": "normal"}'])
+    const kMother = (
+      await one197(mw, K, [b0.id, null, null, 'leaving', null, JSON.stringify({ leftAs: 'home', bleeding: 'normal' })])
+    ).j
+    const kBaby = (
+      await one197(mw, K, [b0.id, baby.id, null, 'leaving', null, JSON.stringify({ leftAs: 'home', weightG: 3050 })])
+    ).j
+    const reg = (
+      await one197(mw, `select set_newborn_registration($1, $2, null) as j`, [baby.id, ' 1 2027 8 0001234 0 11 '])
+    ).j
+    // ---- once the visit is closed
+    await asAdmin()
+    await db.query(`update encounter set status = 'closed', closed_at = now() where id = $1`, [v2])
+    const lateMw = await msg197b(mw, N, [b0.id, baby.id, JSON.stringify({ sex: 'male', weightG: 3200 })])
+    const lateMgr = (
+      await one197(mgr, N, [b0.id, baby.id, JSON.stringify({ sex: 'male', weightG: 3200, apgar1: 8, apgar5: 9 })])
+    ).j
+    // ---- the visits after birth
+    const v3 = await visit(baby.patientId)
+    const kForeign = await msg197b(mw, K, [b0.id, baby.id, null, 'visit', other, '{"visitNo": 1, "weightG": 3000}'])
+    const kVisit = (
+      await one197(mw, K, [b0.id, baby.id, null, 'visit', v3, JSON.stringify({ visitNo: 1, weightG: 3000, cord: 'clean' })])
+    ).j
+    const onBaby = (await one197(mw, `select visit_maternity($1) as j`, [v3])).j
+    const onBabyRec = (await one197(rec, `select visit_maternity($1) as j`, [v3])).j
+    const v4 = await visit(mother)
+    const onMother = (await one197(nurse, `select visit_maternity($1) as j`, [v4])).j
+    // ---- the page, the registers, the file
+    const board = (await one197(mw, `select maternity_board() as j`)).j
+    const boardCash = (await one197(cash, `select maternity_board() as j`)).j
+    const R = `select maternity_register($1, $2) as j`
+    const regMgr = (await one197(mgr, R, [day(-1), day(1)])).j
+    const regCash = (await one197(cash, R, [day(-1), day(1)])).j
+    const regOld = (await one197(mgr, R, [day(-30), day(-10)])).j
+    const anc = (await one197(doc, `select anc_register($1, $2) as j`, [day(-1), day(1)])).j
+    const famMother = (await one197(rec, `select patient_family($1) as j`, [mother])).j
+    const famBaby = (await one197(mw, `select patient_family($1) as j`, [baby.patientId])).j
+    const paper = (await one197(doc, `select birth_record($1) as j`, [b0.id])).j
+    const paperCash = (await one197(cash, `select birth_record($1) as j`, [b0.id])).j
+    const marks = (await one197(mw, `select my_permissions() as j`)).j
+    await asAdmin()
+    const sw = await one(
+      `select managed_permission('maternity.write') as managed, clinical_only_permission('maternity.write') as clinical,
+              (select array_agg(role::text order by role::text) from role_permissions where permission = 'maternity.write') as roles`,
+    )
+    const mine = regMgr.find((x) => x.id === b0.id)
+    const r = {
+      pRec: short(pRec),
+      pFuture: short(pFuture),
+      pBad: short(pBad),
+      p1: [/^PRG-\d{4}-\d{6}$/.test(p1.number), p1.lmp, p1.edd === day(140), p1.details, p1.status],
+      pTwice: short(pTwice),
+      cWrongVisit: short(cWrongVisit),
+      c1: [c1.contacts.length, c1.contacts[0].no, Number(c1.contacts[0].weeks), c1.contacts[0].nextOn, c1.contacts[0].details],
+      cRange: short(cRange),
+      oCash: short(oCash),
+      b0: [/^DLV-\d{4}-\d{6}$/.test(b0.number), b0.status, b0.pregnancyId === p1.id, Number(b0.weeks), b0.admission.membranes, b0.pregnancy.contacts],
+      oTwice: short(oTwice),
+      xEmpty: short(xEmpty),
+      xRange: short(xRange),
+      x1: [x1.exams.length, x1.exams[0].atLocal === at(-120), x1.exams[0].details],
+      nEarly: short(nEarly),
+      bNoMode: short(bNoMode),
+      bFuture: short(bFuture),
+      b1: [b1.status, b1.mode, b1.deliveredLocal === at(-60), b1.attendant?.name, b1.delivery],
+      pEnded: [pEnded.status, pEnded.end_reason],
+      nHeavy: short(nHeavy),
+      n1: [
+        n1.babies.length,
+        /^BIR-\d{4}-\d{6}$/.test(baby.number),
+        baby.name,
+        baby.sex,
+        baby.weightG,
+        Number(baby.lengthCm),
+        baby.apgar1,
+        baby.apgar5,
+        baby.details,
+        !!baby.patientId,
+      ],
+      n2: [n2.babies.length, n2.babies[1].seq, n2.babies[1].outcome, n2.babies[1].patientId],
+      n1b: [n1b.babies[0].sex, n1b.babies[0].weightG, n1b.babies[0].patientId === baby.patientId],
+      file: [file.sex, file.born === day(0) || file.born === day(-1), file.mother === mother, file.noid, file.phone_1, file.district, file.numbered],
+      lCash: short(lCash),
+      lStill: short(lStill),
+      l1: forBaby(l1),
+      l2: [forBaby(l2), l2.billLines.length],
+      kRound: [kRound.checks.length, kRound.checks[0].kind, kRound.checks[0].newbornId === baby.id, kRound.status],
+      kNoWay: short(kNoWay),
+      kMother: [kMother.motherLeft, kMother.status],
+      kBaby: [kBaby.babies[0].leftAs, kBaby.status],
+      reg: [reg.babies[0].regNo, reg.babies[0].regOn === day(0)],
+      lateMw: short(lateMw),
+      lateMgr: lateMgr.babies[0].weightG,
+      kForeign: short(kForeign),
+      kVisit: [kVisit.babies[0].visits, kVisit.checks.filter((k) => k.kind === 'visit').length],
+      onBaby: [onBaby.bornHere?.newbornId === baby.id, onBaby.bornHere?.birth?.number === b0.number, onBaby.pregnancy, onBaby.birth],
+      onBabyRec,
+      onMother: [onMother.recent?.number === b0.number, onMother.pregnancy, onMother.birth, onMother.sex],
+      board: [
+        board.births.some((x) => x.id === b0.id),
+        board.pregnancies.some((x) => x.id === p1.id),
+        board.babies.find((x) => x.newbornId === baby.id)?.visits,
+      ],
+      boardCash,
+      regMgr: [mine?.babies.length, mine?.mother, mine?.billTotal !== undefined, mine?.motherDoc?.district],
+      regCash: regCash.length,
+      regOld: regOld.length,
+      anc: [anc.length, anc[0]?.patient, anc[0]?.no],
+      famMother: [famMother.children.length, famMother.children.map((c) => c.outcome).sort(), famMother.born, famMother.mayOpen],
+      famBaby: [famBaby.born?.mother, famBaby.born?.regNo, famBaby.children.length, famBaby.mayOpen],
+      paper: [paper?.number === b0.number, paperCash],
+      marks: marks.includes('@maternity') && marks.includes('maternity.write'),
+      sw: [sw.managed, sw.clinical, sw.roles],
+    }
+    const want = {
+      pRec: '42501|no_maternity',
+      pFuture: '22023|mat_lmp',
+      pBad: '22023|mat_number',
+      p1: [true, day(-140), true, { parity: '1', gravida: 2, bloodGroup: 'O+' }, 'open'],
+      pTwice: '23505|mat_open',
+      cWrongVisit: 'P0002|',
+      c1: [1, 1, 20, day(28), { fhr: 142, bpDia: 76, bpSys: 118, weight: 61.5 }],
+      cRange: '22023|mat_range',
+      oCash: '42501|no_maternity',
+      b0: [true, 'labour', true, 39, 'intact', 1],
+      oTwice: '23505|mat_twice',
+      xEmpty: '22023|mat_empty',
+      xRange: '22023|mat_range',
+      x1: [1, true, { fhr: 138, dilation: 6, contractions: 3 }],
+      nEarly: '22023|mat_when_how',
+      bNoMode: '22023|mat_when_how',
+      bFuture: '22023|mat_future',
+      b1: ['delivered', 'svd', true, 'Dr. Steps 127', { placenta: 'complete', bloodLossMl: 300 }],
+      pEnded: ['ended', 'born_here'],
+      nHeavy: '22023|mat_range',
+      n1: [1, true, 'Baby of Mukamana Mother 265', 'female', 3100, 49.5, 8, 9, { vaccines: ['bcg', 'polio0'], vitaminK: true }, true],
+      n2: [2, 2, 'stillborn_fresh', null],
+      n1b: ['male', 3150, true],
+      file: ['male', true, true, 'child', '0788265001', 'Gatsibo', true],
+      lCash: '42501|no_maternity',
+      lStill: 'P0002|',
+      l1: ['Delivery 265', 'Newborn care 265'],
+      l2: [['Newborn care 265'], 2],
+      kRound: [1, 'round', true, 'delivered'],
+      kNoWay: '22023|mat_left',
+      kMother: ['home', 'delivered'],
+      kBaby: ['home', 'closed'],
+      reg: ['1 2027 8 0001234 0 11', true],
+      lateMw: '42501|no_maternity',
+      lateMgr: 3200,
+      kForeign: 'P0002|',
+      kVisit: [[1], 1],
+      onBaby: [true, true, null, null],
+      onBabyRec: null,
+      onMother: [true, null, null, 'female'],
+      board: [false, false, [1]],
+      boardCash: null,
+      regMgr: [2, 'Mukamana Mother 265', true, 'Gatsibo'],
+      regCash: 0,
+      regOld: 0,
+      anc: [1, 'Mukamana Mother 265', 1],
+      famMother: [2, ['alive', 'stillborn_fresh'], null, false],
+      famBaby: ['Mukamana Mother 265', '1 2027 8 0001234 0 11', 0, true],
+      paper: [true, null],
+      marks: true,
+      sw: [true, true, ['doctor', 'manager', 'midwife', 'nurse']],
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'reception refused; a last period in the future and a figure in words refused; PRG number, expected date 280 days on, one open pregnancy; a contact on her own open visit only, numbered, weeks worked out; the cashier refused; DLV number tied to the pregnancy, once per visit; an empty labour line and a dilation of 12 refused; no baby before the birth; the birth needs its time and way, never in the future, and ends the pregnancy; a baby of 9 kg refused; baby one alive: BIR number, a file “Baby of …” tied to the mother with her phone and district; baby two stillborn: no file; a correction of the sex reaches the file; lines of the mother’s bill marked for the baby (the cashier refused, a stillborn has none), a line taken off the mark again; a round; leaving needs how; mother then baby home: closed; the registry number kept; after the visit closed the midwife is refused and the manager corrects; a visit after birth on the baby’s own visit only; the visit of the baby knows its birth, the mother’s next visit her recent birth, reception nothing; the page, the registers (cashier: none), the file: two children for the mother, the mother for the baby; the mark and the switch: doctor, manager, midwife, nurse'
+  },
+)
+// @@t265-end
 finish()
 
 function finish() {

@@ -2,7 +2,7 @@ import { ROLE_HOME, type NavItem, type StaffUser } from '@mmc/shared'
 import { desksNow, desksReady, TREATING_DESKS, type DeskId, type MyDesks } from '@/lib/api/desks'
 import { isBookable } from '@/lib/api/calendar'
 import type { NavCountKey } from '@/lib/api/nav-counts'
-import { permsNow, permsReady } from '@/lib/api/permissions'
+import { maternityKnown, permsNow, permsReady } from '@/lib/api/permissions'
 import { isRoomStore, sampleStock } from '@/lib/api/stock'
 import { queryClient } from '@/lib/query-client'
 import { reportsFor } from '@/lib/reports/catalog'
@@ -214,6 +214,26 @@ const withBeds = (user: StaffUser, items: NavItem[]): NavItem[] => {
   const at = clinic >= 0 ? clinic + 1 : patients >= 0 ? patients : items.length
   return [...items.slice(0, at), BEDS, ...items.slice(at)]
 }
+/** 0265: the pregnancies followed, the women in labour, the babies born at the clinic. */
+const MATERNITY: NavItem = {
+  id: 'maternity',
+  labelKey: 'nav.maternity',
+  icon: 'baby',
+  to: '/app/maternity',
+}
+/** "Maternity" for whoever records births (Who may do what) and the manager: after Patients in
+ *  beds, else after In clinic, else before Patients. Not on a database that does not know it. */
+const withMaternity = (user: StaffUser, items: NavItem[]): NavItem[] => {
+  const who =
+    user.dashboard === 'manager' || user.role === 'manager' || permsNow(user).has('maternity.write')
+  if (!who || !maternityKnown() || items.some((n) => n.to === MATERNITY.to)) return items
+  const beds = items.findIndex((n) => n.to === BEDS.to)
+  const clinic = items.findIndex((n) => n.to === '/app/visits')
+  const patients = items.findIndex((n) => n.to === '/app/patients')
+  const at =
+    beds >= 0 ? beds + 1 : clinic >= 0 ? clinic + 1 : patients >= 0 ? patients : items.length
+  return [...items.slice(0, at), MATERNITY, ...items.slice(at)]
+}
 /** Patient files: the pharmacy and the laboratory look a patient up too. */
 const PATIENTS: NavItem = {
   id: 'patients',
@@ -256,7 +276,7 @@ const withDeskAnalytics = (user: StaffUser, items: NavItem[]): NavItem[] =>
  *  the manager allows them (Settings → Who may do what). The manager's menu never changes. Each
  *  entry carries the key of the count it shows (withCounts). */
 export const navForUser = (user: StaffUser): NavItem[] =>
-  withCounts(user, withBeds(user, forDoctorsOnly(user, menuOf(user))))
+  withCounts(user, withMaternity(user, withBeds(user, forDoctorsOnly(user, menuOf(user)))))
 
 /** 0126: patient records are for doctors: the Patients' documents, Record access and the results
  *  of the tests one asked for leave the menu of someone who is not a doctor (the routes and the

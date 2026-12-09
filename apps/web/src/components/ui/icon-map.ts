@@ -1,6 +1,7 @@
 /** Sidebar and action icons by name (nav items store the name). */
 import {
   Activity,
+  Baby,
   Library,
   Bell,
   History,
@@ -64,6 +65,7 @@ export const icons = {
   activity: Activity,
   banknote: Banknote,
   bed: Bed,
+  baby: Baby,
   'check-square': CheckSquare,
   'flask-conical': FlaskConical,
   pill: Pill,

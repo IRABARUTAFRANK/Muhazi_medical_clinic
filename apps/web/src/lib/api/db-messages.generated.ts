@@ -38,6 +38,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this patient is with (.+?): they must send the patient to you, or ask for your help$/, 'dbErrors.bdcba673', 1], // assert_may_work_on
   [/^only an unpaid sale is cancelled \(a payment is cancelled at the cashier first\)$/, 'dbErrors.60627a75', 0], // cancel_counter_sale
   [/^say the content of one piece as a number and a unit \(ml, l, g, drops or puffs\)$/, 'dbErrors.4ec7cee1', 0], // set_item_dose
+  [/^not allowed: pregnancies and births are recorded by those the manager allowed$/, 'dbErrors.1142e768', 0], // end_pregnancy, open_birth, save_anc_contact, …
   [/^an internal transfer form goes with a patient sent to a service that treats$/, 'dbErrors.1492f48c', 0], // transfer_inside
   [/^not allowed: a transfer note is corrected by who wrote it or by the manager$/, 'dbErrors.25b7d2eb', 0], // update_transfer
   [/^not allowed: an internal transfer form is written by who treats the patient$/, 'dbErrors.89f6fc6a', 0], // transfer_inside
@@ -51,6 +52,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^not allowed: an employee sees their own documents, the manager everyone's$/, 'dbErrors.888650d3', 0], // staff_documents
   [/^only the clinician who wrote the diagnosis \(or the manager\) can change it$/, 'dbErrors.31b050c2', 0], // remove_condition, remove_condition_none_found, update_condition
   [/^not allowed: a booking is closed by its doctor, reception or the manager$/, 'dbErrors.b1be2496', 0], // set_appointment_outcome, undo_no_show
+  [/^the date of the last period is not possible for a pregnancy followed now$/, 'dbErrors.66ee9b1d', 0], // save_pregnancy
   [/^only the manager, or a head for their own department, can send messages$/, 'dbErrors.cdc4fb66', 0], // send_notification
   [/^the rule for a line without a price is cash_covered, not_covered or ask$/, 'dbErrors.a588956d', 0], // upsert_payer
   [/^this test was marked "not done": order it again if it is done after all$/, 'dbErrors.d5d5700e', 0], // price_test_order
@@ -80,6 +82,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the clinic's share is undone with its salary, on the Salaries tab$/, 'dbErrors.d66fc3fb', 0], // void_expense
   [/^this is ordered, not added: use Orders so that (.+?) gets the patient$/, 'dbErrors.db962d48', 1], // add_charge
   [/^verified report (.+?) is immutable; issue a corrected report instead$/, 'dbErrors.af4e6ca0', 1], // guard_verified_report
+  [/^a figure of the maternity record is outside what is possible: (.+?)$/, 'dbErrors.f2dcc161', 1], // mat_num
   [/^a time on the transfer note is not written as hours and minutes$/, 'dbErrors.869b86ef', 0], // transfer_details
   [/^the amount the percentage is calculated on must be zero or more$/, 'dbErrors.5987f22e', 0], // pay_tax
   [/^this medicine was already given or cancelled: it stays as it is$/, 'dbErrors.6b5fd4a1', 0], // rx_set_supply
@@ -149,6 +152,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^say how it is sold: by the piece, by the pack or both$/, 'dbErrors.1ff2c034', 0], // apply_item_packaging
   [/^say whether the list is of treatments or of medicines$/, 'dbErrors.96463317', 0], // import_tariff
   [/^the duplicate file was not found or is already merged$/, 'dbErrors.9be2575c', 0], // merge_patients
+  [/^the maternity record holds a part that cannot be kept$/, 'dbErrors.0f71d1e3', 0], // end_pregnancy, maternity_details, save_birth, …
   [/^this visit is still open: it is edited without a code$/, 'dbErrors.1250b5a3', 0], // request_visit_edit
   [/^you do not work at (.+?) : send the patient there instead$/, 'dbErrors.1380f064', 1], // begin_visit
   [/^a band is a lower bound and a rate between 0 and 100$/, 'dbErrors.3798a08a', 0], // set_paye_bands
@@ -164,6 +168,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^room stores are supplied from an open pharmacy store$/, 'dbErrors.8a2d65da', 0], // send_to_room
   [/^the hand-over day is a day of the month from 1 to 28$/, 'dbErrors.a9351528', 0], // set_remittance_day
   [/^the Kinyarwanda voice is browser, recorded or server$/, 'dbErrors.a4d4a295', 0], // save_display_screen
+  [/^a figure of the maternity record is not a number: (.+?)$/, 'dbErrors.14152a41', 1], // mat_num
   [/^a hand-over of another day is undone by the manager$/, 'dbErrors.2b5019a6', 0], // return_medicine
   [/^appointment not found or not waiting for the doctor$/, 'dbErrors.00523f7c', 0], // accept_appointment
   [/^the medicines of this sale were already handed over$/, 'dbErrors.4cff006a', 0], // void_payment
@@ -191,6 +196,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the percentage must be above -100 and at most 900$/, 'dbErrors.f76784b2', 0], // adjust_prices
   [/^this bed is occupied; discharge the patient first$/, 'dbErrors.fce95d12', 0], // remove_bed
   [/^this medicine was not handed over by the pharmacy$/, 'dbErrors.7261c335', 0], // return_medicine
+  [/^this woman already has a pregnancy being followed$/, 'dbErrors.fad1ec92', 0], // save_pregnancy
   [/^choose the service the patient is transferred to$/, 'dbErrors.6cb1989c', 0], // transfer_inside
   [/^only the manager chooses the main pharmacy store$/, 'dbErrors.b079ee64', 0], // set_main_pharmacy
   [/^only the manager creates and changes room stores$/, 'dbErrors.6914039e', 0], // save_location, save_room_store
@@ -239,6 +245,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this kind of list is not one that is uploaded$/, 'dbErrors.bdea239d', 0], // use_dx_code_list
   [/^this time is not recorded \(or already undone\)$/, 'dbErrors.dbc76147', 0], // undo_order_doses, undo_order_time
   [/^write the name of the medicine to buy outside$/, 'dbErrors.3ab9b692', 0], // prescribe
+  [/^a date of the maternity record is not a date$/, 'dbErrors.deb4458c', 0], // mat_at, mat_day
   [/^not allowed: this order is for another nurse$/, 'dbErrors.8e38ddd2', 0], // nurse_order_for_work, stop_nurse_order
   [/^the headings of the list are not as expected$/, 'dbErrors.cdd45720', 0], // use_dx_code_list
   [/^the number of beds must be between 0 and 200$/, 'dbErrors.cfe7e2be', 0], // set_bed_count
@@ -330,6 +337,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^encounter not found or already closed$/, 'dbErrors.366d753e', 0], // close_encounter
   [/^give at least one value of the result$/, 'dbErrors.9ff307ba', 0], // record_lab_result
   [/^patient has not consented to messages$/, 'dbErrors.630f96dd', 0], // queue_message
+  [/^say how the mother or the baby leaves$/, 'dbErrors.8cece685', 0], // save_postnatal_check
   [/^the clinic needs at least one manager$/, 'dbErrors.70f4273c', 0], // retire_staff
   [/^the doctor does not work at that time$/, 'dbErrors.9f9a7b0a', 0], // approve_inquiry, book_follow_up, change_booking
   [/^the measurement time is in the future$/, 'dbErrors.6f72864e', 0], // record_vitals_to
@@ -340,6 +348,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^this store holds nothing to send back$/, 'dbErrors.3aabca30', 0], // return_to_pharmacy
   [/^this store type is kept by the system$/, 'dbErrors.c8d52a74', 0], // save_location
   [/^this test is not in the clinic's list$/, 'dbErrors.91af2f59', 0], // set_lab_service_exam
+  [/^this visit already has a birth record$/, 'dbErrors.5de6d739', 0], // open_birth
   [/^a field is shown, hidden or required$/, 'dbErrors.c8c04db0', 0], // save_patient_builtins
   [/^a new item is a medicine or a supply$/, 'dbErrors.9e9e0b02', 0], // add_stock
   [/^allergies_none must be true or false$/, 'dbErrors.1b743da0', 0], // update_patient
@@ -375,6 +384,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^a tax paid is undone on its period$/, 'dbErrors.c3bd06f4', 0], // void_expense
   [/^choose the medicine from the stock$/, 'dbErrors.bb06dc38', 0], // create_order_here, create_order_planned, record_for_task
   [/^medicine not found or switched off$/, 'dbErrors.0c09872c', 0], // create_counter_sale
+  [/^say when and how the baby was born$/, 'dbErrors.57dee544', 0], // save_birth, save_newborn
   [/^say why the patient is transferred$/, 'dbErrors.3652f508', 0], // transfer_details
   [/^test not found or already finished$/, 'dbErrors.0c28723b', 0], // set_request_status
   [/^that department does not work at (.+?)$/, 'dbErrors.c3e2df22', 1], // begin_visit
@@ -385,6 +395,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^the doctor cancelled this medicine$/, 'dbErrors.25402734', 0], // dispense_prescription
   [/^the patient is already in this bed$/, 'dbErrors.f114260a', 0], // move_to_bed
   [/^the reason or the note is too long$/, 'dbErrors.ec167c0e', 0], // add_staff_note, book_follow_up, change_booking, …
+  [/^the time of birth is in the future$/, 'dbErrors.5d68efa1', 0], // save_birth, save_newborn
   [/^the voice speaks English or French$/, 'dbErrors.408fb117', 0], // save_display_screen
   [/^this is not one of the pay periods$/, 'dbErrors.c2be7875', 0], // pay_salary, pay_tax, skip_salary, …
   [/^this medicine was already put back$/, 'dbErrors.ed36662c', 0], // undo_given_here
@@ -430,6 +441,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^choose a person or a department$/, 'dbErrors.fef9c567', 0], // assign_store_holder
   [/^choose who may see the calendar$/, 'dbErrors.719b354e', 0], // save_calendar
   [/^detail too large \(8 KB at most\)$/, 'dbErrors.3c551f18', 0], // report_client_event
+  [/^nothing is written on this line$/, 'dbErrors.f36e4b17', 0], // save_labour_exam, save_postnatal_check
   [/^quantity must be more than zero$/, 'dbErrors.1c0f660d', 0], // add_part_charge_internal, add_stock, create_order_here, …
   [/^say why the medicine comes back$/, 'dbErrors.903bdd6d', 0], // return_medicine
   [/^say why the money is given back$/, 'dbErrors.48c0f082', 0], // refund_payment
@@ -523,6 +535,7 @@ export const DB_MESSAGES: ReadonlyArray<readonly [RegExp, string, number]> = [
   [/^give the price list a name$/, 'dbErrors.b17cfad6', 0], // import_tariff, save_tariff_book
   [/^give the price of the test$/, 'dbErrors.1361fea1', 0], // price_test_order
   [/^give the TV a shorter name$/, 'dbErrors.b65a487b', 0], // setup_display_device
+  [/^maternity record not found$/, 'dbErrors.b6e3e60d', 0], // end_pregnancy, save_anc_contact, save_birth, …
   [/^say the price of one piece$/, 'dbErrors.f5cca4c2', 0], // apply_item_packaging
   [/^say who publishes the list$/, 'dbErrors.0d57b400', 0], // import_tariff, save_tariff_book
   [/^the list has too many rows$/, 'dbErrors.0371e135', 0], // import_price_list, import_reference_list, import_tariff, …

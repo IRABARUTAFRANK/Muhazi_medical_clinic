@@ -158,7 +158,8 @@
     "priceLists": "Intonde z’ibiciro n’ubwishingizi",
     "finance": "Imari",
     "patientsInBeds": "Abari ku bitanda",
-    "labCatalogue": "Igitabo cy’ibizamini bya laboratwari"
+    "labCatalogue": "Igitabo cy’ibizamini bya laboratwari",
+    "maternity": "Materinite"
   },
   "roles": {
     "receptionist": "Umwakiranyi",
@@ -5351,7 +5352,8 @@
         "reportsFinance": "gusoma raporo z’imari",
         "ordersUnlisted": "gusaba ikizamini kitari ku rutonde na rumwe rwa kiliniki",
         "labPrintResult": "gucapa igisubizo cy’ikizamini",
-        "visitTransfer": "kohereza umurwayi ahandi"
+        "visitTransfer": "kohereza umurwayi ahandi",
+        "maternityWrite": "kwandika inda, ivuka cyangwa uruhinja"
       }
     },
     "f": {
@@ -5422,6 +5424,10 @@
       "visit.transfer": {
         "name": "Kohereza umurwayi ahandi",
         "hint": "Kwandika urupapuro rwo kohereza umurwayi ku bitaro cyangwa ku rindi vuriro, kurucapa ngo rusinywe, no gufunga kwivuza. Mbere na mbere: abaganga; nta na rimwe umwakiranyi, uwakira ubwishyu cyangwa ushinzwe ubutegetsi."
+      },
+      "maternity.write": {
+        "name": "Kwandika inda, ivuka n’uruhinja",
+        "hint": "Gukurikirana inda, kwakira umugore uje kubyara, kwandika ibise, ivuka na buri mwana, amasuzuma ya nyuma yo kubyara, no gucapa icyemezo cy’amavuko. Ku ikubitiro ni ababyaza, abaforomo n’abaganga; ntibihabwa abakira abarwayi, uwakira ubwishyu cyangwa umuyobozi wa sisitemu."
       }
     },
     "desks": {
@@ -9122,7 +9128,20 @@
     "1ce0cb28": "Ntiwemerewe: ifishi yakiriwe yandikwa n’abakira abarwayi cyangwa uvura umurwayi.",
     "b5aee432": "Uku kwivuza gusanzwe gufite ifishi yakiriwe.",
     "bcd693ac": "Vuga ivuriro ryohereje umurwayi.",
-    "437f43c1": "Ifishi yakiriwe ntiyabonetse."
+    "437f43c1": "Ifishi yakiriwe ntiyabonetse.",
+    "1142e768": "Inda n’amavuko byandikwa n’abo umuyobozi yabyemereye.",
+    "66ee9b1d": "Itariki y’imihango iheruka ntishoboka ku nda ikurikiranwa ubu.",
+    "f2dcc161": "Hari umubare urenze ibishoboka: {{p1}}.",
+    "0f71d1e3": "Hari igice cy’inyandiko ya materinite kidashobora kubikwa.",
+    "14152a41": "Hari ahanditswe ikitari umubare: {{p1}}.",
+    "fad1ec92": "Uyu mugore asanzwe afite inda ikurikiranwa.",
+    "deb4458c": "Hari itariki mu nyandiko ya materinite itari itariki.",
+    "8cece685": "Vuga uko nyina cyangwa umwana agiye.",
+    "5de6d739": "Uku kwivuza gusanzwe gufite inyandiko y’ivuka.",
+    "57dee544": "Vuga igihe umwana yavukiye n’uko yavutse.",
+    "5d68efa1": "Isaha y’ivuka iri mu gihe kizaza.",
+    "f36e4b17": "Nta cyanditswe kuri uyu murongo.",
+    "b6e3e60d": "Inyandiko ya materinite ntiyabonetse."
   },
   "panel": {
     "close": "Funga",
@@ -10914,6 +10933,133 @@
         "figNoAnswer": "Atarasubizwa",
         "gFacility": "Hakurikijwe ivuriro ryabohereje",
         "note": "Umurongo umwe kuri buri fishi yakiriwe yanditswe muri icyo gihe. Impamvu igaragarira gusa abasoma inyandiko z’ubuvuzi."
+      }
+    },
+    "mat": {
+      "babies": {
+        "title": "Abana bavukiye ku ivuriro",
+        "description": "Umurongo umwe kuri buri mwana: ivuka, ibiro, amanota, nyina, uwabyaje, inkingo, uko umwana yagiye."
+      },
+      "births": {
+        "title": "Ababyaye",
+        "description": "Umurongo umwe kuri buri wabyaye: nyina, uko yabyaye, abana, ibyabaye, uko yagiye."
+      },
+      "contacts": {
+        "title": "Gukurikirana inda",
+        "description": "Umurongo umwe kuri buri kwipimisha inda: ibyumweru, ibiro, umuvuduko w’amaraso, ibimenyetso mpuruza, igihe azagarukira."
+      },
+      "followUp": {
+        "title": "Abana bagomba kugaruka",
+        "description": "Amasuzuma atatu ya nyuma yo kuvuka ya buri mwana: ryakozwe, rigeze igihe cyangwa ryarakererewe, na telefoni ya nyina."
+      },
+      "count": {
+        "babies": "Abana",
+        "births": "Ababyaye",
+        "contacts": "Kwipimisha inda"
+      },
+      "unit": {
+        "g": "g"
+      },
+      "c": {
+        "babyNo": "Nimero y’umwana",
+        "bornAt": "Yavutse ku wa",
+        "baby": "Umwana",
+        "sex": "Igitsina",
+        "state": "Avuka",
+        "weight": "Ibiro (g)",
+        "length": "Uburebure (cm)",
+        "head": "Umutwe (cm)",
+        "apgar1": "Amanota, umunota wa 1",
+        "apgar5": "Amanota, umunota wa 5",
+        "apgar10": "Amanota, umunota wa 10",
+        "weeks": "Ibyumweru",
+        "mode": "Uko yavutse",
+        "marks": "Ibyo kwitondera",
+        "mother": "Nyina",
+        "motherFile": "Dosiye ya nyina",
+        "phone": "Telefoni",
+        "district": "Akarere",
+        "sector": "Umurenge",
+        "father": "Se",
+        "attendant": "Uwabyaje",
+        "vitaminK": "Vitamini K",
+        "eye": "Umuti w’amaso",
+        "breastfed": "Yonse mu isaha ya mbere",
+        "resuscitation": "Ubufasha bwo guhumeka",
+        "vaccines": "Inkingo",
+        "left": "Uko yagiye",
+        "leftAt": "Yagiye ku wa",
+        "regNo": "Nimero y’irangamimerere",
+        "visits": "Amasuzuma ya nyuma yo kuvuka yakozwe",
+        "birthNo": "Nimero y’ivuka",
+        "month": "Ukwezi",
+        "motherAge": "Imyaka",
+        "gravida": "Inda yatwise",
+        "parity": "Inshuro yabyaye",
+        "contacts": "Inshuro yipimishije inda",
+        "csReason": "Impamvu y’ubu buryo",
+        "babies": "Abana",
+        "alive": "Bavutse ari bazima",
+        "admittedAt": "Yakiriwe ku wa",
+        "hours": "Amasaha kuva yakiriwe",
+        "bloodLoss": "Amaraso yatakaje (mL)",
+        "perineum": "Perine",
+        "complications": "Ingorane",
+        "motherLeft": "Uko nyina yagiye",
+        "insurer": "Ubwishingizi",
+        "bill": "Fagitire",
+        "billTotal": "Igiteranyo cya fagitire",
+        "kind": "Ubwoko bw’ivuka",
+        "at": "Itariki",
+        "woman": "Umugore",
+        "contactNo": "Inshuro",
+        "weightKg": "Ibiro (kg)",
+        "bp": "Umuvuduko w’amaraso",
+        "fhr": "Umutima w’umwana",
+        "hb": "Hemogulobine",
+        "given": "Ibyo yahawe",
+        "danger": "Ibimenyetso mpuruza",
+        "nextOn": "Igihe azagarukira",
+        "edd": "Ateganyijwe kubyara",
+        "pregnancyNo": "Nimero y’inda",
+        "by": "Byanditswe na",
+        "visit1": "Isuzuma rya 1 (umunsi wa 3)",
+        "visit2": "Isuzuma rya 2 (umunsi wa 7 kugeza ku wa 14)",
+        "visit3": "Isuzuma rya 3 (ibyumweru 6)"
+      },
+      "fig": {
+        "babies": "Abana bavutse",
+        "alive": "Bavutse ari bazima",
+        "stillborn": "Bavutse bapfuye",
+        "girls": "Abakobwa",
+        "boys": "Abahungu",
+        "small": "Munsi ya 2 500 g",
+        "early": "Bavutse igihe kitaragera",
+        "meanWeight": "Ibiro mpuzandengo",
+        "births": "Ababyaye",
+        "normal": "Babyaye neza",
+        "assisted": "Babyaye bafashijwe",
+        "caesarean": "Babazwe",
+        "multiple": "Impanga cyangwa abarenze",
+        "mothersTransferred": "Ababyeyi boherejwe ahandi",
+        "contacts": "Kwipimisha inda",
+        "women": "Abagore",
+        "first": "Abipimishije bwa mbere",
+        "firstEarly": "Bwa mbere mbere y’ibyumweru 12",
+        "danger": "Bafite ikimenyetso mpuruza",
+        "lateVisit": "Bafite isuzuma ryakererewe",
+        "allVisits": "Amasuzuma atatu yose yakozwe",
+        "notRegistered": "Nta nimero y’irangamimerere irandikwa"
+      },
+      "g": {
+        "month": "Ku kwezi",
+        "sex": "Ku gitsina",
+        "mode": "Ku buryo bwo kubyara",
+        "state": "Ku buryo yavutse",
+        "attendant": "Ku wabyaje",
+        "kind": "Neza, bafashijwe, babazwe",
+        "contactNo": "Ku nshuro",
+        "by": "Ku wanditse"
       }
     }
   },
@@ -13994,6 +14140,656 @@
       "theirNumber": "Nimero y’ifishi yabo",
       "decidedOn": "Itariki y’icyemezo cyabo",
       "by": "Umuganga usubiza"
+    }
+  },
+  "maternity": {
+    "notSaid": "Ntibyavuzwe",
+    "me": "Njyewe",
+    "filled": "{{n}} kuri {{of}}",
+    "save": "Bika",
+    "correct": "Kosora",
+    "button": "Inda cyangwa ivuka",
+    "lead": {
+      "pregnancy": "Itariki y’imihango iheruka yonyine irahagije kugira ngo ibyumweru bibarwe.",
+      "contact": "Andika ibyapimwe uyu munsi.",
+      "newborn": "Umwana uvutse ari muzima ahabwa dosiye ye, ihujwe n’iya nyina."
+    },
+    "start": {
+      "title": "Inda cyangwa ivuka",
+      "follow": "Gukurikirana iyi nda",
+      "followHint": "Amatariki ye, amateka ye, hanyuma isuzuma kuri buri kwivuza.",
+      "admit": "Kumwakira ngo abyare",
+      "admitHint": "Ari ku bise cyangwa aje kubyara byateganyijwe."
+    },
+    "form": {
+      "pregnancy": "Gukurikirana inda",
+      "pregnancyEdit": "Amakuru y’inda",
+      "contact": "Kwipimisha inda, inshuro ya {{no}}",
+      "contactEdit": "Kosora kwipimisha inda, inshuro ya {{no}}",
+      "admission": "Kumwakira ngo abyare",
+      "admissionEdit": "Uko yakiriwe aje kubyara",
+      "labour": "Umurongo w’ibise",
+      "labourEdit": "Kosora umurongo w’ibise",
+      "delivery": "Andika ivuka",
+      "deliveryEdit": "Ivuka",
+      "newborn": "Umwana wa {{n}}",
+      "newbornEdit": "Kosora umwana wa {{n}}",
+      "roundMother": "Nyina: igenzura nyuma yo kubyara",
+      "roundBaby": "Umwana: igenzura nyuma yo kuvuka",
+      "leavingMother": "Nyina: isuzuma mbere yo gutaha",
+      "leavingBaby": "Umwana: isuzuma mbere yo gutaha",
+      "visitMother": "Nyina: isuzuma rya nyuma yo kubyara",
+      "visitBaby": "Umwana: isuzuma rya nyuma yo kuvuka"
+    },
+    "done": {
+      "saved": "Byabitswe.",
+      "pregnancy": "Inda irakurikiranwa: {{number}}.",
+      "admitted": "Yakiriwe ngo abyare: {{number}}.",
+      "baby": "Umwana yanditswe: {{number}}.",
+      "babyFile": "Umwana yanditswe: {{number}}, dosiye {{file}}."
+    },
+    "end": {
+      "title": "Inda yararangiye",
+      "reason": "Impamvu",
+      "on": "Ku wa",
+      "reasons": {
+        "born_elsewhere": "Yabyariye ahandi",
+        "miscarriage": "Inda yavuyemo",
+        "transferred": "Akurikiranirwa ku rindi vuriro",
+        "lost": "Ntakigaruka",
+        "other": "Ikindi"
+      }
+    },
+    "status": {
+      "labour": "Ari ku bise",
+      "delivered": "Yabyaye",
+      "closed": "Byafunzwe"
+    },
+    "marks": {
+      "early": "Yavutse igihe kitaragera",
+      "small": "Munsi ya 2 500 g",
+      "verySmall": "Munsi ya 2 000 g",
+      "lowScore": "Amanota make ku munota wa 5"
+    },
+    "readings": {
+      "cold": "Arakonje",
+      "hot": "Arashyushye",
+      "fastBreathing": "Ahumeka vuba"
+    },
+    "check": {
+      "round": "Igenzura",
+      "leaving": "Isuzuma mbere yo gutaha",
+      "visit": "Isuzuma rya nyuma yo kubyara",
+      "visitNo": "Isuzuma rya nyuma yo kubyara, irya {{n}}"
+    },
+    "preg": {
+      "title": "Inda ikurikiranwa",
+      "weeks": "Ibyumweru {{weeks}} n’iminsi {{days}}",
+      "nextLate": "Kwipimisha inda, inshuro ya {{no}}, byarakererewe",
+      "expected": "Ateganyijwe kubyara ku wa {{date}}",
+      "contacts": "Yipimishije inshuro {{n}} kuri 8",
+      "next": "Inshuro ya {{no}} guhera ku wa {{date}}",
+      "contact": "Andika kwipimisha inda",
+      "details": "Amakuru y’inda",
+      "over": "Inda yararangiye",
+      "showContacts_one": "Kwipimisha inda ({{count}})",
+      "showContacts_other": "Kwipimisha inda ({{count}})",
+      "contactLine": "Inshuro ya {{no}}"
+    },
+    "birth": {
+      "title": "Ivuka",
+      "admitted": "Yakiriwe ku wa {{when}}",
+      "weeks": "Ibyumweru {{n}}",
+      "bornLine": "Yavutse ku wa {{when}} · {{mode}} · {{who}}",
+      "motherLeft": "Nyina: {{how}}",
+      "closedNote": "Kwivuza kwarafunzwe: umuyobozi ni we ukosora.",
+      "write": "Andika ivuka",
+      "addLine": "Umurongo w’ibise",
+      "addBaby": "Ongeraho umwana",
+      "admission": "Uko yakiriwe",
+      "edit": "Ivuka",
+      "motherRound": "Nyina: igenzura",
+      "motherLeaving": "Nyina: isuzuma mbere yo gutaha",
+      "summary": "Incamake y’ivuka",
+      "labour_one": "Ibise (umurongo {{count}})",
+      "labour_other": "Ibise (imirongo {{count}})",
+      "after_one": "Nyuma yo kubyara (isuzuma {{count}})",
+      "after_other": "Nyuma yo kubyara (amasuzuma {{count}})"
+    },
+    "baby": {
+      "n": "Umwana wa {{n}}",
+      "score": "Amanota {{a}}",
+      "registered": "Irangamimerere {{number}}",
+      "billFor_one": "Umurongo {{count}} wa fagitire",
+      "billFor_other": "Imirongo {{count}} ya fagitire",
+      "round": "Igenzura",
+      "leaving": "Isuzuma mbere yo gutaha",
+      "bill": "Kuri fagitire",
+      "paper": "Icyemezo cy’amavuko",
+      "registry": "Nimero y’irangamimerere"
+    },
+    "registry": {
+      "title": "Nimero y’irangamimerere",
+      "lead": "Nimero irangamimerere ryahaye umwana.",
+      "number": "Nimero",
+      "on": "Yanditswe ku wa"
+    },
+    "bill": {
+      "title": "Kuri fagitire ya nyina, ku bw’uyu mwana",
+      "lead": "Shyira akamenyetso ku byakorewe cyangwa ibyahawe uyu mwana. Igiciro kiguma kuri fagitire ya nyina.",
+      "none": "Fagitire nta murongo irabona.",
+      "other": "Wahariwe undi mwana"
+    },
+    "recent": {
+      "title": "Yabyaye ku wa {{date}}",
+      "visitMother": "Isuzuma rya nyuma yo kubyara: nyina"
+    },
+    "born": {
+      "title": "Yavukiye ku ivuriro ku wa {{date}}",
+      "mother": "Nyina: {{name}}",
+      "visit": "Isuzuma rya nyuma yo kuvuka"
+    },
+    "visit": {
+      "chip": "Isuzuma rya {{no}}: {{state}}",
+      "from": "guhera ku wa {{date}}",
+      "state": {
+        "done": "ryakozwe",
+        "due": "rigeze igihe",
+        "late": "ryarakererewe",
+        "later": "ni nyuma"
+      }
+    },
+    "chart": {
+      "title": "Uko inkondo y’umura ifunguka (cm), isaha ku isaha",
+      "hour": "{{h}} h"
+    },
+    "col": {
+      "time": "Isaha",
+      "bp": "Umuvuduko w’amaraso",
+      "by": "Byanditswe na",
+      "dilation": "Inkondo y’umura (cm)",
+      "fhr": "Umutima w’umwana"
+    },
+    "family": {
+      "born": "Yavukiye ku ivuriro",
+      "children": "Abana bavukiye ku ivuriro",
+      "noFile": "Nta dosiye"
+    },
+    "page": {
+      "title": "Materinite",
+      "lead": "Inda cyangwa ivuka bitangirira ku kwivuza k’umugore.",
+      "inLabour_one": "{{count}} uri ku bise cyangwa umaze kubyara",
+      "inLabour_other": "{{count}} bari ku bise cyangwa bamaze kubyara",
+      "followed_one": "Inda {{count}} ikurikiranwa",
+      "followed_other": "Inda {{count}} zikurikiranwa",
+      "bornMonth": "Abana bavutse ari bazima uku kwezi",
+      "birthsMonth": "Ababyaye uku kwezi",
+      "caesareanMonth": "Ababazwe uku kwezi",
+      "smallMonth": "Abana bari munsi ya 2 500 g uku kwezi",
+      "now": "Abari ku bise n’abamaze kubyara",
+      "nowNone": "Nta wuri ku bise cyangwa umaze kubyara uri ku ivuriro.",
+      "babies_one": "Umwana {{count}}",
+      "babies_other": "Abana {{count}}",
+      "pregnancies": "Inda zikurikiranwa",
+      "pregnanciesHint": "Uwegereje kubyara ni we ubanza",
+      "find": "Shakisha umugore",
+      "pregnanciesNone": "Nta nda ikurikiranwa.",
+      "babiesTitle": "Abana bo mu byumweru icumi bishize",
+      "babiesHint": "Amasuzuma ya nyuma yo kuvuka: umunsi wa 3, umunsi wa 7 kugeza ku wa 14, ibyumweru 6",
+      "babiesNone": "Nta mwana wavukiye ku ivuriro mu byumweru icumi bishize.",
+      "registers": "Intonde n’imibare"
+    },
+    "err": {
+      "required": "Uzuza: {{what}}.",
+      "no_maternity": "Inda n’amavuko byandikwa n’abo umuyobozi yabyemereye. Kwivuza kwafunzwe gukosorwa n’umuyobozi.",
+      "mat_part": "Hari igice cy’inyandiko kidashobora kubikwa.",
+      "mat_number": "Hari ahanditswe ikitari umubare.",
+      "mat_range": "Hari umubare urenze ibishoboka.",
+      "mat_date": "Hari itariki itari itariki.",
+      "mat_lmp": "Itariki y’imihango iheruka ntishoboka ku nda ikurikiranwa ubu.",
+      "mat_open": "Uyu mugore asanzwe afite inda ikurikiranwa.",
+      "mat_twice": "Uku kwivuza gusanzwe gufite inyandiko y’ivuka.",
+      "mat_when_how": "Vuga igihe umwana yavukiye n’uko yavutse.",
+      "mat_future": "Isaha y’ivuka iri mu gihe kizaza.",
+      "mat_empty": "Nta cyanditswe.",
+      "mat_left": "Vuga uko nyina cyangwa umwana agiye.",
+      "mat_missing": "Inyandiko ntiyabonetse."
+    },
+    "units": {
+      "kg": "kg",
+      "g": "g",
+      "cm": "cm",
+      "mmHg": "mmHg",
+      "perMin": "ku munota",
+      "per10": "mu minota 10",
+      "ml": "mL",
+      "gdl": "g/dL",
+      "c": "°C",
+      "weeks": "ibyumweru"
+    },
+    "s": {
+      "dates": "Amatariki",
+      "history": "Inda za mbere",
+      "tests": "Ibizamini",
+      "risks": "Ibyago n’ibyitonderwa",
+      "arrival": "Ageze ku ivuriro",
+      "exam": "Isuzuma",
+      "birth": "Ivuka",
+      "after": "Nyuma yo kubyara",
+      "father": "Ibijya ku cyemezo cy’amavuko",
+      "baby": "Umwana",
+      "firstCare": "Ubufasha bwa mbere",
+      "vaccines": "Inkingo z’umwana ukivuka"
+    },
+    "f": {
+      "lmp": "Itariki y’imihango iheruka",
+      "edd": "Itariki ateganyijwe kubyariraho",
+      "gravida": "Inda yatwise, n’iyi irimo",
+      "parity": "Inshuro yabyaye",
+      "living": "Abana bariho",
+      "abortions": "Inda zavuyemo",
+      "stillbirths": "Abavutse bapfuye",
+      "caesareans": "Inshuro yabazwe abyara",
+      "bloodGroup": "Ubwoko bw’amaraso",
+      "hiv": "Virusi itera SIDA",
+      "syphilis": "Mburugu",
+      "hepB": "Umwijima wo mu bwoko bwa B",
+      "risks": "Ibyago",
+      "notes": "Ibyitonderwa",
+      "at": "Itariki n’isaha",
+      "weeks": "Ibyumweru by’inda",
+      "weight": "Ibiro",
+      "bpSys": "Umuvuduko w’amaraso, uwo hejuru",
+      "bpDia": "Umuvuduko w’amaraso, uwo hasi",
+      "fundalHeight": "Uburebure bw’inda",
+      "fhr": "Gutera k’umutima w’umwana",
+      "presentation": "Uko umwana ateye mu nda",
+      "movements": "Umwana arakina mu nda",
+      "oedema": "Kubyimba",
+      "urineProtein": "Poroteyine mu nkari",
+      "hb": "Hemogulobine",
+      "given": "Ibyo yahawe uyu munsi",
+      "dangerSigns": "Ibimenyetso mpuruza",
+      "nextOn": "Igihe azagarukira",
+      "admittedAt": "Yakiriwe",
+      "ancCount": "Inshuro yipimishije inda",
+      "labourStart": "Igihe ibise byatangiriye",
+      "membranes": "Isuha",
+      "rupturedAt": "Igihe isuha yamenekeye",
+      "fluid": "Ibara ry’amazi y’isuha",
+      "pulse": "Gutera k’umutima",
+      "temp": "Ubushyuhe",
+      "dilation": "Uko inkondo y’umura ifungutse",
+      "admissionRisks": "Ibyago",
+      "descent": "Uko umwana amanutse",
+      "contractions": "Ibise",
+      "contractionLength": "Igihe igise kimara",
+      "labourFluid": "Isuha",
+      "moulding": "Kwegerana kw’amagufa y’umutwe",
+      "urine": "Inkari",
+      "oxytocin": "Serumu irimo ogisitosine",
+      "medicines": "Imiti yahawe",
+      "deliveredAt": "Itariki n’isaha y’ivuka",
+      "mode": "Uko yabyaye",
+      "csReason": "Impamvu y’ubu buryo",
+      "attendantId": "Uwamubyaje",
+      "assistant": "Uwamufashije",
+      "oxytocinGiven": "Ogisitosine nyuma yo kubyara",
+      "placenta": "Ingobyi",
+      "bloodLossMl": "Amaraso yatakaje",
+      "perineum": "Aho umwana anyura (perine)",
+      "repaired": "Yaradozwe",
+      "complications": "Ingorane",
+      "motherCondition": "Uko nyina ameze",
+      "fatherName": "Amazina ya se",
+      "fatherId": "Nimero y’indangamuntu ya se",
+      "fatherPhone": "Telefoni ya se",
+      "motherNationality": "Ubwenegihugu bwa nyina",
+      "fatherNationality": "Ubwenegihugu bwa se",
+      "bornAt": "Itariki n’isaha y’ivuka",
+      "outcome": "Avuka",
+      "sex": "Igitsina",
+      "childName": "Izina ababyeyi bamwise",
+      "weightG": "Ibiro",
+      "lengthCm": "Uburebure",
+      "headCm": "Umuzenguruko w’umutwe",
+      "apgar1": "Amanota ya Apgar ku munota wa 1",
+      "apgar5": "Amanota ya Apgar ku munota wa 5",
+      "apgar10": "Amanota ya Apgar ku munota wa 10",
+      "criedAtOnce": "Yahise arira",
+      "resuscitation": "Ubufasha bwo guhumeka",
+      "skinToSkin": "Yashyizwe ku gituza cya nyina",
+      "cordClamp": "Urureri rwaciwe nyuma ya",
+      "breastfedHour": "Yonse mu isaha ya mbere",
+      "vitaminK": "Vitamini K",
+      "eyeOintment": "Umuti w’amaso",
+      "nameBand": "Akarango k’izina",
+      "malformation": "Ubumuga bwagaragaye",
+      "vaccines": "Inkingo yahawe",
+      "vaccineLots": "Nimero z’inkingo (lot)",
+      "uterus": "Nyababyeyi",
+      "bleeding": "Kuva amaraso",
+      "passedUrine": "Yarihagaritse",
+      "breastfeeding": "Konsa",
+      "motherDanger": "Ibimenyetso mpuruza",
+      "breathing": "Guhumeka",
+      "colour": "Ibara ry’uruhu",
+      "feeding": "Konka",
+      "cord": "Urureri",
+      "passedStool": "Yarituma",
+      "babyDanger": "Ibimenyetso mpuruza",
+      "leftAs": "Uko agiye",
+      "familyPlanning": "Kuboneza urubyaro",
+      "counselled": "Ibyo nyina yasobanuriwe",
+      "nextVisitOn": "Igihe azagarukira",
+      "deathCause": "Icyamwishe",
+      "babyCounselled": "Ibyo nyina yasobanuriwe",
+      "visitNo": "Isuzuma rya kangahe",
+      "breasts": "Amabere",
+      "wound": "Igisebe cyangwa aho yadozwe",
+      "mood": "Uko yiyumva",
+      "jaundice": "Umuhondo ku ruhu cyangwa mu maso",
+      "vaccinesUpToDate": "Inkingo zose yazihawe"
+    },
+    "o": {
+      "yn": {
+        "yes": "Yego",
+        "no": "Oya"
+      },
+      "result": {
+        "negative": "Nta yo",
+        "positive": "Irahari",
+        "unknown": "Ntibizwi"
+      },
+      "risks": {
+        "prevCaesarean": "Yigeze kubagwa abyara",
+        "hypertension": "Umuvuduko w’amaraso ukabije",
+        "diabetes": "Diyabete",
+        "twins": "Impanga",
+        "anaemia": "Kubura amaraso",
+        "ageUnder18": "Ari munsi y’imyaka 18",
+        "ageOver35": "Arengeje imyaka 35",
+        "prevStillbirth": "Yigeze kubyara umwana wapfuye",
+        "prevBleeding": "Yigeze kuva amaraso menshi",
+        "other": "Ikindi"
+      },
+      "presentation": {
+        "cephalic": "Umutwe ubanza",
+        "breech": "Ibibuno bibanza",
+        "transverse": "Atambitse",
+        "notYet": "Ntibiramenyekana"
+      },
+      "urineProtein": {
+        "negative": "Nta yo",
+        "trace": "Nke cyane",
+        "plus1": "+",
+        "plus2": "++",
+        "plus3": "+++"
+      },
+      "given": {
+        "ironFolic": "Ibinini by’ubutare na aside folike",
+        "tetanus": "Urukingo rwa tetanosi",
+        "deworming": "Umuti w’inzoka",
+        "net": "Inzitiramubu"
+      },
+      "dangerSigns": {
+        "bleeding": "Kuva amaraso",
+        "headache": "Kuribwa umutwe cyane",
+        "blurredVision": "Kureba ibicyezicyezi",
+        "fever": "Umuriro",
+        "noMovements": "Umwana ntagikina cyane",
+        "waterLoss": "Kumeneka kw’isuha",
+        "convulsions": "Kugagara",
+        "swelling": "Kubyimba mu maso cyangwa ibiganza"
+      },
+      "membranes": {
+        "intact": "Ntiramenetse",
+        "ruptured": "Yamenetse"
+      },
+      "fluid": {
+        "clear": "Arasobanutse",
+        "meconium": "Arimo amabyi y’uruhinja",
+        "blood": "Arimo amaraso",
+        "foul": "Aranuka"
+      },
+      "admissionRisks": {
+        "prevCaesarean": "Yigeze kubagwa abyara",
+        "hypertension": "Umuvuduko w’amaraso ukabije",
+        "bleeding": "Kuva amaraso",
+        "preterm": "Mbere y’ibyumweru 37",
+        "twins": "Impanga",
+        "prolongedRupture": "Isuha imaze amasaha arenga 18 imenetse",
+        "fever": "Umuriro",
+        "anaemia": "Kubura amaraso",
+        "other": "Ikindi"
+      },
+      "contractionLength": {
+        "under20": "Munsi y’amasegonda 20",
+        "s20to40": "Amasegonda 20 kugeza kuri 40",
+        "over40": "Arenga amasegonda 40"
+      },
+      "labourFluid": {
+        "intact": "Ntiramenetse",
+        "clear": "Arasobanutse",
+        "meconium": "Arimo amabyi y’uruhinja",
+        "blood": "Arimo amaraso",
+        "absent": "Nta mazi"
+      },
+      "moulding": {
+        "none": "Nta ko",
+        "plus1": "+",
+        "plus2": "++",
+        "plus3": "+++"
+      },
+      "mode": {
+        "svd": "Yabyaye neza",
+        "vacuum": "Hakoreshejwe vantuze",
+        "forceps": "Hakoreshejwe forisepusi",
+        "breech": "Umwana yavutse ibibuno bibanza",
+        "cs_planned": "Yabazwe byateganyijwe",
+        "cs_emergency": "Yabazwe byihutirwa"
+      },
+      "placenta": {
+        "complete": "Yavuye yose",
+        "incomplete": "Ntiyavuye yose",
+        "manual": "Yakuwemo n’intoki"
+      },
+      "perineum": {
+        "intact": "Nta cyacitse",
+        "tear1": "Gucika ko ku rwego rwa 1",
+        "tear2": "Gucika ko ku rwego rwa 2",
+        "tear3": "Gucika ko ku rwego rwa 3",
+        "tear4": "Gucika ko ku rwego rwa 4",
+        "episiotomy": "Yarongerewe (epiziyotomi)"
+      },
+      "complications": {
+        "pph": "Kuva amaraso menshi nyuma yo kubyara",
+        "eclampsia": "Ekalampusi",
+        "obstructed": "Umwana yananiwe gusohoka",
+        "rupture": "Guturika kwa nyababyeyi",
+        "retainedPlacenta": "Ingobyi yanze kuvamo",
+        "infection": "Ubwandu"
+      },
+      "motherCondition": {
+        "good": "Ameze neza",
+        "watched": "Akeneye gukurikiranwa",
+        "critical": "Ararembye"
+      },
+      "outcome": {
+        "alive": "Yavutse ari muzima",
+        "stillborn_fresh": "Yavutse yapfuye vuba",
+        "stillborn_macerated": "Yavutse amaze igihe apfuye"
+      },
+      "sex": {
+        "female": "Umukobwa",
+        "male": "Umuhungu",
+        "unknown": "Ntibizwi"
+      },
+      "resuscitation": {
+        "stimulation": "Guhanagurwa no gukangurwa",
+        "suction": "Gukururwa ibiri mu kanwa no mu mazuru",
+        "ventilation": "Agapira n’agapfukamunwa",
+        "oxygen": "Umwuka wa ogisijeni",
+        "compressions": "Gukanda igituza",
+        "adrenaline": "Adrenalini"
+      },
+      "cordClamp": {
+        "under1": "Munsi y’umunota 1",
+        "m1to3": "Umunota 1 kugeza kuri 3",
+        "over3": "Iminota irenga 3"
+      },
+      "vaccines": {
+        "bcg": "BCG",
+        "polio0": "Imbasa 0",
+        "hepB0": "Umwijima B w’ukivuka"
+      },
+      "uterus": {
+        "firm": "Irakomeye",
+        "soft": "Iroroshye"
+      },
+      "bleeding": {
+        "normal": "Bisanzwe",
+        "heavy": "Menshi"
+      },
+      "breastfeeding": {
+        "well": "Bigenda neza",
+        "difficulty": "Biragoye"
+      },
+      "motherDanger": {
+        "heavyBleeding": "Kuva amaraso menshi",
+        "fever": "Umuriro",
+        "headache": "Kuribwa umutwe cyane",
+        "convulsions": "Kugagara",
+        "breathless": "Guhumeka nabi",
+        "calfPain": "Kuribwa mu ntege"
+      },
+      "colour": {
+        "pink": "Umutuku usanzwe",
+        "pale": "Yerurutse",
+        "blue": "Ubururu",
+        "yellow": "Umuhondo"
+      },
+      "feeding": {
+        "breast": "Aronka neza",
+        "poor": "Aronka nabi",
+        "none": "Ntiyonka"
+      },
+      "cord": {
+        "clean": "Rurasukuye kandi rurumye",
+        "bleeding": "Ruva amaraso",
+        "red": "Rutukuye cyangwa rurimo amashyira"
+      },
+      "babyDanger": {
+        "notFeeding": "Ntiyonka",
+        "convulsions": "Kugagara",
+        "fastBreathing": "Guhumeka vuba",
+        "chestIndrawing": "Igituza kibonyera ahumeka",
+        "lowTemp": "Arakonje",
+        "fever": "Umuriro",
+        "noMovement": "Yinyagambura ari uko akangutse gusa",
+        "jaundice": "Umuhondo ku munsi wa mbere"
+      },
+      "leftAs": {
+        "home": "Yatashye",
+        "transferred": "Yoherejwe ku rindi vuriro",
+        "died": "Yitabye Imana"
+      },
+      "familyPlanning": {
+        "counselled": "Yarabisobanuriwe",
+        "methodGiven": "Yahawe uburyo",
+        "declined": "Ntabishaka"
+      },
+      "counselled": {
+        "dangerSigns": "Ibimenyetso mpuruza",
+        "breastfeeding": "Konsa",
+        "hygiene": "Isuku",
+        "nutrition": "Imirire",
+        "visits": "Amasuzuma ya nyuma yo kubyara"
+      },
+      "babyCounselled": {
+        "breastfeeding": "Konsa gusa nta kindi",
+        "cordCare": "Kwita ku rureri",
+        "warmth": "Kumususurutsa",
+        "dangerSigns": "Ibimenyetso mpuruza",
+        "vaccines": "Inkingo",
+        "registration": "Kwandikisha umwana mu irangamimerere"
+      },
+      "visitNo": {
+        "1": "1: umunsi wa 3",
+        "2": "2: umunsi wa 7 kugeza ku wa 14",
+        "3": "3: ibyumweru 6"
+      },
+      "breasts": {
+        "normal": "Ameze neza",
+        "engorged": "Yabyimbye",
+        "infected": "Afite ubwandu"
+      },
+      "wound": {
+        "none": "Nta cyo",
+        "healing": "Kirakira neza",
+        "infected": "Gifite ubwandu"
+      },
+      "mood": {
+        "well": "Ameze neza",
+        "low": "Arababaye"
+      }
+    },
+    "doc": {
+      "mother": "Nyina",
+      "birthNo": "Inyandiko y’ivuka",
+      "cert": {
+        "title": "Icyemezo cyo kwa muganga cy’amavuko",
+        "lead": "Uwashyize umukono hasi aremeza ko umwana uvugwa hano yavukiye muri iri vuriro.",
+        "number": "Nimero",
+        "child": "Umwana",
+        "childName": "Amazina",
+        "bornOn": "Itariki y’amavuko",
+        "bornAtTime": "Isaha yavukiyeho",
+        "weight": "Ibiro avuka",
+        "length": "Uburebure",
+        "place": "Aho yavukiye",
+        "kind": "Ivuka",
+        "single": "Umwana umwe",
+        "multiple": "Umwana wa {{n}} kuri {{of}}",
+        "mode": "Uko yavutse",
+        "weeks": "Ibyumweru by’inda",
+        "state": "Avuka",
+        "idNumber": "Nimero y’indangamuntu",
+        "nationality": "Ubwenegihugu",
+        "residence": "Aho atuye",
+        "marital": "Irangamimerere",
+        "occupation": "Umwuga",
+        "father": "Se",
+        "declarant": "Uwandikisha ivuka",
+        "relation": "Isano afitanye n’umwana",
+        "signature": "Umukono",
+        "registry": "Irangamimerere",
+        "regNo": "Nimero y’iyandikwa",
+        "regOn": "Yanditswe ku wa",
+        "by": "Umukozi wo kwa muganga wabyaje",
+        "note": "Gitanzwe kugira ngo umwana yandikwe mu irangamimerere (Itegeko n° 71/2024 ryo ku wa 26/06/2024, ingingo ya 89). Inyandiko y’ivuka ubwayo itangwa n’irangamimerere."
+      },
+      "summary": {
+        "title": "Incamake y’ivuka",
+        "admitted": "Yakiriwe",
+        "born": "Yavutse",
+        "pregnancy": "Inda yakurikiranwe",
+        "motherLeft": "Nyina",
+        "time": "Itariki n’isaha",
+        "bp": "Umuvuduko w’amaraso",
+        "by": "Byanditswe na",
+        "who": "Uwasuzumwe",
+        "what": "Isuzuma",
+        "found": "Ibyagaragaye",
+        "baby": "Umwana wa {{n}}",
+        "apgar": "Amanota ya Apgar ku munota wa 1, 5 na 10",
+        "left": "Uko agiye",
+        "onBill": "Ibiri kuri fagitire ya nyina ku bw’uyu mwana",
+        "birth": "Ivuka",
+        "admission": "Uko yakiriwe",
+        "labour": "Ibise",
+        "after": "Nyuma yo kubyara"
+      }
     }
   }
 }

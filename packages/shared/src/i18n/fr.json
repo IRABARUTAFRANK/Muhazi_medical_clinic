@@ -149,7 +149,8 @@
     "priceLists": "Listes de prix et assureurs",
     "finance": "Finances",
     "patientsInBeds": "Hospitalisés",
-    "labCatalogue": "Répertoire des examens de laboratoire"
+    "labCatalogue": "Répertoire des examens de laboratoire",
+    "maternity": "Maternité"
   },
   "roles": {
     "receptionist": "Réceptionniste",
@@ -5342,7 +5343,8 @@
         "reportsFinance": "lire les rapports financiers",
         "ordersUnlisted": "demander un examen qui n’est sur aucune liste de la clinique",
         "labPrintResult": "imprimer un résultat d’examen",
-        "visitTransfer": "transférer un patient vers un autre établissement"
+        "visitTransfer": "transférer un patient vers un autre établissement",
+        "maternityWrite": "enregistrer une grossesse, une naissance ou un nouveau-né"
       }
     },
     "f": {
@@ -5413,6 +5415,10 @@
       "visit.transfer": {
         "name": "Transférer un patient vers un autre établissement",
         "hint": "Rédiger la note de transfert d’un patient envoyé à l’hôpital ou dans un autre établissement, l’imprimer pour la signer et clore la visite. Au départ : les médecins ; jamais l’accueil, la caisse ni l’administrateur."
+      },
+      "maternity.write": {
+        "name": "Enregistrer une grossesse, une naissance et un nouveau-né",
+        "hint": "Suivre une grossesse, admettre une femme pour l’accouchement, écrire le travail, la naissance et chaque bébé, les contrôles après la naissance, et imprimer le certificat de naissance. D’abord les sages-femmes, les infirmiers et les médecins ; jamais la réception, la caisse ni l’administrateur."
       }
     },
     "desks": {
@@ -9113,7 +9119,20 @@
     "1ce0cb28": "Non autorisé : une référence reçue est enregistrée par la réception ou par qui soigne le patient.",
     "b5aee432": "Cette visite a déjà une référence enregistrée.",
     "bcd693ac": "Indiquez quel établissement a envoyé le patient.",
-    "437f43c1": "Référence introuvable."
+    "437f43c1": "Référence introuvable.",
+    "1142e768": "Les grossesses et les naissances sont enregistrées par ceux que le gérant a autorisés.",
+    "66ee9b1d": "La date des dernières règles n’est pas possible pour une grossesse suivie maintenant.",
+    "f2dcc161": "Un chiffre est hors de ce qui est possible : {{p1}}.",
+    "0f71d1e3": "Une partie du dossier de maternité ne peut pas être gardée.",
+    "14152a41": "Un chiffre n’est pas un nombre : {{p1}}.",
+    "fad1ec92": "Cette femme a déjà une grossesse suivie.",
+    "deb4458c": "Une date du dossier de maternité n’est pas une date.",
+    "8cece685": "Dites comment la mère ou le bébé sort.",
+    "5de6d739": "Cette visite a déjà un dossier de naissance.",
+    "57dee544": "Dites quand et comment le bébé est né.",
+    "5d68efa1": "L’heure de naissance est dans le futur.",
+    "f36e4b17": "Rien n’est écrit sur cette ligne.",
+    "b6e3e60d": "Le dossier de maternité est introuvable."
   },
   "panel": {
     "close": "Fermer",
@@ -10905,6 +10924,133 @@
         "figNoAnswer": "Sans rétro-information",
         "gFacility": "Par établissement référent",
         "note": "Une ligne par référence saisie sur la période. Le motif n’apparaît qu’à ceux qui lisent le dossier clinique."
+      }
+    },
+    "mat": {
+      "babies": {
+        "title": "Bébés nés à la clinique",
+        "description": "Une ligne par bébé : naissance, poids, score, mère, qui a assisté, vaccins, comment le bébé est sorti."
+      },
+      "births": {
+        "title": "Naissances",
+        "description": "Une ligne par naissance : la mère, le mode d’accouchement, les bébés, ce qui s’est passé, comment elle est sortie."
+      },
+      "contacts": {
+        "title": "Suivi des grossesses",
+        "description": "Une ligne par contact de grossesse : semaines, poids, tension, signes de danger, prochain contact."
+      },
+      "followUp": {
+        "title": "Bébés à revoir",
+        "description": "Les trois visites après la naissance de chaque bébé : faite, à faire ou en retard, avec le téléphone de la mère."
+      },
+      "count": {
+        "babies": "Bébés",
+        "births": "Naissances",
+        "contacts": "Contacts"
+      },
+      "unit": {
+        "g": "g"
+      },
+      "c": {
+        "babyNo": "N° du bébé",
+        "bornAt": "Né le",
+        "baby": "Bébé",
+        "sex": "Sexe",
+        "state": "À la naissance",
+        "weight": "Poids (g)",
+        "length": "Taille (cm)",
+        "head": "Tête (cm)",
+        "apgar1": "Score à 1 min",
+        "apgar5": "Score à 5 min",
+        "apgar10": "Score à 10 min",
+        "weeks": "Semaines",
+        "mode": "Mode d’accouchement",
+        "marks": "À surveiller",
+        "mother": "Mère",
+        "motherFile": "Dossier de la mère",
+        "phone": "Téléphone",
+        "district": "District",
+        "sector": "Secteur",
+        "father": "Père",
+        "attendant": "Assisté par",
+        "vitaminK": "Vitamine K",
+        "eye": "Pommade pour les yeux",
+        "breastfed": "Au sein dans l’heure",
+        "resuscitation": "Aide à respirer",
+        "vaccines": "Vaccins",
+        "left": "Sortie",
+        "leftAt": "Sorti le",
+        "regNo": "N° d’état civil",
+        "visits": "Visites après la naissance faites",
+        "birthNo": "N° de naissance",
+        "month": "Mois",
+        "motherAge": "Âge",
+        "gravida": "Grossesses",
+        "parity": "Accouchements précédents",
+        "contacts": "Contacts de grossesse",
+        "csReason": "Pourquoi ce mode",
+        "babies": "Bébés",
+        "alive": "Nés vivants",
+        "admittedAt": "Admise le",
+        "hours": "Heures depuis l’admission",
+        "bloodLoss": "Sang perdu (mL)",
+        "perineum": "Périnée",
+        "complications": "Complications",
+        "motherLeft": "Sortie de la mère",
+        "insurer": "Assureur",
+        "bill": "Facture",
+        "billTotal": "Total de la facture",
+        "kind": "Type de naissance",
+        "at": "Date",
+        "woman": "Femme",
+        "contactNo": "Contact",
+        "weightKg": "Poids (kg)",
+        "bp": "Tension",
+        "fhr": "Cœur du bébé",
+        "hb": "Hémoglobine",
+        "given": "Donné",
+        "danger": "Signes de danger",
+        "nextOn": "Prochain contact",
+        "edd": "Terme prévu",
+        "pregnancyNo": "N° de grossesse",
+        "by": "Par",
+        "visit1": "Visite 1 (jour 3)",
+        "visit2": "Visite 2 (jours 7 à 14)",
+        "visit3": "Visite 3 (6 semaines)"
+      },
+      "fig": {
+        "babies": "Bébés nés",
+        "alive": "Nés vivants",
+        "stillborn": "Mort-nés",
+        "girls": "Filles",
+        "boys": "Garçons",
+        "small": "Moins de 2 500 g",
+        "early": "Nés avant terme",
+        "meanWeight": "Poids moyen",
+        "births": "Naissances",
+        "normal": "Accouchements normaux",
+        "assisted": "Accouchements assistés",
+        "caesarean": "Césariennes",
+        "multiple": "Jumeaux ou plus",
+        "mothersTransferred": "Mères transférées",
+        "contacts": "Contacts",
+        "women": "Femmes",
+        "first": "Premiers contacts",
+        "firstEarly": "Premier contact avant 12 semaines",
+        "danger": "Avec un signe de danger",
+        "lateVisit": "Avec une visite en retard",
+        "allVisits": "Les trois visites faites",
+        "notRegistered": "Pas encore de numéro d’état civil"
+      },
+      "g": {
+        "month": "Par mois",
+        "sex": "Par sexe",
+        "mode": "Par mode d’accouchement",
+        "state": "Par état à la naissance",
+        "attendant": "Par personne qui a assisté",
+        "kind": "Normal, assisté, césarienne",
+        "contactNo": "Par contact",
+        "by": "Par personne qui a écrit"
       }
     }
   },
@@ -13985,6 +14131,656 @@
       "theirNumber": "Leur fiche n°",
       "decidedOn": "Date de leur décision",
       "by": "Prestataire de soins qui répond"
+    }
+  },
+  "maternity": {
+    "notSaid": "Non précisé",
+    "me": "Moi",
+    "filled": "{{n}} sur {{of}}",
+    "save": "Enregistrer",
+    "correct": "Corriger",
+    "button": "Grossesse ou naissance",
+    "lead": {
+      "pregnancy": "Seule la date des dernières règles est nécessaire pour compter les semaines.",
+      "contact": "Écrivez ce qui a été mesuré aujourd’hui.",
+      "newborn": "Un bébé né vivant reçoit son propre dossier, lié à la mère."
+    },
+    "start": {
+      "title": "Grossesse ou naissance",
+      "follow": "Suivre cette grossesse",
+      "followHint": "Ses dates, ses antécédents, puis un contact à chaque visite.",
+      "admit": "Admettre pour l’accouchement",
+      "admitHint": "Elle est en travail ou vient pour une naissance prévue."
+    },
+    "form": {
+      "pregnancy": "Suivre une grossesse",
+      "pregnancyEdit": "Détails de la grossesse",
+      "contact": "Contact de grossesse {{no}}",
+      "contactEdit": "Corriger le contact {{no}}",
+      "admission": "Admettre pour l’accouchement",
+      "admissionEdit": "Admission pour l’accouchement",
+      "labour": "Ligne du travail",
+      "labourEdit": "Corriger une ligne du travail",
+      "delivery": "Écrire la naissance",
+      "deliveryEdit": "La naissance",
+      "newborn": "Bébé {{n}}",
+      "newbornEdit": "Corriger le bébé {{n}}",
+      "roundMother": "Mère : tour après la naissance",
+      "roundBaby": "Bébé : tour après la naissance",
+      "leavingMother": "Mère : contrôle avant la sortie",
+      "leavingBaby": "Bébé : contrôle avant la sortie",
+      "visitMother": "Mère : visite après la naissance",
+      "visitBaby": "Bébé : visite après la naissance"
+    },
+    "done": {
+      "saved": "Enregistré.",
+      "pregnancy": "Grossesse suivie : {{number}}.",
+      "admitted": "Admise pour l’accouchement : {{number}}.",
+      "baby": "Bébé enregistré : {{number}}.",
+      "babyFile": "Bébé enregistré : {{number}}, dossier {{file}}."
+    },
+    "end": {
+      "title": "La grossesse est terminée",
+      "reason": "Pourquoi",
+      "on": "Le",
+      "reasons": {
+        "born_elsewhere": "Elle a accouché ailleurs",
+        "miscarriage": "Fausse couche",
+        "transferred": "Suivie dans un autre établissement",
+        "lost": "Elle ne vient plus",
+        "other": "Autre"
+      }
+    },
+    "status": {
+      "labour": "En travail",
+      "delivered": "Né",
+      "closed": "Clos"
+    },
+    "marks": {
+      "early": "Né avant terme",
+      "small": "Moins de 2 500 g",
+      "verySmall": "Moins de 2 000 g",
+      "lowScore": "Score bas à 5 min"
+    },
+    "readings": {
+      "cold": "Froid",
+      "hot": "Chaud",
+      "fastBreathing": "Respiration rapide"
+    },
+    "check": {
+      "round": "Tour",
+      "leaving": "Contrôle de sortie",
+      "visit": "Visite après la naissance",
+      "visitNo": "Visite après la naissance {{n}}"
+    },
+    "preg": {
+      "title": "Grossesse suivie",
+      "weeks": "{{weeks}} semaines + {{days}} jours",
+      "nextLate": "Le contact {{no}} est en retard",
+      "expected": "Terme prévu le {{date}}",
+      "contacts": "Contacts {{n}} sur 8",
+      "next": "Contact {{no}} à partir du {{date}}",
+      "contact": "Écrire un contact",
+      "details": "Détails de la grossesse",
+      "over": "La grossesse est terminée",
+      "showContacts_one": "Contact ({{count}})",
+      "showContacts_other": "Contacts ({{count}})",
+      "contactLine": "Contact {{no}}"
+    },
+    "birth": {
+      "title": "Naissance",
+      "admitted": "Admise le {{when}}",
+      "weeks": "{{n}} semaines",
+      "bornLine": "Né le {{when}} · {{mode}} · {{who}}",
+      "motherLeft": "Mère : {{how}}",
+      "closedNote": "La visite est close : le gérant corrige.",
+      "write": "Écrire la naissance",
+      "addLine": "Ligne du travail",
+      "addBaby": "Ajouter un bébé",
+      "admission": "Admission",
+      "edit": "La naissance",
+      "motherRound": "Mère : tour",
+      "motherLeaving": "Mère : contrôle de sortie",
+      "summary": "Résumé de la naissance",
+      "labour_one": "Travail ({{count}} ligne)",
+      "labour_other": "Travail ({{count}} lignes)",
+      "after_one": "Après la naissance ({{count}} contrôle)",
+      "after_other": "Après la naissance ({{count}} contrôles)"
+    },
+    "baby": {
+      "n": "Bébé {{n}}",
+      "score": "Score {{a}}",
+      "registered": "État civil {{number}}",
+      "billFor_one": "{{count}} ligne de la facture",
+      "billFor_other": "{{count}} lignes de la facture",
+      "round": "Tour",
+      "leaving": "Contrôle de sortie",
+      "bill": "Sur la facture",
+      "paper": "Certificat de naissance",
+      "registry": "Numéro d’état civil"
+    },
+    "registry": {
+      "title": "Numéro d’état civil",
+      "lead": "Le numéro que l’état civil a donné à l’enfant.",
+      "number": "Numéro",
+      "on": "Enregistré le"
+    },
+    "bill": {
+      "title": "Sur la facture de la mère, pour ce bébé",
+      "lead": "Cochez ce qui a été fait ou donné pour ce bébé. Le prix reste sur la facture de la mère.",
+      "none": "La facture n’a pas encore de ligne.",
+      "other": "Marquée pour un autre bébé"
+    },
+    "recent": {
+      "title": "A accouché le {{date}}",
+      "visitMother": "Visite après la naissance : mère"
+    },
+    "born": {
+      "title": "Né à la clinique le {{date}}",
+      "mother": "Mère : {{name}}",
+      "visit": "Visite après la naissance"
+    },
+    "visit": {
+      "chip": "Visite {{no}} : {{state}}",
+      "from": "à partir du {{date}}",
+      "state": {
+        "done": "faite",
+        "due": "à faire",
+        "late": "en retard",
+        "later": "plus tard"
+      }
+    },
+    "chart": {
+      "title": "Ouverture du col (cm), heure par heure",
+      "hour": "{{h}} h"
+    },
+    "col": {
+      "time": "Heure",
+      "bp": "Tension",
+      "by": "Par",
+      "dilation": "Col (cm)",
+      "fhr": "Cœur du bébé"
+    },
+    "family": {
+      "born": "Né à la clinique",
+      "children": "Enfants nés à la clinique",
+      "noFile": "Sans dossier"
+    },
+    "page": {
+      "title": "Maternité",
+      "lead": "Une grossesse ou une naissance commence depuis la visite de la femme.",
+      "inLabour_one": "{{count}} en travail ou après la naissance",
+      "inLabour_other": "{{count}} en travail ou après la naissance",
+      "followed_one": "{{count}} grossesse suivie",
+      "followed_other": "{{count}} grossesses suivies",
+      "bornMonth": "Bébés nés vivants ce mois",
+      "birthsMonth": "Naissances ce mois",
+      "caesareanMonth": "Césariennes ce mois",
+      "smallMonth": "Bébés de moins de 2 500 g ce mois",
+      "now": "En travail et après la naissance",
+      "nowNone": "Personne n’est en travail ni après la naissance à la clinique.",
+      "babies_one": "{{count}} bébé",
+      "babies_other": "{{count}} bébés",
+      "pregnancies": "Grossesses suivies",
+      "pregnanciesHint": "Le terme le plus proche d’abord",
+      "find": "Chercher une femme",
+      "pregnanciesNone": "Aucune grossesse n’est suivie.",
+      "babiesTitle": "Bébés des dix dernières semaines",
+      "babiesHint": "Visites après la naissance : jour 3, jours 7 à 14, 6 semaines",
+      "babiesNone": "Aucun bébé n’est né à la clinique ces dix dernières semaines.",
+      "registers": "Listes et chiffres"
+    },
+    "err": {
+      "required": "Remplissez : {{what}}.",
+      "no_maternity": "Les grossesses et les naissances sont enregistrées par ceux que le gérant a autorisés. Une visite close est corrigée par le gérant.",
+      "mat_part": "Une partie du dossier ne peut pas être gardée.",
+      "mat_number": "Un chiffre n’est pas un nombre.",
+      "mat_range": "Un chiffre est hors de ce qui est possible.",
+      "mat_date": "Une date n’est pas une date.",
+      "mat_lmp": "La date des dernières règles n’est pas possible pour une grossesse suivie maintenant.",
+      "mat_open": "Cette femme a déjà une grossesse suivie.",
+      "mat_twice": "Cette visite a déjà un dossier de naissance.",
+      "mat_when_how": "Dites quand et comment le bébé est né.",
+      "mat_future": "L’heure de naissance est dans le futur.",
+      "mat_empty": "Rien n’est écrit.",
+      "mat_left": "Dites comment la mère ou le bébé sort.",
+      "mat_missing": "Le dossier est introuvable."
+    },
+    "units": {
+      "kg": "kg",
+      "g": "g",
+      "cm": "cm",
+      "mmHg": "mmHg",
+      "perMin": "par minute",
+      "per10": "en 10 minutes",
+      "ml": "mL",
+      "gdl": "g/dL",
+      "c": "°C",
+      "weeks": "semaines"
+    },
+    "s": {
+      "dates": "Dates",
+      "history": "Grossesses précédentes",
+      "tests": "Examens",
+      "risks": "Risques et notes",
+      "arrival": "À l’arrivée",
+      "exam": "Examen",
+      "birth": "La naissance",
+      "after": "Après la naissance",
+      "father": "Pour le certificat de naissance",
+      "baby": "Le bébé",
+      "firstCare": "Premiers soins",
+      "vaccines": "Vaccins à la naissance"
+    },
+    "f": {
+      "lmp": "Premier jour des dernières règles",
+      "edd": "Date prévue de l’accouchement",
+      "gravida": "Grossesses, celle-ci comprise",
+      "parity": "Accouchements précédents",
+      "living": "Enfants vivants",
+      "abortions": "Fausses couches",
+      "stillbirths": "Mort-nés",
+      "caesareans": "Césariennes précédentes",
+      "bloodGroup": "Groupe sanguin",
+      "hiv": "VIH",
+      "syphilis": "Syphilis",
+      "hepB": "Hépatite B",
+      "risks": "Risques",
+      "notes": "Notes",
+      "at": "Date et heure",
+      "weeks": "Semaines de grossesse",
+      "weight": "Poids",
+      "bpSys": "Tension, maxima",
+      "bpDia": "Tension, minima",
+      "fundalHeight": "Hauteur utérine",
+      "fhr": "Cœur du bébé",
+      "presentation": "Position du bébé",
+      "movements": "Le bébé bouge",
+      "oedema": "Œdèmes",
+      "urineProtein": "Protéines dans les urines",
+      "hb": "Hémoglobine",
+      "given": "Donné aujourd’hui",
+      "dangerSigns": "Signes de danger",
+      "nextOn": "Prochain contact",
+      "admittedAt": "Admise",
+      "ancCount": "Contacts de grossesse faits",
+      "labourStart": "Début du travail",
+      "membranes": "Poche des eaux",
+      "rupturedAt": "Rupture de la poche des eaux",
+      "fluid": "Couleur du liquide",
+      "pulse": "Pouls",
+      "temp": "Température",
+      "dilation": "Ouverture du col",
+      "admissionRisks": "Risques",
+      "descent": "Descente de la tête",
+      "contractions": "Contractions",
+      "contractionLength": "Durée d’une contraction",
+      "labourFluid": "Poche des eaux",
+      "moulding": "Modelage de la tête",
+      "urine": "Urines",
+      "oxytocin": "Perfusion d’ocytocine",
+      "medicines": "Médicaments donnés",
+      "deliveredAt": "Date et heure de naissance",
+      "mode": "Mode d’accouchement",
+      "csReason": "Pourquoi ce mode",
+      "attendantId": "Qui a assisté la naissance",
+      "assistant": "Aidé par",
+      "oxytocinGiven": "Ocytocine après la naissance",
+      "placenta": "Placenta",
+      "bloodLossMl": "Sang perdu",
+      "perineum": "Périnée",
+      "repaired": "Suturé",
+      "complications": "Complications",
+      "motherCondition": "État de la mère",
+      "fatherName": "Noms du père",
+      "fatherId": "Numéro d’identité du père",
+      "fatherPhone": "Téléphone du père",
+      "motherNationality": "Nationalité de la mère",
+      "fatherNationality": "Nationalité du père",
+      "bornAt": "Date et heure de naissance",
+      "outcome": "À la naissance",
+      "sex": "Sexe",
+      "childName": "Nom donné par les parents",
+      "weightG": "Poids",
+      "lengthCm": "Taille",
+      "headCm": "Périmètre crânien",
+      "apgar1": "Score d’Apgar à 1 minute",
+      "apgar5": "Score d’Apgar à 5 minutes",
+      "apgar10": "Score d’Apgar à 10 minutes",
+      "criedAtOnce": "A crié tout de suite",
+      "resuscitation": "Aide à respirer",
+      "skinToSkin": "Peau à peau avec la mère",
+      "cordClamp": "Cordon coupé après",
+      "breastfedHour": "Mis au sein dans l’heure",
+      "vitaminK": "Vitamine K",
+      "eyeOintment": "Pommade pour les yeux",
+      "nameBand": "Bracelet d’identité",
+      "malformation": "Malformation vue",
+      "vaccines": "Vaccins donnés",
+      "vaccineLots": "Numéros de lot",
+      "uterus": "Utérus",
+      "bleeding": "Saignement",
+      "passedUrine": "A uriné",
+      "breastfeeding": "Allaitement",
+      "motherDanger": "Signes de danger",
+      "breathing": "Respiration",
+      "colour": "Couleur",
+      "feeding": "Alimentation",
+      "cord": "Cordon",
+      "passedStool": "A fait des selles",
+      "babyDanger": "Signes de danger",
+      "leftAs": "Sortie",
+      "familyPlanning": "Planification familiale",
+      "counselled": "Expliqué à la mère",
+      "nextVisitOn": "Prochaine visite",
+      "deathCause": "Cause du décès",
+      "babyCounselled": "Expliqué à la mère",
+      "visitNo": "Quelle visite",
+      "breasts": "Seins",
+      "wound": "Plaie ou points",
+      "mood": "Moral",
+      "jaundice": "Peau ou yeux jaunes",
+      "vaccinesUpToDate": "Vaccins à jour"
+    },
+    "o": {
+      "yn": {
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "result": {
+        "negative": "Négatif",
+        "positive": "Positif",
+        "unknown": "Inconnu"
+      },
+      "risks": {
+        "prevCaesarean": "Césarienne avant",
+        "hypertension": "Hypertension",
+        "diabetes": "Diabète",
+        "twins": "Jumeaux",
+        "anaemia": "Anémie",
+        "ageUnder18": "Moins de 18 ans",
+        "ageOver35": "Plus de 35 ans",
+        "prevStillbirth": "Mort-né avant",
+        "prevBleeding": "Saignement important avant",
+        "other": "Autre"
+      },
+      "presentation": {
+        "cephalic": "Tête en bas",
+        "breech": "Siège",
+        "transverse": "En travers",
+        "notYet": "Trop tôt pour dire"
+      },
+      "urineProtein": {
+        "negative": "Aucune",
+        "trace": "Traces",
+        "plus1": "+",
+        "plus2": "++",
+        "plus3": "+++"
+      },
+      "given": {
+        "ironFolic": "Fer et acide folique",
+        "tetanus": "Vaccin antitétanique",
+        "deworming": "Déparasitage",
+        "net": "Moustiquaire"
+      },
+      "dangerSigns": {
+        "bleeding": "Saignement",
+        "headache": "Fort mal de tête",
+        "blurredVision": "Vue trouble",
+        "fever": "Fièvre",
+        "noMovements": "Le bébé bouge moins",
+        "waterLoss": "Perte des eaux",
+        "convulsions": "Convulsions",
+        "swelling": "Visage ou mains gonflés"
+      },
+      "membranes": {
+        "intact": "Non rompue",
+        "ruptured": "Rompue"
+      },
+      "fluid": {
+        "clear": "Clair",
+        "meconium": "Méconial",
+        "blood": "Sanglant",
+        "foul": "Malodorant"
+      },
+      "admissionRisks": {
+        "prevCaesarean": "Césarienne avant",
+        "hypertension": "Hypertension",
+        "bleeding": "Saignement",
+        "preterm": "Avant 37 semaines",
+        "twins": "Jumeaux",
+        "prolongedRupture": "Poche rompue depuis plus de 18 heures",
+        "fever": "Fièvre",
+        "anaemia": "Anémie",
+        "other": "Autre"
+      },
+      "contractionLength": {
+        "under20": "Moins de 20 secondes",
+        "s20to40": "20 à 40 secondes",
+        "over40": "Plus de 40 secondes"
+      },
+      "labourFluid": {
+        "intact": "Non rompue",
+        "clear": "Clair",
+        "meconium": "Méconial",
+        "blood": "Sanglant",
+        "absent": "Pas de liquide"
+      },
+      "moulding": {
+        "none": "Aucun",
+        "plus1": "+",
+        "plus2": "++",
+        "plus3": "+++"
+      },
+      "mode": {
+        "svd": "Accouchement normal",
+        "vacuum": "Ventouse",
+        "forceps": "Forceps",
+        "breech": "Accouchement par le siège",
+        "cs_planned": "Césarienne programmée",
+        "cs_emergency": "Césarienne en urgence"
+      },
+      "placenta": {
+        "complete": "Complet",
+        "incomplete": "Incomplet",
+        "manual": "Retiré à la main"
+      },
+      "perineum": {
+        "intact": "Intact",
+        "tear1": "Déchirure du 1er degré",
+        "tear2": "Déchirure du 2e degré",
+        "tear3": "Déchirure du 3e degré",
+        "tear4": "Déchirure du 4e degré",
+        "episiotomy": "Épisiotomie"
+      },
+      "complications": {
+        "pph": "Saignement important après la naissance",
+        "eclampsia": "Éclampsie",
+        "obstructed": "Travail bloqué",
+        "rupture": "Rupture utérine",
+        "retainedPlacenta": "Rétention du placenta",
+        "infection": "Infection"
+      },
+      "motherCondition": {
+        "good": "Bon",
+        "watched": "À surveiller",
+        "critical": "Critique"
+      },
+      "outcome": {
+        "alive": "Né vivant",
+        "stillborn_fresh": "Mort-né frais",
+        "stillborn_macerated": "Mort-né macéré"
+      },
+      "sex": {
+        "female": "Fille",
+        "male": "Garçon",
+        "unknown": "Inconnu"
+      },
+      "resuscitation": {
+        "stimulation": "Séchage et stimulation",
+        "suction": "Aspiration",
+        "ventilation": "Ballon et masque",
+        "oxygen": "Oxygène",
+        "compressions": "Compressions thoraciques",
+        "adrenaline": "Adrénaline"
+      },
+      "cordClamp": {
+        "under1": "Moins de 1 minute",
+        "m1to3": "1 à 3 minutes",
+        "over3": "Plus de 3 minutes"
+      },
+      "vaccines": {
+        "bcg": "BCG",
+        "polio0": "Polio 0",
+        "hepB0": "Hépatite B à la naissance"
+      },
+      "uterus": {
+        "firm": "Ferme",
+        "soft": "Mou"
+      },
+      "bleeding": {
+        "normal": "Normal",
+        "heavy": "Abondant"
+      },
+      "breastfeeding": {
+        "well": "Se passe bien",
+        "difficulty": "Avec difficulté"
+      },
+      "motherDanger": {
+        "heavyBleeding": "Saignement abondant",
+        "fever": "Fièvre",
+        "headache": "Fort mal de tête",
+        "convulsions": "Convulsions",
+        "breathless": "Essoufflement",
+        "calfPain": "Mollet douloureux"
+      },
+      "colour": {
+        "pink": "Rose",
+        "pale": "Pâle",
+        "blue": "Bleu",
+        "yellow": "Jaune"
+      },
+      "feeding": {
+        "breast": "Tète bien",
+        "poor": "Tète mal",
+        "none": "Ne tète pas"
+      },
+      "cord": {
+        "clean": "Propre et sec",
+        "bleeding": "Saigne",
+        "red": "Rouge ou avec du pus"
+      },
+      "babyDanger": {
+        "notFeeding": "Ne tète pas",
+        "convulsions": "Convulsions",
+        "fastBreathing": "Respiration rapide",
+        "chestIndrawing": "Tirage de la poitrine",
+        "lowTemp": "Froid",
+        "fever": "Fièvre",
+        "noMovement": "Ne bouge que stimulé",
+        "jaundice": "Jaune le premier jour"
+      },
+      "leftAs": {
+        "home": "Rentré à la maison",
+        "transferred": "Transféré",
+        "died": "Décédé"
+      },
+      "familyPlanning": {
+        "counselled": "Expliquée",
+        "methodGiven": "Méthode donnée",
+        "declined": "Non souhaitée"
+      },
+      "counselled": {
+        "dangerSigns": "Signes de danger",
+        "breastfeeding": "Allaitement",
+        "hygiene": "Hygiène",
+        "nutrition": "Alimentation",
+        "visits": "Visites après la naissance"
+      },
+      "babyCounselled": {
+        "breastfeeding": "Lait maternel seul",
+        "cordCare": "Soins du cordon",
+        "warmth": "Garder au chaud",
+        "dangerSigns": "Signes de danger",
+        "vaccines": "Vaccins",
+        "registration": "Enregistrer la naissance"
+      },
+      "visitNo": {
+        "1": "1 : jour 3",
+        "2": "2 : jours 7 à 14",
+        "3": "3 : 6 semaines"
+      },
+      "breasts": {
+        "normal": "Normaux",
+        "engorged": "Gonflés",
+        "infected": "Infectés"
+      },
+      "wound": {
+        "none": "Aucune",
+        "healing": "Guérit bien",
+        "infected": "Infectée"
+      },
+      "mood": {
+        "well": "Bon",
+        "low": "Bas"
+      }
+    },
+    "doc": {
+      "mother": "La mère",
+      "birthNo": "Dossier de naissance",
+      "cert": {
+        "title": "Certificat médical de naissance",
+        "lead": "Le soussigné certifie que l’enfant décrit ci-dessous est né dans cet établissement de santé.",
+        "number": "Numéro",
+        "child": "L’enfant",
+        "childName": "Noms",
+        "bornOn": "Date de naissance",
+        "bornAtTime": "Heure de naissance",
+        "weight": "Poids à la naissance",
+        "length": "Taille",
+        "place": "Lieu de naissance",
+        "kind": "Naissance",
+        "single": "Un bébé",
+        "multiple": "Bébé {{n}} sur {{of}}",
+        "mode": "Mode d’accouchement",
+        "weeks": "Semaines de grossesse",
+        "state": "À la naissance",
+        "idNumber": "Numéro d’identité",
+        "nationality": "Nationalité",
+        "residence": "Résidence",
+        "marital": "État civil",
+        "occupation": "Profession",
+        "father": "Le père",
+        "declarant": "Qui déclare la naissance",
+        "relation": "Lien avec l’enfant",
+        "signature": "Signature",
+        "registry": "État civil",
+        "regNo": "Numéro d’enregistrement",
+        "regOn": "Enregistré le",
+        "by": "Professionnel de santé qui a assisté la naissance",
+        "note": "Remis pour enregistrer la naissance à l’état civil (Loi n° 71/2024 du 26/06/2024, article 89). L’acte de naissance lui-même est délivré par l’état civil."
+      },
+      "summary": {
+        "title": "Résumé de la naissance",
+        "admitted": "Admise",
+        "born": "Né",
+        "pregnancy": "Grossesse suivie",
+        "motherLeft": "La mère",
+        "time": "Date et heure",
+        "bp": "Tension",
+        "by": "Par",
+        "who": "Pour",
+        "what": "Contrôle",
+        "found": "Constaté",
+        "baby": "Bébé {{n}}",
+        "apgar": "Score d’Apgar à 1, 5 et 10 minutes",
+        "left": "Sortie",
+        "onBill": "Sur la facture de la mère pour ce bébé",
+        "birth": "La naissance",
+        "admission": "Admission",
+        "labour": "Travail",
+        "after": "Après la naissance"
+      }
     }
   }
 }

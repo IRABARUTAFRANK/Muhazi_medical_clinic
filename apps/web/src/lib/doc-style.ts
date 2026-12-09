@@ -816,7 +816,7 @@ img { max-width: 100%; }
 .idg { display: grid; grid-template-columns: var(--id-label) minmax(0, 1fr) calc(var(--id-label) + 5mm) minmax(0, 1fr);
   row-gap: 2pt; align-items: baseline; background: var(--panel); border: 0.5pt solid var(--hair); border-radius: 2pt;
   padding: 5pt 7pt; margin: 0 0 8pt; line-height: 1.25; }
-.idg .k { font-size: var(--fs-table); font-weight: 600; color: var(--ink-2); }
+.idg .k { font-size: var(--fs-table); font-weight: 600; color: var(--ink-2); padding-right: 1.5mm; }
 .idg .k.c2 { padding-left: 5mm; }
 .idg .v { font-size: var(--fs-body); }
 .idg > .v:nth-child(2) { font-weight: 700; }

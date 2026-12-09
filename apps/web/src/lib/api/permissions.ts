@@ -39,6 +39,9 @@ export const MANAGED_FEATURES = [
   // sending a patient to another facility with a transfer note (0255): the doctors and the manager
   // at first
   'visit.transfer',
+  // recording a pregnancy, a birth and a newborn (0265): the midwives, the nurses, the doctors and
+  // the manager at first
+  'maternity.write',
 ] as const
 export type Feature = (typeof MANAGED_FEATURES)[number]
 
@@ -65,6 +68,8 @@ export const TREATING_FEATURES: readonly Feature[] = [
   'lab.print_result',
   // a transfer is a clinical decision (0255)
   'visit.transfer',
+  // a birth is recorded by those who treat (0265)
+  'maternity.write',
 ]
 export const NON_TREATING_ROLES: readonly string[] = ['receptionist', 'cashier', 'administrator']
 export const neverTreats = (role: string, f: Feature) =>
@@ -110,6 +115,8 @@ const DEFAULTS: Record<Feature, string[]> = {
   'lab.print_result': ['lab_tech', 'sonographer', 'doctor', 'manager'],
   // the doctors decide a transfer; a nurse or a midwife once the manager gives it
   'visit.transfer': ['doctor', 'manager'],
+  // everyone who may assist a birth; the manager locks it for a role or for one person
+  'maternity.write': ['nurse', 'midwife', 'doctor', 'manager'],
 }
 const defaultsFor = (role: string) => MANAGED_FEATURES.filter((f) => DEFAULTS[f].includes(role))
 
@@ -135,6 +142,7 @@ export const FEATURE_KEY: Record<Feature, string> = {
   'orders.unlisted': 'ordersUnlisted',
   'lab.print_result': 'labPrintResult',
   'visit.transfer': 'visitTransfer',
+  'maternity.write': 'maternityWrite',
 }
 
 export interface PermissionException {
@@ -171,7 +179,8 @@ function loadSample() {
           f !== 'reports.finance' &&
           f !== 'orders.unlisted' &&
           f !== 'lab.print_result' &&
-          f !== 'visit.transfer',
+          f !== 'visit.transfer' &&
+          f !== 'maternity.write',
       )
     for (const [r, list] of Object.entries(j.roles ?? {}))
       sampleRoles[r] = [
@@ -243,6 +252,13 @@ let transferMoreKnownNow = true
  * facilities, the newborn and the pregnancy forms, the referrals received)?
  */
 export const transferMoreKnown = () => transferMoreKnownNow
+const KNOWS_MATERNITY = '@maternity'
+let maternityKnownNow = true
+/**
+ * Does the database know maternity (0265 + 0266 + 0267: pregnancies followed, births, babies born
+ * at the clinic)? Without it the screens offer none of it.
+ */
+export const maternityKnown = () => maternityKnownNow
 
 async function readMine(user: Who): Promise<Set<Feature>> {
   if (!supabase) return samplePermsOf(user.id, roleOf(user))
@@ -267,6 +283,9 @@ async function readMine(user: Who): Promise<Set<Feature>> {
   // 0258 + 0259: a database without the Ministry's transfer forms (see transferFormsKnown)
   transferFormsKnownNow = list.includes(KNOWS_TRANSFER_FORMS)
   transferMoreKnownNow = list.includes(KNOWS_TRANSFER_MORE)
+  // 0265: a database without maternity (see maternityKnown)
+  maternityKnownNow = list.includes(KNOWS_MATERNITY)
+  if (!maternityKnownNow) mine.delete('maternity.write')
   return mine
 }
 

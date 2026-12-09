@@ -1,4 +1,5 @@
 import { CLINICAL_REPORTS } from './defs/clinical'
+import { MATERNITY_REPORTS } from './defs/maternity'
 import { FINANCE_REPORTS } from './defs/finance'
 import { PATIENTS_REPORTS } from './defs/patients'
 import { STAFF_REPORTS } from './defs/staff'
@@ -12,6 +13,7 @@ export const ALL_REPORTS: AnyReportDef[] = [
   ...STOCK_REPORTS,
   ...STAFF_REPORTS,
   ...CLINICAL_REPORTS,
+  ...MATERNITY_REPORTS,
 ]
 
 /** The groups in the side list, in this order. */
