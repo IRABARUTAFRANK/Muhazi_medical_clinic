@@ -2,7 +2,14 @@ import { ROLE_HOME, type NavItem, type StaffUser } from '@mmc/shared'
 import { desksNow, desksReady, TREATING_DESKS, type DeskId, type MyDesks } from '@/lib/api/desks'
 import { isBookable } from '@/lib/api/calendar'
 import type { NavCountKey } from '@/lib/api/nav-counts'
-import { maternityKnown, permsNow, permsReady } from '@/lib/api/permissions'
+import {
+  maternityKnown,
+  permsNow,
+  permsReady,
+  transferFormsKnown,
+  transferMoreKnown,
+  transferSwitchKnown,
+} from '@/lib/api/permissions'
 import { isRoomStore, sampleStock } from '@/lib/api/stock'
 import { queryClient } from '@/lib/query-client'
 import { reportsFor } from '@/lib/reports/catalog'
@@ -31,6 +38,8 @@ const GROUP_OF: Record<string, NavGroupId> = {
   patients: 'patients',
   history: 'patients',
   'record-access': 'patients',
+  // 0274: every transfer kept, with its form
+  transfers: 'patients',
   documents: 'patients',
   bills: 'finance',
   payments: 'finance',
@@ -234,6 +243,31 @@ const withMaternity = (user: StaffUser, items: NavItem[]): NavItem[] => {
     beds >= 0 ? beds + 1 : clinic >= 0 ? clinic + 1 : patients >= 0 ? patients : items.length
   return [...items.slice(0, at), MATERNITY, ...items.slice(at)]
 }
+/** 0274: every transfer the clinic keeps, with its form, its patient and its visit. */
+const TRANSFERS: NavItem = {
+  id: 'transfers',
+  labelKey: 'nav.transfers',
+  icon: 'ambulance',
+  to: '/app/transfers',
+}
+/** Who may read one of the three registers of transfers (the database decides again): the notes
+ *  for another facility, the forms between services, the forms patients arrived with. */
+const readsTransfers = (user: StaffUser): boolean => {
+  const manager = user.dashboard === 'manager' || user.role === 'manager'
+  const mine = permsNow(user)
+  return (
+    (transferSwitchKnown() && (manager || mine.has('visit.transfer'))) ||
+    (transferFormsKnown() && (manager || mine.has('clinical.write'))) ||
+    (transferMoreKnown() && (manager || mine.has('clinical.write') || mine.has('visit.start')))
+  )
+}
+/** "Transfers" right after Patients, else at the end of the menu. */
+const withTransfers = (user: StaffUser, items: NavItem[]): NavItem[] => {
+  if (!readsTransfers(user) || items.some((n) => n.to === TRANSFERS.to)) return items
+  const patients = items.findIndex((n) => n.to === '/app/patients')
+  const at = patients >= 0 ? patients + 1 : items.length
+  return [...items.slice(0, at), TRANSFERS, ...items.slice(at)]
+}
 /** Patient files: the pharmacy and the laboratory look a patient up too. */
 const PATIENTS: NavItem = {
   id: 'patients',
@@ -276,7 +310,10 @@ const withDeskAnalytics = (user: StaffUser, items: NavItem[]): NavItem[] =>
  *  the manager allows them (Settings → Who may do what). The manager's menu never changes. Each
  *  entry carries the key of the count it shows (withCounts). */
 export const navForUser = (user: StaffUser): NavItem[] =>
-  withCounts(user, withMaternity(user, withBeds(user, forDoctorsOnly(user, menuOf(user)))))
+  withCounts(
+    user,
+    withTransfers(user, withMaternity(user, withBeds(user, forDoctorsOnly(user, menuOf(user))))),
+  )
 
 /** 0126: patient records are for doctors: the Patients' documents, Record access and the results
  *  of the tests one asked for leave the menu of someone who is not a doctor (the routes and the

@@ -47,6 +47,7 @@ import { Route as AppResultsRouteImport } from './routes/app/results'
 import { Route as AppSettingsRouteImport } from './routes/app/settings'
 import { Route as AppStaffRouteImport } from './routes/app/staff'
 import { Route as AppStockRouteImport } from './routes/app/stock'
+import { Route as AppTransfersRouteImport } from './routes/app/transfers'
 import { Route as AppTvSetupRouteImport } from './routes/app/tv-setup'
 import { Route as AppVisitRouteImport } from './routes/app/visit'
 import { Route as AppVisitsRouteImport } from './routes/app/visits'
@@ -243,6 +244,11 @@ const AppStockRoute = AppStockRouteImport.update({
   path: '/stock',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTransfersRoute = AppTransfersRouteImport.update({
+  id: '/transfers',
+  path: '/transfers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTvSetupRoute = AppTvSetupRouteImport.update({
   id: '/tv-setup',
   path: '/tv-setup',
@@ -307,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AppSettingsRoute
   '/app/staff': typeof AppStaffRoute
   '/app/stock': typeof AppStockRoute
+  '/app/transfers': typeof AppTransfersRoute
   '/app/tv-setup': typeof AppTvSetupRoute
   '/app/visit': typeof AppVisitRoute
   '/app/visits': typeof AppVisitsRoute
@@ -351,6 +358,7 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsRoute
   '/app/staff': typeof AppStaffRoute
   '/app/stock': typeof AppStockRoute
+  '/app/transfers': typeof AppTransfersRoute
   '/app/tv-setup': typeof AppTvSetupRoute
   '/app/visit': typeof AppVisitRoute
   '/app/visits': typeof AppVisitsRoute
@@ -397,6 +405,7 @@ export interface FileRoutesById {
   '/app/settings': typeof AppSettingsRoute
   '/app/staff': typeof AppStaffRoute
   '/app/stock': typeof AppStockRoute
+  '/app/transfers': typeof AppTransfersRoute
   '/app/tv-setup': typeof AppTvSetupRoute
   '/app/visit': typeof AppVisitRoute
   '/app/visits': typeof AppVisitsRoute
@@ -444,6 +453,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/staff'
     | '/app/stock'
+    | '/app/transfers'
     | '/app/tv-setup'
     | '/app/visit'
     | '/app/visits'
@@ -488,6 +498,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/staff'
     | '/app/stock'
+    | '/app/transfers'
     | '/app/tv-setup'
     | '/app/visit'
     | '/app/visits'
@@ -533,6 +544,7 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/staff'
     | '/app/stock'
+    | '/app/transfers'
     | '/app/tv-setup'
     | '/app/visit'
     | '/app/visits'
@@ -817,6 +829,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStockRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/transfers': {
+      id: '/app/transfers'
+      path: '/transfers'
+      fullPath: '/app/transfers'
+      preLoaderRoute: typeof AppTransfersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/tv-setup': {
       id: '/app/tv-setup'
       path: '/tv-setup'
@@ -888,6 +907,7 @@ interface AppRouteChildren {
   AppSettingsRoute: typeof AppSettingsRoute
   AppStaffRoute: typeof AppStaffRoute
   AppStockRoute: typeof AppStockRoute
+  AppTransfersRoute: typeof AppTransfersRoute
   AppTvSetupRoute: typeof AppTvSetupRoute
   AppVisitRoute: typeof AppVisitRoute
   AppVisitsRoute: typeof AppVisitsRoute
@@ -929,6 +949,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsRoute: AppSettingsRoute,
   AppStaffRoute: AppStaffRoute,
   AppStockRoute: AppStockRoute,
+  AppTransfersRoute: AppTransfersRoute,
   AppTvSetupRoute: AppTvSetupRoute,
   AppVisitRoute: AppVisitRoute,
   AppVisitsRoute: AppVisitsRoute,

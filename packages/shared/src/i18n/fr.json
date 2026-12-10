@@ -150,7 +150,8 @@
     "finance": "Finances",
     "patientsInBeds": "Hospitalisés",
     "labCatalogue": "Répertoire des examens de laboratoire",
-    "maternity": "Maternité"
+    "maternity": "Maternité",
+    "transfers": "Transferts"
   },
   "roles": {
     "receptionist": "Réceptionniste",
@@ -14824,5 +14825,63 @@
     "newTitle": "Une nouvelle version du système est prête",
     "newBody": "La charger relance cette page. Ce qui est saisi ici et non enregistré sera perdu.",
     "load": "Charger la nouvelle version"
+  },
+  "transfersPage": {
+    "title": "Transferts",
+    "lead": "Chaque transfert est conservé ici avec sa fiche.",
+    "kept": "{{n}} conservés",
+    "noRight": "Vous ne pouvez pas lire les transferts. Demandez au gestionnaire.",
+    "kind": "Type de transfert",
+    "kinds": {
+      "out": "Vers un autre établissement",
+      "inside": "Entre services",
+      "received": "Référés à la clinique"
+    },
+    "period": "Période",
+    "periods": {
+      "month": "Ce mois",
+      "quarter": "3 derniers mois",
+      "year": "Cette année",
+      "all": "Depuis le début",
+      "dates": "Dates choisies"
+    },
+    "dateFrom": "Du",
+    "dateTo": "Au",
+    "show": "Afficher",
+    "shown": {
+      "all": "Tous",
+      "out": {
+        "open": "Réponse attendue",
+        "closed": "Réponse reçue"
+      },
+      "inside": {
+        "open": "Pas encore reçu",
+        "closed": "Reçu"
+      },
+      "received": {
+        "open": "Rétro-information non écrite",
+        "closed": "Rétro-information écrite"
+      }
+    },
+    "find": "Patient, n° de dossier, n° de fiche ou établissement",
+    "none": "Aucun transfert sur cette période.",
+    "noneFound": "Aucun résultat.",
+    "shownCount": "{{n}} sur {{of}} affichés",
+    "details": "Détails",
+    "hide": "Masquer",
+    "to": "Vers {{where}}",
+    "from": "De {{where}}",
+    "view": "Voir la fiche",
+    "print": "Imprimer la fiche",
+    "viewAnswer": "Voir la rétro-information",
+    "openVisit": "Ouvrir la visite",
+    "closedWords": "Les constatations et la fiche sont réservées à ceux qui peuvent lire le dossier de ce patient.",
+    "parts": {
+      "transfer": "Le transfert",
+      "clinical": "Constatations et soins"
+    },
+    "corrected": "Correction",
+    "typedIn": "Saisi",
+    "writtenBy": "Écrit"
   }
 }

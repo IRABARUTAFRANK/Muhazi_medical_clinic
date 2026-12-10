@@ -150,7 +150,8 @@
     "finance": "Finance",
     "patientsInBeds": "Patients in beds",
     "labCatalogue": "Laboratory Test Directory",
-    "maternity": "Maternity"
+    "maternity": "Maternity",
+    "transfers": "Transfers"
   },
   "roles": {
     "receptionist": "Receptionist",
@@ -14824,5 +14825,63 @@
     "newTitle": "A new version of the system is ready",
     "newBody": "Loading it starts this page again. What is typed here and not saved will be lost.",
     "load": "Load the new version"
+  },
+  "transfersPage": {
+    "title": "Transfers",
+    "lead": "Every transfer is kept here with its form.",
+    "kept": "{{n}} kept",
+    "noRight": "You may not read the transfers. Ask the manager.",
+    "kind": "Kind of transfer",
+    "kinds": {
+      "out": "To another facility",
+      "inside": "Between services",
+      "received": "Referred to the clinic"
+    },
+    "period": "Period",
+    "periods": {
+      "month": "This month",
+      "quarter": "Last 3 months",
+      "year": "This year",
+      "all": "Since the beginning",
+      "dates": "Chosen dates"
+    },
+    "dateFrom": "From",
+    "dateTo": "To",
+    "show": "Show",
+    "shown": {
+      "all": "All",
+      "out": {
+        "open": "Answer awaited",
+        "closed": "Answer received"
+      },
+      "inside": {
+        "open": "Not received yet",
+        "closed": "Received"
+      },
+      "received": {
+        "open": "Feedback not written",
+        "closed": "Feedback written"
+      }
+    },
+    "find": "Patient, file number, form number or facility",
+    "none": "No transfer in this period.",
+    "noneFound": "Nothing matches.",
+    "shownCount": "{{n}} of {{of}} shown",
+    "details": "Details",
+    "hide": "Hide",
+    "to": "To {{where}}",
+    "from": "From {{where}}",
+    "view": "View the form",
+    "print": "Print the form",
+    "viewAnswer": "View the feedback",
+    "openVisit": "Open the visit",
+    "closedWords": "The findings and the form are for those who may read this patient’s record.",
+    "parts": {
+      "transfer": "The transfer",
+      "clinical": "Findings and care"
+    },
+    "corrected": "Correction",
+    "typedIn": "Typed in",
+    "writtenBy": "Written"
   }
 }

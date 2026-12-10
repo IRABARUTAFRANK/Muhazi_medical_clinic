@@ -269,6 +269,19 @@ export function useVisitReferral(encounterId: string, enabled = true) {
   })
 }
 
+/** Reads once the referral a visit came with (the Transfers page opens one from its list). */
+export async function fetchVisitReferral(encounterId: string): Promise<IncomingReferral | null> {
+  if (!supabase) {
+    seedSample()
+    return sampleRows.get(encounterId) ?? null
+  }
+  const { data, error } = await supabase.rpc('visit_incoming_referral', {
+    p_encounter_id: encounterId,
+  })
+  if (error) throw apiError(error)
+  return toReferral(data)
+}
+
 /** The register of patients referred to the clinic in a period (yyyy-mm-dd), newest first. */
 export async function fetchIncomingReferrals(
   from: string,

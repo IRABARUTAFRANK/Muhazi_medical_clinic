@@ -159,7 +159,8 @@
     "finance": "Imari",
     "patientsInBeds": "Abari ku bitanda",
     "labCatalogue": "Igitabo cy’ibizamini bya laboratwari",
-    "maternity": "Materinite"
+    "maternity": "Materinite",
+    "transfers": "Abarwayi boherejwe"
   },
   "roles": {
     "receptionist": "Umwakiranyi",
@@ -14833,5 +14834,63 @@
     "newTitle": "Hari verisiyo nshya ya sisitemu",
     "newBody": "Kuyifungura bitangiza uru rupapuro bundi bushya. Ibyo wanditse hano bitarabikwa birabura.",
     "load": "Fungura verisiyo nshya"
+  },
+  "transfersPage": {
+    "title": "Abarwayi boherejwe",
+    "lead": "Buri fishi yo kohereza umurwayi ibikwa hano.",
+    "kept": "{{n}} zibitswe",
+    "noRight": "Ntiwemerewe gusoma aya mafishi. Saba umuyobozi.",
+    "kind": "Ubwoko",
+    "kinds": {
+      "out": "Aboherejwe ahandi",
+      "inside": "Abimuriwe mu yindi serivisi",
+      "received": "Aboherejwe ku ivuriro"
+    },
+    "period": "Igihe",
+    "periods": {
+      "month": "Uku kwezi",
+      "quarter": "Amezi 3 ashize",
+      "year": "Uyu mwaka",
+      "all": "Kuva mu ntangiriro",
+      "dates": "Amatariki nihitiyemo"
+    },
+    "dateFrom": "Kuva",
+    "dateTo": "Kugeza",
+    "show": "Erekana",
+    "shown": {
+      "all": "Byose",
+      "out": {
+        "open": "Igisubizo kirategerejwe",
+        "closed": "Igisubizo cyarabonetse"
+      },
+      "inside": {
+        "open": "Ntarakirwa",
+        "closed": "Yakiriwe"
+      },
+      "received": {
+        "open": "Igisubizo ntikirandikwa",
+        "closed": "Igisubizo cyaranditswe"
+      }
+    },
+    "find": "Umurwayi, nimero ya dosiye, nimero y’ifishi cyangwa ivuriro",
+    "none": "Nta fishi muri iki gihe.",
+    "noneFound": "Nta kibonetse.",
+    "shownCount": "{{n}} kuri {{of}}",
+    "details": "Ibisobanuro",
+    "hide": "Hisha",
+    "to": "Yoherejwe kuri {{where}}",
+    "from": "Yaturutse kuri {{where}}",
+    "view": "Reba ifishi",
+    "print": "Capa ifishi",
+    "viewAnswer": "Reba igisubizo",
+    "openVisit": "Fungura kwivuza",
+    "closedWords": "Ibyagaragaye n’ifishi bisomwa gusa n’abemerewe gusoma dosiye y’uyu murwayi.",
+    "parts": {
+      "transfer": "Kohereza",
+      "clinical": "Ibyagaragaye n’ubuvuzi"
+    },
+    "corrected": "Ikosorwa",
+    "typedIn": "Byinjijwe muri sisitemu",
+    "writtenBy": "Byanditswe"
   }
 }
