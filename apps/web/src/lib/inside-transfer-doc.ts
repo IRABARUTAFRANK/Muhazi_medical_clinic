@@ -85,7 +85,9 @@ export function buildInsideTransferHtml(
     { label: dl.phone, value: p.phone ?? null },
     { label: w('kinPhone'), value: x.kin ? (x.kinPhone ?? null) : null },
   ]
-  const fromService = [serviceWord(t, null, x.fromStation), x.fromUnit].filter(Boolean).join(' · ')
+  // 0271: the service alone, as the clinic names its services (the department of who wrote the
+  // form said nothing to its reader: "LEADERSHIP" for the manager)
+  const fromService = serviceWord(t, null, x.fromStation)
   const from: Field[] = [
     { label: w('facility'), value: d.clinic.legalName },
     { label: w('fromService'), value: fromService },

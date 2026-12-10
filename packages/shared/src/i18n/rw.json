@@ -13655,7 +13655,19 @@
       "fbReferBack": "Asubijwe kuri (ivuriro)",
       "fbContact": "Uwo kuvugana",
       "fbProvider": "Amazina y’umuganga",
-      "typedIn": "Byanditswe hakurikijwe urupapuro rwagarutse, ku wa {{when}} na {{who}}."
+      "typedIn": "Byanditswe hakurikijwe urupapuro rwagarutse, ku wa {{when}} na {{who}}.",
+      "patientTitle": "Umurwayi",
+      "refers": "Abamwohereje",
+      "receives": "Abamwakira",
+      "journey": "Urugendo",
+      "address": "Aho riherereye",
+      "contactPhone": "Telefoni ye",
+      "insurance": "Ubwishingizi bw’ubuzima",
+      "insuranceNone": "Nta bwo afite",
+      "cbhi": "Mituweli (CBHI)",
+      "other": "Ubundi",
+      "bp": "Umuvuduko w’amaraso",
+      "fbClient": "Umurwayi"
     },
     "contactPhone": "Telefone ye",
     "calledAt": "Isaha twahamagariyeho",
@@ -13691,6 +13703,20 @@
       "qualification": "Impamyabushobozi",
       "save": "Bika igisubizo",
       "saved": "Igisubizo cy’aho yakiriwe cyabitswe."
+    },
+    "fromUnit": "Serivisi imwohereje",
+    "fromUnitChoose": "Hitamo serivisi",
+    "transportNote": "Ubuhe buryo",
+    "transportNotePh": "urugero: moto",
+    "blank": {
+      "button": "Urupapuro rwo kuzuza n’intoki",
+      "lead": "Imirongo yo kwandikaho. Ibyo wahisemo bicapwa hakurikijwe iyi fishi. Nta kibikwa.",
+      "patient": "Umwirondoro w’umurwayi",
+      "clinic": "Serivisi imwohereje n’amatariki",
+      "receiving": "Aho umurwayi agiye n’uko agenda",
+      "clinical": "Impamvu, ibyagaragaye, ibizamini n’ubuvuzi",
+      "signer": "Izina ryanjye ahashyirwa umukono",
+      "print": "Capa urupapuro"
     }
   },
   "insideTransfer": {

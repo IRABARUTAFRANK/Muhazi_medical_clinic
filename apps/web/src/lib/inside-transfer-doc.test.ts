@@ -99,7 +99,6 @@ describe('the internal transfer form (0259)', () => {
       'Gatsibo, Kiramuruzi, Akabuga, Gakoni',
       'Decision to transfer',
       'Referring service',
-      'General medicine',
       'Receiving service',
       'Staff contacted',
       'Nyirahabimana Claudine · 0788 300 102',

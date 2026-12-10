@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { apiError, isMissingFunction } from './errors'
 import type { DocPatient, DocPerson } from './patients'
-import { transferFormsKnown, transferMoreKnown } from './permissions'
+import { transferFormsKnown, transferMoreKnown, transferServiceKnown } from './permissions'
 import { cleanExtra, type TransferExtra, type TransferForm } from '@/lib/transfer-forms'
 
 /**
@@ -25,6 +25,30 @@ export const TRANSFER_CONDITIONS = ['stable', 'watch', 'critical'] as const
 export type TransferCondition = (typeof TRANSFER_CONDITIONS)[number]
 export const TRANSFER_TRANSPORTS = ['ambulance', 'own', 'other'] as const
 export type TransferTransport = (typeof TRANSFER_TRANSPORTS)[number]
+/**
+ * 0271 · The services of the clinic a transfer note may name as the one that refers: the
+ * services the clinic offers, by their key (their words: categories.<key>). A note may also hold
+ * words written by hand, and an older note the department of who wrote it.
+ */
+export const REFERRING_SERVICES = [
+  'consultation',
+  'dental',
+  'physio',
+  'nursing',
+  'surgery',
+  'circ',
+  'fp',
+  'hiv',
+  'laboratory',
+  'ultrasound',
+] as const
+type Say = (key: string, vars?: Record<string, unknown>) => string
+/** The service that refers as people read it: the service's name, else the words kept. */
+export const referringServiceName = (t: Say, v: string | null | undefined): string | null => {
+  const s = (v ?? '').trim()
+  if (!s) return null
+  return (REFERRING_SERVICES as readonly string[]).includes(s) ? t(`categories.${s}`) : s
+}
 /** 'pay': the patient pays at the cashier before leaving; 'owe': leaves now, the bill followed up. */
 export type TransferBill = 'pay' | 'owe'
 /** How the patient left the receiving facility, as its answer says (the form's five circles). */
@@ -60,6 +84,12 @@ export interface TransferDetails {
   caregiver: string
   caregiverPhone: string
   disability: string
+  /**
+   * 0271 · the service of the clinic that refers: a service's key (consultation, dental…) or the
+   * words written; and which transport, when the patient goes by "Other".
+   */
+  fromUnit: string
+  transportNote: string
   /** 0261 · which of the Ministry's forms the note is written on, and that form's own parts. */
   form: TransferForm
   extra: TransferExtra
@@ -127,13 +157,18 @@ export interface Transfer {
   department: string | null
   urgency: TransferUrgency
   transport: TransferTransport | null
+  /** 0271 · which transport, when it is "Other". */
+  transportNote?: string | null
   escort: string | null
   contact: string | null
   contactPhone?: string | null
   calledAt?: string | null
   ambulanceAt?: string | null
   departedAt?: string | null
-  /** The unit of the clinic that refers (the writer's department). */
+  /**
+   * The service of the clinic that refers: since 0271 the one chosen on the note (a service's key
+   * or words); before, the department of who wrote it.
+   */
   fromUnit?: string | null
   /** 0261 · the form the note is written on (absent before: the general form). */
   form?: TransferForm
@@ -187,7 +222,8 @@ const SAMPLE_WRITER: DocPerson = {
   registrationNo: '2017/0458',
   registrationBody: 'RMDC',
 }
-const fromDetails = (d: TransferDetails) => ({
+/** What the form holds as a note keeps it: words trimmed, what is empty as null. */
+export const fromDetails = (d: TransferDetails) => ({
   facility: d.facility.trim(),
   department: d.department.trim() || null,
   urgency: d.urgency,
@@ -199,11 +235,14 @@ const fromDetails = (d: TransferDetails) => ({
   treatment: d.treatment.trim() || null,
   condition: d.condition || null,
   transport: d.transport || null,
+  transportNote: d.transport === 'other' ? d.transportNote.trim() || null : null,
+  fromUnit: d.fromUnit.trim() || null,
   escort: d.escort.trim() || null,
   contact: d.contact.trim() || null,
   contactPhone: d.contactPhone.trim() || null,
   calledAt: d.calledAt.trim() || null,
-  ambulanceAt: d.ambulanceAt.trim() || null,
+  // the time the ambulance was called is said for a patient who goes by ambulance
+  ambulanceAt: d.transport === 'ambulance' ? d.ambulanceAt.trim() || null : null,
   departedAt: d.departedAt.trim() || null,
   caregiver: d.caregiver.trim() || null,
   caregiverPhone: d.caregiverPhone.trim() || null,
@@ -222,7 +261,12 @@ const NEW_IN_0258 = [
 ] as const
 /** What the database is sent: a database before 0258 gets the parts it knows. */
 const toJson = (d: TransferDetails) => {
-  const all = fromDetails(d)
+  const all: Record<string, unknown> = fromDetails(d)
+  // a database before 0271 keeps the writer's department and knows no "which transport"
+  if (!transferServiceKnown()) {
+    delete all.fromUnit
+    delete all.transportNote
+  }
   if (transferMoreKnown()) return all
   const old: Record<string, unknown> = { ...all }
   // a database before 0261 knows one form
@@ -230,7 +274,7 @@ const toJson = (d: TransferDetails) => {
   delete old.extra
   if (transferFormsKnown()) return old
   for (const key of NEW_IN_0258) delete old[key]
-  return { ...old, urgency: all.urgency === 'follow_up' ? 'routine' : all.urgency }
+  return { ...old, urgency: d.urgency === 'follow_up' ? 'routine' : d.urgency }
 }
 const feedbackJson = (f: FeedbackDetails) => ({
   seenOn: f.seenOn || null,
@@ -262,7 +306,7 @@ function seedSample() {
     visitReference: null,
     by: SAMPLE_WRITER,
     byPhone: '0788 300 114',
-    fromUnit: 'General medicine',
+    fromUnit: 'consultation',
     correctedAt: null,
     correctedBy: null,
     full: true,
@@ -513,7 +557,7 @@ export function useTransferActions(encounterId: string) {
           at: new Date().toISOString(),
           arrivedAt: new Date(Date.now() - 90 * 60_000).toISOString(),
           ...fromDetails(i.details),
-          fromUnit: 'General medicine',
+          fromUnit: i.details.fromUnit.trim() || 'consultation',
           bill: i.bill,
           due: i.sample?.due ?? 0,
           by: SAMPLE_WRITER,
@@ -548,6 +592,7 @@ export function useTransferActions(encounterId: string) {
         const t: Transfer = {
           ...old,
           ...fromDetails(i.details),
+          fromUnit: i.details.fromUnit.trim() || old.fromUnit,
           correctedAt: new Date().toISOString(),
           correctedBy: SAMPLE_WRITER.name,
         }
@@ -606,6 +651,8 @@ export const detailsOf = (t: Transfer): TransferDetails => ({
   treatment: t.treatment ?? '',
   condition: t.condition ?? '',
   transport: t.transport ?? '',
+  transportNote: t.transportNote ?? '',
+  fromUnit: t.fromUnit ?? '',
   escort: t.escort ?? '',
   contact: t.contact ?? '',
   contactPhone: t.contactPhone ?? '',

@@ -1,11 +1,12 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
-import { Ambulance, MailCheck, Pencil, Printer } from 'lucide-react'
+import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { Ambulance, FileText, MailCheck, Pencil, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatRwf, formatTime, type StaffUser } from '@mmc/shared'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, labelClass } from '@/components/ui/field'
 import { Flash } from '@/components/ui/flash'
+import { SearchSelect, type SearchOption } from '@/components/ui/search-select'
 import { Select } from '@/components/ui/select'
 import { SidePanel } from '@/components/ui/side-panel'
 import { ApiError } from '@/lib/api/errors'
@@ -13,16 +14,19 @@ import type { DocPatient } from '@/lib/api/patients'
 import {
   transferFormsKnown,
   transferMoreKnown,
+  transferServiceKnown,
   transferSwitchKnown,
   useCan,
 } from '@/lib/api/permissions'
 import {
   FEEDBACK_OUTCOMES,
+  REFERRING_SERVICES,
   TRANSFER_CONDITIONS,
   TRANSFER_KINDS,
   TRANSFER_TRANSPORTS,
   detailsOf,
   feedbackOf,
+  fromDetails,
   useTransferActions,
   useVisitTransfer,
   type FeedbackDetails,
@@ -72,6 +76,11 @@ import { cn } from '@/lib/utils'
  * 0269 · The writer chooses what of the visit goes on the note: its vital signs, its tests and
  * its treatments stand as ticks under their boxes (VisitTicks), and who accompanies the patient
  * is picked from the clinic's staff.
+ * 0271 · The service of the clinic that refers is chosen from the services the clinic offers (it
+ * was the department of who wrote the note: "LEADERSHIP" for the manager). The time the ambulance
+ * was called is asked only for a patient who goes by ambulance; "Other" says which transport.
+ * 0273 · "Paper to fill in by hand": the same form printed with lines to write on, with the parts
+ * ticked already printed from what the form holds. Nothing is saved.
  */
 
 /** 0269 · What the visit holds for the boxes of the note, piece by piece. */
@@ -113,9 +122,15 @@ const EMPTY: TransferDetails = {
   caregiver: '',
   caregiverPhone: '',
   disability: '',
+  fromUnit: '',
+  transportNote: '',
   form: 'general',
   extra: {},
 }
+
+/** 0273 · The parts a paper to fill in by hand may carry already printed. */
+const PAPER_PARTS = ['patient', 'clinic', 'receiving', 'clinical', 'signer'] as const
+type PaperPart = (typeof PAPER_PARTS)[number]
 
 const URGENCY_TONE = {
   emergency: 'red',
@@ -232,7 +247,21 @@ function TransferPanel({
     : d.urgency === 'urgent'
       ? ['emergency', 'urgent', 'routine', 'follow_up']
       : TRANSFER_KINDS
-  const byAmbulance = d.urgency === 'emergency' || d.transport === 'ambulance'
+  // 0271: asked for a patient who goes by ambulance (it was asked for every emergency, also one
+  // who goes by their own means)
+  const byAmbulance = d.transport === 'ambulance'
+  const service = transferServiceKnown()
+  const serviceOptions = useMemo((): SearchOption[] => {
+    const rows: SearchOption[] = REFERRING_SERVICES.map((s) => ({
+      value: s,
+      label: t(`categories.${s}`),
+    }))
+    // words written by hand, or the department an older note kept
+    const typed = d.fromUnit.trim()
+    if (typed && !rows.some((o) => o.value === typed))
+      rows.unshift({ value: typed, label: typed, sub: t('facilityPick.written') })
+    return rows
+  }, [d.fromUnit, t])
   // 0261: the three forms, on a database that keeps the special ones
   const more = transferMoreKnown()
 
@@ -240,6 +269,91 @@ function TransferPanel({
     const hint = e instanceof ApiError ? e.hint : null
     if (hint && i18n.exists(`patientTransfer.err.${hint}`)) return t(`patientTransfer.err.${hint}`)
     return e instanceof Error ? e.message : String(e)
+  }
+
+  // 0273: the paper to fill in by hand, with the parts ticked printed from this form
+  const letterhead = useLetterhead()
+  const [paperOpen, setPaperOpen] = useState(false)
+  const [parts, setParts] = useState<Record<PaperPart, boolean>>({
+    patient: true,
+    clinic: true,
+    receiving: false,
+    clinical: false,
+    signer: true,
+  })
+  const printPaper = () => {
+    const all = fromDetails(d)
+    const on = parts
+    const x: Transfer = {
+      id: '',
+      number: '',
+      encounterId,
+      patientId: patient.patientId,
+      patient: on.patient ? patient.name : '',
+      fileNumber: on.patient ? patient.fileNumber : '',
+      visitReference: null,
+      // no date: the paper is dated by hand
+      at: on.clinic ? new Date().toISOString() : '',
+      arrivedAt: null,
+      fromUnit: on.clinic ? all.fromUnit : null,
+      facility: on.receiving ? all.facility : '',
+      department: on.receiving ? all.department : null,
+      urgency: all.urgency,
+      transport: on.receiving ? all.transport : null,
+      transportNote: on.receiving ? all.transportNote : null,
+      escort: on.receiving ? all.escort : null,
+      contact: on.receiving ? all.contact : null,
+      contactPhone: on.receiving ? all.contactPhone : null,
+      calledAt: on.receiving ? all.calledAt : null,
+      ambulanceAt: on.receiving ? all.ambulanceAt : null,
+      departedAt: on.receiving ? all.departedAt : null,
+      caregiver: on.patient ? all.caregiver : null,
+      caregiverPhone: on.patient ? all.caregiverPhone : null,
+      form: all.form,
+      extra: on.clinical ? all.extra : {},
+      bill: 'pay',
+      due: 0,
+      by: on.signer
+        ? {
+            id: user.id,
+            name: user.name,
+            role: user.dbRole ?? user.role,
+            specialty: null,
+            registrationNo: null,
+            registrationBody: null,
+          }
+        : null,
+      correctedAt: null,
+      correctedBy: null,
+      full: true,
+      reason: on.clinical ? all.reason : null,
+      diagnosis: on.clinical ? all.diagnosis : null,
+      findings: on.clinical ? all.findings : null,
+      vitals: on.clinical ? all.vitals : null,
+      tests: on.clinical ? all.tests : null,
+      treatment: on.clinical ? all.treatment : null,
+      condition: on.clinical ? all.condition : null,
+      disability: on.clinical ? all.disability : null,
+      address: null,
+      patientDoc: on.patient
+        ? (patient.doc ?? { birthDate: patient.birthDate ?? null, sex: patient.sex })
+        : null,
+    }
+    const opened = openPrintWindow(
+      buildTransferHtml(
+        {
+          transfer: x,
+          clinic: letterhead,
+          ageSex: on.patient ? patient.ageSex : null,
+          printedBy: user.name,
+          blank: true,
+          kindChosen: on.receiving,
+        },
+        {},
+        { autoPrint: true },
+      ),
+    )
+    setError(opened ? null : t('report.popupBlocked'))
   }
 
   const submit = async (e: FormEvent) => {
@@ -320,6 +434,49 @@ function TransferPanel({
         onSubmit={(e) => void submit(e)}
         className="grid min-w-0 gap-3 sm:grid-cols-2"
       >
+        {!current && (
+          <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
+            <Button
+              size="sm"
+              variant="tint-grey"
+              className="self-start"
+              aria-expanded={paperOpen}
+              onClick={() => setPaperOpen((v) => !v)}
+            >
+              <FileText size={14} aria-hidden="true" />
+              {t('patientTransfer.blank.button')}
+            </Button>
+            {paperOpen && (
+              <fieldset className="border-border m-0 flex min-w-0 flex-col gap-2 rounded-md border px-3 py-2.5">
+                <legend className="sr-only">{t('patientTransfer.blank.button')}</legend>
+                <p className="text-ink-2 m-0 text-[13px]">{t('patientTransfer.blank.lead')}</p>
+                <div className="flex min-w-0 flex-wrap gap-1.5">
+                  {PAPER_PARTS.map((k) => (
+                    <label
+                      key={k}
+                      className={cn(
+                        'border-border text-ink flex min-w-0 cursor-pointer items-start gap-2 rounded-md border px-2.5 py-1.5 text-[13px]',
+                        parts[k] && 'border-primary bg-primary-tint',
+                      )}
+                    >
+                      <input
+                        type="checkbox"
+                        className="accent-primary mt-0.5 flex-none"
+                        checked={parts[k]}
+                        onChange={(e) => setParts((old) => ({ ...old, [k]: e.target.checked }))}
+                      />
+                      <span className="min-w-0">{t(`patientTransfer.blank.${k}`)}</span>
+                    </label>
+                  ))}
+                </div>
+                <Button size="sm" variant="tint-teal" className="self-start" onClick={printPaper}>
+                  <Printer size={14} aria-hidden="true" />
+                  {t('patientTransfer.blank.print')}
+                </Button>
+              </fieldset>
+            )}
+          </div>
+        )}
         {more && (
           // a correction keeps the form the note was written on
           <Select
@@ -362,6 +519,18 @@ function TransferPanel({
             </option>
           ))}
         </Select>
+        {service && (
+          <SearchSelect
+            label={t('patientTransfer.fromUnit')}
+            value={d.fromUnit.trim()}
+            onChange={(v) => set('fromUnit', v)}
+            options={serviceOptions}
+            emptyLabel={t('patientTransfer.fromUnitChoose')}
+            wrapperClassName="min-w-0"
+            onWrite={(text) => set('fromUnit', text.slice(0, 200))}
+            writeLabel={(text) => t('facilityPick.write', { name: text })}
+          />
+        )}
         <Area
           label={t('patientTransfer.reason')}
           value={d.reason}
@@ -460,6 +629,16 @@ function TransferPanel({
             </option>
           ))}
         </Select>
+        {service && d.transport === 'other' && (
+          <Field
+            label={t('patientTransfer.transportNote')}
+            value={d.transportNote}
+            onChange={(e) => set('transportNote', e.target.value)}
+            placeholder={t('patientTransfer.transportNotePh')}
+            maxLength={200}
+            wrapperClassName="min-w-0"
+          />
+        )}
         <StaffPicker
           label={t('patientTransfer.escort')}
           value={d.escort}
@@ -491,23 +670,21 @@ function TransferPanel({
               wrapperClassName="min-w-0"
             />
             {byAmbulance && (
-              <>
-                <Field
-                  label={t('patientTransfer.ambulanceAt')}
-                  value={d.ambulanceAt}
-                  onChange={(e) => set('ambulanceAt', e.target.value)}
-                  type="time"
-                  wrapperClassName="min-w-0"
-                />
-                <Field
-                  label={t('patientTransfer.departedAt')}
-                  value={d.departedAt}
-                  onChange={(e) => set('departedAt', e.target.value)}
-                  type="time"
-                  wrapperClassName="min-w-0"
-                />
-              </>
+              <Field
+                label={t('patientTransfer.ambulanceAt')}
+                value={d.ambulanceAt}
+                onChange={(e) => set('ambulanceAt', e.target.value)}
+                type="time"
+                wrapperClassName="min-w-0"
+              />
             )}
+            <Field
+              label={t('patientTransfer.departedAt')}
+              value={d.departedAt}
+              onChange={(e) => set('departedAt', e.target.value)}
+              type="time"
+              wrapperClassName="min-w-0"
+            />
             <Field
               label={t('patientTransfer.caregiver')}
               value={d.caregiver}

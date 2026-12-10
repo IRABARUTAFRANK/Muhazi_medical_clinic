@@ -937,9 +937,7 @@ const transfers: ReportDef<Transfer> = {
  * checks again.
  */
 const stationWord = (r: InsideTransfer, side: 'from' | 'to') =>
-  side === 'from'
-    ? [sectionWord(t, null, r.fromStation), r.fromUnit].filter(Boolean).join(' · ')
-    : sectionWord(t, r.toService, r.toStation)
+  side === 'from' ? sectionWord(t, null, r.fromStation) : sectionWord(t, r.toService, r.toStation)
 const insideTransfers: ReportDef<InsideTransfer> = {
   id: 'patients.insideTransfers',
   group: 'patients',

@@ -13646,7 +13646,19 @@
       "fbReferBack": "Renvoyé vers (établissement)",
       "fbContact": "Personne à contacter",
       "fbProvider": "Nom du prestataire de soins",
-      "typedIn": "Saisi d’après le papier reçu, le {{when}} par {{who}}."
+      "typedIn": "Saisi d’après le papier reçu, le {{when}} par {{who}}.",
+      "patientTitle": "Patient",
+      "refers": "Qui réfère",
+      "receives": "Qui reçoit",
+      "journey": "Le trajet",
+      "address": "Adresse",
+      "contactPhone": "Son téléphone",
+      "insurance": "Assurance maladie",
+      "insuranceNone": "Aucune",
+      "cbhi": "CBHI (mutuelle)",
+      "other": "Autre",
+      "bp": "Tension artérielle",
+      "fbClient": "Client"
     },
     "contactPhone": "Son téléphone",
     "calledAt": "Heure de l’appel",
@@ -13682,6 +13694,20 @@
       "qualification": "Qualification",
       "save": "Enregistrer la réponse",
       "saved": "La réponse de l’établissement d’accueil est enregistrée."
+    },
+    "fromUnit": "Service référent",
+    "fromUnitChoose": "Choisir un service",
+    "transportNote": "Quel transport",
+    "transportNotePh": "p. ex. taxi-moto",
+    "blank": {
+      "button": "Papier à remplir à la main",
+      "lead": "Des lignes pour écrire. Ce qui est coché est imprimé d’après ce formulaire. Rien n’est enregistré.",
+      "patient": "Les renseignements du patient",
+      "clinic": "Le service référent et les dates",
+      "receiving": "Où va le patient et comment",
+      "clinical": "Motif, constatations, examens et traitement",
+      "signer": "Mon nom à la signature",
+      "print": "Imprimer le papier"
     }
   },
   "insideTransfer": {

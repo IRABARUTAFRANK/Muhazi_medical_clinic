@@ -553,6 +553,10 @@ export function VisitPage({
                       tests: knows.tests,
                       treatment: knows.treatment,
                       vitals: vitalLines.join(' · '),
+                      // 0271: the service that refers starts as the writer's desk that treats
+                      fromUnit:
+                        deskOf(myStation).find((dk) => TREATING_DESKS.includes(dk)) ??
+                        'consultation',
                     }}
                     picks={transferPicks}
                     due={bill?.balance ?? 0}

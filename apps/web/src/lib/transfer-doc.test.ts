@@ -105,7 +105,8 @@ describe('the patient transfer note (0255)', () => {
       'Dr. Nshimiyimana',
       'Acute abdomen',
       'Guarding in the right iliac fossa',
-      'Temperature: 38.6 °C',
+      'Temperature',
+      '38.6 °C',
       'White cells 16.2',
       'Normal saline 500 mL',
       'Needs watching',
@@ -194,11 +195,12 @@ describe('the note follows the Ministry’s External Transfer Form (0258)', () =
     const html = bodyOf(build('en', full))
     for (const said of [
       'Follow-up',
-      'Referring unit',
+      'Referring service',
       'General medicine',
       'Arrival at the clinic',
       'Decision to transfer',
-      'Dr. Nshimiyimana · 0788 410 220',
+      'Their telephone',
+      '0788 410 220',
       'Time of the call',
       '10:05',
       'Ambulance called at',
@@ -207,7 +209,10 @@ describe('the note follows the Ministry’s External Transfer Form (0258)', () =
       '10:40',
       'Mukandori Vestine',
       '0788 512 009',
-      'Gatsibo, Kiramuruzi, Gakoni',
+      'District',
+      'Gatsibo',
+      'Kiramuruzi',
+      'Gakoni',
       'Hard of hearing',
       '0788 300 114',
     ])
@@ -268,6 +273,221 @@ describe('the note follows the Ministry’s External Transfer Form (0258)', () =
       expect(html, said).toContain(said)
     expect(html).not.toContain('class="o"')
     expect(html).not.toContain('To be followed up')
+  })
+})
+
+describe('the paper in order (0271 + 0272)', () => {
+  it('names the service that refers as the clinic names its services; older words stay', () => {
+    expect(bodyOf(build('en', { ...transfer, fromUnit: 'dental' }))).toContain('Dental')
+    expect(bodyOf(build('fr', { ...transfer, fromUnit: 'physio' }))).toContain('Kinésithérapie')
+    expect(bodyOf(build('en', { ...transfer, fromUnit: 'Maternity ward' }))).toContain(
+      'Maternity ward',
+    )
+  })
+
+  it('says the ambulance time only for a patient who goes by ambulance, and which other transport', () => {
+    const own = bodyOf(
+      build('en', { ...transfer, transport: 'own', ambulanceAt: '10:08', departedAt: '10:40' }),
+    )
+    expect(own).toContain('Own means')
+    expect(own).not.toContain('Ambulance called at')
+    expect(own).toContain('Departure at')
+    const other = bodyOf(
+      build('en', { ...transfer, transport: 'other', transportNote: 'Motorcycle taxi' }),
+    )
+    expect(other).toContain('Other: Motorcycle taxi')
+  })
+
+  it('sets what was typed line by line: treatments numbered, a test told from its result, the vital signs as a table', () => {
+    const html = bodyOf(
+      build('en', {
+        ...transfer,
+        vitals: 'Height: 174 cm · Temperature: 37 °C · Pulse: 72 bpm',
+        tests: 'FULL BLOOD COUNT: All values within normal limits.\nBLOOD CULTURE: result awaited',
+        treatment: 'Paracetamol 500 mg 2 tablet PO\nMalaria burning\nHeadache and fever pills',
+        findings: 'Complains of headache\nFever since <two> days',
+      }),
+    )
+    expect(html).toContain(
+      '<ol><li>Paracetamol 500 mg 2 tablet PO</li><li>Malaria burning</li><li>Headache and fever pills</li></ol>',
+    )
+    expect(html).toContain('<li><b>FULL BLOOD COUNT:</b> All values within normal limits.</li>')
+    expect(html).toContain('<li><b>BLOOD CULTURE:</b> result awaited</li>')
+    expect(html).toContain('<span><i>Height</i><b>174 cm</b></span>')
+    expect(html).toContain('<span><i>Pulse</i><b>72 bpm</b></span>')
+    expect(html).toContain(
+      '<ul><li>Complains of headache</li><li>Fever since &lt;two&gt; days</li></ul>',
+    )
+  })
+
+  it('sets the patient in order: the address in its four parts, the cover with its number', () => {
+    const html = bodyOf(
+      build('en', {
+        ...transfer,
+        caregiver: 'Uwimana Annualite',
+        caregiverPhone: '0786 363 623',
+        address: { district: 'Gasabo', sector: 'Gasenyi', cell: 'Kayonza', village: 'Gasogororo' },
+      }),
+    )
+    const at = (said: string) => html.indexOf(said)
+    for (const said of ['Sector', 'Cell', 'Village', 'Gasogororo', 'Health insurance', '12345'])
+      expect(at(said), said).toBeGreaterThan(-1)
+    // name, then the address, then the caregiver with their telephone, then the cover
+    expect(at('Habimana Eric')).toBeLessThan(at('Gasabo'))
+    expect(at('Gasabo')).toBeLessThan(at('Uwimana Annualite'))
+    expect(at('Uwimana Annualite')).toBeLessThan(at('0786 363 623'))
+    expect(at('0786 363 623')).toBeLessThan(at('Health insurance'))
+    // a patient the record knows to have no cover
+    expect(
+      bodyOf(build('en', { ...transfer, patientDoc: { ...transfer.patientDoc, insurer: null } })),
+    ).toMatch(/Health insurance<\/span><span class="v">None</)
+  })
+})
+
+describe('the paper to fill in by hand (0273)', () => {
+  const empty: Transfer = {
+    id: '',
+    number: '',
+    encounterId: 'e1',
+    patientId: 'p1',
+    patient: '',
+    fileNumber: '',
+    visitReference: null,
+    at: '',
+    facility: '',
+    department: null,
+    urgency: 'routine',
+    transport: null,
+    escort: null,
+    contact: null,
+    bill: 'pay',
+    due: 0,
+    by: null,
+    correctedAt: null,
+    correctedBy: null,
+    full: true,
+    patientDoc: null,
+  }
+  const paper = (x: Transfer, more: { kindChosen?: boolean } = {}, lang = 'en') =>
+    bodyOf(
+      buildTransferHtml(
+        { transfer: x, clinic, printedBy: 'Dr. Mukamana Béatrice', blank: true, ...more },
+        { t: words[lang], lang },
+        { autoPrint: false, printedAt: new Date('2026-12-08T09:00:00Z') },
+      ),
+    )
+
+  it('prints every part of the Ministry’s form with lines to write on and circles to tick', () => {
+    const html = paper(empty)
+    for (const said of [
+      'External transfer form',
+      'Patient',
+      'District',
+      'Sector',
+      'Cell',
+      'Village',
+      'Caregiver',
+      'Health insurance',
+      'CBHI (mutuelle)',
+      'RSSB',
+      'MMI',
+      'Referring facility',
+      'Muhazi Medical Clinic',
+      'Referring service',
+      'Arrival at the clinic',
+      'Decision to transfer',
+      'Receiving facility',
+      'Receiving service',
+      'Time of the call',
+      'Staff contacted',
+      'Type of transfer',
+      'Not an emergency',
+      'Follow-up',
+      'Own means',
+      'Ambulance called at',
+      'Departure at',
+      'Accompanied by',
+      'Reason for the transfer',
+      'Clinical presentation',
+      'Disability',
+      'SpO₂',
+      'Blood pressure',
+      'MUAC',
+      'Laboratory and other tests',
+      'Diagnosis',
+      'Procedures and treatments',
+      'Needs watching',
+      'Referring health care provider',
+      'Referral feedback',
+      'Counter-referral',
+    ])
+      expect(html, said).toContain(said)
+    expect(html).not.toContain('class="chip')
+    // the sheet itself (the print window's script follows it)
+    const sheet = html.slice(html.indexOf('lh-name'), html.indexOf('<script'))
+    expect(sheet.length).toBeGreaterThan(2000)
+    expect(sheet).not.toMatch(/undefined|null|NaN|Invalid/)
+    expect((html.match(/class="tf-rule"/g) ?? []).length).toBeGreaterThan(20)
+    // the eight vital signs the form names, each with its space
+    expect(
+      (html.match(/<span class="w"><i>[^<]+<\/i><span class="tf-fill"><\/span><\/span>/g) ?? [])
+        .length,
+    ).toBe(8)
+  })
+
+  it('carries what was chosen already printed, the rest to write', () => {
+    const html = paper(
+      {
+        ...empty,
+        patient: 'Girinka Makurata',
+        fileNumber: 'MMC-000019',
+        at: '2026-12-11T08:00:00Z',
+        fromUnit: 'consultation',
+        facility: 'Gahini District Hospital',
+        urgency: 'emergency',
+        transport: 'own',
+        by: {
+          id: 'u1',
+          name: 'Dr. Valens',
+          role: 'doctor',
+          specialty: null,
+          registrationNo: null,
+          registrationBody: null,
+        },
+        patientDoc: { birthDate: '1995-01-02', sex: 'female' },
+      },
+      { kindChosen: true },
+    )
+    for (const said of [
+      'Girinka Makurata',
+      'MMC-000019',
+      'Consultation',
+      'Gahini District Hospital',
+      'Own means',
+      'Dr. Valens',
+      'Female',
+    ])
+      expect(html, said).toContain(said)
+    // the type chosen is said, not offered; a patient who goes by their own means: no ambulance
+    expect(html).toContain('class="chip alert"')
+    expect(html).not.toContain('Not an emergency')
+    expect(html).not.toContain('Ambulance called at')
+    expect(html).toContain('Clinical presentation')
+  })
+
+  it('prints every part of the newborn and the pregnancy forms, in three languages', () => {
+    const baby = paper({ ...empty, form: 'neonatal', extra: { gaWeeks: 34 } })
+    for (const said of ['Neonatal transfer form', '34 weeks', 'Low-flow oxygen', 'CPAP'])
+      expect(baby, said).toContain(said)
+    expect((baby.match(/class="tf-o sq"/g) ?? []).length).toBeGreaterThan(10)
+    const mother = paper({ ...empty, form: 'maternity' })
+    expect(mother).toContain('ANC, delivery and PNC external transfer form')
+    expect((mother.match(/class="runin tf-bl/g) ?? []).length).toBeGreaterThan(40)
+    expect(paper(empty, {}, 'fr')).toContain('Qui reçoit')
+    expect(paper(empty, {}, 'rw')).toContain('Ubwishingizi bw’ubuzima')
+    expect(paper({ ...empty, form: 'neonatal' }, {}, 'rw')).not.toMatch(
+      /transferForm\.|patientTransfer\./,
+    )
   })
 })
 

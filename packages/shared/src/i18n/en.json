@@ -13625,7 +13625,7 @@
       "backDate": "Date and time",
       "backSignature": "Signature and stamp",
       "fromFacility": "Referring facility",
-      "fromUnit": "Referring unit",
+      "fromUnit": "Referring service",
       "arrivedAt": "Arrival at the clinic",
       "ambulanceAt": "Ambulance called at",
       "departedAt": "Departure at",
@@ -13646,7 +13646,19 @@
       "fbReferBack": "Refer back to (facility)",
       "fbContact": "Contact person",
       "fbProvider": "Name of the health care provider",
-      "typedIn": "Typed in from the paper received, on {{when}} by {{who}}."
+      "typedIn": "Typed in from the paper received, on {{when}} by {{who}}.",
+      "patientTitle": "Patient",
+      "refers": "Who refers",
+      "receives": "Who receives",
+      "journey": "The journey",
+      "address": "Address",
+      "contactPhone": "Their telephone",
+      "insurance": "Health insurance",
+      "insuranceNone": "None",
+      "cbhi": "CBHI (mutuelle)",
+      "other": "Other",
+      "bp": "Blood pressure",
+      "fbClient": "Client"
     },
     "contactPhone": "Their telephone",
     "calledAt": "Time of the call",
@@ -13682,6 +13694,20 @@
       "qualification": "Qualification",
       "save": "Save the answer",
       "saved": "The answer of the receiving facility is saved."
+    },
+    "fromUnit": "Service that refers",
+    "fromUnitChoose": "Choose a service",
+    "transportNote": "Which transport",
+    "transportNotePh": "e.g. motorcycle taxi",
+    "blank": {
+      "button": "Paper to fill in by hand",
+      "lead": "Lines to write on. What is ticked is printed from this form. Nothing is saved.",
+      "patient": "The patient’s details",
+      "clinic": "The service that refers and the dates",
+      "receiving": "Where the patient goes and how",
+      "clinical": "Reason, findings, tests and treatment",
+      "signer": "My name at the signature",
+      "print": "Print the paper"
     }
   },
   "insideTransfer": {

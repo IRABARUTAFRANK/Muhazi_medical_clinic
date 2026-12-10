@@ -252,6 +252,13 @@ let transferMoreKnownNow = true
  * facilities, the newborn and the pregnancy forms, the referrals received)?
  */
 export const transferMoreKnown = () => transferMoreKnownNow
+const KNOWS_TRANSFER_SERVICE = '@transfer.service'
+let transferServiceKnownNow = true
+/**
+ * Does the database keep the service that refers as the note's writer chooses it, and which
+ * transport for "Other" (0271)? Without it the note keeps its writer's department, as before.
+ */
+export const transferServiceKnown = () => transferServiceKnownNow
 const KNOWS_MATERNITY = '@maternity'
 let maternityKnownNow = true
 /**
@@ -283,6 +290,7 @@ async function readMine(user: Who): Promise<Set<Feature>> {
   // 0258 + 0259: a database without the Ministry's transfer forms (see transferFormsKnown)
   transferFormsKnownNow = list.includes(KNOWS_TRANSFER_FORMS)
   transferMoreKnownNow = list.includes(KNOWS_TRANSFER_MORE)
+  transferServiceKnownNow = list.includes(KNOWS_TRANSFER_SERVICE)
   // 0265: a database without maternity (see maternityKnown)
   maternityKnownNow = list.includes(KNOWS_MATERNITY)
   if (!maternityKnownNow) mine.delete('maternity.write')

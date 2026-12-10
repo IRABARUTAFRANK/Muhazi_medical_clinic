@@ -35944,6 +35944,66 @@ await step(
   },
 )
 // @@t265-end
+// @@t271-begin
+// 0271: the service that refers is chosen on the transfer note; which transport for "Other"
+await step(
+  '0271: a transfer note keeps the service that refers as its writer chose it (trimmed), and the writer’s department when none is sent; a correction changes it only when it names one; which transport is kept for “Other” alone; reception learns it; the mark for the screens',
+  async () => {
+    await asAdmin()
+    await db.exec(
+      await readFile(path.join(migrationsDir, '20270325090000_transfer_service.sql'), 'utf8'),
+    )
+    const doc = t127.doc
+    const note = (o = {}) =>
+      JSON.stringify({
+        facility: 'Gahini District Hospital',
+        urgency: 'routine',
+        reason: 'Needs an X-ray the clinic does not do',
+        ...o,
+      })
+    const go = `select transfer_patient($1, $2::jsonb, 'owe') as j`
+    const fix = `select update_transfer($1, $2::jsonb) as j`
+    const v1 = await t127.ov(doc)
+    const a = (
+      await one197(doc, go, [
+        v1,
+        note({ fromUnit: ' dental ', transport: 'other', transportNote: ' Motorcycle taxi ' }),
+      ])
+    ).j
+    const v2 = await t127.ov(doc)
+    const b = (
+      await one197(doc, go, [v2, note({ transport: 'own', transportNote: 'not kept' })])
+    ).j
+    // a correction that names no service keeps it; "which transport" goes with "Other"
+    const kept = (
+      await one197(doc, fix, [a.id, note({ transport: 'ambulance', transportNote: 'not kept' })])
+    ).j
+    const changed = (await one197(doc, fix, [a.id, note({ fromUnit: 'consultation' })])).j
+    const forReception = (
+      await one197(staff.receptionist, `select visit_transfer($1) as j`, [v1])
+    ).j
+    const marks = (await one197(doc, `select my_permissions() as p`)).p
+    const r = {
+      a: [a.fromUnit, a.transport, a.transportNote],
+      b: [b.fromUnit, b.transport, b.transportNote],
+      kept: [kept.fromUnit, kept.transport, kept.transportNote],
+      changed: [changed.fromUnit, changed.transport],
+      forReception: [forReception.fromUnit, forReception.full],
+      marks: marks.includes('@transfer.service') && marks.includes('@maternity'),
+    }
+    const want = {
+      a: ['dental', 'other', 'Motorcycle taxi'],
+      b: ['Consultation 127', 'own', null],
+      kept: ['dental', 'ambulance', null],
+      changed: ['consultation', null],
+      forReception: ['consultation', false],
+      marks: true,
+    }
+    if (json198(r) !== json198(want)) throw new Error(json198(r))
+    return 'the service chosen is kept trimmed; none sent: the writer’s department, as before; a correction without one keeps it, with one changes it; “which transport” kept for “Other” only; reception reads the service; the mark is there'
+  },
+)
+// @@t271-end
 finish()
 
 function finish() {
