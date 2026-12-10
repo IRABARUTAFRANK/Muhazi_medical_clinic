@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Field, labelClass } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
-import { dxOnForm, toggleDx } from '@/lib/transfer-prefill'
+import { pickOn, setPicks, togglePick, type PickMode } from '@/lib/transfer-prefill'
 import {
   extraFilled,
   sectionsOf,
@@ -202,28 +202,68 @@ export function TransferExtraFields({
  * 0260 · The confirmed diagnoses of the visit as ticks under a form's diagnosis: a tick puts the
  * diagnosis on the form, taking it off removes its line. The text above stays free to change.
  */
-export function DxTicks({
-  options,
-  value,
-  onChange,
-  className,
-}: {
+export function DxTicks(p: {
   options: readonly string[]
   value: string
   onChange: (text: string) => void
   className?: string
 }) {
   const { t } = useTranslation()
+  return <VisitTicks {...p} label={t('transferFill.confirmed')} />
+}
+
+/**
+ * 0269 · What the visit holds for one box of a form (its vital signs, its tests, its treatments),
+ * piece by piece as ticks under the box: the writer chooses what goes on the form. A tick puts
+ * the piece in the box, taking it off removes it; "All" and "None" do it for every piece. What
+ * is written in the box by hand is never touched.
+ */
+export function VisitTicks({
+  options,
+  value,
+  onChange,
+  label,
+  mode = 'lines',
+  className,
+}: {
+  options: readonly string[]
+  value: string
+  onChange: (text: string) => void
+  label: string
+  mode?: PickMode
+  className?: string
+}) {
+  const { t } = useTranslation()
   const id = useId()
   if (options.length === 0) return null
+  const count = options.filter((o) => pickOn(value, o, mode)).length
   return (
     <fieldset className={cn('m-0 -mt-1 flex min-w-0 flex-col gap-1.5 border-0 p-0', className)}>
-      <legend className="text-ink-3 mb-1 p-0 text-xs font-medium">
-        {t('transferFill.confirmed')}
-      </legend>
+      <legend className="text-ink-3 mb-1 p-0 text-xs font-medium">{label}</legend>
+      {options.length > 1 && (
+        <div className="text-ink-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <span>{t('transferFill.count', { on: count, all: options.length })}</span>
+          <button
+            type="button"
+            className="text-primary font-semibold underline-offset-2 hover:underline disabled:cursor-default disabled:opacity-50 disabled:hover:no-underline"
+            disabled={count === options.length}
+            onClick={() => onChange(setPicks(value, options, true, mode))}
+          >
+            {t('transferFill.all')}
+          </button>
+          <button
+            type="button"
+            className="text-primary font-semibold underline-offset-2 hover:underline disabled:cursor-default disabled:opacity-50 disabled:hover:no-underline"
+            disabled={count === 0}
+            onClick={() => onChange(setPicks(value, options, false, mode))}
+          >
+            {t('transferFill.none')}
+          </button>
+        </div>
+      )}
       <div className="flex min-w-0 flex-wrap gap-1.5">
         {options.map((line, i) => {
-          const on = dxOnForm(value, line)
+          const on = pickOn(value, line, mode)
           return (
             <label
               key={line}
@@ -235,7 +275,7 @@ export function DxTicks({
                 type="checkbox"
                 className="accent-primary mt-0.5 flex-none"
                 checked={on}
-                onChange={() => onChange(toggleDx(value, line))}
+                onChange={() => onChange(togglePick(value, line, mode))}
               />
               <span className="min-w-0 [overflow-wrap:anywhere]">{line}</span>
             </label>

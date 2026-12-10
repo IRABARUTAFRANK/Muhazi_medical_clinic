@@ -12,6 +12,13 @@ import { stageOf, type VisitClinical } from '@/lib/api/patients'
  * - the complaint, its history and the examination.
  *
  * It starts the form; the writer changes every part freely.
+ *
+ * 0269 · Frank, 2026-12-10: "he must be the one to choose the vital signs to be included in the
+ * transfer form and the tests and exams", and the treatment "must be taken from the treatment
+ * plan given and we choose whether they must be included or not, or if he will write his own".
+ * So each of these parts is also given line by line (the ticks under its box), and the treatment
+ * now reads the whole of step 6: the plan written, the orders to the nurses, the prescriptions
+ * and what the ward added.
  */
 export interface VisitKnows {
   /** Every confirmed diagnosis as its line, the main one first (the ticks on the form). */
@@ -21,6 +28,9 @@ export interface VisitKnows {
   findings: string
   tests: string
   treatment: string
+  /** 0269 · the same, line by line: what the ticks under the boxes offer. */
+  testLines: string[]
+  treatmentLines: string[]
 }
 
 type TFn = (key: string, vars?: Record<string, unknown>) => string
@@ -68,11 +78,31 @@ export function visitKnows(c: VisitClinical | null | undefined, t: TFn): VisitKn
         .filter(Boolean)
         .join(' · '),
     )
-  const given = (c?.extras ?? []).map(
-    (x) => `${x.description}${x.quantity > 1 ? ` × ${x.quantity}` : ''}`,
-  )
+  // 0269: the orders to the nurses (a medicine given here, an act, a task written in words)
+  const orders = (c?.nurseOrders ?? [])
+    .filter((o) => o.status !== 'cancelled')
+    .map((o) =>
+      oneLine(
+        [
+          [o.text || o.item || o.service, o.dose, o.route, o.frequency].filter(Boolean).join(' '),
+          o.kind === 'act' && o.quantity > 1 ? `× ${o.quantity}` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      ),
+    )
+  // what the ward added by itself (what an order asked for is said by the order)
+  const given = (c?.extras ?? [])
+    .filter((x) => !(x.ordered && orders.length > 0))
+    .map((x) => `${x.description}${x.quantity > 1 ? ` × ${x.quantity}` : ''}`)
 
   const s = c?.sections ?? {}
+  // 0269: the plan the doctor wrote at step 6, line by line
+  const plan = (s.plan?.text ?? '').split('\n').map((l) => oneLine(l))
+  const treatmentLines = [...medicines, ...orders, ...given, ...plan].filter(
+    (line, i, all) => line && all.findIndex((x) => x.toLowerCase() === line.toLowerCase()) === i,
+  )
+  const testLines = tests.filter((line, i, all) => all.indexOf(line) === i)
   const findings = [s.complaint?.text, s.hpi?.text, s.exam?.text]
     .map((x) => (x ?? '').trim())
     .filter(Boolean)
@@ -81,28 +111,56 @@ export function visitKnows(c: VisitClinical | null | undefined, t: TFn): VisitKn
     diagnoses,
     diagnosis: clipLines(diagnoses),
     findings: clipLines(findings),
-    tests: clipLines(tests),
-    treatment: clipLines([...medicines, ...given]),
+    tests: clipLines(testLines),
+    treatment: clipLines(treatmentLines),
+    testLines,
+    treatmentLines,
   }
 }
 
-/** The lines of a diagnosis text, as they are compared with the ticks. */
-const linesOf = (text: string) =>
+/**
+ * 0269 · How a box keeps its pieces: one per line, or (the vital signs) one after the other with
+ * a dot between them.
+ */
+export type PickMode = 'lines' | 'dots'
+
+const piecesOf = (text: string, mode: PickMode = 'lines') =>
   text
-    .split('\n')
+    .split(mode === 'dots' ? /\n|\s+·\s+/ : '\n')
     .map((l) => l.trim())
     .filter(Boolean)
+const joined = (pieces: string[], mode: PickMode) =>
+  mode === 'dots' ? pieces.join(' · ').slice(0, MAX) : clipLines(pieces)
+
+/** Is this piece of the visit written in the box? */
+export const pickOn = (text: string, piece: string, mode: PickMode = 'lines'): boolean =>
+  piecesOf(text, mode).some((l) => l.toLowerCase() === piece.trim().toLowerCase())
+
+/** The box with this piece put on (at the end), or taken off; what else is written stays. */
+export function togglePick(text: string, piece: string, mode: PickMode = 'lines'): string {
+  const key = piece.trim().toLowerCase()
+  if (pickOn(text, piece, mode))
+    return joined(
+      piecesOf(text, mode).filter((l) => l.toLowerCase() !== key),
+      mode,
+    )
+  return joined([...piecesOf(text, mode), piece.trim()], mode)
+}
+
+/** Every piece of the visit put on, or all of them taken off; what was written by hand stays. */
+export function setPicks(
+  text: string,
+  pieces: readonly string[],
+  on: boolean,
+  mode: PickMode = 'lines',
+): string {
+  const keys = new Set(pieces.map((p) => p.trim().toLowerCase()))
+  const own = piecesOf(text, mode).filter((l) => !keys.has(l.toLowerCase()))
+  return joined(on ? [...pieces.map((p) => p.trim()).filter(Boolean), ...own] : own, mode)
+}
 
 /** Is this confirmed diagnosis written on the form (as one of its lines)? */
-export const dxOnForm = (text: string, line: string): boolean =>
-  linesOf(text).some((l) => l.toLowerCase() === line.trim().toLowerCase())
+export const dxOnForm = (text: string, line: string): boolean => pickOn(text, line)
 
 /** The form's diagnosis with this confirmed diagnosis put on, or taken off. */
-export function toggleDx(text: string, line: string): string {
-  const key = line.trim().toLowerCase()
-  if (dxOnForm(text, line))
-    return linesOf(text)
-      .filter((l) => l.toLowerCase() !== key)
-      .join('\n')
-  return clipLines([...linesOf(text), line.trim()])
-}
+export const toggleDx = (text: string, line: string): string => togglePick(text, line)

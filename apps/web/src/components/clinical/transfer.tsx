@@ -41,7 +41,8 @@ import { buildTransferHtml } from '@/lib/transfer-doc'
 import { TRANSFER_FORMS, type TransferForm } from '@/lib/transfer-forms'
 import { useUnpricedGuard } from '@/lib/unpriced-guard'
 import { FacilityPicker } from './facility-picker'
-import { DxTicks, TransferExtraFields } from './transfer-extra'
+import { StaffPicker } from './staff-picker'
+import { DxTicks, TransferExtraFields, VisitTicks } from './transfer-extra'
 import type { Sex } from '@/lib/api/visits'
 import { cn } from '@/lib/utils'
 
@@ -68,7 +69,17 @@ import { cn } from '@/lib/utils'
  * tests, the treatment, what was found), every part free to change.
  * 0261 · The note is written on one of the Ministry's three forms: the general one, the newborn
  * one, or the pregnancy, delivery and after birth one, with that form's own parts.
+ * 0269 · The writer chooses what of the visit goes on the note: its vital signs, its tests and
+ * its treatments stand as ticks under their boxes (VisitTicks), and who accompanies the patient
+ * is picked from the clinic's staff.
  */
+
+/** 0269 · What the visit holds for the boxes of the note, piece by piece. */
+export interface TransferPicks {
+  vitals?: readonly string[]
+  tests?: readonly string[]
+  treatment?: readonly string[]
+}
 
 export interface TransferPatient {
   patientId: string
@@ -179,6 +190,7 @@ function TransferPanel({
   current,
   prefill,
   confirmed = [],
+  picks,
   due,
   onClose,
   onDone,
@@ -186,6 +198,8 @@ function TransferPanel({
   encounterId: string
   patient: TransferPatient
   user: StaffUser
+  /** 0269 · the visit's vital signs, tests and treatments, offered as ticks under their boxes. */
+  picks?: TransferPicks
   /** The saved note, to correct it; none: a new transfer. */
   current?: Transfer
   prefill?: Partial<TransferDetails>
@@ -386,17 +400,39 @@ function TransferPanel({
           value={d.vitals}
           onChange={(v) => set('vitals', v)}
         />
+        <VisitTicks
+          label={t('transferFill.fromVisit')}
+          options={picks?.vitals ?? []}
+          value={d.vitals}
+          onChange={(v) => set('vitals', v)}
+          mode="dots"
+          className="sm:col-span-2"
+        />
         <Area
           label={t('patientTransfer.tests')}
           value={d.tests}
           onChange={(v) => set('tests', v)}
           rows={3}
         />
+        <VisitTicks
+          label={t('transferFill.fromVisit')}
+          options={picks?.tests ?? []}
+          value={d.tests}
+          onChange={(v) => set('tests', v)}
+          className="sm:col-span-2"
+        />
         <Area
           label={t('patientTransfer.treatment')}
           value={d.treatment}
           onChange={(v) => set('treatment', v)}
           rows={3}
+        />
+        <VisitTicks
+          label={t('transferFill.fromVisit')}
+          options={picks?.treatment ?? []}
+          value={d.treatment}
+          onChange={(v) => set('treatment', v)}
+          className="sm:col-span-2"
         />
         <Select
           label={t('patientTransfer.condition')}
@@ -424,12 +460,10 @@ function TransferPanel({
             </option>
           ))}
         </Select>
-        <Field
+        <StaffPicker
           label={t('patientTransfer.escort')}
           value={d.escort}
-          onChange={(e) => set('escort', e.target.value)}
-          maxLength={200}
-          wrapperClassName="min-w-0"
+          onChange={(name) => set('escort', name)}
         />
         <Field
           label={t('patientTransfer.contact')}
@@ -700,6 +734,7 @@ export function TransferButton({
   user,
   prefill,
   confirmed,
+  picks,
   due,
   onDone,
 }: {
@@ -709,6 +744,7 @@ export function TransferButton({
   /** What the visit already knows (diagnosis, vital signs), to start the note. */
   prefill?: Partial<TransferDetails>
   confirmed?: readonly string[]
+  picks?: TransferPicks
   due?: number
   onDone?: (message: string) => void
 }) {
@@ -737,6 +773,7 @@ export function TransferButton({
           user={user}
           prefill={prefill}
           confirmed={confirmed}
+          picks={picks}
           due={due}
           onClose={() => setOpen(false)}
           onDone={onDone}
@@ -752,12 +789,14 @@ export function TransferBanner({
   patient,
   user,
   confirmed,
+  picks,
   onDone,
 }: {
   encounterId: string
   patient: TransferPatient
   user: StaffUser
   confirmed?: readonly string[]
+  picks?: TransferPicks
   onDone?: (message: string) => void
 }) {
   const { t } = useTranslation()
@@ -881,6 +920,7 @@ export function TransferBanner({
           user={user}
           current={x}
           confirmed={confirmed}
+          picks={picks}
           onClose={() => setCorrecting(false)}
           onDone={onDone}
         />

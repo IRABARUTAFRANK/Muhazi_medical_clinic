@@ -229,6 +229,15 @@ export function VisitPage({
   )
   // 0260: what the visit knows, said as a transfer form says it (the forms start with it)
   const knows = useMemo(() => visitKnows(clinical, t), [clinical, t])
+  // 0269: the same, piece by piece, for the ticks of the transfer note
+  const vitalLines = useMemo(
+    () => vitals.map((v) => `${vitalName(v, t)}: ${vitalValue(v)}${v.unit ? ` ${v.unit}` : ''}`),
+    [vitals, t],
+  )
+  const transferPicks = useMemo(
+    () => ({ vitals: vitalLines, tests: knows.testLines, treatment: knows.treatmentLines }),
+    [vitalLines, knows],
+  )
   const { data: bill } = useVisitBill(encounterId)
   // 0148: a catalogue that cannot be read is said on the page (not an empty list)
   const { data: treatments = [], error: treatmentsError } = useTreatments(true)
@@ -543,13 +552,9 @@ export function VisitPage({
                       findings: knows.findings,
                       tests: knows.tests,
                       treatment: knows.treatment,
-                      vitals: vitals
-                        .map(
-                          (v) =>
-                            `${vitalName(v, t)}: ${vitalValue(v)}${v.unit ? ` ${v.unit}` : ''}`,
-                        )
-                        .join(' · '),
+                      vitals: vitalLines.join(' · '),
                     }}
+                    picks={transferPicks}
                     due={bill?.balance ?? 0}
                     onDone={(m) => {
                       setActionError(null)
@@ -686,6 +691,7 @@ export function VisitPage({
               patient={{ ...header, doc: clinical?.patient }}
               user={user}
               confirmed={knows.diagnoses}
+              picks={transferPicks}
               onDone={(m) => {
                 setActionError(null)
                 setDone(m)

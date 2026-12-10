@@ -108,3 +108,23 @@ describe('favourites in a picker (0217)', () => {
     expect(toggled(['a', 'b'], 'a', false)).toEqual(['b'])
   })
 })
+
+describe('the name of the field (0268)', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+  afterEach(cleanup)
+
+  it('a click on the name goes to the field and does not open the list', () => {
+    mount({ favorites: undefined })
+    fireEvent.click(screen.getByText('Medicine'))
+    const field = screen.getByRole('combobox', { name: 'Medicine' })
+    expect(field.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(document.activeElement).toBe(field)
+    // the field itself still opens it
+    fireEvent.click(field)
+    expect(field.getAttribute('aria-expanded')).toBe('true')
+  })
+})

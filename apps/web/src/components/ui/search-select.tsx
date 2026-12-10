@@ -419,7 +419,17 @@ export function SearchSelect({
 
   return (
     <div className={cn('relative flex min-w-0 flex-col gap-1', wrapperClassName)}>
-      <label id={labelId} htmlFor={`${id}-field`} className="text-ink-2 text-[13px] font-medium">
+      {/* 0268 · a click on the name of the field goes to the field, as with a box to type in; it
+          does not open the list (a label would press the button it names) */}
+      <label
+        id={labelId}
+        htmlFor={`${id}-field`}
+        onClick={(e) => {
+          e.preventDefault()
+          if (!disabled) triggerRef.current?.focus()
+        }}
+        className="text-ink-2 text-[13px] font-medium"
+      >
         {label}
       </label>
       <div className="relative flex min-w-0">

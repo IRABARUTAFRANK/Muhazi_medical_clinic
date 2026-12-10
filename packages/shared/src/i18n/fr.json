@@ -14076,7 +14076,11 @@
     "awaited": "résultat attendu",
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
-    "outside": "à acheter ailleurs"
+    "outside": "à acheter ailleurs",
+    "fromVisit": "De cette visite : cochez ce qui va sur le formulaire",
+    "count": "{{on}} sur {{all}} sur le formulaire",
+    "all": "Tout",
+    "none": "Rien"
   },
   "facilityPick": {
     "choose": "Choisir un établissement",
@@ -14782,5 +14786,8 @@
         "after": "Après la naissance"
       }
     }
+  },
+  "staffPick": {
+    "choose": "Choisir un membre du personnel"
   }
 }

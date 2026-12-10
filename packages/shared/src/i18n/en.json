@@ -14076,7 +14076,11 @@
     "awaited": "result awaited",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "outside": "to buy outside"
+    "outside": "to buy outside",
+    "fromVisit": "From this visit: tick what goes on the form",
+    "count": "{{on}} of {{all}} on the form",
+    "all": "All",
+    "none": "None"
   },
   "facilityPick": {
     "choose": "Choose a facility",
@@ -14782,5 +14786,8 @@
         "after": "After the birth"
       }
     }
+  },
+  "staffPick": {
+    "choose": "Choose a member of staff"
   }
 }

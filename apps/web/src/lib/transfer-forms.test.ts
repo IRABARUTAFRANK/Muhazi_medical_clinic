@@ -15,7 +15,15 @@ import {
   filledSections,
   sectionsOf,
 } from './transfer-forms'
-import { clipLines, dxOnForm, toggleDx, visitKnows } from './transfer-prefill'
+import {
+  clipLines,
+  dxOnForm,
+  pickOn,
+  setPicks,
+  toggleDx,
+  togglePick,
+  visitKnows,
+} from './transfer-prefill'
 
 const words: Record<string, TFn> = {}
 const has: Record<string, (key: string) => boolean> = {}
@@ -347,7 +355,69 @@ describe('a form starts with what the visit knows (0260)', () => {
       findings: '',
       tests: '',
       treatment: '',
+      testLines: [],
+      treatmentLines: [],
     })
+  })
+
+  it('0269 · the treatment reads the whole of step 6: plan, orders to the nurses, medicines', () => {
+    const k = visitKnows(
+      {
+        ...clinical,
+        sections: { plan: { text: 'Rest and fluids\n\nCome back in 3 days', at: '', by: null } },
+        nurseOrders: [
+          {
+            kind: 'drug',
+            text: 'Artesunate',
+            dose: '120 mg',
+            route: 'IV',
+            frequency: null,
+            quantity: 1,
+            status: 'done',
+          },
+          { kind: 'act', text: 'Wound dressing', quantity: 2, status: 'open' },
+          { kind: 'act', text: 'Catheter', quantity: 1, status: 'cancelled' },
+        ],
+        extras: [
+          { description: 'Wound dressing', quantity: 2, ordered: true },
+          { description: 'Gloves', quantity: 1, ordered: false },
+        ],
+      } as unknown as VisitClinical,
+      words.en!,
+    )
+    expect(k.treatmentLines).toEqual([
+      'Artemether-lumefantrine 4 tablets PO twice a day · 3 days',
+      'Ferrous sulphate · to buy outside',
+      'Artesunate 120 mg IV',
+      'Wound dressing × 2',
+      'Gloves',
+      'Rest and fluids',
+      'Come back in 3 days',
+    ])
+    expect(k.treatment).toBe(k.treatmentLines.join('\n'))
+    expect(k.testLines).toEqual([
+      'Malaria smear: P. falciparum seen ++',
+      'Full blood count: result awaited',
+    ])
+  })
+
+  it('0269 · the writer chooses the pieces: one, all or none; what was written by hand stays', () => {
+    const vitals = ['Pulse: 72 bpm', 'Temperature: 37 °C', 'Weight: 67 kg']
+    const box = vitals.join(' · ')
+    expect(pickOn(box, 'Temperature: 37 °C', 'dots')).toBe(true)
+    expect(togglePick(box, 'Temperature: 37 °C', 'dots')).toBe('Pulse: 72 bpm · Weight: 67 kg')
+    expect(togglePick('Pulse: 72 bpm', 'Weight: 67 kg', 'dots')).toBe(
+      'Pulse: 72 bpm · Weight: 67 kg',
+    )
+    expect(setPicks(`${box} · Looks tired`, vitals, false, 'dots')).toBe('Looks tired')
+    expect(setPicks('Looks tired', vitals, true, 'dots')).toBe(`${box} · Looks tired`)
+    // a part with lines: a treatment keeps the dots inside its line
+    const lines = ['Amoxicillin 500 mg · 5 days', 'Rest']
+    expect(togglePick('Amoxicillin 500 mg · 5 days\nMy own line', 'Rest')).toBe(
+      'Amoxicillin 500 mg · 5 days\nMy own line\nRest',
+    )
+    expect(setPicks('Amoxicillin 500 mg · 5 days\nMy own line', lines, false)).toBe('My own line')
+    expect(pickOn('Amoxicillin 500 mg · 5 days', 'Amoxicillin 500 mg')).toBe(false)
   })
 
   it('a tick puts a confirmed diagnosis on the form or takes it off; other lines stay', () => {

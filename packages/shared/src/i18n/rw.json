@@ -14085,7 +14085,11 @@
     "awaited": "igisubizo kirategerejwe",
     "days_one": "umunsi {{count}}",
     "days_other": "iminsi {{count}}",
-    "outside": "awugura hanze"
+    "outside": "awugura hanze",
+    "fromVisit": "Ibyo muri uku kwivuza: hitamo ibijya ku ifishi",
+    "count": "{{on}} kuri {{all}} biri ku ifishi",
+    "all": "Byose",
+    "none": "Nta na kimwe"
   },
   "facilityPick": {
     "choose": "Hitamo ivuriro cyangwa ibitaro",
@@ -14791,5 +14795,8 @@
         "after": "Nyuma yo kubyara"
       }
     }
+  },
+  "staffPick": {
+    "choose": "Hitamo umukozi"
   }
 }
