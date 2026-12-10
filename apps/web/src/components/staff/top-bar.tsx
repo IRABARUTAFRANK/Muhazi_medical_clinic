@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Logo } from '@/components/public/logo'
 import { GlobalSearch } from './global-search'
 import { NotificationBell } from './notification-bell'
+import { RefreshButton } from './refresh-button'
 import { SyncBadge } from './sync-badge'
 import { ThemeToggle } from './theme-toggle'
 import { StaffLink } from './staff-link'
@@ -24,7 +25,7 @@ interface TopBarProps {
  * Top bar on every staff screen (0246, the design's): 60 px on a PC (the height of the
  * sidebar's clinic block), white at 94 % with a 14 px blur (.topbar), a 1 px bottom border. On a PC the sidebar
  * carries the logo, so the bar starts with the search field, then (wide screens) "Group / Page", then the
- * sync state, the bell and the language switch (0249: the person is at the bottom left of
+ * sync state, "Refresh" (0270), the bell and the language switch (0249: the person is at the bottom left of
  * the sidebar, as the design places it). Tablets and phones have
  * no sidebar: the logo comes first, and the search gets a second row.
  */
@@ -63,6 +64,8 @@ export function TopBar({ user, sync, title, group }: TopBarProps) {
         <span className="ml-auto flex flex-none items-center gap-3">
           <SyncBadge state={sync} />
           <span className="flex flex-none items-center gap-1">
+            {/* 0270: read everything again, and a new version when one was published */}
+            <RefreshButton />
             <ThemeToggle />
             <NotificationBell user={user} />
           </span>
@@ -87,6 +90,7 @@ export function TopBar({ user, sync, title, group }: TopBarProps) {
           <span className="hidden md:inline-flex">
             <SyncBadge state={sync} />
           </span>
+          <RefreshButton />
           <span className="hidden sm:inline-flex">
             <ThemeToggle />
           </span>

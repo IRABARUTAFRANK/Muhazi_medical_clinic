@@ -14789,5 +14789,14 @@
   },
   "staffPick": {
     "choose": "Choisir un membre du personnel"
+  },
+  "refresh": {
+    "button": "Actualiser",
+    "hint": "Actualiser : tout relire et chercher une nouvelle version",
+    "busy": "Actualisation…",
+    "done": "À jour",
+    "newTitle": "Une nouvelle version du système est prête",
+    "newBody": "La charger relance cette page. Ce qui est saisi ici et non enregistré sera perdu.",
+    "load": "Charger la nouvelle version"
   }
 }

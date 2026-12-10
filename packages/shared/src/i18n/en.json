@@ -14789,5 +14789,14 @@
   },
   "staffPick": {
     "choose": "Choose a member of staff"
+  },
+  "refresh": {
+    "button": "Refresh",
+    "hint": "Refresh: read everything again and look for a new version",
+    "busy": "Refreshing…",
+    "done": "Up to date",
+    "newTitle": "A new version of the system is ready",
+    "newBody": "Loading it starts this page again. What is typed here and not saved will be lost.",
+    "load": "Load the new version"
   }
 }

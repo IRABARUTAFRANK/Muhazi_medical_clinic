@@ -14798,5 +14798,14 @@
   },
   "staffPick": {
     "choose": "Hitamo umukozi"
+  },
+  "refresh": {
+    "button": "Vugurura",
+    "hint": "Vugurura: ongera usome byose, urebe niba hari verisiyo nshya",
+    "busy": "Birimo kuvugururwa…",
+    "done": "Biri ku gihe",
+    "newTitle": "Hari verisiyo nshya ya sisitemu",
+    "newBody": "Kuyifungura bitangiza uru rupapuro bundi bushya. Ibyo wanditse hano bitarabikwa birabura.",
+    "load": "Fungura verisiyo nshya"
   }
 }

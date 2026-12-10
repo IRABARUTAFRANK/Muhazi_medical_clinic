@@ -170,7 +170,7 @@ function RoleHome({ user, mode }: HomePageProps) {
       <OpenNextButton
         key={a.id}
         user={user}
-        className="[&>button]:h-auto [&>button]:min-h-[max(2.25rem,var(--tap,0px))] [&>button]:w-full [&>button]:px-2 [&>button]:py-1.5 [&>button]:whitespace-normal"
+        className="[&>button]:h-auto [&>button]:min-h-[max(2.25rem,var(--tap,0px))] [&>button]:w-full [&>button]:flex-wrap [&>button]:gap-y-0 [&>button]:px-2 [&>button]:py-1.5 [&>button]:whitespace-normal"
       />
     ) : (
       <StaffLink
