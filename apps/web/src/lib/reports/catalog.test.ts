@@ -169,11 +169,12 @@ describe('the finance reports are for the manager and whoever was given them (02
 
 describe('the sheets to write by hand (0197)', () => {
   const sheetsOf = (ctx: ReportContext) => sheetsFor(ctx).map((s) => s.id)
+  const BLANK_FORMS = ['sheets.blankTransfer', 'sheets.blankInside', 'sheets.blankFeedback']
 
   it('the blank prescription: the doctors and the manager, with no patient to choose', () => {
     expect(sheetsOf(DOCTOR)).toEqual(['sheets.blankRx'])
     expect(sheetsOf(DOCTOR_HEAD)).toEqual(['sheets.blankRx'])
-    expect(sheetsOf(MANAGER)).toEqual(['sheets.blankRx'])
+    expect(sheetsOf(MANAGER)).toEqual(['sheets.blankRx', ...BLANK_FORMS])
     // a nurse works at the treating desks too: she does not prescribe, no sheet
     const NURSE_CONSULTATION = ctxOf({ id: 'u-nc', role: 'nurse', desks: ['consultation'] })
     for (const other of [
@@ -188,6 +189,33 @@ describe('the sheets to write by hand (0197)', () => {
       expect(sheetsOf(other)).toEqual([])
   })
 
+  it('the blank transfer forms (0275): who may transfer, who treats, and the manager', () => {
+    const treats = ctxOf({
+      id: 'u-doc2',
+      role: 'doctor',
+      desks: ['consultation'],
+      clinical: true,
+      can: ['clinical.write', 'visit.transfer'],
+    })
+    expect(sheetsOf(treats)).toEqual(['sheets.blankRx', ...BLANK_FORMS])
+    // a nurse treats: the internal form and the feedback, not the form towards another facility
+    const nurse = ctxOf({
+      id: 'u-nur2',
+      role: 'nurse',
+      desks: ['nursing'],
+      can: ['clinical.write'],
+    })
+    expect(sheetsOf(nurse)).toEqual(['sheets.blankInside', 'sheets.blankFeedback'])
+    // given the switch to transfer a patient, the form towards another facility alone
+    const sends = ctxOf({
+      id: 'u-rec4',
+      role: 'receptionist',
+      desks: ['reception'],
+      can: ['visit.transfer'],
+    })
+    expect(sheetsOf(sends)).toEqual(['sheets.blankTransfer'])
+    expect(sheetsOf(CASHIER)).toEqual([])
+  })
   it('the prescriber is printed for someone who prescribes, left to write for the others', () => {
     expect(signsPrescriptions(DOCTOR)).toBe(true)
     expect(signsPrescriptions(DOCTOR_HEAD)).toBe(true)

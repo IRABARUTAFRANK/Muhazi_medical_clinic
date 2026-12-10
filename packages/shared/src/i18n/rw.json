@@ -10722,6 +10722,19 @@
         "title": "Urupapuro rw’imiti rutanditseho",
         "description": "Urupapuro rw’imiti rufite umutwe w’ivuriro n’imirongo irimo ubusa, rwo kwandikwaho umurwayi n’imiti n’ikaramu. Nta murwayi uhitamo.",
         "withPatient": "Kugira ngo rucapwe ruriho izina ry’umurwayi, fungura kwivuza k’umurwayi maze ukande “Urupapuro rw’imiti rutanditseho”."
+      },
+      "blankTransfer": {
+        "title": "Ifishi yo kohereza umurwayi ahandi itujujwe",
+        "description": "Ifishi ya Minisiteri yo kohereza umurwayi ahandi, ifite imirongo yo kwandikaho n’utuziga two gushyiramo akamenyetso: isanzwe, iy’uruhinja cyangwa iy’umugore utwite.",
+        "fromVisit": "Kugira ngo uyicape iriho ibyo kwivuza bisanzwe bizi, fungura kwivuza, ukande “Kohereza umurwayi ahandi”, hanyuma “Urupapuro rwo kuzuza n’intoki”."
+      },
+      "blankInside": {
+        "title": "Ifishi yo kwimurira umurwayi mu yindi serivisi itujujwe",
+        "description": "Ifishi y’umurwayi wimuwe ava muri serivisi imwe y’ivuriro ajya mu yindi, ifite imirongo yo kwandikaho."
+      },
+      "blankFeedback": {
+        "title": "Urupapuro rw’igisubizo rutujujwe",
+        "description": "Igisubizo ivuriro riha ivuriro ryohereje umurwayi: uko yavuwe n’inama zo kumukurikirana, gifite imirongo yo kwandikaho."
       }
     },
     "pat": {
@@ -14892,5 +14905,11 @@
     "corrected": "Ikosorwa",
     "typedIn": "Byinjijwe muri sisitemu",
     "writtenBy": "Byanditswe"
+  },
+  "blankForm": {
+    "lead": "Hitamo ibicapwa byujujwe. Ibisigaye ni imirongo yo kwandikaho. Nta kibikwa.",
+    "toWrite": "Bizandikwa n’intoki",
+    "toTick": "Bizashyirwaho akamenyetso",
+    "kept": "Capa izo serivisi zikeneye kubika."
   }
 }

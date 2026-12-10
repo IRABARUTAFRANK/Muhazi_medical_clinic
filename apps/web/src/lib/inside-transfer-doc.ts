@@ -23,7 +23,7 @@ import {
   type Signer,
   type TFn,
 } from './doc-style'
-import { addressLine } from './transfer-doc'
+import { addressLine, HAND_CSS, handBlock, handCircles, handLines } from './transfer-doc'
 
 /**
  * 0259 · The internal transfer form: a patient passed from one service of the clinic to another.
@@ -40,9 +40,16 @@ export interface InsideTransferDoc {
   /** The age and sex as the screens say them, when the form has no date of birth. */
   ageSex?: string | null
   printedBy?: string | null
+  /**
+   * 0275 · A form to fill in by hand: what the record holds is printed, every other part is a
+   * line to write on. The two services are then the words given here (none: lines).
+   */
+  blank?: boolean
+  fromWord?: string | null
+  toWord?: string | null
 }
 
-const CSS = `
+const CSS = `${HAND_CSS}
 .tr-h { margin-top: 10pt; }
 .tr-reason { margin: 0 0 6pt; font-weight: 600; }
 `
@@ -66,6 +73,7 @@ export function buildInsideTransferHtml(
     t(`insideTransfer.doc.${key}`, vars)
   const x = d.transfer
   const p = x.patientDoc ?? {}
+  const blank = d.blank === true
   const printedAt = opts.printedAt ?? new Date()
   const title = w('title')
 
@@ -74,30 +82,43 @@ export function buildInsideTransferHtml(
     { label: dl.name, value: x.patient || null, blank: true },
     {
       label: dl.dateOfBirth,
-      value: dobWithAge(p.birthDate ?? null, dl, new Date(x.at)) || d.ageSex || null,
+      value:
+        dobWithAge(p.birthDate ?? null, dl, x.at ? new Date(x.at) : printedAt) || d.ageSex || null,
+      blank,
     },
-    { label: dl.sex, value: sex },
-    { label: w('kin'), value: x.kin ?? null },
-    { label: w('home'), value: addressLine(x.address) },
+    blank && !sex
+      ? {
+          label: dl.sex,
+          value: handCircles([t('register.sexes.female'), t('register.sexes.male')]),
+          html: true,
+        }
+      : { label: dl.sex, value: sex },
+    { label: w('kin'), value: x.kin ?? null, blank },
+    { label: w('home'), value: addressLine(x.address), blank },
   ]
   const right: Field[] = [
-    { label: dl.fileNo, value: x.fileNumber || null },
-    { label: dl.phone, value: p.phone ?? null },
-    { label: w('kinPhone'), value: x.kin ? (x.kinPhone ?? null) : null },
+    { label: dl.fileNo, value: x.fileNumber || null, blank },
+    { label: dl.phone, value: p.phone ?? null, blank },
+    { label: w('kinPhone'), value: x.kin ? (x.kinPhone ?? null) : null, blank },
   ]
   // 0271: the service alone, as the clinic names its services (the department of who wrote the
   // form said nothing to its reader: "LEADERSHIP" for the manager)
-  const fromService = serviceWord(t, null, x.fromStation)
+  const fromService = blank ? (d.fromWord ?? null) : serviceWord(t, null, x.fromStation)
   const from: Field[] = [
     { label: w('facility'), value: d.clinic.legalName },
-    { label: w('fromService'), value: fromService },
-    { label: w('decidedAt'), value: docDateTime(x.at) },
+    { label: w('fromService'), value: fromService, blank },
+    { label: w('decidedAt'), value: x.at ? docDateTime(x.at) : null, blank },
   ]
   const to: Field[] = [
-    { label: w('toService'), value: serviceWord(t, x.toService, x.toStation) },
+    {
+      label: w('toService'),
+      value: blank ? (d.toWord ?? null) : serviceWord(t, x.toService, x.toStation),
+      blank,
+    },
     {
       label: w('contact'),
       value: [x.toUser, x.toUserPhone].filter(Boolean).join(' · ') || null,
+      blank,
     },
   ]
   const allergies =
@@ -121,13 +142,17 @@ export function buildInsideTransferHtml(
     date: at ? docDateTime(at) : null,
   })
 
+  /** A part of the findings: its words, or lines to write on (a form to fill in by hand). */
+  const part = (label: string, text: string | null | undefined, lines: number) =>
+    text?.trim() || !blank ? runInHtml(label, text) : handBlock(label, lines)
+
   const body = [
     letterheadHtml(d.clinic, dl),
     titleBlockHtml({
       title,
       meta: [
-        [w('number'), x.number],
-        [dl.date, docDate(x.at)],
+        [w('number'), x.number || null],
+        [dl.date, x.at ? docDate(x.at) : null],
         x.visitReference ? [w('visit'), x.visitReference] : null,
       ],
     }),
@@ -136,14 +161,14 @@ export function buildInsideTransferHtml(
     `<h2 class="tr-h">${esc(w('whereTitle'))}</h2>`,
     identityHtml(from, to),
     `<h2 class="tr-h">${esc(w('reasonTitle'))}</h2>`,
-    `<p class="tr-reason">${escLines(x.reason ?? '')}</p>`,
-    x.condition || x.disability || x.diagnosis || x.treatments
+    x.reason || !blank ? `<p class="tr-reason">${escLines(x.reason ?? '')}</p>` : handLines(2),
+    blank || x.condition || x.disability || x.diagnosis || x.treatments
       ? `<h2 class="tr-h">${esc(w('findingsTitle'))}</h2>`
       : '',
-    runInHtml(w('condition'), x.condition),
-    runInHtml(w('disability'), x.disability),
-    runInHtml(w('diagnosis'), x.diagnosis),
-    runInHtml(w('treatments'), x.treatments),
+    part(w('condition'), x.condition, 2),
+    part(w('disability'), x.disability, 1),
+    part(w('diagnosis'), x.diagnosis, 2),
+    part(w('treatments'), x.treatments, 3),
     signatureHtml(
       [
         signer(w('by'), x.by, x.byPhone, x.at),
@@ -158,16 +183,18 @@ export function buildInsideTransferHtml(
     base: {
       page: 'a4',
       title,
-      docNo: x.number,
+      docNo: x.number || null,
       clinicName: d.clinic.legalName,
       printedBy: d.printedBy ?? null,
       printedAt,
       medical: true,
-      identity: {
-        name: x.patient,
-        fileNo: x.fileNumber,
-        dob: docDate(p.birthDate ?? null) || null,
-      },
+      identity: x.patient
+        ? {
+            name: x.patient,
+            fileNo: x.fileNumber,
+            dob: docDate(p.birthDate ?? null) || null,
+          }
+        : null,
       labels: dl,
       fonts: opts.fonts,
     },

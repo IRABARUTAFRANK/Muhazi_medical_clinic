@@ -10713,6 +10713,19 @@
         "title": "Blank prescription",
         "description": "A prescription sheet with the clinic’s letterhead and empty lines, to write the patient and the medicines by hand. No patient to choose.",
         "withPatient": "To print it with a patient’s name already on it, open the patient’s visit and press “Blank prescription”."
+      },
+      "blankTransfer": {
+        "title": "Blank external transfer form",
+        "description": "The Ministry’s External Transfer Form with lines to write on and circles to tick: the general form, the newborn form or the pregnancy form.",
+        "fromVisit": "To print it with what a visit already knows, open the visit, press “Transfer to another facility”, then “Paper to fill in by hand”."
+      },
+      "blankInside": {
+        "title": "Blank internal transfer form",
+        "description": "The form for a patient passed from one service of the clinic to another, with lines to write on."
+      },
+      "blankFeedback": {
+        "title": "Blank referral feedback",
+        "description": "The clinic’s answer to a facility that sent a patient: referral feedback and counter-referral, with lines to write on."
       }
     },
     "pat": {
@@ -14883,5 +14896,11 @@
     "corrected": "Correction",
     "typedIn": "Typed in",
     "writtenBy": "Written"
+  },
+  "blankForm": {
+    "lead": "Choose what is printed already filled in. The rest is lines to write on. Nothing is saved.",
+    "toWrite": "Left to write",
+    "toTick": "Left to tick",
+    "kept": "Print as many as the desks need to keep."
   }
 }

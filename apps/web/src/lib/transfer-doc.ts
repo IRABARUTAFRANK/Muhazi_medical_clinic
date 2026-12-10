@@ -85,7 +85,37 @@ const URGENCY_TONE: Record<string, ChipTone> = {
   follow_up: 'info',
 }
 
-const CSS = `
+/**
+ * 0275 · The marks of a paper to fill in by hand, shared by the three transfer papers: a line to
+ * write on, a short line after a name, circles (or squares) to tick.
+ */
+export const HAND_CSS = `
+.tf-rule { display: block; border-bottom: 0.5pt solid var(--rule); height: 1.35em; }
+.tf-fill { display: inline-block; flex: 1 1 14mm; min-width: 14mm; border-bottom: 0.5pt solid var(--rule); height: 1.15em; }
+.tf-fill.w { flex-basis: 100%; height: 1.5em; }
+.tf-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5pt 10pt; }
+.tf-opt { display: inline-flex; align-items: center; gap: 3pt; }
+.tf-o { display: inline-block; flex: none; width: 3mm; height: 3mm; border: 0.6pt solid var(--ink-2); border-radius: 50%; background: #ffffff; }
+.tf-o.sq { border-radius: 0.5mm; }
+.tf-opt .tf-fill { flex: none; width: 22mm; }
+.tf-lines { margin: 0 0 6pt; }
+.hand-k { margin: 6pt 0 1pt; font-weight: 600; }
+`
+/** A line to write on. */
+export const handRule = '<span class="tf-rule"></span>'
+/** `n` lines to write on, one under the other. */
+export const handLines = (n: number): string =>
+  `<div class="tf-lines">${handRule.repeat(Math.max(1, n))}</div>`
+/** A name in bold over its lines to write on. */
+export const handBlock = (label: string, n: number): string =>
+  `<p class="hand-k">${esc(label)}:</p>${handLines(n)}`
+/** Choices to tick by hand, one circle each. */
+export const handCircles = (words: string[]): string =>
+  `<span class="tf-opts">${words
+    .map((s) => `<span class="tf-opt"><span class="tf-o"></span>${esc(s)}</span>`)
+    .join('')}</span>`
+
+const CSS = `${HAND_CSS}
 .tr-h { margin-top: 9pt; }
 .tr-reason { margin: 0 0 6pt; font-weight: 600; }
 .tr-sec { break-inside: avoid; page-break-inside: avoid; }
@@ -107,15 +137,6 @@ html:is(.pw-xs, .pw-s) .tr-grid { grid-template-columns: 1fr; }
 .tf-c > .v { font-size: var(--fs-body); line-height: 1.3; min-height: 1.3em; }
 .tf-c > .v.b { font-weight: 700; }
 .tf-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4mm; align-items: stretch; }
-.tf-rule { display: block; border-bottom: 0.5pt solid var(--rule); height: 1.35em; }
-.tf-fill { display: inline-block; flex: 1 1 14mm; min-width: 14mm; border-bottom: 0.5pt solid var(--rule); height: 1.15em; }
-.tf-fill.w { flex-basis: 100%; height: 1.5em; }
-.tf-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5pt 10pt; }
-.tf-opt { display: inline-flex; align-items: center; gap: 3pt; }
-.tf-o { display: inline-block; flex: none; width: 3mm; height: 3mm; border: 0.6pt solid var(--ink-2); border-radius: 50%; background: #ffffff; }
-.tf-o.sq { border-radius: 0.5mm; }
-.tf-opt .tf-fill { flex: none; width: 22mm; }
-.tf-lines { margin: 0 0 6pt; }
 .tf-list { margin: 0 0 6pt; border-top: 0.5pt solid var(--hair); }
 .tf-li { display: grid; grid-template-columns: 40mm minmax(0, 1fr); column-gap: 4mm; padding: 3.5pt 0; border-bottom: 0.5pt solid var(--hair); break-inside: avoid; page-break-inside: avoid; }
 .tf-li:last-child { border-bottom: 0; }

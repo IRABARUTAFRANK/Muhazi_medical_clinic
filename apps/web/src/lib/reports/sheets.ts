@@ -26,6 +26,10 @@ export interface SheetDef {
 export const signsPrescriptions = (ctx: ReportContext): boolean => ctx.clinical
 
 export const BLANK_RX_SHEET = 'sheets.blankRx'
+/** 0275: the transfer papers to fill in by hand (components/clinical/blank-transfer.tsx). */
+export const BLANK_TRANSFER_SHEET = 'sheets.blankTransfer'
+export const BLANK_INSIDE_SHEET = 'sheets.blankInside'
+export const BLANK_FEEDBACK_SHEET = 'sheets.blankFeedback'
 
 export const ALL_SHEETS: SheetDef[] = [
   {
@@ -35,6 +39,27 @@ export const ALL_SHEETS: SheetDef[] = [
     // the doctors (who print it today from a visit) and the manager, who prints sheets for the
     // doctors: the prescriber's lines are then left to write
     allowed: (ctx) => ctx.isManager || signsPrescriptions(ctx),
+  },
+  {
+    id: BLANK_TRANSFER_SHEET,
+    title: 'reports.sheets.blankTransfer.title',
+    description: 'reports.sheets.blankTransfer.description',
+    // who may transfer a patient, and the manager who prints the forms to keep at the desks
+    allowed: (ctx) => ctx.isManager || ctx.can('visit.transfer'),
+  },
+  {
+    id: BLANK_INSIDE_SHEET,
+    title: 'reports.sheets.blankInside.title',
+    description: 'reports.sheets.blankInside.description',
+    // who treats writes the internal transfer form
+    allowed: (ctx) => ctx.isManager || ctx.can('clinical.write'),
+  },
+  {
+    id: BLANK_FEEDBACK_SHEET,
+    title: 'reports.sheets.blankFeedback.title',
+    description: 'reports.sheets.blankFeedback.description',
+    // who treats answers the facility that referred the patient
+    allowed: (ctx) => ctx.isManager || ctx.can('clinical.write'),
   },
 ]
 

@@ -1,6 +1,7 @@
 import i18next from 'i18next'
 import type { IncomingReferral } from '@/lib/api/incoming-referrals'
 import { registrationText } from '@/lib/api/staff'
+import { FEEDBACK_OUTCOMES } from '@/lib/api/transfers'
 import {
   chipHtml,
   dobWithAge,
@@ -21,6 +22,7 @@ import {
   type Letterhead,
   type TFn,
 } from './doc-style'
+import { HAND_CSS, handBlock, handCircles, handLines } from './transfer-doc'
 
 /**
  * 0262 · The clinic's answer to a facility that referred a patient to it: the two parts the
@@ -37,6 +39,11 @@ export interface ReferralFeedbackDoc {
   /** The age and sex as the screens say them, when the referral has no date of birth. */
   ageSex?: string | null
   printedBy?: string | null
+  /**
+   * 0275 · A paper to fill in by hand: what the record holds is printed, every other part is a
+   * line to write on and the outcome is circles to tick.
+   */
+  blank?: boolean
 }
 
 const KIND_TONE: Record<string, ChipTone> = {
@@ -45,7 +52,7 @@ const KIND_TONE: Record<string, ChipTone> = {
   follow_up: 'info',
 }
 
-const CSS = `
+const CSS = `${HAND_CSS}
 .rf-h { margin-top: 10pt; }
 .rf-reason { margin: 0 0 6pt; font-weight: 600; }
 `
@@ -65,6 +72,7 @@ export function buildReferralFeedbackHtml(
   const x = d.referral
   const p = x.patientDoc ?? {}
   const f = x.feedback
+  const blank = d.blank === true
   const printedAt = opts.printedAt ?? new Date()
   const title = w('title')
 
@@ -73,58 +81,83 @@ export function buildReferralFeedbackHtml(
     { label: dl.name, value: x.patient || null, blank: true },
     {
       label: dl.dateOfBirth,
-      value: dobWithAge(p.birthDate ?? null, dl, new Date(x.at)) || d.ageSex || null,
+      value:
+        dobWithAge(p.birthDate ?? null, dl, x.at ? new Date(x.at) : printedAt) || d.ageSex || null,
+      blank,
     },
-    { label: dl.sex, value: sex },
+    blank && !sex
+      ? {
+          label: dl.sex,
+          value: handCircles([t('register.sexes.female'), t('register.sexes.male')]),
+          html: true,
+        }
+      : { label: dl.sex, value: sex },
   ]
   const right: Field[] = [
-    { label: dl.fileNo, value: x.fileNumber || null },
-    { label: dl.phone, value: p.phone ?? null },
+    { label: dl.fileNo, value: x.fileNumber || null, blank },
+    { label: dl.phone, value: p.phone ?? null, blank },
     { label: dl.insurer, value: p.insurer ?? null },
   ]
   // the form this paper answers
   const from: Field[] = [
-    { label: tw('fromFacility'), value: x.facility },
-    { label: tw('fromUnit'), value: x.unit },
-    { label: w('theirNumber'), value: x.theirNumber },
+    { label: tw('fromFacility'), value: x.facility || null, blank },
+    { label: tw('fromUnit'), value: x.unit, blank },
+    { label: w('theirNumber'), value: x.theirNumber, blank },
   ]
   const their: Field[] = [
-    { label: w('decidedOn'), value: x.decidedOn ? docDate(x.decidedOn) : null },
+    { label: w('decidedOn'), value: x.decidedOn ? docDate(x.decidedOn) : null, blank },
     {
       label: tw('by'),
       value: [x.provider, x.qualification].filter(Boolean).join(' · ') || null,
+      blank,
     },
-    { label: dl.phone, value: x.phone },
+    { label: dl.phone, value: x.phone, blank },
   ]
   const by = f?.by ?? null
+  /** A part of the answer: its words, or lines to write on (a paper to fill in by hand). */
+  const part = (label: string, text: string | null | undefined, lines: number) =>
+    text?.trim() || !blank ? runInHtml(label, text) : handBlock(label, lines)
+  const outcome = f?.outcome
+    ? runInHtml(tw('fbOutcome'), t(`patientTransfer.outcomes.${f.outcome}`))
+    : blank
+      ? `<p class="hand-k">${esc(tw('fbOutcome'))}:</p><p style="margin:0 0 8pt">${handCircles(
+          FEEDBACK_OUTCOMES.map((o) => t(`patientTransfer.outcomes.${o}`)),
+        )}</p>`
+      : ''
 
   const body = [
     letterheadHtml(d.clinic, dl),
     titleBlockHtml({
       title,
       meta: [
-        [w('number'), x.number],
-        [dl.date, docDate(f?.at ?? x.at)],
+        [w('number'), x.number || null],
+        [dl.date, f?.at || x.at ? docDate(f?.at ?? x.at) : null],
         x.visitReference ? [tw('visit'), x.visitReference] : null,
       ],
-      badges: chipHtml(t(`patientTransfer.urgencies.${x.kind}`), KIND_TONE[x.kind] ?? 'muted'),
+      badges: blank
+        ? null
+        : chipHtml(t(`patientTransfer.urgencies.${x.kind}`), KIND_TONE[x.kind] ?? 'muted'),
     }),
     identityHtml(left, right),
     `<h2 class="rf-h">${esc(w('fromTitle'))}</h2>`,
     identityHtml(from, their),
-    x.reason ? runInHtml(tw('reasonTitle'), x.reason) : '',
+    part(tw('reasonTitle'), x.reason, 2),
     `<h2 class="rf-h">${esc(tw('feedbackTitle'))}</h2>`,
-    runInHtml(tw('fbSeen'), f?.seenOn ? docDate(f.seenOn) : null),
-    runInHtml(tw('fbDischarged'), f?.dischargedOn ? docDate(f.dischargedOn) : null),
-    runInHtml(tw('fbDiagnosis'), f?.diagnosis ?? null),
-    runInHtml(tw('fbTreatment'), f?.treatment ?? null),
-    runInHtml(tw('fbOutcome'), f?.outcome ? t(`patientTransfer.outcomes.${f.outcome}`) : null),
-    f?.recommendations || f?.referBackTo || f?.contact
+    part(tw('fbSeen'), f?.seenOn ? docDate(f.seenOn) : null, 1),
+    part(tw('fbDischarged'), f?.dischargedOn ? docDate(f.dischargedOn) : null, 1),
+    part(tw('fbDiagnosis'), f?.diagnosis ?? null, 2),
+    part(tw('fbTreatment'), f?.treatment ?? null, 3),
+    outcome,
+    blank || f?.recommendations || f?.referBackTo || f?.contact
       ? `<h2 class="rf-h">${esc(tw('counterTitle'))}</h2>`
       : '',
-    f?.recommendations ? `<p class="rf-reason">${escLines(f.recommendations)}</p>` : '',
-    runInHtml(tw('fbReferBack'), f?.referBackTo ?? null),
-    runInHtml(tw('fbContact'), f?.contact ?? null),
+    f?.recommendations
+      ? `<p class="rf-reason">${escLines(f.recommendations)}</p>`
+      : blank
+        ? handLines(3)
+        : '',
+    part(tw('fbReferBack'), f?.referBackTo ?? null, 1),
+    part(tw('fbContact'), f?.contact ?? null, 1),
     signatureHtml(
       [
         {
@@ -134,8 +167,8 @@ export function buildReferralFeedbackHtml(
             ? by.specialty?.trim() || t(`staff.roles.${by.role}`, { defaultValue: by.role })
             : null,
           registrationNo: registrationText(by),
-          phone: f?.byPhone?.trim() || d.clinic.phone || undefined,
-          date: f ? docDateTime(f.at) : undefined,
+          phone: f?.byPhone?.trim() || (blank ? null : d.clinic.phone || undefined),
+          date: f?.at ? docDateTime(f.at) : blank ? null : undefined,
         },
       ],
       dl,
@@ -147,16 +180,18 @@ export function buildReferralFeedbackHtml(
     base: {
       page: 'a4',
       title,
-      docNo: x.number,
+      docNo: x.number || null,
       clinicName: d.clinic.legalName,
       printedBy: d.printedBy ?? null,
       printedAt,
       medical: true,
-      identity: {
-        name: x.patient,
-        fileNo: x.fileNumber,
-        dob: docDate(p.birthDate ?? null) || null,
-      },
+      identity: x.patient
+        ? {
+            name: x.patient,
+            fileNo: x.fileNumber,
+            dob: docDate(p.birthDate ?? null) || null,
+          }
+        : null,
       labels: dl,
       fonts: opts.fonts,
     },

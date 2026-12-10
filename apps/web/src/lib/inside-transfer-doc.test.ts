@@ -151,3 +151,67 @@ describe('the internal transfer form (0259)', () => {
     expect(html).toContain('data-print-kind="medicalReport"')
   })
 })
+
+describe('the internal transfer form to fill in by hand (0275)', () => {
+  const empty: InsideTransfer = {
+    ...transfer,
+    id: '',
+    number: '',
+    patient: '',
+    fileNumber: '',
+    visitReference: null,
+    at: '',
+    fromStation: '' as InsideTransfer['fromStation'],
+    fromUnit: null,
+    toStation: '' as InsideTransfer['toStation'],
+    toService: null,
+    toUser: null,
+    toUserPhone: null,
+    reason: '',
+    by: null,
+    byPhone: null,
+    receivedBy: null,
+    receivedAt: null,
+    condition: null,
+    disability: null,
+    diagnosis: null,
+    treatments: null,
+    kin: null,
+    kinPhone: null,
+    address: null,
+    patientDoc: null,
+  }
+  const sheet = (html: string) => html.slice(html.indexOf('lh-name'), html.indexOf('<script'))
+  const blank = (over: Partial<Parameters<typeof buildInsideTransferHtml>[0]> = {}) =>
+    sheet(
+      buildInsideTransferHtml(
+        { transfer: empty, clinic, blank: true, ...over },
+        { t: words.en!, lang: 'en' },
+        { printedAt: new Date('2026-12-11T08:00:00Z') },
+      ),
+    )
+
+  it('every part is there as a line to write on, with nothing invented', () => {
+    const html = blank()
+    for (const key of ['fromService', 'toService', 'contact', 'decidedAt', 'kin', 'home'])
+      expect(html).toContain(words.en!(`insideTransfer.doc.${key}`))
+    for (const key of ['condition', 'disability', 'diagnosis', 'treatments'])
+      expect(html).toContain(`${words.en!(`insideTransfer.doc.${key}`)}:</p><div class="tf-lines">`)
+    expect(html).toContain('class="tf-o"')
+    expect(html).not.toMatch(/undefined|null|NaN|Invalid|ITF-/)
+    // no desk is named on a blank form
+    expect(html).not.toContain('register.stations')
+  })
+
+  it('the services chosen are printed; the others stay lines', () => {
+    const html = blank({ fromWord: 'Dental', toWord: null })
+    expect(html).toContain('<div class="v">Dental</div>')
+    expect((html.match(/class="blank"/g) ?? []).length).toBeGreaterThan(6)
+  })
+
+  it('a form that is not blank is printed as before', () => {
+    const html = build()
+    expect(html).not.toContain('class="tf-lines"')
+    expect(html).toContain('ITF-2026-000003')
+  })
+})

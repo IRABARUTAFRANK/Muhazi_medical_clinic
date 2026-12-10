@@ -10713,6 +10713,19 @@
         "title": "Ordonnance vierge",
         "description": "Une ordonnance avec l’en-tête de la clinique et des lignes vides, pour écrire le patient et les médicaments à la main. Aucun patient à choisir.",
         "withPatient": "Pour l’imprimer avec le nom d’un patient déjà écrit, ouvrez la visite du patient et appuyez sur « Ordonnance vierge »."
+      },
+      "blankTransfer": {
+        "title": "Fiche de transfert externe vierge",
+        "description": "La fiche de transfert externe du Ministère avec des lignes à écrire et des cercles à cocher : la fiche générale, celle du nouveau-né ou celle de la grossesse.",
+        "fromVisit": "Pour l’imprimer avec ce qu’une visite sait déjà, ouvrez la visite, appuyez sur « Transférer vers un autre établissement », puis « Papier à remplir à la main »."
+      },
+      "blankInside": {
+        "title": "Fiche de transfert interne vierge",
+        "description": "La fiche d’un patient passé d’un service de la clinique à un autre, avec des lignes à écrire."
+      },
+      "blankFeedback": {
+        "title": "Rétro-information vierge",
+        "description": "La réponse de la clinique à l’établissement qui a envoyé un patient : rétro-information et contre-référence, avec des lignes à écrire."
       }
     },
     "pat": {
@@ -14883,5 +14896,11 @@
     "corrected": "Correction",
     "typedIn": "Saisi",
     "writtenBy": "Écrit"
+  },
+  "blankForm": {
+    "lead": "Choisissez ce qui est imprimé déjà rempli. Le reste, ce sont des lignes à écrire. Rien n’est enregistré.",
+    "toWrite": "À écrire",
+    "toTick": "À cocher",
+    "kept": "Imprimez-en autant que les services doivent en garder."
   }
 }
