@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useMemo, useState, type FormEvent } from 'react'
 import { FileInput, MailCheck, Pencil, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatTime, type StaffUser } from '@mmc/shared'
@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, labelClass } from '@/components/ui/field'
 import { Flash } from '@/components/ui/flash'
+import { SearchSelect, type SearchOption } from '@/components/ui/search-select'
 import { Select } from '@/components/ui/select'
 import { SidePanel } from '@/components/ui/side-panel'
 import { ApiError } from '@/lib/api/errors'
@@ -22,7 +23,12 @@ import {
   type ReferralKind,
 } from '@/lib/api/incoming-referrals'
 import { transferMoreKnown, useCan } from '@/lib/api/permissions'
-import { FEEDBACK_OUTCOMES, type FeedbackOutcome } from '@/lib/api/transfers'
+import {
+  FEEDBACK_OUTCOMES,
+  REFERRING_SERVICES,
+  referringServiceName,
+  type FeedbackOutcome,
+} from '@/lib/api/transfers'
 import { openPrintWindow } from '@/lib/doc-style'
 import { buildReferralFeedbackHtml } from '@/lib/referral-feedback-doc'
 import { useLetterhead } from '@/lib/report-parts'
@@ -117,6 +123,18 @@ function ReferralPanel({
     setD((old) => ({ ...old, [k]: v }))
   const busy = record.isPending || correct.isPending
   const today = new Date().toISOString().slice(0, 10)
+  // 0276: the unit that referred is picked from the services the clinic knows (kept by their
+  // key, read in the reader's language); a unit the clinic does not have is written
+  const unitOptions = useMemo((): SearchOption[] => {
+    const rows: SearchOption[] = REFERRING_SERVICES.map((s) => ({
+      value: s,
+      label: t(`categories.${s}`),
+    }))
+    const typed = d.unit.trim()
+    if (typed && !rows.some((o) => o.value === typed))
+      rows.unshift({ value: typed, label: typed, sub: t('facilityPick.written') })
+    return rows
+  }, [d.unit, t])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -176,12 +194,15 @@ function ReferralPanel({
           onChange={(name) => set('facility', name)}
           required
         />
-        <Field
+        <SearchSelect
           label={t('incomingReferral.unit')}
-          value={d.unit}
-          onChange={(e) => set('unit', e.target.value)}
-          maxLength={200}
+          value={d.unit.trim()}
+          onChange={(v) => set('unit', v)}
+          options={unitOptions}
+          emptyLabel={t('patientTransfer.fromUnitChoose')}
           wrapperClassName="min-w-0"
+          onWrite={(text) => set('unit', text.slice(0, 200))}
+          writeLabel={(text) => t('facilityPick.write', { name: text })}
         />
         <Field
           label={t('incomingReferral.theirNumber')}
@@ -519,7 +540,7 @@ export function IncomingReferralLine({
         <p className="text-ink m-0 flex flex-wrap items-center gap-2 text-[14px] font-semibold [overflow-wrap:anywhere]">
           <span className="min-w-0">
             {t('incomingReferral.banner', { facility: x.facility })}
-            {x.unit ? ` · ${x.unit}` : ''}
+            {x.unit ? ` · ${referringServiceName(t, x.unit)}` : ''}
           </span>
           <Badge tone={KIND_TONE[x.kind] ?? 'grey'}>
             {t(`patientTransfer.urgencies.${x.kind}`)}

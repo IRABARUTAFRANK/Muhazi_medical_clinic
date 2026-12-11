@@ -14,7 +14,7 @@ import {
 import { fetchIncomingReferrals, type IncomingReferral } from '@/lib/api/incoming-referrals'
 import { fetchInsideTransfers, type InsideTransfer } from '@/lib/api/inside-transfers'
 import { transferFormsKnown, transferMoreKnown, transferSwitchKnown } from '@/lib/api/permissions'
-import { fetchTransfers, type Transfer } from '@/lib/api/transfers'
+import { fetchTransfers, referringServiceName, type Transfer } from '@/lib/api/transfers'
 import { docDate } from '@/lib/doc-style'
 import { serviceWord as sectionWord } from '@/lib/inside-transfer-doc'
 import { careHead, roleOf } from '../access'
@@ -1060,7 +1060,11 @@ const referralsIn: ReportDef<IncomingReferral> = {
       value: (r) => r.fileNumber,
     },
     { key: 'facility', label: 'reports.pat.ri.facility', default: true, value: (r) => r.facility },
-    { key: 'unit', label: 'reports.pat.ri.unit', value: (r) => r.unit },
+    {
+      key: 'unit',
+      label: 'reports.pat.ri.unit',
+      value: (r) => referringServiceName(t, r.unit),
+    },
     { key: 'theirNumber', label: 'reports.pat.ri.theirNumber', value: (r) => r.theirNumber },
     {
       key: 'urgency',

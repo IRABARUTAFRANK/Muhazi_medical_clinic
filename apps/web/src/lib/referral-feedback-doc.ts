@@ -1,7 +1,7 @@
 import i18next from 'i18next'
 import type { IncomingReferral } from '@/lib/api/incoming-referrals'
 import { registrationText } from '@/lib/api/staff'
-import { FEEDBACK_OUTCOMES } from '@/lib/api/transfers'
+import { FEEDBACK_OUTCOMES, referringServiceName } from '@/lib/api/transfers'
 import {
   chipHtml,
   dobWithAge,
@@ -101,7 +101,7 @@ export function buildReferralFeedbackHtml(
   // the form this paper answers
   const from: Field[] = [
     { label: tw('fromFacility'), value: x.facility || null, blank },
-    { label: tw('fromUnit'), value: x.unit, blank },
+    { label: tw('fromUnit'), value: referringServiceName(t, x.unit), blank },
     { label: w('theirNumber'), value: x.theirNumber, blank },
   ]
   const their: Field[] = [

@@ -214,7 +214,8 @@ export function TransfersPage({ user }: { user: StaffUser }) {
     }
   }
   function receivedLine(x: IncomingReferral): Line {
-    const where = [x.facility, x.unit].filter(Boolean).join(' · ')
+    const unit = referringServiceName(t, x.unit)
+    const where = [x.facility, unit].filter(Boolean).join(' · ')
     return {
       id: x.id,
       number: x.number,
@@ -243,7 +244,7 @@ export function TransfersPage({ user }: { user: StaffUser }) {
           )}
         </>
       ),
-      says: [x.patient, x.fileNumber, x.number, x.theirNumber, x.facility, x.unit, x.reason],
+      says: [x.patient, x.fileNumber, x.number, x.theirNumber, x.facility, unit, x.reason],
     }
   }
 
@@ -826,7 +827,7 @@ function ReceivedDetails({ line, user }: { line: Line; user: StaffUser }) {
             facts={[
               [t('incomingReferral.doc.number'), x.number],
               [t('incomingReferral.facility'), x.facility],
-              [t('incomingReferral.unit'), x.unit],
+              [t('incomingReferral.unit'), referringServiceName(t, x.unit)],
               [t('incomingReferral.theirNumber'), x.theirNumber],
               [t('incomingReferral.decidedOn'), day(x.decidedOn)],
               [t('patientTransfer.urgency'), t(`patientTransfer.urgencies.${x.kind}`)],

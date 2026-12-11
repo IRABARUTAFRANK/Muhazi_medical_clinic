@@ -94,6 +94,16 @@ describe('the referral feedback to fill in by hand (0275)', () => {
     expect(html).toContain('class="tf-lines"')
   })
 
+  it('a unit picked from the clinic’s services is read in the reader’s language (0276)', () => {
+    const picked = { ...empty, facility: 'Kiziguro District Hospital', unit: 'dental' }
+    expect(blank('en', picked)).toContain(`<div class="v">${words.en!('categories.dental')}</div>`)
+    expect(blank('fr', picked)).toContain(`<div class="v">${words.fr!('categories.dental')}</div>`)
+    // a unit the clinic does not have stays as it was written
+    expect(blank('fr', { ...picked, unit: 'Paediatrics' })).toContain(
+      '<div class="v">Paediatrics</div>',
+    )
+  })
+
   it('is printed in French and in Kinyarwanda with nothing left in English keys', () => {
     for (const lang of ['fr', 'rw']) {
       const html = blank(lang)
