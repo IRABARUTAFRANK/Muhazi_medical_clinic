@@ -249,3 +249,37 @@ describe('the internal transfer form to fill in by hand (0275)', () => {
     expect(html).toContain('ITF-2026-000003')
   })
 })
+
+describe('0280 · a detail of the patient that is not there', () => {
+  it('prints a dash for what was typed only to fill a box, and for what is empty', () => {
+    const html = bodyOf(
+      build('en', {
+        ...transfer,
+        kin: 'XXxxxxx',
+        kinPhone: '0000000000',
+        address: { district: 'Gatsibo', sector: '---', cell: null, village: null },
+      }),
+    )
+    expect(html).not.toContain('XXxxxxx')
+    expect(html).not.toContain('0000000000')
+    expect(html).toMatch(/Next of kin<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Next of kin’s telephone<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/District<\/span><span class="v">Gatsibo<\/span>/)
+    expect(html).toMatch(/Sector<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Village<\/span><span class="v">–<\/span>/)
+  })
+
+  it('on a paper to fill in by hand it is a line to write on, not a dash', () => {
+    const html = bodyOf(
+      buildInsideTransferHtml(
+        { transfer: { ...transfer, kin: 'xxxx', kinPhone: null }, clinic, blank: true },
+        { t: words.en!, lang: 'en' },
+        { printedAt: new Date('2026-12-11T08:00:00Z') },
+      ),
+    )
+    expect(html).not.toContain('xxxx')
+    expect(html).toMatch(
+      /Next of kin<\/span><span class="v"><span class="tf-rule"><\/span><\/span>/,
+    )
+  })
+})

@@ -152,10 +152,15 @@ describe('the patient transfer note (0255)', () => {
       'Procedures and treatments',
       'Condition on leaving',
       'Significant findings',
-      'Caregiver',
       'Ambulance called at',
+      // the paper was not given the patient's details: it says nothing of them
+      'Weight (kg)',
+      'Health insurance',
     ])
       expect(html, gone).not.toContain(gone)
+    // 0280: the caregiver and the address are named, with a dash where nothing is known
+    expect(html).toMatch(/Caregiver<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Village<\/span><span class="v">–<\/span>/)
     expect(html).toContain('Reason for the transfer')
     expect(html).toContain('Habimana Eric')
     expect(html).not.toContain('Penicillin')
@@ -536,5 +541,28 @@ describe('the typeface of the printed papers (0253)', () => {
     })
     setPrintFonts({ documents: 'nope' })
     expect(currentPrintFonts()).toEqual(DEFAULT_PRINT_FONTS)
+  })
+})
+
+describe('0280 · a detail of the patient that is not there', () => {
+  it('prints a dash for what was typed only to fill a box, and for what is empty', () => {
+    const html = bodyOf(
+      build('en', {
+        ...transfer,
+        caregiver: 'XXxxxxx',
+        caregiverPhone: '0788000002',
+        address: { district: 'Gatsibo', sector: 'Kiramuruzi', cell: '?', village: null },
+        patientDoc: { ...transfer.patientDoc, phone: 'xxx', weightKg: null },
+      }),
+    )
+    expect(html).not.toContain('XXxxxxx')
+    // a telephone with no name beside it is not printed as the caregiver's
+    expect(html).not.toContain('0788000002')
+    expect(html).toMatch(/Caregiver<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Caregiver’s telephone<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Phone<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Weight \(kg\)<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Cell<\/span><span class="v">–<\/span>/)
+    expect(html).toMatch(/Sector<\/span><span class="v">Kiramuruzi<\/span>/)
   })
 })

@@ -2,6 +2,7 @@ import i18next from 'i18next'
 import type { InsideTransfer } from '@/lib/api/inside-transfers'
 import { registrationText } from '@/lib/api/staff'
 import { disabilityWords } from '@/lib/disability'
+import { said } from '@/lib/present'
 import type { DocPerson } from '@/lib/api/patients'
 import {
   allergyHtml,
@@ -87,16 +88,20 @@ export function buildInsideTransferHtml(
 
   // ---------------------------------------------------------------- the patient
   const sex = p.sex && p.sex !== 'unknown' ? t(`register.sexes.${p.sex}`) : null
+  // 0280: a dash for a detail the paper was given and that is empty; a paper that was not given
+  // the patient's details (an older note, a reader of the identity only) says nothing of them
+  const given = !!x.patientDoc
   const a = x.address
   const place = (k: 'district' | 'sector' | 'cell' | 'village'): PaperCell => ({
     label: t(`file.fields.${k}`),
     value: a?.[k] ?? null,
+    detail: true,
   })
   const patientBox = box([
     row(
       { label: dl.name, value: x.patient, span: 2, strong: true },
       { label: dl.fileNo, value: x.fileNumber },
-      { label: dl.phone, value: p.phone },
+      { label: dl.phone, value: p.phone, detail: given },
     ),
     row(
       {
@@ -112,8 +117,12 @@ export function buildInsideTransferHtml(
         html:
           blank && !sex ? circles([t('register.sexes.female'), t('register.sexes.male')]) : null,
       },
-      { label: w('kin'), value: x.kin },
-      { label: w('kinPhone'), value: x.kin || blank ? x.kinPhone : null },
+      { label: w('kin'), value: x.kin, detail: true },
+      {
+        label: w('kinPhone'),
+        value: said(x.kin) || blank ? x.kinPhone : null,
+        detail: true,
+      },
     ),
     row(place('district'), place('sector'), place('cell'), place('village')),
   ])

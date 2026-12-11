@@ -1,5 +1,6 @@
 import i18next from 'i18next'
 import { disabilityWords } from '@/lib/disability'
+import { said } from '@/lib/present'
 import {
   FEEDBACK_OUTCOMES,
   TRANSFER_CONDITIONS,
@@ -12,6 +13,7 @@ import {
 import { registrationText } from '@/lib/api/staff'
 import { extraWords, filledSections, sectionsOf, type ExtraField } from '@/lib/transfer-forms'
 import {
+  DASH,
   allergyHtml,
   allergyList,
   chipHtml,
@@ -236,6 +238,12 @@ export interface PaperCell {
   html?: string | null
   span?: 2 | 3 | 4
   strong?: boolean
+  /**
+   * 0280 · A detail of the patient (telephone, address, next of kin, insurance): the cell is
+   * always printed. What was typed only to fill a box ("XXxxxxx", "---") is not an answer;
+   * with no answer the paper shows a dash, or by hand a line to write on.
+   */
+  detail?: boolean
 }
 
 /**
@@ -249,9 +257,9 @@ export function paperParts(blank: boolean) {
   const fill = '<span class="tf-fill"></span>'
   /** A cell: its name over its answer. Empty: left out, or a line to write on (by hand). */
   const cell = (c: PaperCell): string => {
-    const text = (c.value ?? '').trim()
-    if (!c.html && !text && !blank) return ''
-    return `<div class="tf-c${c.span ? ` s${c.span}` : ''}"><span class="k">${esc(c.label)}</span><span class="v${c.strong ? ' b' : ''}">${c.html || (text ? escLines(text) : rule)}</span></div>`
+    const text = c.detail ? (said(c.value) ?? '') : (c.value ?? '').trim()
+    if (!c.html && !text && !blank && !c.detail) return ''
+    return `<div class="tf-c${c.span ? ` s${c.span}` : ''}"><span class="k">${esc(c.label)}</span><span class="v${c.strong ? ' b' : ''}">${c.html || (text ? escLines(text) : blank ? rule : DASH)}</span></div>`
   }
   const row = (...cells: (PaperCell | null)[]): string => {
     const html = cells.map((c) => (c ? cell(c) : '')).join('')
@@ -308,10 +316,14 @@ export function buildTransferHtml(
   const sex = p.sex && p.sex !== 'unknown' ? t(`register.sexes.${p.sex}`) : null
   const dob =
     dobWithAge(p.birthDate ?? null, dl, x.at ? new Date(x.at) : printedAt) || d.ageSex || null
+  // 0280: a dash for a detail the paper was given and that is empty; a paper that was not given
+  // the patient's details (an older note, a reader of the identity only) says nothing of them
+  const given = !!x.patientDoc
   const a = x.address
   const place = (k: 'district' | 'sector' | 'cell' | 'village'): Cell => ({
     label: t(`file.fields.${k}`),
     value: a?.[k] ?? null,
+    detail: true,
   })
   // "None" only when the note knows the patient's cover (a reader of the record)
   const insurance = p.insurer
@@ -324,7 +336,7 @@ export function buildTransferHtml(
     row(
       { label: dl.name, value: x.patient, span: 2, strong: true },
       { label: dl.fileNo, value: x.fileNumber },
-      { label: dl.phone, value: p.phone },
+      { label: dl.phone, value: p.phone, detail: given },
     ),
     row(
       { label: dl.dateOfBirth, value: dob },
@@ -337,15 +349,17 @@ export function buildTransferHtml(
       {
         label: dl.weightKg,
         value: typeof p.weightKg === 'number' ? docNumber(p.weightKg) : null,
+        detail: given,
       },
     ),
     row(place('district'), place('sector'), place('cell'), place('village')),
     row(
-      { label: w('caregiver'), value: x.caregiver, span: 2 },
+      { label: w('caregiver'), value: x.caregiver, span: 2, detail: true },
       {
         label: w('caregiverPhone'),
-        value: x.caregiver || blank ? x.caregiverPhone : null,
+        value: said(x.caregiver) || blank ? x.caregiverPhone : null,
         span: 2,
+        detail: true,
       },
     ),
     row(
@@ -358,9 +372,15 @@ export function buildTransferHtml(
             })
           : null,
         span: insuranceOpen ? 3 : 2,
+        detail: given,
       },
       insuranceOpen || p.insurer
-        ? { label: dl.memberNo, value: p.memberNo, span: insuranceOpen ? undefined : 2 }
+        ? {
+            label: dl.memberNo,
+            value: p.memberNo,
+            span: insuranceOpen ? undefined : 2,
+            detail: true,
+          }
         : null,
     ),
   ])

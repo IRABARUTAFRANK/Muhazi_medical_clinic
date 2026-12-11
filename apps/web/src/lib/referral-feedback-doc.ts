@@ -1,3 +1,4 @@
+import { said } from '@/lib/present'
 import i18next from 'i18next'
 import type { IncomingReferral } from '@/lib/api/incoming-referrals'
 import { registrationText } from '@/lib/api/staff'
@@ -95,7 +96,8 @@ export function buildReferralFeedbackHtml(
   ]
   const right: Field[] = [
     { label: dl.fileNo, value: x.fileNumber || null, blank },
-    { label: dl.phone, value: p.phone ?? null, blank },
+    // 0280: what was typed only to fill a box ("xxxx") is not a telephone
+    { label: dl.phone, value: said(p.phone), blank },
     { label: dl.insurer, value: p.insurer ?? null },
   ]
   // the form this paper answers

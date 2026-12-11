@@ -1,5 +1,6 @@
 import type { DocPatient, PatientFile } from '@/lib/api/patients'
 import type { TransferAddress } from '@/lib/api/transfers'
+import { said } from '@/lib/present'
 
 /**
  * 0278 · What a patient's file holds for a paper printed without a visit (the blank transfer
@@ -19,7 +20,8 @@ export interface PatientOnPaper {
   doc: Partial<DocPatient>
 }
 
-const clean = (s: string | null | undefined): string | null => (s ?? '').trim() || null
+// 0280: what was typed only to fill a box ("XXxxxxx") is not an answer
+const clean = said
 
 export function patientOnPaper(
   file: PatientFile | null | undefined,
