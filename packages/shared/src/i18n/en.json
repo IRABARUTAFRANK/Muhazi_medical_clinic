@@ -14923,5 +14923,13 @@
       "multiple": "More than one",
       "other": "Other"
     }
+  },
+  "printAsk": {
+    "title": "Print this paper?",
+    "yes": "Print",
+    "viewTitle": "Open this paper?",
+    "viewYes": "Open",
+    "includeReg": "Include the registration no. of who signs",
+    "regHint": "The number saved in their profile; without one, a blank line to write it by hand."
   }
 }

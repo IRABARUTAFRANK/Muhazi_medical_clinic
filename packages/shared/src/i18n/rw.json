@@ -14932,5 +14932,13 @@
       "multiple": "Bukomatanyije",
       "other": "Ubundi"
     }
+  },
+  "printAsk": {
+    "title": "Gucapa uru rupapuro?",
+    "yes": "Capa",
+    "viewTitle": "Gufungura uru rupapuro?",
+    "viewYes": "Fungura",
+    "includeReg": "Shyiraho nimero y’iyandikwa y’ushyiraho umukono",
+    "regHint": "Nimero yanditse mu mwirondoro we; iyo nta yo, umurongo w’ubusa wo kuyandika n’intoki."
   }
 }

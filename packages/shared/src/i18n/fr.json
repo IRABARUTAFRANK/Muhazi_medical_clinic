@@ -14923,5 +14923,13 @@
       "multiple": "Plusieurs",
       "other": "Autre"
     }
+  },
+  "printAsk": {
+    "title": "Imprimer ce document ?",
+    "yes": "Imprimer",
+    "viewTitle": "Ouvrir ce document ?",
+    "viewYes": "Ouvrir",
+    "includeReg": "Ajouter le numéro d’inscription du signataire",
+    "regHint": "Le numéro enregistré dans son profil ; sans numéro, une ligne vide à remplir à la main."
   }
 }

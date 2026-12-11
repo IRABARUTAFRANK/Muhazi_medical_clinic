@@ -1194,6 +1194,31 @@ export function keyFiguresHtml(items: { label: string; value: string; tone?: Til
 }
 
 /**
+ * 0282 · The registration no. of who signs a paper (Frank, 2026-12-11: "those documents that we
+ * print which contain the registration number of the one giving out the document, we must be
+ * asked if we want to include it", as the prescription asks since 0204).
+ *
+ * Every signature block marks its registration line with REG_LINE. `openPrintWindow` sees the
+ * mark and asks first (the box is set by the app: components/ui/print-ask.tsx); without the tick
+ * the line is taken off the paper, name and blank line alike. A paper with no such line opens
+ * at once, and so does everything where no asker is set (tests).
+ */
+export const REG_LINE = '<div data-reg="1">'
+
+/** The paper without the registration no. of its signers. */
+export const withoutRegistration = (html: string): string =>
+  html.replace(/<div data-reg="1">[\s\S]*?<\/div>/g, '')
+
+export type RegistrationAsker = (o: {
+  /** The paper goes to the printer (else it is opened to be read). */
+  print: boolean
+}) => Promise<{ ok: boolean; show: boolean }>
+let registrationAsker: RegistrationAsker | null = null
+export function setRegistrationAsker(ask: RegistrationAsker | null) {
+  registrationAsker = ask
+}
+
+/**
  * One signer. Lines are printed in this order; a field left `undefined` is not printed at all,
  * a field given as null or '' prints its label with a ruled blank to fill by hand.
  */
@@ -1223,8 +1248,11 @@ export function signatureHtml(
     v === undefined
       ? ''
       : `<div><span class="k">${esc(label)}:</span>${v ? `<span>${esc(v)}</span>` : `<span class="sig-line${cls}"></span>`}</div>`
+  // 0282: the registration no. carries a mark, so that the paper asks before it is opened
+  const reg = (v: string | null | undefined) =>
+    line(l.registrationNo, v).replace(/^<div>/, REG_LINE)
   const col = (s: Signer) =>
-    `<div class="sig-col">${s.heading ? `<div class="head">${esc(s.heading)}</div>` : ''}${line(opts.nameLabel ?? l.name, s.name)}${line(l.qualification, s.qualification)}${line(l.registrationNo, s.registrationNo)}${line(l.phone, s.phone)}${s.noSignature ? '' : `<div><span class="k">${esc(l.signature)}:</span><span class="sig-line tall"></span></div>`}<div><span class="k">${esc(l.date)}:</span>${s.date ? `<span>${esc(s.date)}</span>` : '<span class="sig-line short"></span>'}</div></div>`
+    `<div class="sig-col">${s.heading ? `<div class="head">${esc(s.heading)}</div>` : ''}${line(opts.nameLabel ?? l.name, s.name)}${line(l.qualification, s.qualification)}${reg(s.registrationNo)}${line(l.phone, s.phone)}${s.noSignature ? '' : `<div><span class="k">${esc(l.signature)}:</span><span class="sig-line tall"></span></div>`}<div><span class="k">${esc(l.date)}:</span>${s.date ? `<span>${esc(s.date)}</span>` : '<span class="sig-line short"></span>'}</div></div>`
   const cols = signers.map(col)
   if (opts.stamp)
     cols.push(
@@ -1370,6 +1398,19 @@ const unescapeHtml = (s: string) =>
  * A preview (no auto print) opens in a new window to be read. False when the browser blocked it.
  */
 export function openPrintWindow(html: string): boolean {
+  const ask = registrationAsker
+  if (ask && html.includes(REG_LINE)) {
+    const print = /<html[^>]*\sdata-auto-print="1"/.test(html.slice(0, 2000))
+    void ask({ print }).then((a) => {
+      if (a.ok) openPaper(a.show ? html : withoutRegistration(html))
+    })
+    // the paper opens from the answer (a click of its own): never held back by the browser
+    return true
+  }
+  return openPaper(html)
+}
+
+function openPaper(html: string): boolean {
   const head = html.slice(0, 2000)
   if (/<html[^>]*\sdata-auto-print="1"/.test(head)) {
     const kind = /<html[^>]*\sdata-print-kind="([A-Za-z]+)"/.exec(head)?.[1] as DocKind | undefined
