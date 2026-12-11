@@ -377,6 +377,21 @@
   border-color: rgba(255, 255, 255, 0.2);
 }
 
+/* 0281 · Words written on a strong band (the text of a question box): the colours of text made
+   for a white card (ink, captions, amber, red, green) are not readable on deep navy or deep red,
+   so inside `.on-band` they take their light form. For text only: nothing with a white
+   background of its own goes in here. */
+.on-band {
+  --mmc-text: #fff;
+  --mmc-text-2: rgba(255, 255, 255, 0.88);
+  --mmc-text-3: rgba(255, 255, 255, 0.78);
+  --mmc-text-4: rgba(255, 255, 255, 0.7);
+  --mmc-amber: #fcd34d;
+  --mmc-red: #ffd0d0;
+  --mmc-green: #a7f3d0;
+  --mmc-primary: #7fdacb;
+}
+
 /* Dark theme: the sidebar is nearly as dark as the page, so a quiet line marks where it ends */
 :root[data-theme='dim'] [data-shell-body] > nav {
   box-shadow: inset -1px 0 0 var(--mmc-border);

@@ -119,8 +119,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 <h2 id="mmc-confirm-title" className="m-0 text-[16px] font-semibold text-white">
                   {pending.title}
                 </h2>
+                {/* on-band: text colours made for a white card take their light form here */}
                 {pending.body && (
-                  <div id="mmc-confirm-body" className="mt-1 text-[14px] text-white/85">
+                  <div id="mmc-confirm-body" className="on-band mt-1 text-[14px] text-white/85">
                     {pending.body}
                   </div>
                 )}
