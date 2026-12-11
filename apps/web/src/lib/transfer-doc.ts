@@ -1,4 +1,5 @@
 import i18next from 'i18next'
+import { disabilityWords } from '@/lib/disability'
 import {
   FEEDBACK_OUTCOMES,
   TRANSFER_CONDITIONS,
@@ -115,7 +116,8 @@ export const handCircles = (words: string[]): string =>
     .map((s) => `<span class="tf-opt"><span class="tf-o"></span>${esc(s)}</span>`)
     .join('')}</span>`
 
-const CSS = `${HAND_CSS}
+/** The rules of the transfer papers (the blocks of paperParts, the receiving facility's part). */
+export const TRANSFER_CSS = `${HAND_CSS}
 .tr-h { margin-top: 9pt; }
 .tr-reason { margin: 0 0 6pt; font-weight: 600; }
 .tr-sec { break-inside: avoid; page-break-inside: avoid; }
@@ -226,6 +228,61 @@ export function vitalsHtml(text: string | null | undefined): string {
     .join('')}</div>`
 }
 
+/** A cell of a block of the transfer papers: a small name over its answer. */
+export interface PaperCell {
+  label: string
+  value?: string | null
+  /** Ready-made HTML (circles to tick) in place of the words. */
+  html?: string | null
+  span?: 2 | 3 | 4
+  strong?: boolean
+}
+
+/**
+ * 0277 · The blocks the transfer papers are drawn with (the external form since 0272, the
+ * internal form since 0277): cells in rows inside a box, choices to tick, the rows of the
+ * findings. `blank`: a paper to fill in by hand, where an empty part is a line to write on
+ * instead of being left out.
+ */
+export function paperParts(blank: boolean) {
+  const rule = '<span class="tf-rule"></span>'
+  const fill = '<span class="tf-fill"></span>'
+  /** A cell: its name over its answer. Empty: left out, or a line to write on (by hand). */
+  const cell = (c: PaperCell): string => {
+    const text = (c.value ?? '').trim()
+    if (!c.html && !text && !blank) return ''
+    return `<div class="tf-c${c.span ? ` s${c.span}` : ''}"><span class="k">${esc(c.label)}</span><span class="v${c.strong ? ' b' : ''}">${c.html || (text ? escLines(text) : rule)}</span></div>`
+  }
+  const row = (...cells: (PaperCell | null)[]): string => {
+    const html = cells.map((c) => (c ? cell(c) : '')).join('')
+    return html ? `<div class="tf-row">${html}</div>` : ''
+  }
+  const box = (rows: string[], o: { head?: string; two?: boolean } = {}): string => {
+    const html = rows.join('')
+    return html
+      ? `<section class="tf-box${o.two ? ' c2' : ''}">${o.head ? `<div class="tf-head">${esc(o.head)}</div>` : ''}${html}</section>`
+      : ''
+  }
+  /** Choices to tick by hand: circles for one of them, squares for several; `other`: with a line. */
+  const circles = (words: string[], o: { square?: boolean; other?: string } = {}): string =>
+    `<span class="tf-opts">${words
+      .map(
+        (s) =>
+          `<span class="tf-opt"><span class="tf-o${o.square ? ' sq' : ''}"></span>${esc(s)}${s === o.other ? `: ${fill}` : ''}</span>`,
+      )
+      .join('')}</span>`
+  /** A row of the findings: its name on the left. Empty: left out, or lines to write on. */
+  const li = (label: string, html: string, lines = 1): string =>
+    !html && !blank
+      ? ''
+      : `<div class="tf-li"><div class="k">${esc(label)}</div><div class="v">${html || rule.repeat(lines)}</div></div>`
+  return { rule, fill, cell, row, box, circles, li }
+}
+
+/** By hand: "None" or "Yes", with a line for the kind of disability. */
+export const disabilityToTick = (t: TFn): string =>
+  `<span class="tf-opts"><span class="tf-opt"><span class="tf-o"></span>${esc(t('disability.none'))}</span><span class="tf-opt"><span class="tf-o"></span>${esc(t('disability.yes'))}: <span class="tf-fill"></span></span></span>`
+
 /** The transfer note's full HTML (A4 portrait), ready to print. */
 export function buildTransferHtml(
   d: TransferDoc,
@@ -244,41 +301,8 @@ export function buildTransferHtml(
   const form = x.form ?? 'general'
   const title = form === 'general' ? w('title') : t(`transferForm.doc.${form}`)
 
-  // ---------------------------------------------------------------- the pieces of a block
-  interface Cell {
-    label: string
-    value?: string | null
-    /** Ready-made HTML (circles to tick) in place of the words. */
-    html?: string | null
-    span?: 2 | 3 | 4
-    strong?: boolean
-  }
-  const rule = '<span class="tf-rule"></span>'
-  const fill = '<span class="tf-fill"></span>'
-  /** A cell: its name over its answer. Empty: left out, or a line to write on (by hand). */
-  const cell = (c: Cell): string => {
-    const text = (c.value ?? '').trim()
-    if (!c.html && !text && !blank) return ''
-    return `<div class="tf-c${c.span ? ` s${c.span}` : ''}"><span class="k">${esc(c.label)}</span><span class="v${c.strong ? ' b' : ''}">${c.html || (text ? escLines(text) : rule)}</span></div>`
-  }
-  const row = (...cells: (Cell | null)[]): string => {
-    const html = cells.map((c) => (c ? cell(c) : '')).join('')
-    return html ? `<div class="tf-row">${html}</div>` : ''
-  }
-  const box = (rows: string[], o: { head?: string; two?: boolean } = {}): string => {
-    const html = rows.join('')
-    return html
-      ? `<section class="tf-box${o.two ? ' c2' : ''}">${o.head ? `<div class="tf-head">${esc(o.head)}</div>` : ''}${html}</section>`
-      : ''
-  }
-  /** Choices to tick by hand: circles for one of them, squares for several; `other`: with a line. */
-  const circles = (words: string[], o: { square?: boolean; other?: string } = {}): string =>
-    `<span class="tf-opts">${words
-      .map(
-        (s) =>
-          `<span class="tf-opt"><span class="tf-o${o.square ? ' sq' : ''}"></span>${esc(s)}${s === o.other ? `: ${fill}` : ''}</span>`,
-      )
-      .join('')}</span>`
+  const { rule, fill, row, box, circles, li } = paperParts(blank)
+  type Cell = PaperCell
 
   // ---------------------------------------------------------------- the patient
   const sex = p.sex && p.sex !== 'unknown' ? t(`register.sexes.${p.sex}`) : null
@@ -428,11 +452,6 @@ export function buildTransferHtml(
     : blank
       ? `<div class="tf-lines">${rule}${rule}</div>`
       : '<p class="tr-reason"></p>'
-  /** A row of the findings: its name on the left. Empty: left out, or lines to write on. */
-  const li = (label: string, html: string, lines = 1): string =>
-    !html && !blank
-      ? ''
-      : `<div class="tf-li"><div class="k">${esc(label)}</div><div class="v">${html || rule.repeat(lines)}</div></div>`
   // by hand: the eight vital signs the Ministry's form names, each with its space
   const vitalsToFill = blank
     ? `<div class="tf-vit">${[
@@ -450,7 +469,14 @@ export function buildTransferHtml(
     : ''
   const found = [
     li(w('findings'), listHtml(x.findings), 3),
-    li(w('disability'), listHtml(x.disability)),
+    li(
+      w('disability'),
+      x.disability?.trim()
+        ? esc(disabilityWords(t, x.disability) ?? '')
+        : blank
+          ? disabilityToTick(t)
+          : '',
+    ),
     li(w('vitals'), vitalsHtml(x.vitals) || vitalsToFill),
     li(w('tests'), listHtml(x.tests, { lead: true }), 3),
     li(w('diagnosis'), listHtml(x.diagnosis), 2),
@@ -606,7 +632,7 @@ ${clientLine}
       labels: dl,
       fonts: opts.fonts,
     },
-    css: CSS,
+    css: TRANSFER_CSS,
     body,
     lang,
     autoPrint: opts.autoPrint,

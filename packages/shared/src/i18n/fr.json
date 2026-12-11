@@ -13624,7 +13624,7 @@
       "facility": "Établissement d’accueil",
       "department": "Service d’accueil",
       "contact": "Personnel contacté",
-      "leftAt": "Décision de transfert",
+      "leftAt": "Date et heure du transfert",
       "transport": "Transport",
       "escort": "Accompagné par",
       "reasonTitle": "Motif du transfert",
@@ -13760,7 +13760,7 @@
       "whereTitle": "Transfert",
       "facility": "Nom de l’établissement",
       "fromService": "Service référent",
-      "decidedAt": "Décision de transfert",
+      "decidedAt": "Date et heure du transfert",
       "toService": "Service d’accueil",
       "contact": "Personnel contacté",
       "reasonTitle": "Motif du transfert",
@@ -14120,7 +14120,9 @@
     "fromVisit": "De cette visite : cochez ce qui va sur le formulaire",
     "count": "{{on}} sur {{all}} sur le formulaire",
     "all": "Tout",
-    "none": "Rien"
+    "none": "Rien",
+    "possible": "Diagnostics possibles de cette visite",
+    "possibleMark": "{{dx}} (possible)"
   },
   "facilityPick": {
     "choose": "Choisir un établissement",
@@ -14902,5 +14904,24 @@
     "toWrite": "À écrire",
     "toTick": "À cocher",
     "kept": "Imprimez-en autant que les services doivent en garder."
+  },
+  "disability": {
+    "no": "Pas de handicap",
+    "none": "Aucun",
+    "yes": "Oui",
+    "kind": "Type de handicap",
+    "chooseKind": "Choisir le type",
+    "note": "Précisions (facultatif)",
+    "noteOther": "Quel handicap",
+    "kinds": {
+      "physical": "Moteur",
+      "visual": "Visuel",
+      "hearing": "Auditif",
+      "speech": "De la parole",
+      "intellectual": "Intellectuel",
+      "mental": "Santé mentale",
+      "multiple": "Plusieurs",
+      "other": "Autre"
+    }
   }
 }

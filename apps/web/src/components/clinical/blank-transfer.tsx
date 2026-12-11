@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Printer, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { StaffUser } from '@mmc/shared'
@@ -9,7 +10,7 @@ import { Field } from '@/components/ui/field'
 import { Select } from '@/components/ui/select'
 import type { IncomingReferral } from '@/lib/api/incoming-referrals'
 import type { InsideTransfer } from '@/lib/api/inside-transfers'
-import type { DocPatient, DocPerson } from '@/lib/api/patients'
+import { fetchPatientFile, type DocPatient, type DocPerson } from '@/lib/api/patients'
 import {
   REFERRING_SERVICES,
   TRANSFER_KINDS,
@@ -19,6 +20,7 @@ import {
 import { useFindPatients, type PatientHit, type Station } from '@/lib/api/visits'
 import { openPrintWindow } from '@/lib/doc-style'
 import { buildInsideTransferHtml } from '@/lib/inside-transfer-doc'
+import { patientOnPaper } from '@/lib/patient-paper'
 import { buildReferralFeedbackHtml } from '@/lib/referral-feedback-doc'
 import { useLetterhead } from '@/lib/report-parts'
 import { buildTransferHtml } from '@/lib/transfer-doc'
@@ -41,6 +43,13 @@ export function BlankTransferSheet({ kind, user }: { kind: BlankTransferKind; us
   const [search, setSearch] = useState('')
   const [who, setWho] = useState<PatientHit | null>(null)
   const { data: hits = [] } = useFindPatients(who ? '' : search)
+  // 0278: the chosen patient's file, for what the search does not carry
+  const { data: file, isLoading: reading } = useQuery({
+    queryKey: ['patients', 'file', who?.id ?? ''],
+    queryFn: () => fetchPatientFile(who!.id),
+    enabled: !!who,
+    retry: false,
+  })
   const [fromUnit, setFromUnit] = useState('')
   const [toService, setToService] = useState('')
   const [facility, setFacility] = useState('')
@@ -61,10 +70,12 @@ export function BlankTransferSheet({ kind, user }: { kind: BlankTransferKind; us
       : null
     const patient = who ? `${who.surname} ${who.givenNames}` : ''
     const fileNumber = who?.fileNumber ?? ''
-    // only what the search knows: the paper leaves a line for the rest
-    const patientDoc: Partial<DocPatient> | null = who
-      ? { birthDate: who.birthDate, sex: who.sex, phone: who.phone }
+    // 0278: everything the patient's file holds for the paper (address, next of kin, telephone,
+    // insurance, allergies); what the search knows when the file could not be read
+    const known = who
+      ? patientOnPaper(file, { birthDate: who.birthDate, sex: who.sex, phone: who.phone })
       : null
+    const patientDoc: Partial<DocPatient> | null = known?.doc ?? null
     const common = {
       id: '',
       number: '',
@@ -84,6 +95,9 @@ export function BlankTransferSheet({ kind, user }: { kind: BlankTransferKind; us
     if (kind === 'external') {
       const transfer: Transfer = {
         ...common,
+        address: known?.address ?? null,
+        caregiver: known?.kin ?? null,
+        caregiverPhone: known?.kinPhone ?? null,
         arrivedAt: null,
         fromUnit: fromUnit || null,
         facility: facility.trim(),
@@ -106,6 +120,9 @@ export function BlankTransferSheet({ kind, user }: { kind: BlankTransferKind; us
     } else if (kind === 'inside') {
       const transfer: InsideTransfer = {
         ...common,
+        address: known?.address ?? null,
+        kin: known?.kin ?? null,
+        kinPhone: known?.kinPhone ?? null,
         // a blank form names no desk: the services are the words chosen here, or lines
         fromStation: '' as Station,
         fromUnit: null,
@@ -293,7 +310,15 @@ export function BlankTransferSheet({ kind, user }: { kind: BlankTransferKind; us
         <span className="min-w-0">{t('patientTransfer.blank.signer')}</span>
       </label>
 
-      <Button type="button" variant="primary" className="self-start" onClick={print}>
+      <Button
+        type="button"
+        variant="primary"
+        className="self-start"
+        onClick={print}
+        // the chosen patient's file is being read: the paper waits for it
+        loading={!!who && reading}
+        disabled={!!who && reading}
+      >
         <Printer size={16} aria-hidden="true" />
         {t('patientTransfer.blank.print')}
       </Button>

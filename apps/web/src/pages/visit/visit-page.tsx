@@ -238,6 +238,11 @@ export function VisitPage({
     () => ({ vitals: vitalLines, tests: knows.testLines, treatment: knows.treatmentLines }),
     [vitalLines, knows],
   )
+  // 0277: for the internal transfer form: the possible diagnoses still open and the treatments
+  const insidePicks = useMemo(
+    () => ({ possible: knows.possible, treatments: knows.treatmentLines }),
+    [knows],
+  )
   const { data: bill } = useVisitBill(encounterId)
   // 0148: a catalogue that cannot be read is said on the page (not an empty list)
   const { data: treatments = [], error: treatmentsError } = useTreatments(true)
@@ -708,6 +713,7 @@ export function VisitPage({
               user={user}
               closed={closed}
               confirmed={knows.diagnoses}
+              picks={insidePicks}
               onDone={(m) => {
                 setActionError(null)
                 setDone(m)
@@ -1182,6 +1188,7 @@ export function VisitPage({
                         ? {
                             patient: header,
                             confirmed: knows.diagnoses,
+                            picks: insidePicks,
                             prefill: { diagnosis: knows.diagnosis, treatments: knows.treatment },
                           }
                         : undefined

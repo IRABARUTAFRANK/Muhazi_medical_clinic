@@ -47,6 +47,7 @@ import {
   referringServiceName,
   type Transfer,
 } from '@/lib/api/transfers'
+import { disabilityWords } from '@/lib/disability'
 import { openPrintWindow } from '@/lib/doc-style'
 import { buildInsideTransferHtml, serviceWord } from '@/lib/inside-transfer-doc'
 import { todayKigali } from '@/lib/maternity'
@@ -655,7 +656,7 @@ function OutDetails({ line, user }: { line: Line; user: StaffUser }) {
             facts={[
               [t('patientTransfer.reason'), x.reason ?? line.why, true],
               [t('patientTransfer.findings'), x.findings, true],
-              [t('patientTransfer.disability'), x.disability, true],
+              [t('patientTransfer.disability'), disabilityWords(t, x.disability), true],
               [t('patientTransfer.vitals'), x.vitals, true],
               [t('patientTransfer.tests'), x.tests, true],
               [t('patientTransfer.diagnosis'), x.diagnosis, true],
@@ -777,7 +778,7 @@ function InsideDetails({ line, user }: { line: Line; user: StaffUser }) {
             facts={[
               [t('insideTransfer.reason'), x.reason, true],
               [t('insideTransfer.condition'), x.condition, true],
-              [t('insideTransfer.disability'), x.disability, true],
+              [t('insideTransfer.disability'), disabilityWords(t, x.disability), true],
               [t('insideTransfer.diagnosis'), x.diagnosis, true],
               [t('insideTransfer.treatments'), x.treatments, true],
             ]}

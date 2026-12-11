@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { formatDate, formatTime, type StaffUser } from '@mmc/shared'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Field, labelClass } from '@/components/ui/field'
+import { labelClass } from '@/components/ui/field'
 import { Flash } from '@/components/ui/flash'
 import { SidePanel } from '@/components/ui/side-panel'
 import { ApiError } from '@/lib/api/errors'
@@ -22,7 +22,8 @@ import { openPrintWindow } from '@/lib/doc-style'
 import { buildInsideTransferHtml, serviceWord } from '@/lib/inside-transfer-doc'
 import { useLetterhead } from '@/lib/report-parts'
 import { cn } from '@/lib/utils'
-import { DxTicks } from './transfer-extra'
+import { DisabilityField } from './disability-field'
+import { DxTicks, VisitTicks } from './transfer-extra'
 
 /*
  * 0259 · The internal transfer (the Ministry of Health's Internal Transfer Form; Frank,
@@ -59,16 +60,28 @@ export const EMPTY_INSIDE: InsideDetails = {
 const areaClass =
   'border-border bg-card text-ink focus:border-primary focus:ring-primary/20 rounded-md border px-3 py-2 text-[14px] font-normal outline-none focus:ring-2'
 
-/** The parts of the internal transfer form that are typed. */
+/**
+ * 0277 · What the visit holds for the form besides its confirmed diagnoses: the possible
+ * diagnoses still open and the treatments given or planned, each a tick under its box.
+ */
+export interface InsidePicks {
+  possible?: readonly string[]
+  treatments?: readonly string[]
+}
+
+/** The parts of the internal transfer form: typed, chosen, or ticked from the visit. */
 export function InsideTransferFields({
   value,
   onChange,
   confirmed = [],
+  picks,
 }: {
   value: InsideDetails
   onChange: (v: InsideDetails) => void
   /** 0260: the visit's confirmed diagnoses, as ticks under the diagnosis. */
   confirmed?: readonly string[]
+  /** 0277: what else the visit holds, to tick onto the form. */
+  picks?: InsidePicks
 }) {
   const { t } = useTranslation()
   const set = <K extends keyof InsideDetails>(k: K, v: InsideDetails[K]) =>
@@ -90,16 +103,26 @@ export function InsideTransferFields({
     <div className="grid min-w-0 gap-3">
       {area('reason', true)}
       {area('condition')}
-      <Field
+      <DisabilityField
         label={t('insideTransfer.disability')}
         value={value.disability}
-        onChange={(e) => set('disability', e.target.value)}
-        maxLength={300}
-        wrapperClassName="min-w-0"
+        onChange={(v) => set('disability', v)}
       />
       {area('diagnosis')}
       <DxTicks options={confirmed} value={value.diagnosis} onChange={(v) => set('diagnosis', v)} />
+      <VisitTicks
+        label={t('transferFill.possible')}
+        options={picks?.possible ?? []}
+        value={value.diagnosis}
+        onChange={(v) => set('diagnosis', v)}
+      />
       {area('treatments')}
+      <VisitTicks
+        label={t('transferFill.fromVisit')}
+        options={picks?.treatments ?? []}
+        value={value.treatments}
+        onChange={(v) => set('treatments', v)}
+      />
     </div>
   )
 }
@@ -118,12 +141,14 @@ function CorrectPanel({
   encounterId,
   current,
   confirmed,
+  picks,
   onClose,
   onDone,
 }: {
   encounterId: string
   current: InsideTransfer
   confirmed?: readonly string[]
+  picks?: InsidePicks
   onClose: () => void
   onDone?: (message: string) => void
 }) {
@@ -172,7 +197,7 @@ function CorrectPanel({
       }
     >
       <form id={formId} onSubmit={(e) => void submit(e)} className="grid min-w-0 gap-3">
-        <InsideTransferFields value={d} onChange={setD} confirmed={confirmed} />
+        <InsideTransferFields value={d} onChange={setD} confirmed={confirmed} picks={picks} />
         {error && (
           <Flash tone="error" onClose={() => setError(null)}>
             {error}
@@ -190,12 +215,14 @@ export function InsideTransfersList({
   user,
   closed = false,
   confirmed,
+  picks,
   onDone,
 }: {
   encounterId: string
   patient: InsidePatient
   user: StaffUser
   confirmed?: readonly string[]
+  picks?: InsidePicks
   /** A finished visit: nobody receives any more. */
   closed?: boolean
   onDone?: (message: string) => void
@@ -319,6 +346,7 @@ export function InsideTransfersList({
           encounterId={encounterId}
           current={correcting}
           confirmed={confirmed}
+          picks={picks}
           onClose={() => setCorrecting(null)}
           onDone={onDone}
         />

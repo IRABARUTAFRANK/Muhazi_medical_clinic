@@ -342,6 +342,30 @@ describe('a form starts with what the visit knows (0260)', () => {
     expect(k.diagnosis).toBe('Malaria (1F40)\nAnaemia')
   })
 
+  it('0277 · the possible diagnoses still open are offered apart, each marked as possible', () => {
+    const k = visitKnows(
+      {
+        ...clinical,
+        diagnoses: [
+          ...clinical.diagnoses,
+          dx('Dengue', { id: 'd-open', stage: 'differential', provisional: true }),
+          dx('Sepsis', {
+            stage: 'differential',
+            provisional: true,
+            notConfirmedAt: '2026-12-08T09:00:00Z',
+          }),
+          dx('Pneumonia', { id: 'd-from', stage: 'differential', provisional: true }),
+          dx('Pneumonia', { differentialId: 'd-from' }),
+        ],
+      } as unknown as VisitClinical,
+      words.en!,
+    )
+    expect(k.possible).toEqual(['Typhoid? (possible)', 'Dengue (possible)'])
+    // never put on a form by themselves
+    expect(k.diagnosis).not.toContain('possible')
+    expect(visitKnows(clinical, words.fr!).possible).toEqual(['Typhoid? (possible)'])
+  })
+
   it('the tests with their conclusion or awaited, the treatment, what was found', () => {
     const k = visitKnows(clinical, words.en!)
     expect(k.tests).toBe('Malaria smear: P. falciparum seen ++\nFull blood count: result awaited')
@@ -351,6 +375,7 @@ describe('a form starts with what the visit knows (0260)', () => {
     expect(k.findings).toBe('Fever for three days\nPale, spleen felt')
     expect(visitKnows(null, words.en!)).toEqual({
       diagnoses: [],
+      possible: [],
       diagnosis: '',
       findings: '',
       tests: '',

@@ -13633,7 +13633,7 @@
       "facility": "Aho yoherejwe",
       "department": "Serivisi imwakira",
       "contact": "Umukozi twavuganye",
-      "leftAt": "Igihe byemejwe ko yoherezwa",
+      "leftAt": "Itariki n’isaha yoherejweho",
       "transport": "Uko agenda",
       "escort": "Aherekejwe na",
       "reasonTitle": "Impamvu yoherejwe",
@@ -13769,7 +13769,7 @@
       "whereTitle": "Kwimurwa",
       "facility": "Izina ry’ivuriro",
       "fromService": "Serivisi imwohereje",
-      "decidedAt": "Igihe byemejwe ko yimurwa",
+      "decidedAt": "Itariki n’isaha yimuriweho",
       "toService": "Serivisi imwakira",
       "contact": "Umukozi twavuganye",
       "reasonTitle": "Impamvu yimuwe",
@@ -14129,7 +14129,9 @@
     "fromVisit": "Ibyo muri uku kwivuza: hitamo ibijya ku ifishi",
     "count": "{{on}} kuri {{all}} biri ku ifishi",
     "all": "Byose",
-    "none": "Nta na kimwe"
+    "none": "Nta na kimwe",
+    "possible": "Indwara zishoboka muri uku kwivuza",
+    "possibleMark": "{{dx}} (irashoboka)"
   },
   "facilityPick": {
     "choose": "Hitamo ivuriro cyangwa ibitaro",
@@ -14911,5 +14913,24 @@
     "toWrite": "Bizandikwa n’intoki",
     "toTick": "Bizashyirwaho akamenyetso",
     "kept": "Capa izo serivisi zikeneye kubika."
+  },
+  "disability": {
+    "no": "Nta bumuga afite",
+    "none": "Nta bwo afite",
+    "yes": "Yego",
+    "kind": "Ubwoko bw’ubumuga",
+    "chooseKind": "Hitamo ubwoko",
+    "note": "Ibisobanuro (si ngombwa)",
+    "noteOther": "Ubuhe bumuga",
+    "kinds": {
+      "physical": "Ubw’ingingo",
+      "visual": "Ubwo kutabona",
+      "hearing": "Ubwo kutumva",
+      "speech": "Ubwo kutavuga",
+      "intellectual": "Ubwo mu mutwe",
+      "mental": "Uburwayi bwo mu mutwe",
+      "multiple": "Bukomatanyije",
+      "other": "Ubundi"
+    }
   }
 }

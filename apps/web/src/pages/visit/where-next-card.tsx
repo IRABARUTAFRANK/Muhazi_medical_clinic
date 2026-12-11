@@ -5,6 +5,7 @@ import {
   EMPTY_INSIDE,
   InsideTransferFields,
   TREATING_SERVICES,
+  type InsidePicks,
 } from '@/components/clinical/inside-transfer'
 import { WhoPicker } from '@/components/clinical/send-patient-card'
 import { SECTION_ICON } from '@/components/clinical/service-icons'
@@ -56,6 +57,8 @@ export function WhereNextCard({
     prefill: Partial<InsideDetails>
     /** 0260: the visit's confirmed diagnoses, as ticks under the form's diagnosis. */
     confirmed?: readonly string[]
+    /** 0277: the possible diagnoses and the treatments of the visit, as ticks under their boxes. */
+    picks?: InsidePicks
     patient: { patientId: string; name: string; fileNumber: string }
   }
   /** 0125: open "Book a follow-up" (the patient's next appointment), when the person may book. */
@@ -321,6 +324,7 @@ export function WhereNextCard({
                 value={details}
                 onChange={setDetails}
                 confirmed={insideForm?.confirmed}
+                picks={insideForm?.picks}
               />
             ) : (
               <label className="flex flex-col gap-1.5 text-[13px] font-semibold">

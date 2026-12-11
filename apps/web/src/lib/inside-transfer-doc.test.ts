@@ -96,12 +96,18 @@ describe('the internal transfer form (0259)', () => {
       'Next of kin',
       'Mukandori Vestine',
       '0788 512 009',
-      'Gatsibo, Kiramuruzi, Akabuga, Gakoni',
-      'Decision to transfer',
+      'Gatsibo',
+      'Kiramuruzi',
+      'Akabuga',
+      'Gakoni',
+      'Who refers',
+      'Who receives',
+      'Date and time of transfer',
       'Referring service',
       'Receiving service',
       'Staff contacted',
-      'Nyirahabimana Claudine · 0788 300 102',
+      'Their telephone',
+      '0788 300 102',
       'Reason for the transfer',
       'Significant findings',
       'Clinical condition before the transfer',
@@ -137,6 +143,26 @@ describe('the internal transfer form (0259)', () => {
     expect(html).not.toContain('A1/2031')
     expect(html).not.toContain('Significant findings')
     expect(html.match(/sig-line/g)?.length ?? 0).toBeGreaterThanOrEqual(4)
+  })
+
+  it('0277 · the disability chosen from the list is said in words, the treatments are numbered', () => {
+    const html = bodyOf(
+      build('en', {
+        ...transfer,
+        disability: 'physical: uses a wheelchair',
+        diagnosis: 'Severe malaria\nAnaemia',
+        treatments: 'Artesunate IV\nParacetamol 1 g',
+      }),
+    )
+    expect(html).toContain('<div class="v">Moving or walking: uses a wheelchair</div>')
+    expect(html).toContain('<ul><li>Severe malaria</li><li>Anaemia</li></ul>')
+    expect(html).toContain('<ol><li>Artesunate IV</li><li>Paracetamol 1 g</li></ol>')
+    expect(bodyOf(build('en', { ...transfer, disability: 'none' }))).toContain(
+      '<div class="k">Disability</div><div class="v">None</div>',
+    )
+    expect(bodyOf(build('fr', { ...transfer, disability: 'hearing' }))).toContain(
+      '<div class="v">Auditif</div>',
+    )
   })
 
   it('names the services in the reader’s language, on an A4 sheet', () => {
@@ -193,10 +219,18 @@ describe('the internal transfer form to fill in by hand (0275)', () => {
 
   it('every part is there as a line to write on, with nothing invented', () => {
     const html = blank()
-    for (const key of ['fromService', 'toService', 'contact', 'decidedAt', 'kin', 'home'])
+    for (const key of ['fromService', 'toService', 'contact', 'decidedAt', 'kin', 'kinPhone'])
       expect(html).toContain(words.en!(`insideTransfer.doc.${key}`))
-    for (const key of ['condition', 'disability', 'diagnosis', 'treatments'])
-      expect(html).toContain(`${words.en!(`insideTransfer.doc.${key}`)}:</p><div class="tf-lines">`)
+    for (const key of ['district', 'sector', 'cell', 'village'])
+      expect(html).toContain(`<span class="k">${words.en!(`file.fields.${key}`)}</span>`)
+    for (const key of ['condition', 'diagnosis', 'treatments'])
+      expect(html).toContain(
+        `<div class="k">${words.en!(`insideTransfer.doc.${key}`)}</div><div class="v"><span class="tf-rule">`,
+      )
+    // the disability: None or Yes to tick, with a line for its kind
+    expect(html).toMatch(
+      /Disability<\/div><div class="v"><span class="tf-opts">.*None.*Yes: <span class="tf-fill">/,
+    )
     expect(html).toContain('class="tf-o"')
     expect(html).not.toMatch(/undefined|null|NaN|Invalid|ITF-/)
     // no desk is named on a blank form
@@ -205,8 +239,8 @@ describe('the internal transfer form to fill in by hand (0275)', () => {
 
   it('the services chosen are printed; the others stay lines', () => {
     const html = blank({ fromWord: 'Dental', toWord: null })
-    expect(html).toContain('<div class="v">Dental</div>')
-    expect((html.match(/class="blank"/g) ?? []).length).toBeGreaterThan(6)
+    expect(html).toContain('<span class="v">Dental</span>')
+    expect((html.match(/class="tf-rule"/g) ?? []).length).toBeGreaterThan(12)
   })
 
   it('a form that is not blank is printed as before', () => {

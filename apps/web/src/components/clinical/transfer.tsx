@@ -1,4 +1,5 @@
 import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Ambulance, FileText, MailCheck, Pencil, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatRwf, formatTime, type StaffUser } from '@mmc/shared'
@@ -10,7 +11,7 @@ import { SearchSelect, type SearchOption } from '@/components/ui/search-select'
 import { Select } from '@/components/ui/select'
 import { SidePanel } from '@/components/ui/side-panel'
 import { ApiError } from '@/lib/api/errors'
-import type { DocPatient } from '@/lib/api/patients'
+import { fetchPatientFile, type DocPatient } from '@/lib/api/patients'
 import {
   transferFormsKnown,
   transferMoreKnown,
@@ -41,11 +42,13 @@ import {
 import { useConfirm } from '@/lib/confirm'
 import { useLetterhead } from '@/lib/report-parts'
 import { openPrintWindow } from '@/lib/doc-style'
+import { patientOnPaper } from '@/lib/patient-paper'
 import { buildTransferHtml } from '@/lib/transfer-doc'
 import { TRANSFER_FORMS, type TransferForm } from '@/lib/transfer-forms'
 import { useUnpricedGuard } from '@/lib/unpriced-guard'
 import { FacilityPicker } from './facility-picker'
 import { StaffPicker } from './staff-picker'
+import { DisabilityField } from './disability-field'
 import { DxTicks, TransferExtraFields, VisitTicks } from './transfer-extra'
 import type { Sex } from '@/lib/api/visits'
 import { cn } from '@/lib/utils'
@@ -281,9 +284,21 @@ function TransferPanel({
     clinical: false,
     signer: true,
   })
+  // 0278: the paper also carries what the patient's file holds (where the patient lives, the
+  // next of kin), read when the paper is opened
+  const { data: file, isLoading: readingFile } = useQuery({
+    queryKey: ['patients', 'file', patient.patientId],
+    queryFn: () => fetchPatientFile(patient.patientId),
+    enabled: paperOpen && parts.patient,
+    retry: false,
+  })
   const printPaper = () => {
     const all = fromDetails(d)
     const on = parts
+    const known = patientOnPaper(
+      file,
+      patient.doc ?? { birthDate: patient.birthDate ?? null, sex: patient.sex },
+    )
     const x: Transfer = {
       id: '',
       number: '',
@@ -307,8 +322,13 @@ function TransferPanel({
       calledAt: on.receiving ? all.calledAt : null,
       ambulanceAt: on.receiving ? all.ambulanceAt : null,
       departedAt: on.receiving ? all.departedAt : null,
-      caregiver: on.patient ? all.caregiver : null,
-      caregiverPhone: on.patient ? all.caregiverPhone : null,
+      // written on the form, else the next of kin of the patient's file
+      caregiver: on.patient ? (all.caregiver ?? known.kin) : null,
+      caregiverPhone: on.patient
+        ? all.caregiver
+          ? all.caregiverPhone
+          : (all.caregiverPhone ?? known.kinPhone)
+        : null,
       form: all.form,
       extra: on.clinical ? all.extra : {},
       bill: 'pay',
@@ -334,10 +354,8 @@ function TransferPanel({
       treatment: on.clinical ? all.treatment : null,
       condition: on.clinical ? all.condition : null,
       disability: on.clinical ? all.disability : null,
-      address: null,
-      patientDoc: on.patient
-        ? (patient.doc ?? { birthDate: patient.birthDate ?? null, sex: patient.sex })
-        : null,
+      address: on.patient ? known.address : null,
+      patientDoc: on.patient ? known.doc : null,
     }
     const opened = openPrintWindow(
       buildTransferHtml(
@@ -469,7 +487,14 @@ function TransferPanel({
                     </label>
                   ))}
                 </div>
-                <Button size="sm" variant="tint-teal" className="self-start" onClick={printPaper}>
+                <Button
+                  size="sm"
+                  variant="tint-teal"
+                  className="self-start"
+                  onClick={printPaper}
+                  loading={parts.patient && readingFile}
+                  disabled={parts.patient && readingFile}
+                >
                   <Printer size={14} aria-hidden="true" />
                   {t('patientTransfer.blank.print')}
                 </Button>
@@ -556,12 +581,11 @@ function TransferPanel({
           rows={3}
         />
         {moh && (
-          <Field
+          <DisabilityField
             label={t('patientTransfer.disability')}
             value={d.disability}
-            onChange={(e) => set('disability', e.target.value)}
-            maxLength={300}
-            wrapperClassName="min-w-0 sm:col-span-2"
+            onChange={(v) => set('disability', v)}
+            className="sm:col-span-2"
           />
         )}
         <Area

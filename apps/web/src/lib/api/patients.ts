@@ -733,34 +733,37 @@ export function usePatientsList(query: string, page: number) {
 export const PATIENTS_PAGE_SIZE = PAGE
 
 // ---------------------------------------------------------------- file
+/** A patient's file as the reader may see it (also read once by a paper: lib/patient-paper.ts). */
+export async function fetchPatientFile(id: string): Promise<PatientFile> {
+  if (!supabase) return withSamplePrivacy(sampleFile(id))
+  const { data, error } = await supabase.rpc('patient_file', { p_patient_id: id })
+  if (error) throw apiError(error)
+  const f = data as PatientFile
+  return {
+    ...f,
+    visits: f.visits.map((v) => ({
+      ...v,
+      total: v.total == null ? null : Number(v.total),
+      balance: v.balance == null ? null : Number(v.balance),
+    })),
+    vitals: f.vitals.map((v) => ({ ...v, value: v.value == null ? null : Number(v.value) })),
+    bills: f.bills.map((b) => ({
+      ...b,
+      total: Number(b.total),
+      patientShare: Number(b.patientShare),
+      insurerShare: Number(b.insurerShare),
+      balance: Number(b.balance),
+    })),
+  }
+}
+
 export function usePatientFile(id: string) {
   return useQuery({
     queryKey: ['patients', 'file', id],
     // another desk works on the same visit: keep it fresh while open
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
-    queryFn: async (): Promise<PatientFile> => {
-      if (!supabase) return withSamplePrivacy(sampleFile(id))
-      const { data, error } = await supabase.rpc('patient_file', { p_patient_id: id })
-      if (error) throw apiError(error)
-      const f = data as PatientFile
-      return {
-        ...f,
-        visits: f.visits.map((v) => ({
-          ...v,
-          total: v.total == null ? null : Number(v.total),
-          balance: v.balance == null ? null : Number(v.balance),
-        })),
-        vitals: f.vitals.map((v) => ({ ...v, value: v.value == null ? null : Number(v.value) })),
-        bills: f.bills.map((b) => ({
-          ...b,
-          total: Number(b.total),
-          patientShare: Number(b.patientShare),
-          insurerShare: Number(b.insurerShare),
-          balance: Number(b.balance),
-        })),
-      }
-    },
+    queryFn: () => fetchPatientFile(id),
   })
 }
 

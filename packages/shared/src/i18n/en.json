@@ -13624,7 +13624,7 @@
       "facility": "Receiving facility",
       "department": "Receiving service",
       "contact": "Staff contacted",
-      "leftAt": "Decision to transfer",
+      "leftAt": "Date and time of transfer",
       "transport": "Transport",
       "escort": "Accompanied by",
       "reasonTitle": "Reason for the transfer",
@@ -13760,7 +13760,7 @@
       "whereTitle": "Transfer",
       "facility": "Name of facility",
       "fromService": "Referring service",
-      "decidedAt": "Decision to transfer",
+      "decidedAt": "Date and time of transfer",
       "toService": "Receiving service",
       "contact": "Staff contacted",
       "reasonTitle": "Reason for the transfer",
@@ -14120,7 +14120,9 @@
     "fromVisit": "From this visit: tick what goes on the form",
     "count": "{{on}} of {{all}} on the form",
     "all": "All",
-    "none": "None"
+    "none": "None",
+    "possible": "Possible diagnoses of this visit",
+    "possibleMark": "{{dx}} (possible)"
   },
   "facilityPick": {
     "choose": "Choose a facility",
@@ -14902,5 +14904,24 @@
     "toWrite": "Left to write",
     "toTick": "Left to tick",
     "kept": "Print as many as the desks need to keep."
+  },
+  "disability": {
+    "no": "No disability",
+    "none": "None",
+    "yes": "Yes",
+    "kind": "Kind of disability",
+    "chooseKind": "Choose the kind",
+    "note": "Details (optional)",
+    "noteOther": "Which disability",
+    "kinds": {
+      "physical": "Moving or walking",
+      "visual": "Seeing",
+      "hearing": "Hearing",
+      "speech": "Speaking",
+      "intellectual": "Intellectual",
+      "mental": "Mental health",
+      "multiple": "More than one",
+      "other": "Other"
+    }
   }
 }

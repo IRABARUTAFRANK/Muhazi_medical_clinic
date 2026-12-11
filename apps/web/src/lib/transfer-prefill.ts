@@ -23,6 +23,12 @@ import { stageOf, type VisitClinical } from '@/lib/api/patients'
 export interface VisitKnows {
   /** Every confirmed diagnosis as its line, the main one first (the ticks on the form). */
   diagnoses: string[]
+  /**
+   * 0277 · The possible diagnoses still open, each marked as possible: offered on the internal
+   * transfer form (a patient is often passed on before the diagnosis is confirmed), never put on
+   * a form by themselves.
+   */
+  possible: string[]
   /** The same lines as one text. */
   diagnosis: string
   findings: string
@@ -59,6 +65,17 @@ export function visitKnows(c: VisitClinical | null | undefined, t: TFn): VisitKn
   ]
     .map((d) => `${d.text.trim()}${d.icd10 ? ` (${d.icd10})` : ''}`)
     .filter((line, i, all) => line && all.indexOf(line) === i)
+  // 0277: the possible diagnoses still open (step 3): not removed, not left "not confirmed", and
+  // not the ones a confirmed diagnosis came from. Each says that it is only possible.
+  const cameFrom = new Set(confirmed.map((d) => d.differentialId).filter(Boolean))
+  const possible = (c?.diagnoses ?? [])
+    .filter(
+      (d) =>
+        !d.removedAt && stageOf(d) === 'differential' && !d.notConfirmedAt && !cameFrom.has(d.id),
+    )
+    .map((d) => `${d.text.trim()}${d.icd10 ? ` (${d.icd10})` : ''}`)
+    .filter((line, i, all) => line && all.indexOf(line) === i && !diagnoses.includes(line))
+    .map((dx) => t('transferFill.possibleMark', { dx }))
 
   const tests = (c?.orders ?? [])
     .filter((o) => o.status !== 'cancelled')
@@ -109,6 +126,7 @@ export function visitKnows(c: VisitClinical | null | undefined, t: TFn): VisitKn
 
   return {
     diagnoses,
+    possible,
     diagnosis: clipLines(diagnoses),
     findings: clipLines(findings),
     tests: clipLines(testLines),
