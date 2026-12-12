@@ -47,7 +47,6 @@ import { isLive } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useSyncStore } from '@/store/sync'
 import { CashierDashboard } from './cashier-dashboard'
-import { HandoverPanel } from './handover-panel'
 import { DeskDashboard } from './desk-dashboard'
 import { LabDashboard } from './lab-dashboard'
 import { ErrorBox, RolePanels, ToAcceptSection } from './role-panels'
@@ -273,9 +272,6 @@ function RoleHome({ user, mode }: HomePageProps) {
         {/* Bookings to accept right under the tiles while there is something to answer (a notice
             "Booking to accept" points here); empty, the doctor's panel stays at the bottom */}
         {summary && <ToAcceptSection items={summary.toAccept} />}
-
-        {/* Patients a colleague hands over to me (Take / Decline), and mine waiting (0088) */}
-        <HandoverPanel />
 
         {/* WAITING FOR ME: sent to me by name first, then my desks' queue (0120) */}
         <section className="flex flex-col gap-3">

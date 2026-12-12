@@ -49,11 +49,14 @@ const HAND_RETIRED =
   'the pharmacy hands nothing over since 0173 (a prescription is for an outside pharmacy)'
 const ROOM_RETIRED = 'the room stores are gone since 0173 (one clinic stock)'
 const COUNTS_RETIRED = 'its stock counts assume the room stores (gone since 0173)'
+const HANDOVER_RETIRED =
+  'handing a patient over to a colleague is retired since 0283 (checked at the 0283 step)'
 const results = []
 let failures = 0
 /**
  * 0173 (one clinic stock): the checks of the room stores and of the pharmacy hand-over queue
  * describe what the owner removed; they are kept here, named, and skipped with the reason.
+ * 0283: the same for "Hand over to a colleague".
  */
 const RETIRED = [
   ['medicine given in the room: recorded as given, no pharmacy queue', ROOM_RETIRED],
@@ -96,6 +99,12 @@ const RETIRED = [
     '0133 B: an order to all the nurses',
     ROOM_RETIRED + " — the nurses give from the clinic's stock",
   ],
+  ['0088 A: hand over: only who has the patient', HANDOVER_RETIRED],
+  ['0088 B: Take: the patient becomes the colleague', HANDOVER_RETIRED],
+  ['0088 C: Decline with a reason', HANDOVER_RETIRED],
+  ['0088 D: Cancel by the sender', HANDOVER_RETIRED],
+  ['0088 F: the patient is at the laboratory, due back to Dr. A', HANDOVER_RETIRED],
+  ['0088 G: a colleague who leaves the clinic', HANDOVER_RETIRED],
 ]
 let retired = 0
 const step = async (name, fn) => {
@@ -35645,9 +35654,7 @@ await step(
   '0265 + 0266 + 0267: a pregnancy is followed (one open per woman) with its contacts on her visits; she is admitted for the birth on her visit, the labour written line by line, the birth with its time and way, each baby: a baby born alive gets a file tied to the mother, a stillborn none; rounds, leaving checks (everyone left: the birth is closed), visits after birth on a later visit; after the visit closed only the manager corrects; reception and the cashier never write and read no register; the file shows mother and children',
   async () => {
     await asAdmin()
-    await db.exec(
-      await readFile(path.join(migrationsDir, '20270324090000_maternity.sql'), 'utf8'),
-    )
+    await db.exec(await readFile(path.join(migrationsDir, '20270324090000_maternity.sql'), 'utf8'))
     const doc = t127.doc
     const mw = t128.midwife
     const nurse = t127.nurseA
@@ -35701,14 +35708,21 @@ await step(
     const O = `select open_birth($1, $2::jsonb) as j`
     const oCash = await msg197b(cash, O, [v2, '{}'])
     const b0 = (
-      await one197(mw, O, [v2, JSON.stringify({ gravida: 2, parity: 1, weeks: 39, membranes: 'intact' })])
+      await one197(mw, O, [
+        v2,
+        JSON.stringify({ gravida: 2, parity: 1, weeks: 39, membranes: 'intact' }),
+      ])
     ).j
     const oTwice = await msg197b(doc, O, [v2, '{}'])
     const X = `select save_labour_exam($1, $2, $3::jsonb) as j`
     const xEmpty = await msg197b(mw, X, [b0.id, null, '{}'])
     const xRange = await msg197b(mw, X, [b0.id, null, '{"dilation": 12}'])
     const x1 = (
-      await one197(mw, X, [b0.id, null, JSON.stringify({ at: at(-120), dilation: 6, fhr: 138, contractions: 3 })])
+      await one197(mw, X, [
+        b0.id,
+        null,
+        JSON.stringify({ at: at(-120), dilation: 6, fhr: 138, contractions: 3 }),
+      ])
     ).j
     const N = `select save_newborn($1, $2, $3::jsonb) as j`
     const nEarly = await msg197b(mw, N, [b0.id, null, '{"sex": "female"}'])
@@ -35724,7 +35738,13 @@ await step(
       await one197(mw, B, [
         b0.id,
         null,
-        JSON.stringify({ deliveredAt: at(-60), mode: 'svd', attendantId: doc, bloodLossMl: 300, placenta: 'complete' }),
+        JSON.stringify({
+          deliveredAt: at(-60),
+          mode: 'svd',
+          attendantId: doc,
+          bloodLossMl: 300,
+          placenta: 'complete',
+        }),
       ])
     ).j
     await asAdmin()
@@ -35734,15 +35754,31 @@ await step(
       await one197(mw, N, [
         b0.id,
         null,
-        JSON.stringify({ sex: 'female', weightG: 3100, lengthCm: 49.5, apgar1: 8, apgar5: '9', vitaminK: true, vaccines: ['bcg', 'polio0'] }),
+        JSON.stringify({
+          sex: 'female',
+          weightG: 3100,
+          lengthCm: 49.5,
+          apgar1: 8,
+          apgar5: '9',
+          vitaminK: true,
+          vaccines: ['bcg', 'polio0'],
+        }),
       ])
     ).j
     const n2 = (
-      await one197(doc, N, [b0.id, null, JSON.stringify({ sex: 'male', outcome: 'stillborn_fresh', weightG: 2400 })])
+      await one197(doc, N, [
+        b0.id,
+        null,
+        JSON.stringify({ sex: 'male', outcome: 'stillborn_fresh', weightG: 2400 }),
+      ])
     ).j
     const baby = n1.babies[0]
     const n1b = (
-      await one197(mw, N, [b0.id, baby.id, JSON.stringify({ sex: 'male', weightG: 3150, apgar1: 8, apgar5: 9 })])
+      await one197(mw, N, [
+        b0.id,
+        baby.id,
+        JSON.stringify({ sex: 'male', weightG: 3150, apgar1: 8, apgar5: 9 }),
+      ])
     ).j
     await asAdmin()
     const file = await one(
@@ -35766,34 +35802,90 @@ await step(
     const l1 = (await one197(mw, L, [baby.id, lines.map((l) => l.id)])).j
     const l2 = (await one197(nurse, L, [baby.id, [careLine]])).j
     const forBaby = (j) =>
-      j.billLines.filter((l) => l.forNewbornId === baby.id).map((l) => l.description).sort()
+      j.billLines
+        .filter((l) => l.forNewbornId === baby.id)
+        .map((l) => l.description)
+        .sort()
     // ---- after the birth
     const K = `select save_postnatal_check($1, $2, $3, $4, $5, $6::jsonb) as j`
     const kRound = (
-      await one197(nurse, K, [b0.id, baby.id, null, 'round', null, JSON.stringify({ temp: 36.8, breathing: 48, feeding: 'breast' })])
+      await one197(nurse, K, [
+        b0.id,
+        baby.id,
+        null,
+        'round',
+        null,
+        JSON.stringify({ temp: 36.8, breathing: 48, feeding: 'breast' }),
+      ])
     ).j
-    const kNoWay = await msg197b(mw, K, [b0.id, null, null, 'leaving', null, '{"bleeding": "normal"}'])
+    const kNoWay = await msg197b(mw, K, [
+      b0.id,
+      null,
+      null,
+      'leaving',
+      null,
+      '{"bleeding": "normal"}',
+    ])
     const kMother = (
-      await one197(mw, K, [b0.id, null, null, 'leaving', null, JSON.stringify({ leftAs: 'home', bleeding: 'normal' })])
+      await one197(mw, K, [
+        b0.id,
+        null,
+        null,
+        'leaving',
+        null,
+        JSON.stringify({ leftAs: 'home', bleeding: 'normal' }),
+      ])
     ).j
     const kBaby = (
-      await one197(mw, K, [b0.id, baby.id, null, 'leaving', null, JSON.stringify({ leftAs: 'home', weightG: 3050 })])
+      await one197(mw, K, [
+        b0.id,
+        baby.id,
+        null,
+        'leaving',
+        null,
+        JSON.stringify({ leftAs: 'home', weightG: 3050 }),
+      ])
     ).j
     const reg = (
-      await one197(mw, `select set_newborn_registration($1, $2, null) as j`, [baby.id, ' 1 2027 8 0001234 0 11 '])
+      await one197(mw, `select set_newborn_registration($1, $2, null) as j`, [
+        baby.id,
+        ' 1 2027 8 0001234 0 11 ',
+      ])
     ).j
     // ---- once the visit is closed
     await asAdmin()
     await db.query(`update encounter set status = 'closed', closed_at = now() where id = $1`, [v2])
-    const lateMw = await msg197b(mw, N, [b0.id, baby.id, JSON.stringify({ sex: 'male', weightG: 3200 })])
+    const lateMw = await msg197b(mw, N, [
+      b0.id,
+      baby.id,
+      JSON.stringify({ sex: 'male', weightG: 3200 }),
+    ])
     const lateMgr = (
-      await one197(mgr, N, [b0.id, baby.id, JSON.stringify({ sex: 'male', weightG: 3200, apgar1: 8, apgar5: 9 })])
+      await one197(mgr, N, [
+        b0.id,
+        baby.id,
+        JSON.stringify({ sex: 'male', weightG: 3200, apgar1: 8, apgar5: 9 }),
+      ])
     ).j
     // ---- the visits after birth
     const v3 = await visit(baby.patientId)
-    const kForeign = await msg197b(mw, K, [b0.id, baby.id, null, 'visit', other, '{"visitNo": 1, "weightG": 3000}'])
+    const kForeign = await msg197b(mw, K, [
+      b0.id,
+      baby.id,
+      null,
+      'visit',
+      other,
+      '{"visitNo": 1, "weightG": 3000}',
+    ])
     const kVisit = (
-      await one197(mw, K, [b0.id, baby.id, null, 'visit', v3, JSON.stringify({ visitNo: 1, weightG: 3000, cord: 'clean' })])
+      await one197(mw, K, [
+        b0.id,
+        baby.id,
+        null,
+        'visit',
+        v3,
+        JSON.stringify({ visitNo: 1, weightG: 3000, cord: 'clean' }),
+      ])
     ).j
     const onBaby = (await one197(mw, `select visit_maternity($1) as j`, [v3])).j
     const onBabyRec = (await one197(rec, `select visit_maternity($1) as j`, [v3])).j
@@ -35825,10 +35917,23 @@ await step(
       p1: [/^PRG-\d{4}-\d{6}$/.test(p1.number), p1.lmp, p1.edd === day(140), p1.details, p1.status],
       pTwice: short(pTwice),
       cWrongVisit: short(cWrongVisit),
-      c1: [c1.contacts.length, c1.contacts[0].no, Number(c1.contacts[0].weeks), c1.contacts[0].nextOn, c1.contacts[0].details],
+      c1: [
+        c1.contacts.length,
+        c1.contacts[0].no,
+        Number(c1.contacts[0].weeks),
+        c1.contacts[0].nextOn,
+        c1.contacts[0].details,
+      ],
       cRange: short(cRange),
       oCash: short(oCash),
-      b0: [/^DLV-\d{4}-\d{6}$/.test(b0.number), b0.status, b0.pregnancyId === p1.id, Number(b0.weeks), b0.admission.membranes, b0.pregnancy.contacts],
+      b0: [
+        /^DLV-\d{4}-\d{6}$/.test(b0.number),
+        b0.status,
+        b0.pregnancyId === p1.id,
+        Number(b0.weeks),
+        b0.admission.membranes,
+        b0.pregnancy.contacts,
+      ],
       oTwice: short(oTwice),
       xEmpty: short(xEmpty),
       xRange: short(xRange),
@@ -35853,12 +35958,25 @@ await step(
       ],
       n2: [n2.babies.length, n2.babies[1].seq, n2.babies[1].outcome, n2.babies[1].patientId],
       n1b: [n1b.babies[0].sex, n1b.babies[0].weightG, n1b.babies[0].patientId === baby.patientId],
-      file: [file.sex, file.born === day(0) || file.born === day(-1), file.mother === mother, file.noid, file.phone_1, file.district, file.numbered],
+      file: [
+        file.sex,
+        file.born === day(0) || file.born === day(-1),
+        file.mother === mother,
+        file.noid,
+        file.phone_1,
+        file.district,
+        file.numbered,
+      ],
       lCash: short(lCash),
       lStill: short(lStill),
       l1: forBaby(l1),
       l2: [forBaby(l2), l2.billLines.length],
-      kRound: [kRound.checks.length, kRound.checks[0].kind, kRound.checks[0].newbornId === baby.id, kRound.status],
+      kRound: [
+        kRound.checks.length,
+        kRound.checks[0].kind,
+        kRound.checks[0].newbornId === baby.id,
+        kRound.status,
+      ],
       kNoWay: short(kNoWay),
       kMother: [kMother.motherLeft, kMother.status],
       kBaby: [kBaby.babies[0].leftAs, kBaby.status],
@@ -35867,21 +35985,46 @@ await step(
       lateMgr: lateMgr.babies[0].weightG,
       kForeign: short(kForeign),
       kVisit: [kVisit.babies[0].visits, kVisit.checks.filter((k) => k.kind === 'visit').length],
-      onBaby: [onBaby.bornHere?.newbornId === baby.id, onBaby.bornHere?.birth?.number === b0.number, onBaby.pregnancy, onBaby.birth],
+      onBaby: [
+        onBaby.bornHere?.newbornId === baby.id,
+        onBaby.bornHere?.birth?.number === b0.number,
+        onBaby.pregnancy,
+        onBaby.birth,
+      ],
       onBabyRec,
-      onMother: [onMother.recent?.number === b0.number, onMother.pregnancy, onMother.birth, onMother.sex],
+      onMother: [
+        onMother.recent?.number === b0.number,
+        onMother.pregnancy,
+        onMother.birth,
+        onMother.sex,
+      ],
       board: [
         board.births.some((x) => x.id === b0.id),
         board.pregnancies.some((x) => x.id === p1.id),
         board.babies.find((x) => x.newbornId === baby.id)?.visits,
       ],
       boardCash,
-      regMgr: [mine?.babies.length, mine?.mother, mine?.billTotal !== undefined, mine?.motherDoc?.district],
+      regMgr: [
+        mine?.babies.length,
+        mine?.mother,
+        mine?.billTotal !== undefined,
+        mine?.motherDoc?.district,
+      ],
       regCash: regCash.length,
       regOld: regOld.length,
       anc: [anc.length, anc[0]?.patient, anc[0]?.no],
-      famMother: [famMother.children.length, famMother.children.map((c) => c.outcome).sort(), famMother.born, famMother.mayOpen],
-      famBaby: [famBaby.born?.mother, famBaby.born?.regNo, famBaby.children.length, famBaby.mayOpen],
+      famMother: [
+        famMother.children.length,
+        famMother.children.map((c) => c.outcome).sort(),
+        famMother.born,
+        famMother.mayOpen,
+      ],
+      famBaby: [
+        famBaby.born?.mother,
+        famBaby.born?.regNo,
+        famBaby.children.length,
+        famBaby.mayOpen,
+      ],
       paper: [paper?.number === b0.number, paperCash],
       marks: marks.includes('@maternity') && marks.includes('maternity.write'),
       sw: [sw.managed, sw.clinical, sw.roles],
@@ -35907,7 +36050,18 @@ await step(
       b1: ['delivered', 'svd', true, 'Dr. Steps 127', { placenta: 'complete', bloodLossMl: 300 }],
       pEnded: ['ended', 'born_here'],
       nHeavy: '22023|mat_range',
-      n1: [1, true, 'Baby of Mukamana Mother 265', 'female', 3100, 49.5, 8, 9, { vaccines: ['bcg', 'polio0'], vitaminK: true }, true],
+      n1: [
+        1,
+        true,
+        'Baby of Mukamana Mother 265',
+        'female',
+        3100,
+        49.5,
+        8,
+        9,
+        { vaccines: ['bcg', 'polio0'], vitaminK: true },
+        true,
+      ],
       n2: [2, 2, 'stillborn_fresh', null],
       n1b: ['male', 3150, true],
       file: ['male', true, true, 'child', '0788265001', 'Gatsibo', true],
@@ -35971,17 +36125,14 @@ await step(
       ])
     ).j
     const v2 = await t127.ov(doc)
-    const b = (
-      await one197(doc, go, [v2, note({ transport: 'own', transportNote: 'not kept' })])
-    ).j
+    const b = (await one197(doc, go, [v2, note({ transport: 'own', transportNote: 'not kept' })])).j
     // a correction that names no service keeps it; "which transport" goes with "Other"
     const kept = (
       await one197(doc, fix, [a.id, note({ transport: 'ambulance', transportNote: 'not kept' })])
     ).j
     const changed = (await one197(doc, fix, [a.id, note({ fromUnit: 'consultation' })])).j
-    const forReception = (
-      await one197(staff.receptionist, `select visit_transfer($1) as j`, [v1])
-    ).j
+    const forReception = (await one197(staff.receptionist, `select visit_transfer($1) as j`, [v1]))
+      .j
     const marks = (await one197(doc, `select my_permissions() as p`)).p
     const r = {
       a: [a.fromUnit, a.transport, a.transportNote],
@@ -36004,6 +36155,93 @@ await step(
   },
 )
 // @@t271-end
+// @@t283-start
+await step(
+  '0283: “Hand over to a colleague” is retired: the five functions refuse for everyone; a handover that waited ends and its notice goes; one taken before is still read on the visit’s track; the patient stays with who has them',
+  async () => {
+    await asAdmin()
+    const sql283 = await readFile(
+      path.join(migrationsDir, '20270326090000_handover_retired.sql'),
+      'utf8',
+    )
+    const a = t88h.a
+    const b = t88h.b
+    const enc = await newVisit88h('Retired 283', a)
+    const q = await q88h(enc)
+    const r = {}
+    // nothing new, for the one who has the patient, a colleague and the manager
+    r.colleagues = await hintAs(a, `select handover_colleagues($1)`, [enc])
+    r.hand = await hintAs(a, `select handover_patient($1, $2, $3)`, [enc, b, 'Going to theatre'])
+    r.manager = await hintAs(staff.manager, `select handover_patient($1, $2, $3)`, [
+      enc,
+      b,
+      'Going to theatre',
+    ])
+    // a handover that was waiting when the change arrives (written as the database)
+    await asAdmin()
+    const pending = (
+      await one(
+        `insert into patient_handover (encounter_id, queue_id, station, from_user, to_user, note, status)
+         values ($1, $2, 'consultation', $3, $4, 'Going to theatre', 'pending') returning id`,
+        [enc, q.id, a, b],
+      )
+    ).id
+    await db.query(
+      `insert into notification (kind, params, recipient_user, urgent)
+       values ('handover', jsonb_build_object('handover', $1::text), $2, true)`,
+      [pending, b],
+    )
+    r.take = await hintAs(b, `select take_handover($1)`, [pending])
+    r.decline = await hintAs(b, `select decline_handover($1, 'Fully booked')`, [pending])
+    r.cancel = await hintAs(a, `select cancel_handover($1)`, [pending])
+    await asAdmin()
+    await db.exec(sql283)
+    r.status = (await one(`select status from patient_handover where id = $1`, [pending])).status
+    r.notices = (
+      await one(
+        `select count(*)::int as n from notification
+         where kind = 'handover' and params ->> 'handover' = $1`,
+        [pending],
+      )
+    ).n
+    r.waiting = (
+      await one(
+        `select count(*)::int as n from patient_handover
+         where status = 'pending' and deleted_at is null`,
+      )
+    ).n
+    // the patient stays with who has them
+    r.aMay = await valAs(a, `select may_work_on($1) as v`, [enc])
+    r.bMay = await valAs(b, `select may_work_on($1) as v`, [enc])
+    // one taken before the change stays on the visit's track
+    await asAdmin()
+    await db.query(
+      `insert into patient_handover (encounter_id, queue_id, station, from_user, to_user, note, status, answered_at, answered_by)
+       values ($1, $2, 'consultation', $3, $4, 'please continue', 'taken', now(), $4)`,
+      [enc, q.id, a, b],
+    )
+    const track = await valAs(a, `select visit_journey($1) as v`, [enc])
+    r.track = (track?.handovers ?? []).map((h) => h.status).sort()
+    const no = '42501/handover_retired'
+    const want = {
+      colleagues: no,
+      hand: no,
+      manager: no,
+      take: no,
+      decline: no,
+      cancel: no,
+      status: 'lapsed',
+      notices: 0,
+      waiting: 0,
+      aMay: true,
+      bMay: false,
+      track: ['lapsed', 'taken'],
+    }
+    if (JSON.stringify(r) !== JSON.stringify(want)) throw new Error(JSON.stringify(r))
+    return 'handing over, the list of colleagues, Take, Decline and Cancel refuse (handover_retired); the one that waited ended and its notice went; none waits; the patient stays with the doctor; the track still reads the old ones'
+  },
+)
+// @@t283-end
 finish()
 
 function finish() {
@@ -36013,7 +36251,7 @@ function finish() {
     console.log(`${r.retired ? ' -- ' : r.ok ? ' ok ' : 'FAIL'}  ${pad(r.step, 62)} ${r.detail}`)
   console.log('')
   console.log(
-    `${results.length - failures - retired}/${results.length - retired} checks passed${retired ? `, ${retired} retired since 0173 (one clinic stock)` : ''}`,
+    `${results.length - failures - retired}/${results.length - retired} checks passed${retired ? `, ${retired} retired (0173 one clinic stock, 0283 hand over to a colleague)` : ''}`,
   )
   process.exit(failures ? 1 : 0)
 }

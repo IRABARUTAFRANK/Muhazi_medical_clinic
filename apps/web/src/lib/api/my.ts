@@ -17,7 +17,7 @@ import { stationFor, toItem, type BoardRow, type QueueItem, type Station } from 
 
 /** A row of my queue: a queue_board row, flagged when the patient was sent to me by name. */
 export interface MyQueueItem extends QueueItem {
-  /** Sent to me by name (assigned to me, or a handover waiting for my answer). */
+  /** Sent to me by name (assigned to me). */
   byName: boolean
   /** Joined the queue on an earlier day and still open (0122): shown apart, not counted. */
   earlier: boolean
@@ -157,7 +157,6 @@ function sampleSummary(user: StaffUser): MySummary {
     canWork: true,
     byName: named && i === 0,
     earlier: false,
-    handover: null,
   }))
   // the clinicians' sample: one patient left in the queue since yesterday (shown apart)
   if (named && waiting.length > 0) {

@@ -22,7 +22,6 @@ import { StaffShell } from '@/components/staff/staff-shell'
 import { OpenFileLink } from '@/components/clinical/file-panel'
 import { useOpenFileId } from '@/lib/panel-url'
 import { LeftButton } from '@/components/clinical/left-button'
-import { HandoverBadge } from '@/components/clinical/handover-badge'
 import { useChangeFlash } from '@/components/clinical/use-change-flash'
 import {
   STATIONS,
@@ -280,7 +279,6 @@ function VisitRow({
             {r.referralNote ? ` · “${r.referralNote}”` : ''}
           </span>
         )}
-        <HandoverBadge handover={r.handover} className="mt-0.5 text-[13px]" />
         {stay && (
           <span className="text-primary mt-0.5 flex items-center gap-1 text-[13px] font-semibold">
             <BedDouble size={13} aria-hidden="true" className="flex-none" />

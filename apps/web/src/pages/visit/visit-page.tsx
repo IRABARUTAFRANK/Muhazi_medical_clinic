@@ -76,7 +76,6 @@ import { NotAllowedNotice } from '@/components/clinical/perm-gate'
 import { STATION_DESKS, TREATING_DESKS, useCanDesk, useMyDesks } from '@/lib/api/desks'
 import { useVisitAccess } from '@/lib/api/calls'
 import { HelpAsked, HelpCard } from './help-card'
-import { HandoverCard } from './handover-card'
 import { openReceipt } from '@/lib/receipt-doc'
 import { useLetterhead } from '@/lib/report-parts'
 import { useConfirm } from '@/lib/confirm'
@@ -144,7 +143,7 @@ export function VisitPage({
 }) {
   const { t } = useTranslation()
   // The desk this person works at for this patient: the one the patient was referred to them at
-  // (or handed over to them, 0088); otherwise their own station.
+  // otherwise their own station.
   const { data: routing = [] } = useVisitRouting(encounterId)
   // The desks I work at: my role's usual ones I still have, and those my departments give
   // (a doctor of the Laboratory meets the patient at the laboratory).
@@ -739,25 +738,9 @@ export function VisitPage({
               </p>
             )}
 
-            {/* 0088: a patient handed over to me (Take / Decline), or mine waiting for an answer */}
-            {!closed && access?.handover && (
-              <HandoverCard
-                encounterId={encounterId}
-                access={access}
-                patientName={header.name}
-                ticket={header.ticket}
-                mayHandOver={false}
-                role={user.role}
-                onDone={(m) => {
-                  setActionError(null)
-                  setDone(m)
-                }}
-                onError={setActionError}
-              />
-            )}
             {/* a colleague waits for my answer on this patient: Accept / Decline right here */}
             {!closed && <HelpAsked encounterId={encounterId} user={user} />}
-            {locked && !access?.handover?.forMe && (
+            {locked && (
               <p className="bg-violet-bg text-violet border-violet/30 m-0 flex flex-wrap items-start gap-2 rounded-md border px-3 py-2.5 text-[14px]">
                 <Lock size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
                 <span className="min-w-0 flex-1">
@@ -903,29 +886,6 @@ export function VisitPage({
                   user={user}
                   access={access}
                   patientName={header.name}
-                />
-              )}
-            {/* 0088: hand the patient over to a colleague of this desk ("Cover for me" is gone) */}
-            {!closed &&
-              !locked &&
-              access &&
-              !access.handover &&
-              !isReception &&
-              !isCashier &&
-              treats &&
-              can('clinical.write') && (
-                <HandoverCard
-                  encounterId={encounterId}
-                  access={access}
-                  patientName={header.name}
-                  ticket={header.ticket}
-                  mayHandOver
-                  role={user.role}
-                  onDone={(m) => {
-                    setActionError(null)
-                    setDone(m)
-                  }}
-                  onError={setActionError}
                 />
               )}
 

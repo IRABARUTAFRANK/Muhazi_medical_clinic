@@ -57,24 +57,6 @@ const KEY = ['notifications'] as const
 let sample: Notice[] = (
   [
     {
-      id: 'n0',
-      at: new Date(Date.now() - 6 * 60_000).toISOString(),
-      kind: 'handover',
-      params: {
-        by: 'Dr. Uwase Aline',
-        ticket: 'A-015',
-        name: 'Ingabire Diane',
-        station: 'consultation',
-        note: 'Called to theatre. Malaria test done (negative); please review the urine test and decide on treatment.',
-      },
-      title: null,
-      body: null,
-      link: '/app/visit?encounter=e-consultation-3',
-      urgent: true,
-      read: false,
-      sender: 'Dr. Uwase Aline',
-    },
-    {
       // 0206: the sample Bed 1 (Uwase Claudine) is on its last expected day — doctor and nurses
       id: 'n-bed',
       at: new Date(Date.now() - 8 * 60_000).toISOString(),
@@ -190,12 +172,12 @@ export function useNotifications(limit = 40) {
     refetchOnWindowFocus: true,
     queryFn: async (): Promise<NoticeList> => {
       if (!supabase) {
-        // the sample handover and booking notices are for the sample doctor only
+        // the sample booking notices are for the sample doctor only
         const role = useSession.getState().user?.role
         const items = sample.filter((n) =>
           n.kind === 'bed_stay_ending'
             ? role === 'doctor' || role === 'nurse'
-            : !(n.kind.startsWith('handover') || n.kind === 'to_accept') || role === 'doctor',
+            : n.kind !== 'to_accept' || role === 'doctor',
         )
         return countNotices(items.map((n) => ({ ...n, today: isKigaliToday(n.at) })))
       }

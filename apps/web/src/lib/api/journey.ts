@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
-import { sampleJourneyHandovers } from './handover'
 import { apiError } from './errors'
 
 /** Everything that happened in a visit (visit_journey), in order. */
@@ -108,9 +107,9 @@ export interface Journey {
    */
   private?: boolean
   /**
-   * Patients handed over between colleagues: who to whom, when, why, and the answer
-   * (pending, taken, declined with a reason, cancelled by the sender, lapsed when the patient
-   * moved on first). Absent before 0088.
+   * Patients handed over between colleagues, from the time the clinic did so (0088 to 0283;
+   * handing over is retired, the visits of then keep their lines): who to whom, when, why, and
+   * the answer (taken, declined with a reason, cancelled by the sender, ended).
    */
   handovers?: JourneyHandover[]
 }
@@ -310,8 +309,6 @@ export function useVisitJourney(encounterId: string | null) {
         return {
           ...SAMPLE,
           encounterId: encounterId ?? 'e-1',
-          // the sample handovers as they stand (waiting, taken, declined, cancelled)
-          handovers: sampleJourneyHandovers(encounterId ?? 'e-1'),
         }
       const { data, error } = await supabase.rpc('visit_journey', { p_encounter_id: encounterId })
       if (error) throw apiError(error)

@@ -32,7 +32,6 @@ import { Empty, Hint, Kpi, ListRows, Panel, Pill, SectionTitle } from '@/compone
 import { NoticesPanel } from '@/components/dash/notices-panel'
 import { AccessApprovalsPanel } from '@/components/privacy/approvals'
 import { periodSearch, useAnalyticsLink } from '@/components/dash/analytics-links'
-import { HandoverPanel } from './handover-panel'
 import { greetingFor, triageIcon, type Tint } from '@/components/dash/kit-style'
 import { Button, actionLink, buttonVariants } from '@/components/ui/button'
 import { ShownList } from '@/components/ui/list-tools'
@@ -228,9 +227,6 @@ export function DeskDashboard({ user, role }: { user: StaffUser; role: DeskRole 
             {/* a nurse keeps a calendar (0094): the bookings made with them, to accept, under the
                 tiles while there is something to answer */}
             {nurse && <ToAcceptSection />}
-
-            {/* Patients a colleague hands over to me (Take / Decline), and mine waiting (0088) */}
-            {nurse && <HandoverPanel />}
 
             {/* 0127: the doctors' orders to carry out (acts, drugs to give), mine first */}
             {nurse && (
